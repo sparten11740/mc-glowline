@@ -82,6 +82,8 @@ neoForge {
     }
 }
 neoForge.addModdingDependenciesTo(gametest)
+// The unit tests read Minecraft's directions and positions, without starting the game.
+neoForge.addModdingDependenciesTo(sourceSets.test.get())
 tasks.named("check") {
     dependsOn("runGameTestServer")
 }

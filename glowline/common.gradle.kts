@@ -30,6 +30,8 @@ dependencies {
 
 tasks.named<Test>("test") {
     useJUnitPlatform()
+    // The frozen table of strip paths, which StripPathTest checks against, and writes when it is missing.
+    systemProperty("glowline.stripPaths", parent!!.projectDir.resolve("src/test/resources/strip_paths.json").path)
 }
 
 // mavenLocal() coordinates for other mods' dev environments: dev.glowline:glowline-<loader>:<version>+<minecraft>.

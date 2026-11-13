@@ -84,6 +84,8 @@ legacyForge {
     }
 }
 legacyForge.addModdingDependenciesTo(gametest)
+// The unit tests read Minecraft's directions and positions, without starting the game.
+legacyForge.addModdingDependenciesTo(sourceSets.test.get())
 tasks.named("check") {
     dependsOn("runGameTestServer")
 }
