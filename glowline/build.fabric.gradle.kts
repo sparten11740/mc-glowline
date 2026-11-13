@@ -1,0 +1,88 @@
+// Builds one Fabric node of the Stonecutter tree (versions/<minecraft>-fabric); see stonecutter.gradle.kts.
+plugins {
+    `java-library`
+    `maven-publish`
+    // Applies Fabric Loom: the remapping variant up to 1.21.x, the plain one for the unobfuscated 26.x releases.
+    id("dev.kikugie.loom-back-compat")
+}
+
+// Each property is read from the gradle.properties that declares it: this build's own (Minecraft and loader versions),
+// the tree's (the mod's id, name and version) or the repository's (the licence). Gradle 10 drops looking them up
+// through parent projects implicitly.
+fun prop(name: String) = property(name).toString()
+fun treeProp(name: String) = parent!!.property(name).toString()
+fun repoProp(name: String) = rootProject.property(name).toString()
+
+val modId = treeProp("mod_id")
+val minecraft = prop("minecraft_version")
+val treeDir = parent!!.projectDir
+
+apply(from = treeDir.resolve("common.gradle.kts"))
+
+// Every jar lands in the root build/libs.
+loomx.modJar {
+    destinationDirectory = rootProject.layout.buildDirectory.dir("libs")
+}
+
+sourceSets.main {
+    // The other loaders' halves of the mod (their entry points and event wiring) are left out of this build.
+    java.exclude("dev/glowline/platform/neoforge/**", "dev/glowline/platform/forge/**")
+}
+// The classes that override Minecraft's for this node's range of versions: one tree per range.
+apply(from = treeDir.resolve("version-sources.gradle.kts"))
+
+repositories {
+    maven("https://maven.parchmentmc.org") {
+        content { includeGroup("org.parchmentmc.data") }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft("com.mojang:minecraft:$minecraft")
+    // Releases from 26.1 on ship with Mojang's names; older ones are mapped to them, with Parchment's parameter names.
+    if (!project.loomx.isUnobfuscated) {
+        mappings(loom.layered {
+            officialMojangMappings()
+            parchment("org.parchmentmc.data:parchment-${prop("parchment_minecraft_version")}:${prop("parchment_mappings_version")}@zip")
+        })
+    }
+    modImplementation("net.fabricmc:fabric-loader:${prop("fabric_loader_version")}")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${prop("fabric_api_version")}")
+    // @Nullable, which NeoForge and Forge bring along and Fabric does not.
+    compileOnly("com.google.code.findbugs:jsr305:3.0.2")
+}
+
+loom {
+    runs {
+        named("client") {
+            runDirectory = layout.projectDirectory.dir("run")
+        }
+        named("server") {
+            runDirectory = layout.projectDirectory.dir("run-server")
+        }
+    }
+}
+
+val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
+    val properties = mapOf(
+        "mod_id" to modId,
+        "mod_name" to treeProp("mod_name"),
+        "mod_version" to treeProp("mod_version"),
+        "mod_license" to repoProp("mod_license"),
+        "fabric_loader_min_version" to prop("fabric_loader_min_version"),
+        "fabric_api_version" to prop("fabric_api_version").substringBefore('+'),
+        "minecraft_version_range" to prop("minecraft_version_range"),
+        "java_version" to prop("java_version"),
+    )
+    inputs.properties(properties)
+    expand(properties)
+    from(treeDir.resolve("src/main/templates")) {
+        include("fabric.mod.json")
+    }
+    into(layout.buildDirectory.dir("generated/sources/modMetadata"))
+}
+
+sourceSets.main {
+    resources.srcDir(generateModMetadata)
+}
