@@ -97,3 +97,7 @@ plan and its milestones; `README.md` is for players and stays short.
   so). Say plainly what was not checked in game.
 - **Versions.** Semantic versions; a build handed out for testing gets its own `-alpha.N`, in its own
   `chore(release)` commit. Two jars never share a version.
+- **Releases.** Pushing the tag `v<mod_version>` releases that build (`.github/workflows/release.yml`) as a GitHub
+  release, a prerelease for an alpha or beta, with the `feat` and `fix` subjects since the last tag as its notes, so
+  those subjects are written for players. It refuses unless every Blockpilot node was played green on the tagged
+  commit: run `node tools/playtest.mjs --nodes all --status` on it first, once it is pushed.
