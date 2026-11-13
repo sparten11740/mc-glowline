@@ -36,19 +36,19 @@ public final class GlowlineGameTests {
 
     //? if <1.21.5 {
     @GameTest(template = GlowlineTests.SITE, timeoutTicks = GlowlineTests.MAX_TICKS)
-    public static void loads(GameTestHelper helper) {
-        GlowlineTests.loads(helper);
+    public static void all(GameTestHelper helper) {
+        GlowlineTests.all(helper);
     }
     //?} else {
     /*/^* The test's name, and its function's. ^/
-    private static final ResourceLocation LOADS_NAME = ResourceLocation.fromNamespaceAndPath(Glowline.MOD_ID, "loads");
-    private static final ResourceKey<Consumer<GameTestHelper>> LOADS =
-        ResourceKey.create(Registries.TEST_FUNCTION, LOADS_NAME);
+    private static final ResourceLocation ALL_NAME = ResourceLocation.fromNamespaceAndPath(Glowline.MOD_ID, "all");
+    private static final ResourceKey<Consumer<GameTestHelper>> ALL =
+        ResourceKey.create(Registries.TEST_FUNCTION, ALL_NAME);
 
     /^* Registers the test functions. ^/
     @SubscribeEvent
     static void registerFunctions(RegisterEvent event) {
-        event.register(Registries.TEST_FUNCTION, functions -> functions.register(LOADS_NAME, GlowlineTests::loads));
+        event.register(Registries.TEST_FUNCTION, functions -> functions.register(ALL_NAME, GlowlineTests::all));
     }
 
     /^* Registers a test for each function, in an environment that changes nothing, on the empty site. ^/
@@ -56,7 +56,7 @@ public final class GlowlineGameTests {
     static void registerTests(RegisterGameTestsEvent event) {
         var environment = event.registerEnvironment(ResourceLocation.fromNamespaceAndPath(Glowline.MOD_ID, "plain"));
         var site = ResourceLocation.fromNamespaceAndPath(Glowline.MOD_ID, GlowlineTests.SITE);
-        event.registerTest(LOADS_NAME, data -> new FunctionGameTestInstance(LOADS, data),
+        event.registerTest(ALL_NAME, data -> new FunctionGameTestInstance(ALL, data),
             new TestData<>(environment, site, GlowlineTests.MAX_TICKS, 0, true));
     }
     *///?}

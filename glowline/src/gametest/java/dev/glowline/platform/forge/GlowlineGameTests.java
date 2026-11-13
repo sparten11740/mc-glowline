@@ -18,7 +18,7 @@ public final class GlowlineGameTests {
     }
 
     @GameTest(template = GlowlineTests.SITE, timeoutTicks = GlowlineTests.MAX_TICKS)
-    public static void loads(GameTestHelper helper) {
-        GlowlineTests.loads(helper);
+    public static void all(GameTestHelper helper) {
+        GlowlineTests.all(helper);
     }
 }

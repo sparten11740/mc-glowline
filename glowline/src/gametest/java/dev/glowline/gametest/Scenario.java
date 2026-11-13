@@ -4,13 +4,15 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev.glowline.strip.StripPath;
+import dev.glowline.strip.rules.Strip;
+import dev.glowline.strip.rules.StripPath;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -71,6 +73,21 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
      * fills a corner round the outside of a block.
      */
     public record Expectation(BlockPos at, @Nullable StripPath path, @Nullable List<StripPath.End> wraps) {
+        /** What failed, when the strip found in its block, or none, is not what it asks for; else nothing. */
+        @Nullable
+        public String missed(@Nullable Strip found) {
+            return meets(found) ? null : this + ", but " + (found == null ? "no strip" : found.path() + ", corners at "
+                + found.wraps());
+        }
+
+        private boolean meets(@Nullable Strip found) {
+            if (found == null || path == null) {
+                return found == null && path == null;
+            }
+            boolean cornersMatch = wraps == null || Set.copyOf(wraps).equals(Set.copyOf(found.wraps()));
+            return found.path().equals(path) && cornersMatch;
+        }
+
         /** The expectation as written, for saying what failed. */
         @Override
         public String toString() {

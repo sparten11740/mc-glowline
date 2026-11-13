@@ -21,4 +21,8 @@ stonecutter parameters {
     rename("1.21.11", "resources.ResourceLocation;", "resources.Identifier;")
     rename("1.21.11", "ResourceLocation ", "Identifier ")
     rename("1.21.11", "ResourceLocation.", "Identifier.")
+    // Fabric API names its creative menu events after Mojang's names from 26.1.
+    rename("26.1", "fabric.api.itemgroup.v1.ItemGroupEvents", "fabric.api.creativetab.v1.CreativeModeTabEvents")
+    rename("26.1", "ItemGroupEvents.modifyEntriesEvent", "CreativeModeTabEvents.modifyOutputEvent")
+    rename("26.3", "PushReaction.DESTROY", "PushReaction.POPPED")
 }

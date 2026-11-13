@@ -73,6 +73,7 @@ legacyForge {
             type = "gameTestServer"
             sourceSet = gametest
             systemProperty("forge.enabledGameTestNamespaces", modId)
+            systemProperty("glowline.scenarios", extra["scenarios"].toString())
         }
     }
 

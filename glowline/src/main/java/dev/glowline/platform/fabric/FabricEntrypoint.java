@@ -7,6 +7,6 @@ import net.fabricmc.api.ModInitializer;
 public final class FabricEntrypoint implements ModInitializer {
     @Override
     public void onInitialize() {
-        Glowline.init("Fabric");
+        Glowline.init(new FabricPlatform());
     }
 }

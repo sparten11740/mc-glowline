@@ -31,6 +31,7 @@ dependencies {
 // The scenarios of src/test/resources/scenarios, which the unit tests and the GameTests both play (docs/plan.md 9),
 // through the reader in the gametest source set, which every loader's build makes.
 val scenarios = parent!!.projectDir.resolve("src/test/resources/scenarios").path
+extra["scenarios"] = scenarios
 val sourceSets = the<SourceSetContainer>()
 sourceSets.matching { it.name == "gametest" }.all {
     val gametest = this

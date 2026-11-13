@@ -1,0 +1,46 @@
+package dev.glowline.platform.fabric;
+
+import dev.glowline.Platform;
+import dev.glowline.mc.Mc;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+
+/**
+ * Glowline's platform on Fabric, which registers at once, as the mod starts, and lists items in a creative menu tab
+ * through Fabric API's item group events.
+ */
+final class FabricPlatform implements Platform {
+    @Override
+    public String name() {
+        return "Fabric";
+    }
+
+    @Override
+    public <T extends Block> Supplier<T> block(String name, Function<BlockBehaviour.Properties, T> factory,
+        Supplier<BlockBehaviour.Properties> properties) {
+        T block = factory.apply(Mc.blockProperties(name, properties.get()));
+        Registry.register(BuiltInRegistries.BLOCK, Mc.id(name), block);
+        return () -> block;
+    }
+
+    @Override
+    public <T extends Item> Supplier<T> item(String name, Function<Item.Properties, T> factory) {
+        T item = factory.apply(Mc.itemProperties(name, new Item.Properties()));
+        Registry.register(BuiltInRegistries.ITEM, Mc.id(name), item);
+        return () -> item;
+    }
+
+    @Override
+    public void list(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item) {
+        ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> entries.accept(item.get()));
+    }
+}

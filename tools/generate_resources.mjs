@@ -2,30 +2,42 @@
 // Writes Glowline's generated resources for each data format the nodes read (docs/plan.md 2.4): each node's build adds
 // glowline/src/generated/<its data_format>/ to its resources, and glowline/src/gametest/generated/<format>/ to its
 // GameTests', which never reach the jar. Each feature writes its own (tools/resources/<feature>.mjs) through the
-// format's output. Change these scripts, never what they write. Files under those folders no longer written are
-// deleted, so rerunning the generator leaves `git status` clean.
+// format's output, and the lang of all of them is written last. Change these scripts, never what they write. Files
+// under those folders no longer written are deleted, so rerunning the generator leaves `git status` clean.
 //
 //   node tools/generate_resources.mjs
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { ROOT, TREE, treeProperties } from "./nodes.mjs";
 import { gameTestResources } from "./resources/gametest.mjs";
+import { stripResources } from "./resources/strip.mjs";
 
 const MOD_ID = treeProperties().mod_id;
 
 // Each data format, the versions it serves, and what its packs call differently: the data version a structure file is
-// written at (newer versions upgrade it as they load it) and the folder structures sit in.
+// written at (newer versions upgrade it as they load it), the folders structures and loot tables sit in, whether items
+// need a definition beside their model, and what a model element says to glow at full brightness whatever the light
+// round it (Forge's and NeoForge's own data before 1.21.4, which Fabric does not read; vanilla's from 1.21.4).
 const FORMATS = {
   // 1.20.1: plural folders.
-  "1.20.1": { dataVersion: 3465, structures: "structures" },
+  "1.20.1": {
+    dataVersion: 3465, structures: "structures", lootTables: "loot_tables", itemDefinitions: false,
+    glow: { forge_data: { block_light: 15, sky_light: 15 } },
+  },
   // 1.21.1: singular folders.
-  "1.21.1": { dataVersion: 3955, structures: "structure" },
-  // 1.21.4 and later (1.21.11 and 26.x): item model definitions, string ingredients.
-  "1.21.4": { dataVersion: 4189, structures: "structure" },
+  "1.21.1": {
+    dataVersion: 3955, structures: "structure", lootTables: "loot_table", itemDefinitions: false,
+    glow: { neoforge_data: { block_light: 15, sky_light: 15 } },
+  },
+  // 1.21.4 and later (1.21.11 and 26.x): item model definitions in assets/<id>/items.
+  "1.21.4": {
+    dataVersion: 4189, structures: "structure", lootTables: "loot_table", itemDefinitions: true,
+    glow: { light_emission: 15 },
+  },
 };
 
 // Every feature's resources, each written for every format.
-const FEATURES = [gameTestResources];
+const FEATURES = [gameTestResources, stripResources];
 
 // Where each kind of output goes, by format below it: the mod's own resources, and those only its GameTests read.
 const OUTPUTS = {
@@ -59,19 +71,24 @@ function removeStale(folder) {
   return readdirSync(folder).length === 0;
 }
 
-/** What a feature writes through for one format: files and JSON, under the mod's id. */
+/** What a feature writes through for one format: files, JSON and lang entries, under the mod's id. */
 function outputFor(formatName) {
+  const lang = {};
   return {
     modId: MOD_ID,
     format: FORMATS[formatName],
     write: (output, path, content) => write(output, formatName, path, content),
     json: (output, path, value) => write(output, formatName, path, `${JSON.stringify(value, null, 2)}\n`),
+    lang: (entries) => Object.assign(lang, entries),
+    lines: lang,
   };
 }
 
 for (const formatName of Object.keys(FORMATS)) {
   const out = outputFor(formatName);
   FEATURES.forEach((feature) => feature(out));
+  const sorted = Object.fromEntries(Object.entries(out.lines).sort(([one], [other]) => one.localeCompare(other)));
+  out.json("main", `assets/${MOD_ID}/lang/en_us.json`, sorted);
 }
 for (const folder of Object.values(OUTPUTS)) {
   if (existsSync(folder)) {

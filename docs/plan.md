@@ -74,15 +74,17 @@ The 1.20.1 Forge jar runs on NeoForge 47.1 only if: its mod constructor takes no
   (section 2.4); `deps.<mod>=<version>` for each integration, blank where the mod has no build.
 - Code:
   - `src/main` (shared, compiled by every node, so Java 17 language and API: no pattern-matching `switch`, record
-    patterns, `getFirst`, `reversed` or `Math.clamp`): the logic, which touches only `BlockPos`, `Direction`,
-    `BlockState` and a small `StripWorld` interface: `StripPath`, joining, run walking, modes and their timing, the
-    flash limits, redstone mapping.
-  - `src/1.20.1`, `src/1.21.1` and `src/1.21.11` (serving 1.21.11 to 26.3, which M0 confirms; else `src/26.1` as
-    well): the classes that override
-    Minecraft's, which differ most between versions: blocks, block entities, the renderers, the GameTest
-    glue (`dev/glowline/mc/`), with helpers like `Mc.id(namespace, path)`.
-  - `dev/glowline/platform/<loader>/`: entry points, registration, menu types, events; reached only through `Platform`.
-    `Platform.registerBlock(name, Function<Properties, T>)` takes a factory, so 1.21.2's `Properties.setId` fits.
+    patterns, `getFirst`, `reversed` or `Math.clamp`), one package per feature: its rules in `<feature>/rules`, which
+    touch only `BlockPos`, `Direction`, `BlockState` and a small world interface (`StripPath`, joining, run walking,
+    modes and their timing, the flash limits, redstone mapping), and beside them its game-facing code that is the same
+    on every version.
+  - `src/1.20.1`, `src/1.21.1` and `src/1.21.11` (serving 1.21.11 to 26.3, as M0 confirmed): what differs between
+    versions. A feature's classes that override Minecraft's (blocks, block entities, renderers) sit in its package in
+    every tree, keeping only their version's signatures; `dev/glowline/mc/Mc` names things (`Mc.id(path)`) and sets up
+    properties as each version wants.
+  - `dev/glowline/platform/<loader>/`: entry points, registration, events and the GameTest glue; reached only through
+    `Platform`, whose `block(name, factory, properties)` takes a factory, so 1.21.2's `Properties.setId` fits.
+    NeoForge and Forge share `platform/forgelike`, switching only their imports.
   - `dev/glowline/compat/<mod>/`: integrations, excluded from a node whose `deps.<mod>` is blank.
 - Version differences to plan for: `MapCodec` and `useWithoutItem` (1.20.5); `HolderLookup.Provider` in block entity
   data (1.20.5); `Properties.setId` and the new `updateShape` and `neighborChanged` signatures (1.21.2);

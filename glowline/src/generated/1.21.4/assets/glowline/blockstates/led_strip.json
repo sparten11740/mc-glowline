@@ -1,0 +1,6628 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "path": "0"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "0"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "0",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "0",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "1"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "1"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "1",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "1",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "2"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "2"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "2",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "2",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "3"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "3"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "3"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "3"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "3",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "3",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "4"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "4"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "4"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "4"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "4",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "4",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "5"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "5"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "5"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "5"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "5",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "5",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "6"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "6"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "6"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "6"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "6",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "6",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "7"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "7"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "7"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "7"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "7",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "7",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "8"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "8"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "8"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "8"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "8",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "8",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "9"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "9"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "9"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "9"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "9",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "9",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "10"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "10"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "10"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "10"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "10",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "10",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "11"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "11"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "11"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "11"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "11",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "11",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "12"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "12"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "12",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "12",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "13"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "13"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "13",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "13",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "14"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "14"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "14"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "14"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "14",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "14",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "15"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "15"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "15"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "15"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "15",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "15",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "16"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "16"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "16"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "16"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "16",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "16",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "17"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "17"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "17"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "17"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "17",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "17",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "18"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "18"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "18"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "18"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "18",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "18",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "19"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "19"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "19"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "19"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "19",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "19",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "20"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "20"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "20"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "20"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "20",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "20",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "21"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "21"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "21"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "21"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "21",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "21",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "22"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "22"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "22"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "22"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "22",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "22",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "23"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "23"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "23",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "23",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "24"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "24"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "24"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "24"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "24",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "24",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "25"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "25"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "25"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "25"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "25",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "25",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "26"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "26"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "26"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "26"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "26",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "26",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "27"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "27"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "27"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "27"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "27",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "27",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "28"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "28"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "28"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "28"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "28",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "28",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "29"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "29"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "29"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "29"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "29",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "29",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "30"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "30"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "30"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "30"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "30",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "30",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "31"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "31"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "31"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "31"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "31",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "31",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "32"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "32"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "32"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "32"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "32",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "32",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "33"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "33"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "33"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "33"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "33",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "33",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "34"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "34"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "34"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "34"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "34",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "34",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "35"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "35"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "35"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "35"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "35",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "35",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "36"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "36"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "36"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "36"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "36",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "36",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "37"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "37"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "37"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "37"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "37",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "37",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "38"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "38"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "38"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "38"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "38",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "38",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "39"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "39"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "39"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "39"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "39",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "39",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "40"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "40"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "40"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "40"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "40",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "40",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "41"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "41"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "41"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "41"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "41",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "41",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "42"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "42"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "42",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "42",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "43"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "43"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "43",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "43",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "44"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "44"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "44",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "44",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "45"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "45"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "45"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "45"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "45",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "45",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "46"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "46"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "46"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "46"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "46",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "46",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "47"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "47"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "47"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "47"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "47",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "47",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "48"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "48"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "48"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "48"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "48",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "48",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "49"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "49"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "49"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "49"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "49",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "49",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "50"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "50"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "50"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "50"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "50",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "50",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "51"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "51"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "51"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "51"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "51",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "51",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "52"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "52"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "52"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "52"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "52",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "52",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "53"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "53"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "53"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "53"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "53",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "53",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "54"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "54"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "54",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "54",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "55"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "55"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "55",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "55",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "56"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "56"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "56"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "56"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "56",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "56",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "57"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "57"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "57"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "57"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "57",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "57",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "58"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "58"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "58"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "58"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "58",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "58",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "59"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "59"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "59"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "59"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "59",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "59",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "60"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "60"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "60"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "60"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "60",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "60",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "61"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "61"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "61"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "61"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "61",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "61",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "62"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "62"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "62"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "62"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "62",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "62",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "63"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "63"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "63"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "63"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "63",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "63",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "64"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "64"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "64"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "64"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "64",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "64",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "65"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "65"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "65",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "65",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "66"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "66"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "66"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "66"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "66",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "66",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "67"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "67"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "67"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "67"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "67",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "67",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "68"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "68"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "68"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "68"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "68",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "68",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "69"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "69"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "69"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "69"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "69",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "69",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "70"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "70"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "70"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "70"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "70",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "70",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "71"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "71"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "71"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "71"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "71",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "71",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "72"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "72"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "72"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "72"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "72",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "72",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "73"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "73"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "73"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "73"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "73",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "73",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "74"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "74"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "74"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "74"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "74",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "74",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "75"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "75"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "75"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "75"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "75",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "75",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "76"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "76"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "76"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "76"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "76",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "76",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "77"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "77"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "77"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "77"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "77",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "77",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "78"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "78"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "78"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "78"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "78",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "78",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "79"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "79"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "79"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "79"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "79",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "79",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "80"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "80"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "80"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "80"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "80",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "80",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "81"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "81"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "81"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "81"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "81",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "81",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "82"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "82"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "82"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "82"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "82",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "82",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "83"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "83"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "83"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "83"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "83",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "83",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "84"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "84"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "84",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "84",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "85"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "85"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "85",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "85",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "86"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "86"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "86",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "86",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "87"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "87"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "87"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "87"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "87",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "87",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "88"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "88"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "88"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "88"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "88",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "88",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "89"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "89"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "89"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "89"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "89",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "89",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "90"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "90"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "90"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "90"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "90",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "90",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "91"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "91"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "91"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "91"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "91",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "91",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "92"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "92"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "92"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "92"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "92",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "92",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "93"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "93"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "93",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "93",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "94"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "94"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "94",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "94",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "95"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "95"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "95"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "95"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "95",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "95",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "96"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "96"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "96"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "96"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "96",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "96",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "97"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "97"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "97"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "97"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "97",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "97",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "98"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "98"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "98"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "98"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "98",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "98",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "99"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "99"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "99"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "99"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "99",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "99",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "100"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "100"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "100"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "100"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "100",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "100",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "101"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "101"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "101",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "101",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "102"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "102"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "102"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "102"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "102",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "102",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "103"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "103"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "103"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "103"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "103",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "103",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "104"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "104"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "104"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "104"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "104",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "104",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "105"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "105"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "105"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "105"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "105",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "105",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "106"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "106"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "106"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "106"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "106",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "106",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "107"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "107"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "107"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "107"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "107",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "107",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "108"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "108"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "108",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "108",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "109"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "109"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "109",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "109",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "110"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "110"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "110",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "110",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "111"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "111"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "111"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "111"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "111",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "111",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "112"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "112"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "112"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "112"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "112",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "112",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "113"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "113"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "113"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "113"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "113",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "113",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "114"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "114"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "114"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "114"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "114",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "114",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "115"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "115"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "115"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "115"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "115",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "115",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "116"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "116"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "116"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "116"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "116",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "116",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "117"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "117"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "117",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "117",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "118"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "118"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "118",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "118",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "119"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "119"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "119"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "119"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "119",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "119",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "120"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "120"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "120"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "120"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "120",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "120",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "121"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "121"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "121"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "121"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "121",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "121",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "122"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "122"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "122"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "122"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "122",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "122",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "123"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "123"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "123"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "123"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "123",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "123",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "124"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "124"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "124"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "124"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "124",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "124",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "125"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "125"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "125",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "125",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "126"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "126"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "126"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "126"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "126",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "126",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "127"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "127"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "127"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "127"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "127",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "127",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "128"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "128"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "128"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "128"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "128",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "128",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "129"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "129"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "129"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "129"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "129",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "129",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "130"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "130"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "130"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "130"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "130",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "130",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "131"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "131"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "131"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "131"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "131",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "131",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "132"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "132"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "132",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "132",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "133"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "133"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "133",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "133",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "134"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "134"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "134",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "134",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "135"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "135"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "135",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "135",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "136"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "136"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "136",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "136",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "137"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "137"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "137",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "137",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "138"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "138"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "138",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "138",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "139"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "139"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "139",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "139",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "140"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "140"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "140",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "140",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "141"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "141"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "141",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "141",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "142"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "142"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "142",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "142",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "143"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "143"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_bar_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "143",
+        "wrap_first": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "143",
+        "wrap_second": "true"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_corner_east_south"
+      }
+    }
+  ]
+}

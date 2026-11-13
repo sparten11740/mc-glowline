@@ -71,6 +71,7 @@ neoForge {
             type = "gameTestServer"
             sourceSet = gametest
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
+            systemProperty("glowline.scenarios", extra["scenarios"].toString())
         }
     }
 

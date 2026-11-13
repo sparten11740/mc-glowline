@@ -51,8 +51,8 @@ Run these and treat any failure as a finding:
 - **Java 17 where the 1.20.1 nodes compile:** this prints nothing, or each hit is in a tree only newer nodes compile:
   `git grep -nE 'getFirst\(\)|getLast\(\)|\.reversed\(\)|Math\.clamp|case [A-Z][A-Za-z]* [a-z][A-Za-z]* ->' -- glowline/src/main glowline/src/1.20.1 glowline/src/test glowline/src/gametest`.
 - **Boundaries:** these print nothing:
-  - the rules know no level, loader or version tree:
-    `git grep -nE '^import (net\.minecraft\.(world|server|client)|dev\.glowline\.(mc|platform))' -- glowline/src/main/java/dev/glowline/strip`;
+  - each feature's rules know no level, loader or version tree:
+    `git grep -nE '^import (net\.minecraft\.(world|server|client)|dev\.glowline\.(mc|platform))' -- 'glowline/src/main/java/dev/glowline/*/rules'`;
   - loaders are reached only from their own halves:
     `git grep -nlE '^import (net\.neoforged|net\.minecraftforge|net\.fabricmc)' -- glowline/src | grep -v '/platform/'`;
   - nothing shared or server-side loads a client class:
@@ -95,8 +95,8 @@ surrounding code does not share.
 - **Players:** every cue also has a picture, a colour or a sound, never text alone (plan section 7).
 
 ### Architecture and modularity
-- **Layers, dependencies pointing inward:** the rules (`dev.glowline.strip`, and each later feature's own rules
-  package) touch only positions, directions, block states and their small world interfaces, and are unit-tested;
+- **Layers, dependencies pointing inward:** each feature's rules (`dev.glowline.<feature>.rules`) touch only
+  positions, directions, block states and their small world interfaces, and are unit-tested;
   Minecraft-facing code that is the same on every version is shared; `dev.glowline.mc` in a version tree holds only
   what differs between Minecraft versions, thin and delegating to shared code; `dev.glowline.platform.<loader>` holds
   only what differs between loaders, reached through `Platform`; `dev.glowline.compat.<mod>` one integration each.

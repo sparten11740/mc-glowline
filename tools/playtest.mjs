@@ -17,10 +17,14 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { LOADER_NAMES, loaderOf, nodeProperties, nodes, ROOT, TREE } from "./nodes.mjs";
+import { LOADER_NAMES, loaderOf, nodeProperties, nodes, ROOT, stripPaths, TREE, treeProperties } from "./nodes.mjs";
 
 // The Blockpilot release the dev clients run, from its GitHub releases (see glowline/blockpilot.gradle.kts).
 const BLOCKPILOT_VERSION = "1.2.0";
+// The mod's id, for its blocks and items.
+const MOD_ID = treeProperties().mod_id;
+// The strip's paths by their numbers, as its block state keeps them and strip_paths.json records them.
+const STRIP_PATHS = stripPaths();
 // The test world the checks play in, made afresh for each run.
 const WORLD = "glowline-test";
 // The node the sources are checked in for, played when no node is named.
@@ -184,11 +188,32 @@ function checkInWorld(node) {
     status.pos ? status.pos.join(", ") : "");
 }
 
+/** The path of the strip lying at a block, by its ends ("down:north down:south"), or "none". */
+function stripAt(node, [x, y, z]) {
+  const block = must(node, `block ${x},${y},${z}`);
+  return block.id === `${MOD_ID}:led_strip` ? STRIP_PATHS[Number(block.props.path)] : "none";
+}
+
+// Laid by a player, a strip lies the way they look and joins the strips beside it as track does: two laid in a row
+// facing north run straight on, and one laid beside the run's end facing east turns that end round to it.
+function checkLays(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const strip = `${MOD_ID}:led_strip`;
+  must(node, `server give @p ${strip} 8; wait 5t; select 0; server tp @p ${x + 0.5} ${y} ${z + 2.5} 180 40; wait 5t; `
+    + `place ${strip} ${x},${y},${z}; place ${strip} ${x},${y},${z - 1}; `
+    + `server tp @p ${x + 3.5} ${y} ${z - 0.5} 90 40; wait 5t; place ${strip} ${x + 1},${y},${z - 1}; wait 5t`);
+  const laid = [stripAt(node, [x, y, z]), stripAt(node, [x, y, z - 1]), stripAt(node, [x + 1, y, z - 1])];
+  const wanted = ["down:north down:south", "down:south down:east", "down:west down:east"];
+  expect(laid.every((path, i) => path === wanted[i]),
+    "strips laid by a player lie the way they look and the run's end turns to a strip laid beside it", laid.join(", "));
+}
+
 // Each check: what it plays, whether it is a smoke check (one that says a node starts and the mod works at all), and
 // what it says held.
 const CHECKS = {
   loads: { run: checkLoads, smoke: true, about: "the game starts with Glowline loaded on the node's loader" },
   "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
+  lays: { run: checkLays, smoke: true, about: "strips laid by a player lie the way they look and join as track does" },
 };
 
 /**

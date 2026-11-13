@@ -1,0 +1,75 @@
+package dev.glowline.strip;
+
+import dev.glowline.strip.rules.Strip;
+import dev.glowline.strip.rules.StripLaying;
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * What a strip does as a block, the same on every Minecraft version: each version's {@link LedStripBlock} hands its
+ * block methods here, keeping only their signatures. It lies as {@link StripLaying} chooses when laid, has the strips
+ * it joins turn to meet it once it is down, stays only while every face it lies on is held, and when it goes, has the
+ * strips round it look again at the corners they fill.
+ */
+final class StripBehaviour {
+    private StripBehaviour() {
+    }
+
+    /** The state of a strip laid against the face clicked, or nothing where no face there can hold one. */
+    @Nullable
+    static BlockState placement(Block block, BlockPlaceContext context) {
+        Player player = context.getPlayer();
+        float pitch = player == null ? 0 : player.getXRot();
+        boolean alone = player != null && player.isShiftKeyDown();
+        BlockPos pos = context.getClickedPos();
+        Direction face = context.getClickedFace().getOpposite();
+        Map<BlockPos, Strip> laid = StripLaying.lay(new LevelStrips(context.getLevel()), pos, face,
+            context.getHorizontalDirection(), pitch, alone);
+        return laid == null ? null : StripStates.with(block.defaultBlockState(), laid.get(pos));
+    }
+
+    /** Laid, the strips it joins turn to meet it and fill the corners round to it; laid sneaking, none turns. */
+    static void placed(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer) {
+        if (level instanceof ServerLevel) {
+            boolean alone = placer != null && placer.isShiftKeyDown();
+            set(level, StripLaying.meet(new LevelStrips(level), pos, StripStates.path(state), alone));
+        }
+    }
+
+    /** Whether a strip stays where it is: only while every face it lies on is held. */
+    static boolean survives(BlockGetter level, BlockPos pos, BlockState state) {
+        return StripLaying.survives(new LevelStrips(level), pos, StripStates.path(state));
+    }
+
+    /** Gone, by whatever means, the strips round it look again at the corners they fill. */
+    static void removed(Level level, BlockPos pos) {
+        if (level instanceof ServerLevel) {
+            set(level, StripLaying.cornersAround(new LevelStrips(level), pos));
+        }
+    }
+
+    /** Sets each strip to lie as given, where it has changed. */
+    private static void set(Level level, Map<BlockPos, Strip> strips) {
+        strips.forEach((at, strip) -> set(level, at, strip));
+    }
+
+    private static void set(Level level, BlockPos at, Strip strip) {
+        BlockState there = level.getBlockState(at);
+        if (there.getBlock() instanceof LedStripBlock) {
+            BlockState now = StripStates.with(there, strip);
+            if (now != there) {
+                level.setBlock(at, now, Block.UPDATE_ALL);
+            }
+        }
+    }
+}

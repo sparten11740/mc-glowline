@@ -17,7 +17,7 @@ public final class GlowlineGameTests {
     @GameTest(template = Glowline.MOD_ID + ":" + GlowlineTests.SITE, timeoutTicks = GlowlineTests.MAX_TICKS)
     //?} else
     /*@GameTest(structure = Glowline.MOD_ID + ":" + GlowlineTests.SITE, maxTicks = GlowlineTests.MAX_TICKS)*/
-    public void loads(GameTestHelper helper) {
-        GlowlineTests.loads(helper);
+    public void all(GameTestHelper helper) {
+        GlowlineTests.all(helper);
     }
 }

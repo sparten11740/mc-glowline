@@ -1,0 +1,67 @@
+package dev.glowline.strip;
+
+import dev.glowline.strip.rules.StripPath;
+import java.util.List;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * A strip's shape, solid as it is drawn: a bar out from the middle of each face it lies on to each of its ends, as
+ * tools/generate_resources.mjs draws it. The bit past its block that fills a corner round the outside of a block is
+ * left out, a pixel outside its block and too small to stand in anyone's way.
+ */
+final class StripShapes {
+    /** How thick a bar is, out from the face it lies on, in pixels: a floor and a ceiling strip leave a player room. */
+    static final int THICKNESS = 1;
+    /** How wide a bar is, in pixels. */
+    static final int WIDTH = 2;
+    /** Each path's bars, by its number, worked out once. */
+    private static final List<VoxelShape> BARS = StripPath.ALL.stream().map(StripShapes::bars).toList();
+
+    private StripShapes() {
+    }
+
+    /** A strip's shape, from its state. */
+    static VoxelShape of(BlockState state) {
+        return BARS.get(state.getValue(StripStates.PATH));
+    }
+
+    private static VoxelShape bars(StripPath path) {
+        VoxelShape shape = Shapes.empty();
+        for (StripPath.Arm arm : path.arms()) {
+            shape = Shapes.or(shape, arm(arm.face(), arm.edge()));
+        }
+        return shape;
+    }
+
+    /** A bar lying on a face, from its middle out to the edge toward a side, in the block's sixteenths. */
+    private static VoxelShape arm(Direction face, Direction edge) {
+        double[] low = new double[3];
+        double[] high = new double[3];
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            double[] span = span(axis, face, edge);
+            low[axis.ordinal()] = span[0];
+            high[axis.ordinal()] = span[1];
+        }
+        return Block.box(low[0], low[1], low[2], high[0], high[1], high[2]);
+    }
+
+    /**
+     * Where a bar spans along an axis: across its thickness against the face it lies on, from the middle out to the
+     * edge it runs toward, or across its width.
+     */
+    private static double[] span(Direction.Axis axis, Direction face, Direction edge) {
+        if (axis == face.getAxis()) {
+            boolean far = face.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+            return far ? new double[] {16 - THICKNESS, 16} : new double[] {0, THICKNESS};
+        }
+        if (axis == edge.getAxis()) {
+            boolean far = edge.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+            return far ? new double[] {8 - WIDTH / 2.0, 16} : new double[] {0, 8 + WIDTH / 2.0};
+        }
+        return new double[] {8 - WIDTH / 2.0, 8 + WIDTH / 2.0};
+    }
+}

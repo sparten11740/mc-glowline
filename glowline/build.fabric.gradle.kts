@@ -25,7 +25,8 @@ loomx.modJar {
 }
 
 // The other loaders' halves of the mod (their entry points, event wiring and GameTest glue), left out of this build.
-val otherLoaders = arrayOf("dev/glowline/platform/neoforge/**", "dev/glowline/platform/forge/**")
+val otherLoaders = arrayOf("dev/glowline/platform/neoforge/**", "dev/glowline/platform/forge/**",
+    "dev/glowline/platform/forgelike/**")
 sourceSets.main {
     java.exclude(*otherLoaders)
     // What tools/generate_resources.mjs writes for this node's data format.
@@ -58,7 +59,8 @@ dependencies {
     if (!project.loomx.isUnobfuscated) {
         mappings(loom.layered {
             officialMojangMappings()
-            parchment("org.parchmentmc.data:parchment-${prop("parchment_minecraft_version")}:${prop("parchment_mappings_version")}@zip")
+            val parchment = "${prop("parchment_minecraft_version")}:${prop("parchment_mappings_version")}"
+            parchment("org.parchmentmc.data:parchment-$parchment@zip")
         })
     }
     modImplementation("net.fabricmc:fabric-loader:${prop("fabric_loader_version")}")
@@ -120,6 +122,10 @@ val generateGameTestMetadata = tasks.register<ProcessResources>("generateGameTes
         include("fabric.mod.json")
     }
     into(layout.buildDirectory.dir("generated/sources/gameTestMetadata"))
+}
+
+loom.runs.named("gameTest") {
+    property("glowline.scenarios", extra["scenarios"].toString())
 }
 
 sourceSets.named("gametest") {

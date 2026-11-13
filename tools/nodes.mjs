@@ -1,6 +1,7 @@
-// The Stonecutter tree's nodes as the tools see them: each named <minecraft>-<loader> by its folder in
+// The Stonecutter tree as the tools see it: its nodes, each named <minecraft>-<loader> by its folder in
 // glowline/versions, with its versions in the gradle.properties there, beside the tree's own (the mod's id, name and
-// version) in glowline/gradle.properties. Shared by the tools so each reads them the one way.
+// version) in glowline/gradle.properties; and the strip's frozen path table. Shared by the tools so each reads them the
+// one way.
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,6 +36,11 @@ export function treeProperties() {
 /** The jar a node's build leaves in build/libs, for the mod's version now. */
 export function jarOf(node) {
   return join(ROOT, "build", "libs", `glowline-${treeProperties().mod_version}+${node}.jar`);
+}
+
+/** The strip's paths by their numbers, each its two ends as strip_paths.json writes them ("down:north down:south"). */
+export function stripPaths() {
+  return JSON.parse(readFileSync(join(TREE, "src", "test", "resources", "strip_paths.json"), "utf8")).paths;
 }
 
 /** A gradle.properties file as a map, comments left out. */
