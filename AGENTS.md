@@ -1,0 +1,76 @@
+# Glowline: notes for coding agents
+
+Glowline is a small Minecraft mod of LED strips that lie on any face, join up like train track and light up in colours
+and moving patterns, set from a controller or by redstone. One source tree builds it with Stonecutter, the setup of
+Blockpilot (github.com/sparten11740/mc-blockpilot), for ten nodes: Minecraft 1.20.1 on Fabric and Forge (whose jar also
+runs on NeoForge 47.1), and 1.21.1, 26.1.2, 26.2 and 26.3 on Fabric and NeoForge. `docs/plan.md` is the plan and its
+milestones; `README.md` is for players and stays short.
+
+## Build and run
+
+- `./gradlew build` builds every node (`<minecraft>-<loader>`); `./gradlew :glowline:<node>:build` builds one, as
+  `:glowline:1.21.1-neoforge:build`. Jars land in `build/libs` as `glowline-<version>+<minecraft>-<loader>.jar`.
+- `./gradlew :glowline:<node>:runClient` starts a dev client of that node. The active node, the one the sources are
+  checked in for, is `1.21.1-neoforge`; switch it with the "Set active project to ..." tasks and switch back before
+  committing.
+- Assets come from `node tools/generate_resources.mjs` (blockstates, models, recipes, loot tables, tags, lang, for each
+  data format). Change the generator, never what it writes; rerunning it leaves `git status` clean.
+- Java 17 for 1.20.1, 21 for 1.21.1, 25 for 26.x; Gradle's toolchains fetch them.
+
+## Layout
+
+- `settings.gradle.kts`: the nodes. `glowline/stonecutter.gradle.kts`: the loader constants and the rename rules
+  between Minecraft versions. `glowline/build.<loader>.gradle.kts`: each loader's build. `glowline/versions/<node>/`:
+  each node's versions.
+- `glowline/src/main`: the logic (strip paths, joining, runs, modes, flash limits, redstone mapping), touching only
+  `BlockPos`, `Direction`, `BlockState` and `StripWorld`, compiled by every node.
+- `glowline/src/<range>` (1.20.1, 1.21.1, 26.1): the classes that override Minecraft's (blocks, block entities, the
+  renderer, the screen, GameTest glue) in `dev/glowline/mc/`, each tree serving the versions from its own up to the
+  next. Editing one needs its node made active, which rewrites `src/main`; switch back before committing.
+- `dev/glowline/platform/<loader>/`: entry points, registration, menu types and events of one loader, reached only
+  through `Platform`. `dev/glowline/compat/<mod>/`: optional integrations, left out of a node with no build of that mod.
+- `glowline/src/generated/<format>/`: what the generator writes, by data format. `src/test/resources/scenarios/`: the
+  test scenarios that unit tests, GameTests and play tests all read.
+
+## Rules the code keeps
+
+- **Sides.** Game logic runs on the server. Client-only classes live in `client/` and are never loaded by shared or
+  server code.
+- **Saves.** What the last release saved still loads: a missing key gets a sensible default, enums go by name with a
+  fallback, a block state property is never removed or renamed, and the strip path table (`strip_paths.json`) is
+  frozen, a number never changing its ends.
+- **Network.** No custom packets: the controller screen is a vanilla menu (choices by `clickMenuButton`, checked on the
+  server; settings by `ContainerData`), and the world learns of changes through block entities' update packets.
+- **Other mods.** Every integration is optional: compiled against, loaded only behind a mod-list check, and left out
+  of a node where the other mod has no build.
+- **Cost.** Nothing scans the world every tick without a bound; runs are walked when they change, not every tick; a
+  setting is sent when it changes, not every tick; animated modes never remesh or relight.
+- **Players.** Some players are young children who cannot read yet: every control and cue also has a picture, a colour
+  or a sound, never text alone.
+- **Flashing.** Every mode, colour and cause keeps the limits in `docs/plan.md` 4.5: at most two brightness cycles a
+  second, a red change at most once a second, no one-tick switches, and a calm form of each mode; the flash-budget test
+  checks them.
+- **Versions.** A rename between Minecraft versions goes in the rename rules; anything more in a `//? if` block or the
+  range's own tree. Every node builds in CI from the start.
+
+## Code style
+
+- Java 17 in everything the 1.20.1 nodes compile (`src/main`, the platform trees): no pattern-matching `switch`, record
+  patterns, `getFirst`, `reversed` or `Math.clamp`. Four-space indents, comments wrapped at 120 columns.
+- Every class has javadoc, and so does every member whose purpose is not obvious: plain English saying what the thing
+  is in the game and why. No comments narrating the next line.
+- Names say what things are in the game. A tunable number is a named constant with its meaning and unit.
+- Methods nest loops and ifs at most two deep; no multi-statement lambdas inside calls.
+
+## Workflow
+
+- **Commits** are atomic, one change each, with Conventional Commits subjects (`feat(strip): ...`,
+  `fix(controller): ...`, `chore(release): ...`). The body says what changed for the player and why.
+- **Review before every commit** with the diff-check skill, and fix what it finds first.
+- **Test in game with Blockpilot** on the nodes it runs on: `node tools/playtest.mjs --node <node> --smoke` checks a
+  node starts and the mod works at all; `node tools/playtest.mjs --node <node> [checks...]` plays what has gone wrong
+  before, and `--nodes all` every Blockpilot node. GameTests run the same scenarios headless on all ten nodes. A bug
+  found in play gets a check with its fix, seen to fail without it on the node where it was found (the commit body says
+  so). Say plainly what was not checked in game.
+- **Versions.** Semantic versions; a build handed out for testing gets its own `-alpha.N`, in its own
+  `chore(release)` commit. Two jars never share a version.
