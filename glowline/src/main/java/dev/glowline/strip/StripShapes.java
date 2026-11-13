@@ -3,7 +3,6 @@ package dev.glowline.strip;
 import dev.glowline.strip.rules.StripPath;
 import java.util.List;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -19,6 +18,8 @@ final class StripShapes {
     static final int THICKNESS = 1;
     /** How wide a bar is, in pixels. */
     static final int WIDTH = 2;
+    /** The pixels across a block. */
+    private static final double PIXELS = 16;
     /** Each path's bars, by its number, worked out once. */
     private static final List<VoxelShape> BARS = StripPath.ALL.stream().map(StripShapes::bars).toList();
 
@@ -39,7 +40,7 @@ final class StripShapes {
     }
 
     /** A bar lying on a face, from its middle out to the edge toward a side, in the block's sixteenths. */
-    private static VoxelShape arm(Direction face, Direction edge) {
+    static VoxelShape arm(Direction face, Direction edge) {
         double[] low = new double[3];
         double[] high = new double[3];
         for (Direction.Axis axis : Direction.Axis.values()) {
@@ -47,7 +48,8 @@ final class StripShapes {
             low[axis.ordinal()] = span[0];
             high[axis.ordinal()] = span[1];
         }
-        return Block.box(low[0], low[1], low[2], high[0], high[1], high[2]);
+        return Shapes.box(low[0] / PIXELS, low[1] / PIXELS, low[2] / PIXELS, high[0] / PIXELS, high[1] / PIXELS,
+            high[2] / PIXELS);
     }
 
     /**

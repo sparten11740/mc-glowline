@@ -46,6 +46,8 @@ tasks.named<Test>("test") {
     // The frozen table of strip paths, which StripPathTest checks against, and writes when it is missing.
     systemProperty("glowline.stripPaths", parent!!.projectDir.resolve("src/test/resources/strip_paths.json").path)
     systemProperty("glowline.scenarios", scenarios)
+    // What tools/generate_resources.mjs writes, which StripShapesTest holds the strip's outline to.
+    systemProperty("glowline.generated", parent!!.projectDir.resolve("src/generated").path)
 }
 
 // mavenLocal() coordinates for other mods' dev environments: dev.glowline:glowline-<loader>:<version>+<minecraft>.
