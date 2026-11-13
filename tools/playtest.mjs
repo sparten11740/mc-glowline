@@ -2,8 +2,8 @@
 // Plays Glowline in its dev client through Blockpilot (github.com/sparten11740/mc-blockpilot), a client mod that lets a
 // script drive the game with real keys and clicks and read back what happened, and says what held.
 //
-//   node tools/playtest.mjs [--node <node> | --nodes all] [--smoke] [--keep] [--blockpilot-jar <jar>] [--list]
-//     [check...]
+//   node tools/playtest.mjs [--node <node> | --nodes all] [--smoke] [--keep] [--blockpilot-jar <jar>] [--status]
+//     [--list] [check...]
 //
 // --node names the node to play (default the checked-in 1.21.1-neoforge); --nodes all plays every node Blockpilot has a
 // jar for, one after another. --smoke plays only the smoke checks, which say a node starts and the mod works at all;
@@ -11,7 +11,9 @@
 // :glowline:<node>:runClient with Blockpilot's release, or with the jar --blockpilot-jar names, to try one built
 // locally) and closed again at the end, unless --keep. The checks play in a fresh flat world, made for them and deleted
 // again once every check held; a failed run leaves it to be looked at. The exit code is 0 when every check held, 1 when
-// one failed, and 2 when a game could not be started or reached.
+// one failed, and 2 when a game could not be started or reached. --status posts each node's outcome as the commit
+// status playtest/<node> on HEAD (through gh), which the release workflow needs green on every Blockpilot node: only a
+// run of every check, of a working tree that is HEAD as pushed, posts.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -96,7 +98,7 @@ function alive(pid) {
   return stdout === null || (stdout.trim() !== "" && !stdout.trim().startsWith("Z"));
 }
 
-/** Starts a node's dev client with Blockpilot (its release, or a jar given), unless one answers; whether it started it. */
+/** Starts a node's dev client with Blockpilot (its release, or a jar given) unless one answers; whether it did. */
 function reachGame(node, blockpilotJar) {
   if (answers(node)) {
     return false;
@@ -189,6 +191,60 @@ const CHECKS = {
   "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
 };
 
+/**
+ * Why the play tests cannot post their outcome as commit statuses now, or nothing: a status names a commit, so only a
+ * full run of a working tree that is that commit as pushed says anything about it.
+ */
+function statusRefusal(args) {
+  if (args.includes("--smoke") || args.some((arg) => CHECKS[arg])) {
+    return "only a run of every check posts statuses";
+  }
+  if (spawnSync("git", ["status", "--porcelain"], { cwd: ROOT, encoding: "utf8" }).stdout.trim()) {
+    return "the working tree has changes not committed";
+  }
+  if (!spawnSync("git", ["branch", "-r", "--contains", "HEAD"], { cwd: ROOT, encoding: "utf8" }).stdout.trim()) {
+    return "HEAD is not pushed";
+  }
+  return undefined;
+}
+
+/** Posts a node's outcome as the commit status playtest/<node> on HEAD, which a release needs green on every node. */
+function postStatus(node, held) {
+  const sha = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).stdout.trim();
+  const fields = [`state=${held ? "success" : "failure"}`, `context=playtest/${node}`,
+    `description=${held ? "every check held" : "a check failed"}`];
+  const posted = spawnSync("gh", ["api", "-X", "POST", `repos/{owner}/{repo}/statuses/${sha}`,
+    ...fields.flatMap((field) => ["-f", field])], { cwd: ROOT, encoding: "utf8" });
+  console.log(posted.status === 0 ? `  posted playtest/${node}` : `  could not post playtest/${node}: ${posted.stderr.trim()}`);
+}
+
+/** Plays the checks chosen on one node, starting its client if need be and closing it again unless kept. */
+function playNode(node, chosen, blockpilotJar, keep) {
+  console.log(`\n${node}`);
+  let started = false;
+  let reached = true;
+  const failedBefore = failures.length;
+  try {
+    started = reachGame(node, blockpilotJar);
+    freshWorld(node);
+    chosen.forEach((name) => runCheck(name, node));
+    leaveWorld(node, failures.length === failedBefore);
+  } catch (error) {
+    if (!(error instanceof GameGone)) {
+      throw error;
+    }
+    console.error(`  ${error.message}`);
+    reached = false;
+  }
+  for (let failed = failedBefore; failed < failures.length; failed++) {
+    failures[failed] = `${node}: ${failures[failed]}`;
+  }
+  if (started && !keep) {
+    closeGame(node);
+  }
+  return { reached, held: reached && failures.length === failedBefore };
+}
+
 function main() {
   const args = process.argv.slice(2);
   if (args.includes("--list")) {
@@ -204,6 +260,11 @@ function main() {
     console.error(`--blockpilot-jar takes one node and a jar that is there: ${blockpilotJar}`);
     return 2;
   }
+  const refusal = args.includes("--status") && statusRefusal(args);
+  if (refusal) {
+    console.error(`--status cannot post: ${refusal}`);
+    return 2;
+  }
   const takesValue = ["--node", "--nodes", "--blockpilot-jar"];
   const named = args.filter((arg, i) => !arg.startsWith("--") && !takesValue.includes(args[i - 1]));
   const unknown = named.filter((name) => !CHECKS[name]);
@@ -214,28 +275,10 @@ function main() {
   const chosen = Object.keys(CHECKS).filter((name) => (named.length ? named.includes(name) : !args.includes("--smoke") || CHECKS[name].smoke));
   let unreachable = false;
   for (const node of nodes) {
-    console.log(`\n${node}`);
-    let started = false;
-    const failedBefore = failures.length;
-    try {
-      started = reachGame(node, blockpilotJar);
-      freshWorld(node);
-      for (const name of chosen) {
-        runCheck(name, node);
-      }
-      leaveWorld(node, failures.length === failedBefore);
-    } catch (error) {
-      if (!(error instanceof GameGone)) {
-        throw error;
-      }
-      console.error(`  ${error.message}`);
-      unreachable = true;
-    }
-    for (let failed = failedBefore; failed < failures.length; failed++) {
-      failures[failed] = `${node}: ${failures[failed]}`;
-    }
-    if (started && !args.includes("--keep")) {
-      closeGame(node);
+    const { reached, held } = playNode(node, chosen, blockpilotJar, args.includes("--keep"));
+    unreachable ||= !reached;
+    if (args.includes("--status")) {
+      postStatus(node, held);
     }
   }
   console.log(failures.length === 0 ? "\nEvery check held." : `\n${failures.length} failed:\n  ${failures.join("\n  ")}`);
