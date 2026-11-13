@@ -35,7 +35,7 @@ public record StripPath(End first, End second) {
         /** An end by its name, as {@link #toString()} gives it and the scenarios and strip_paths.json write it. */
         public static End parse(String name) {
             String[] parts = name.split(":");
-            return new End(direction(parts[0]), direction(parts[1]));
+            return new End(directionNamed(parts[0]), directionNamed(parts[1]));
         }
 
         /** Turned or mirrored, as its block is. */
@@ -100,8 +100,9 @@ public record StripPath(End first, End second) {
 
     /**
      * The path straight on from an end: across its face to the far edge; or, for an end on a face round the corner from
-     * the one given, from the far edge of that face to the corner and on to the end.
+     * the one given, from the far edge of that face to the corner and on to the end; nothing where that makes no path.
      */
+    @Nullable
     public static StripPath straightFrom(End end, Direction face) {
         if (end.face() == face) {
             return between(end, new End(face, end.edge().getOpposite()));
@@ -158,7 +159,7 @@ public record StripPath(End first, End second) {
     }
 
     /** A direction by its name, as Minecraft writes it ("down", "north"). */
-    private static Direction direction(String name) {
+    public static Direction directionNamed(String name) {
         for (Direction direction : Direction.values()) {
             if (direction.getSerializedName().equals(name)) {
                 return direction;

@@ -28,10 +28,23 @@ dependencies {
     "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
 }
 
+// The scenarios of src/test/resources/scenarios, which the unit tests and the GameTests both play (docs/plan.md 9),
+// through the reader in the gametest source set, which every loader's build makes.
+val scenarios = parent!!.projectDir.resolve("src/test/resources/scenarios").path
+val sourceSets = the<SourceSetContainer>()
+sourceSets.matching { it.name == "gametest" }.all {
+    val gametest = this
+    sourceSets.named("test") {
+        compileClasspath += gametest.output
+        runtimeClasspath += gametest.output
+    }
+}
+
 tasks.named<Test>("test") {
     useJUnitPlatform()
     // The frozen table of strip paths, which StripPathTest checks against, and writes when it is missing.
     systemProperty("glowline.stripPaths", parent!!.projectDir.resolve("src/test/resources/strip_paths.json").path)
+    systemProperty("glowline.scenarios", scenarios)
 }
 
 // mavenLocal() coordinates for other mods' dev environments: dev.glowline:glowline-<loader>:<version>+<minecraft>.

@@ -31,9 +31,9 @@ const OUTPUTS = {
   gametest: join(TREE, "src", "gametest", "generated"),
 };
 
-// The empty site each GameTest stands in, in blocks across, up and along: room for a ring of strips round a block, up
-// a wall and onto a ceiling, with a block spare all round.
-const TEST_SITE_SIZE = [8, 4, 8];
+// The empty site each GameTest stands in, in blocks across, up and along: room for a floor, a wall three blocks high
+// with a strip over its top, and a ceiling above, with a block spare all round.
+const TEST_SITE_SIZE = [8, 6, 8];
 
 const written = new Set();
 

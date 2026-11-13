@@ -1,0 +1,12 @@
+{
+  "about": "Under a ceiling, a run lies straight along it.",
+  "steps": [
+    {"fill": [[3, 4, 3], [3, 4, 4]], "block": "minecraft:stone"},
+    {"lay": {"click": [3, 4, 4], "face": "down", "hit": [0.5, 0, 0.5], "yaw": 180, "pitch": -40}},
+    {"lay": {"click": [3, 4, 3], "face": "down", "hit": [0.5, 0, 0.5], "yaw": 180, "pitch": -40}}
+  ],
+  "expect": [
+    {"at": [3, 3, 4], "path": "up:north up:south"},
+    {"at": [3, 3, 3], "path": "up:north up:south"}
+  ]
+}

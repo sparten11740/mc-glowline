@@ -1,0 +1,15 @@
+{
+  "about": "Round a block, its south side's strip broken: the west side's strip stops filling that corner.",
+  "steps": [
+    {"fill": [[3, 2, 3], [3, 2, 3]], "block": "minecraft:stone"},
+    {"lay": {"click": [3, 2, 3], "face": "west", "hit": [0, 0.5, 0.5], "yaw": -90, "pitch": 0}},
+    {"lay": {"click": [3, 2, 3], "face": "north", "hit": [0.5, 0.5, 0], "yaw": 0, "pitch": 0}},
+    {"lay": {"click": [3, 2, 3], "face": "east", "hit": [1, 0.5, 0.5], "yaw": 90, "pitch": 0}},
+    {"lay": {"click": [3, 2, 3], "face": "south", "hit": [0.5, 0.5, 1], "yaw": 180, "pitch": 0}},
+    {"break": [3, 2, 4]}
+  ],
+  "expect": [
+    {"at": [3, 2, 4], "path": "none"},
+    {"at": [2, 2, 3], "path": "east:north east:south", "wraps": ["east:north"]}
+  ]
+}
