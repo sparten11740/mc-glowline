@@ -53,6 +53,10 @@ dependencies {
     compileOnly("com.google.code.findbugs:jsr305:3.0.2")
 }
 
+// Blockpilot in the client run, for tools/playtest.mjs, when asked for with -Pglowline.blockpilot=<version>.
+extra["blockpilotConfiguration"] = if (loomx.isUnobfuscated) "localRuntime" else "modLocalRuntime"
+apply(from = treeDir.resolve("blockpilot.gradle.kts"))
+
 loom {
     runs {
         named("client") {

@@ -33,6 +33,10 @@ repositories {
     mavenCentral()
 }
 
+// Blockpilot in the client run, for tools/playtest.mjs, when asked for with -Pglowline.blockpilot=<version>.
+extra["blockpilotConfiguration"] = "runtimeClasspath"
+apply(from = treeDir.resolve("blockpilot.gradle.kts"))
+
 neoForge {
     version = prop("neo_version")
 

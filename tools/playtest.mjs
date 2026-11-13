@@ -1,0 +1,235 @@
+#!/usr/bin/env node
+// Plays Glowline in its dev client through Blockpilot (github.com/sparten11740/mc-blockpilot), a client mod that lets a
+// script drive the game with real keys and clicks and read back what happened, and says what held.
+//
+//   node tools/playtest.mjs [--node <node> | --nodes all] [--smoke] [--keep] [--list] [check...]
+//
+// --node names the node to play (default the checked-in 1.21.1-neoforge); --nodes all plays every node Blockpilot has a
+// jar for, one after another. --smoke plays only the smoke checks, which say a node starts and the mod works at all;
+// naming checks plays only those. With no dev client of the node running, one is started (./gradlew
+// :glowline:<node>:runClient with Blockpilot) and closed again at the end, unless --keep. The checks play in a fresh
+// flat world, made for them and deleted again once every check held; a failed run leaves it to be looked at. The exit
+// code is 0 when every check held, 1 when one failed, and 2 when a game could not be started or reached.
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const TREE = join(ROOT, "glowline");
+// The Blockpilot release the dev clients run, from its GitHub releases (see glowline/blockpilot.gradle.kts).
+const BLOCKPILOT_VERSION = "1.1.0";
+// The test world the checks play in, made afresh for each run.
+const WORLD = "glowline-test";
+// The node the sources are checked in for, played when no node is named.
+const CHECKED_IN = "1.21.1-neoforge";
+// How long a client may take to start, a world to be made or left, and any other reply, in seconds.
+const START_SECONDS = 600;
+const WORLD_SECONDS = 120;
+const REPLY_SECONDS = 60;
+// What each loader is called in the line Glowline logs as it loads (Glowline.init).
+const LOADER_NAMES = { neoforge: "NeoForge", fabric: "Fabric", forge: "Forge" };
+
+/** The game could not be started or reached: a node fails as a whole, not check by check. */
+class GameGone extends Error {}
+
+const failures = [];
+
+/** Records a check's outcome and prints it, with what was seen. */
+function expect(held, what, seen = "") {
+  console.log(`  ${held ? "ok  " : "FAIL"} ${what}${seen ? `: ${seen}` : ""}`);
+  if (!held) {
+    failures.push(what);
+  }
+}
+
+/** A node's directory, where its run directory and its gradle.properties are. */
+function nodeDir(node) {
+  return join(TREE, "versions", node);
+}
+
+/** The launcher a node's client writes as it starts. */
+function launcher(node) {
+  return join(nodeDir(node), "run", "blockpilot", "blockpilot");
+}
+
+/** The nodes Blockpilot has a jar for: those marked `blockpilot=true` in their gradle.properties. */
+function blockpilotNodes() {
+  return readdirSync(join(TREE, "versions")).filter((node) => {
+    const properties = join(nodeDir(node), "gradle.properties");
+    return existsSync(properties) && /^blockpilot=true$/m.test(readFileSync(properties, "utf8"));
+  }).sort();
+}
+
+/** Runs a script of Blockpilot commands on a node's client; its replies, one per command. */
+function send(node, script, seconds = REPLY_SECONDS) {
+  const done = spawnSync(launcher(node), ["--json", "--timeout", String(seconds), script], { encoding: "utf8", maxBuffer: 1 << 28 });
+  if (done.status === 2 || done.error || !done.stdout.trim()) {
+    throw new GameGone(`could not reach the game: ${done.stderr || done.error}`);
+  }
+  return JSON.parse(done.stdout).results;
+}
+
+/** Runs a script that must answer ok throughout; the last reply. */
+function must(node, script, seconds) {
+  const replies = send(node, script, seconds);
+  const failed = replies.find((reply) => reply.ok === false);
+  if (failed) {
+    throw new Error(`${script}: ${failed.err} ${failed.arg ?? ""}`);
+  }
+  return replies.at(-1);
+}
+
+/** Whether a node's client answers now. */
+function answers(node) {
+  return existsSync(launcher(node)) && spawnSync(launcher(node), ["--json", "status"], { encoding: "utf8" }).status !== 2;
+}
+
+/**
+ * Whether a child process still runs. This script blocks Node's event loop, so a child that has exited is never reaped:
+ * it stays a zombie, which still answers a signal, and only ps tells the two apart.
+ */
+function alive(pid) {
+  const { stdout } = spawnSync("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8" });
+  return stdout === null || (stdout.trim() !== "" && !stdout.trim().startsWith("Z"));
+}
+
+/** Starts a node's dev client with Blockpilot, unless one answers; whether it was started here. */
+function reachGame(node) {
+  if (answers(node)) {
+    return false;
+  }
+  console.log(`  starting ${node}'s dev client`);
+  if (process.platform === "darwin") {
+    // With the display asleep a window cannot open, so keep it awake while the client runs.
+    spawn("caffeinate", ["-u", "-t", "3600"], { detached: true, stdio: "ignore" }).unref();
+  }
+  const gradle = spawn("./gradlew", [`:glowline:${node}:runClient`, `-Pglowline.blockpilot=${BLOCKPILOT_VERSION}`, "--console=plain"],
+    { cwd: ROOT, detached: true, stdio: "ignore" });
+  gradle.unref();
+  const deadline = Date.now() + START_SECONDS * 1000;
+  while (Date.now() < deadline) {
+    spawnSync("sleep", ["5"]);
+    if (!alive(gradle.pid)) {
+      throw new GameGone(`${node}'s dev client closed as it started: run ./gradlew :glowline:${node}:runClient to see why`);
+    }
+    if (existsSync(launcher(node)) && spawnSync(launcher(node), ["--json", "--wait-ready", "5", "status"], { encoding: "utf8" }).status === 0) {
+      return true;
+    }
+  }
+  throw new GameGone(`${node}'s dev client did not come up within ${START_SECONDS} s`);
+}
+
+/** A fresh flat world, the player standing in it; a world already open is saved and left first. */
+function freshWorld(node) {
+  send(node, "?leave", WORLD_SECONDS);
+  send(node, `?delete world ${WORLD}`);
+  must(node, `create world ${WORLD} flat peaceful rule:doDaylightCycle=false rule:doMobSpawning=false`, WORLD_SECONDS);
+  must(node, "wait 40t");
+}
+
+/** Leaves the test world, and deletes it when every check on the node held. */
+function leaveWorld(node, held) {
+  send(node, "?leave", WORLD_SECONDS);
+  if (held) {
+    send(node, `?delete world ${WORLD}`);
+  }
+}
+
+/** Plays a check: one that throws has failed, but the others still play; only losing the game ends the node. */
+function runCheck(name, node) {
+  try {
+    CHECKS[name].run(node);
+  } catch (error) {
+    if (error instanceof GameGone) {
+      throw error;
+    }
+    expect(false, `${name} could not finish`, error.message);
+  }
+}
+
+/** Quits a node's client, which saves the world and waits for the game to exit. */
+function closeGame(node) {
+  try {
+    send(node, "quit");
+  } catch (error) {
+    if (!(error instanceof GameGone)) {
+      throw error;
+    }
+  }
+}
+
+// --- Checks -----------------------------------------------------------------------------------------------------------
+
+// The game starts with Glowline in it: its log says Glowline loaded on the node's own loader.
+function checkLoads(node) {
+  const log = join(nodeDir(node), "run", "logs", "latest.log");
+  const loader = LOADER_NAMES[node.slice(node.lastIndexOf("-") + 1)];
+  const line = existsSync(log) && readFileSync(log, "utf8").split("\n").find((entry) => entry.includes("Glowline loaded on"));
+  expect(Boolean(line) && line.includes(`Glowline loaded on ${loader}`), "the game starts with Glowline loaded on its loader",
+    line ? line.slice(line.indexOf("Glowline loaded")) : "no line in the log");
+}
+
+// A world can be made and played: the player stands in it, alive.
+function checkInWorld(node) {
+  const status = must(node, "status");
+  expect(Array.isArray(status.pos) && status.hp > 0, "a fresh world is joined, the player standing in it",
+    status.pos ? status.pos.join(", ") : "");
+}
+
+// Each check: what it plays, whether it is a smoke check (one that says a node starts and the mod works at all), and
+// what it says held.
+const CHECKS = {
+  loads: { run: checkLoads, smoke: true, about: "the game starts with Glowline loaded on the node's loader" },
+  "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
+};
+
+function main() {
+  const args = process.argv.slice(2);
+  if (args.includes("--list")) {
+    Object.entries(CHECKS).forEach(([name, check]) => console.log(`${name.padEnd(20)}${check.smoke ? "smoke " : "      "}${check.about}`));
+    return 0;
+  }
+  const nodeAt = args.indexOf("--node");
+  const nodes = args.includes("--nodes") ? blockpilotNodes() : [nodeAt >= 0 ? args[nodeAt + 1] : CHECKED_IN];
+  const named = args.filter((arg, i) => !arg.startsWith("--") && args[i - 1] !== "--node" && args[i - 1] !== "--nodes");
+  const unknown = named.filter((name) => !CHECKS[name]);
+  if (unknown.length) {
+    console.error(`No such check: ${unknown.join(", ")}. See --list.`);
+    return 2;
+  }
+  const chosen = Object.keys(CHECKS).filter((name) => (named.length ? named.includes(name) : !args.includes("--smoke") || CHECKS[name].smoke));
+  let unreachable = false;
+  for (const node of nodes) {
+    console.log(`\n${node}`);
+    let started = false;
+    const failedBefore = failures.length;
+    try {
+      started = reachGame(node);
+      freshWorld(node);
+      for (const name of chosen) {
+        runCheck(name, node);
+      }
+      leaveWorld(node, failures.length === failedBefore);
+    } catch (error) {
+      if (!(error instanceof GameGone)) {
+        throw error;
+      }
+      console.error(`  ${error.message}`);
+      unreachable = true;
+    }
+    for (let failed = failedBefore; failed < failures.length; failed++) {
+      failures[failed] = `${node}: ${failures[failed]}`;
+    }
+    if (started && !args.includes("--keep")) {
+      closeGame(node);
+    }
+  }
+  console.log(failures.length === 0 ? "\nEvery check held." : `\n${failures.length} failed:\n  ${failures.join("\n  ")}`);
+  if (unreachable) {
+    return 2;
+  }
+  return failures.length === 0 ? 0 : 1;
+}
+
+process.exit(main());
