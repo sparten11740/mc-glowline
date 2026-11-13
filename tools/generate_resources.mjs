@@ -61,7 +61,7 @@ function removeStale(folder) {
   return readdirSync(folder).length === 0;
 }
 
-// --- Named binary tags, as Minecraft's structure files hold them ------------------------------------------------------
+// --- Named binary tags, as Minecraft's structure files hold them -----------------------------------------------------
 
 // The tag types used here, by their ids in the format.
 const TAG_END = 0;
@@ -134,7 +134,7 @@ function emptyStructure(format, size) {
   }));
 }
 
-// --- What each format gets ---------------------------------------------------------------------------------------------
+// --- What each format gets -------------------------------------------------------------------------------------------
 
 /** The GameTests' resources: the empty site they stand in, glowline:empty. */
 function gameTestResources(format) {

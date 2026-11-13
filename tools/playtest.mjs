@@ -159,7 +159,7 @@ function closeGame(node) {
   }
 }
 
-// --- Checks -----------------------------------------------------------------------------------------------------------
+// --- Checks ----------------------------------------------------------------------------------------------------------
 
 // The game starts with Glowline in it: its log says Glowline loaded on the node's own loader.
 function checkLoads(node) {
