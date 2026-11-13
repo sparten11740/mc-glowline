@@ -1,5 +1,6 @@
 package dev.glowline.gametest;
 
+import dev.glowline.Glowline;
 import dev.glowline.strip.LedStripBlock;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -26,6 +27,12 @@ public final class GlowlineTests {
     private static final BlockPos SITE_FAR_CORNER = new BlockPos(7, 5, 7);
     /** How long the GameTest may run before it fails, in ticks. */
     public static final int MAX_TICKS = 100;
+    /**
+     * The most characters of a failure the GameTest says, which the game writes on a book's page by the test, with a
+     * little of its own: a page holds 1024, and a longer one fails saving the book instead of the test. Every failure is
+     * logged in full.
+     */
+    private static final int SAID_AT_MOST = 900;
     /** Every test, by name, each played on a cleared site and failing by throwing, as the helper's checks do. */
     private static final Map<String, Consumer<GameTestHelper>> TESTS = tests();
 
@@ -47,9 +54,11 @@ public final class GlowlineTests {
         clearSite(helper);
         if (failed.isEmpty()) {
             helper.succeed();
-        } else {
-            GameTestKit.fail(helper, String.join("\n", failed));
+            return;
         }
+        failed.forEach(failure -> Glowline.LOG.error("GameTest failed: {}", failure));
+        String said = String.join("\n", failed);
+        GameTestKit.fail(helper, said.length() > SAID_AT_MOST ? said.substring(0, SAID_AT_MOST) + "..." : said);
     }
 
     private static void play(GameTestHelper helper, String name, Consumer<GameTestHelper> test, List<String> failed) {
