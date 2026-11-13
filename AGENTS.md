@@ -15,6 +15,8 @@ plan and its milestones; `README.md` is for players and stays short.
 - `node tools/boot.mjs [node...]` boots each built jar on a real dedicated server of its loader, as players run it,
   and the 1.20.1 Forge jar also on NeoForge 47.1.106: remapping and refmap faults show only there. Run it on the jars
   of a build before handing it out; servers are kept in `build/boot/`.
+- `node tools/audit.mjs` audits the jars in `build/libs`: one for every node, each with only its own loader's metadata
+  and classes, that metadata pinning its node's Minecraft versions, and no GameTests or Blockpilot in it.
 - `./gradlew :glowline:<node>:runClient` starts a dev client of that node. The active node, the one the sources are
   checked in for, is `1.21.1-neoforge`; switch it with the "Set active project to ..." tasks and switch back before
   committing.
