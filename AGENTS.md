@@ -82,7 +82,10 @@ plan and its milestones; `README.md` is for players and stays short.
 
 - **Commits** are atomic, one change each, with Conventional Commits subjects (`feat(strip): ...`,
   `fix(controller): ...`, `chore(release): ...`). The body says what changed for the player and why.
-- **Review before every commit** with the diff-check skill, and fix what it finds first.
+- **Review before every commit** with the review-changes skill (`.claude/skills/review-changes/SKILL.md`; agents
+  without skills follow that file as a checklist), and fix what it finds first: open/closed, the layers, simplicity,
+  consistency and no duplication as much as correctness. In Claude Code, a Stop hook (`.claude/settings.json`) asks for
+  the review whenever a session stops with changes not yet reviewed.
 - **CI.** GitHub Actions (`.github/workflows/build.yml`) checks every push to `main` and every pull request: the
   generator rerun leaves nothing changed, `./gradlew build` with every node's GameTests, `tools/audit.mjs`, and a boot
   of each jar (`tools/boot.mjs`, one job per node). A red build is fixed before anything else lands.
