@@ -36,6 +36,7 @@ public final class GlowlineTests {
         Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         tests.put("loads", GlowlineTests::loads);
         tests.put("scenarios", ScenarioGameTest::playAll);
+        tests.put("strip_walked_through", StripGameTests::walkedThrough);
         return tests;
     }
 

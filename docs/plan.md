@@ -115,8 +115,8 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   straight or bending round, or round the inside corner across two faces). WRAP_FIRST and WRAP_SECOND fill the corner
   where it goes on round the outside of a block. The path is an integer state whose meaning is frozen: Java writes
   `strip_paths.json` (number to ends), committed, and a unit test fails if any number's ends change.
-- Bars 1 px thick and 2 px wide, drawn and solid alike (a floor and a ceiling strip in a two-high hall leave 1.875
-  blocks, more than a player needs; 2 px would not).
+- Bars 1 px thick and 2 px wide, outlined as drawn for aiming and breaking, and walked over and through as rails are:
+  no collision (Jan, 14 Nov 2026).
 - Laid by hand it joins as track does: strips already running toward it first, then those with an end free to turn;
   with none, the way the player looks, up a wall when they look steeply. A translucent ghost shows how it will lie and
   which neighbours will turn before it is placed. A joint forming plays a snap and a brief glint.

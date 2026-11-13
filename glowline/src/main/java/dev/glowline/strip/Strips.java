@@ -42,9 +42,12 @@ public final class Strips {
         return item.get();
     }
 
-    /** A strip's properties: quick to break, glowing, and pushed off by a piston rather than blocking it. */
+    /**
+     * A strip's properties: quick to break, glowing, walked over and through as rails are, and pushed off by a piston
+     * rather than blocking it.
+     */
     private static BlockBehaviour.Properties properties() {
-        return BlockBehaviour.Properties.of().strength(STRENGTH).sound(SoundType.CANDLE).noOcclusion()
+        return BlockBehaviour.Properties.of().strength(STRENGTH).sound(SoundType.CANDLE).noOcclusion().noCollission()
             .pushReaction(PushReaction.DESTROY).lightLevel(state -> LIGHT);
     }
 }

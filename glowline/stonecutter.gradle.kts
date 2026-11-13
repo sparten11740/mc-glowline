@@ -25,4 +25,6 @@ stonecutter parameters {
     rename("26.1", "fabric.api.itemgroup.v1.ItemGroupEvents", "fabric.api.creativetab.v1.CreativeModeTabEvents")
     rename("26.1", "ItemGroupEvents.modifyEntriesEvent", "CreativeModeTabEvents.modifyOutputEvent")
     rename("26.3", "PushReaction.DESTROY", "PushReaction.POPPED")
+    // Mojang mended the spelling of noCollission by 1.21.11.
+    rename("1.21.11", ".noCollission()", ".noCollision()")
 }

@@ -9,12 +9,13 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A strip's shape, solid as it is drawn: a bar out from the middle of each face it lies on to each of its ends, as
- * tools/generate_resources.mjs draws it. The bit past its block that fills a corner round the outside of a block is
- * left out, a pixel outside its block and too small to stand in anyone's way.
+ * A strip's outline, as it is drawn: a bar out from the middle of each face it lies on to each of its ends, as
+ * tools/generate_resources.mjs draws it, for aiming at the strip and breaking it. Nothing bumps into it, as nothing
+ * bumps into rails (its block has no collision). The bit past its block that fills a corner round the outside of a
+ * block is left out, a pixel outside its block.
  */
 final class StripShapes {
-    /** How thick a bar is, out from the face it lies on, in pixels: a floor and a ceiling strip leave a player room. */
+    /** How thick a bar is, out from the face it lies on, in pixels. */
     static final int THICKNESS = 1;
     /** How wide a bar is, in pixels. */
     static final int WIDTH = 2;
