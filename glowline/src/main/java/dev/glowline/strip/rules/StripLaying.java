@@ -59,12 +59,12 @@ public final class StripLaying {
      */
     public static Map<BlockPos, Strip> meet(StripWorld world, BlockPos pos, StripPath path, boolean alone) {
         Overlay after = new Overlay(world);
-        after.put(pos, path);
+        after.put(pos, Strip.plain(path));
         if (!alone) {
             path.ends().forEach(end -> meetAt(after, pos, end));
         }
         Map<BlockPos, Strip> changed = new LinkedHashMap<>();
-        after.laid.forEach((at, laid) -> changed.put(at, withWraps(after, at, laid)));
+        after.laid.forEach((at, laid) -> changed.put(at, withEnds(after, at, laid)));
         return changed;
     }
 
@@ -75,9 +75,9 @@ public final class StripLaying {
     public static Map<BlockPos, Strip> cornersAround(StripWorld world, BlockPos gone) {
         Map<BlockPos, Strip> strips = new LinkedHashMap<>();
         for (BlockPos at : BlockPos.betweenClosed(gone.offset(-1, -1, -1), gone.offset(1, 1, 1))) {
-            StripPath path = world.stripAt(at);
-            if (path != null) {
-                strips.put(at.immutable(), withWraps(world, at.immutable(), path));
+            Strip strip = world.stripAt(at);
+            if (strip != null) {
+                strips.put(at.immutable(), withEnds(world, at.immutable(), strip));
             }
         }
         return strips;
@@ -123,11 +123,11 @@ public final class StripLaying {
     /** Files a joint by whether the strip there already runs toward it, or could turn to; leaves it out otherwise. */
     private static void sortJoint(StripWorld world, StripPath.Joint joint, List<StripPath.Joint> waiting,
         List<StripPath.Joint> turnable) {
-        StripPath there = world.stripAt(joint.at());
+        Strip there = world.stripAt(joint.at());
         if (there == null) {
             return;
         }
-        if (there.has(joint.end())) {
+        if (there.path().has(joint.end())) {
             waiting.add(joint);
         } else if (turnedToward(world, joint.at(), there, joint.end()) != null) {
             turnable.add(joint);
@@ -184,8 +184,8 @@ public final class StripLaying {
         if (met == null) {
             return;
         }
-        StripPath there = world.stripAt(met.at());
-        world.put(met.at(), there.has(met.end()) ? there : turnedToward(world, met.at(), there, met.end()));
+        Strip there = world.stripAt(met.at());
+        world.put(met.at(), there.path().has(met.end()) ? there : turnedToward(world, met.at(), there, met.end()));
     }
 
     /** Of the joints an end goes on into, the first whose strip runs toward it, else one that can turn. */
@@ -201,7 +201,7 @@ public final class StripLaying {
 
     /** Whether a strip lies at a joint that could turn to run out toward it. */
     private static boolean turnable(StripWorld world, StripPath.Joint joint) {
-        StripPath there = world.stripAt(joint.at());
+        Strip there = world.stripAt(joint.at());
         return there != null && turnedToward(world, joint.at(), there, joint.end()) != null;
     }
 
@@ -210,15 +210,14 @@ public final class StripLaying {
      * one, else straight on from the new end; none where that makes no way, or it joins strips at both its ends.
      */
     @Nullable
-    private static StripPath turnedToward(StripWorld world, BlockPos at, StripPath path, StripPath.End end) {
-        List<StripPath.End> joined = path.ends().stream().filter(own -> joins(world, at, own)).toList();
+    private static Strip turnedToward(StripWorld world, BlockPos at, Strip strip, StripPath.End end) {
+        List<StripPath.End> joined = strip.path().ends().stream().filter(own -> joins(world, at, own)).toList();
         if (joined.size() == 2 || !world.holds(at, end.face())) {
             return null;
         }
-        if (joined.isEmpty()) {
-            return StripPath.straightFrom(end, end.face());
-        }
-        return StripPath.between(joined.get(0), end);
+        StripPath turned = joined.isEmpty() ? StripPath.straightFrom(end, end.face())
+            : StripPath.between(joined.get(0), end);
+        return turned == null ? null : Strip.plain(turned);
     }
 
     /** Whether a strip leaving its block at an end goes on into another strip there. */
@@ -228,13 +227,19 @@ public final class StripLaying {
 
     /** Whether the strip at a joint, if one lies there, runs out toward it. */
     private static boolean joinsAt(StripWorld world, StripPath.Joint joint) {
-        StripPath there = world.stripAt(joint.at());
-        return there != null && there.has(joint.end());
+        Strip there = world.stripAt(joint.at());
+        return there != null && there.path().has(joint.end());
     }
 
-    /** A strip with its corners filled at each end it leaves round the outside of a block into another strip. */
-    private static Strip withWraps(StripWorld world, BlockPos at, StripPath path) {
-        return new Strip(path, wraps(world, at, path.first()), wraps(world, at, path.second()));
+    /** A strip round at each end it leaves round the outside of a block into another strip, plain at the others. */
+    private static Strip withEnds(StripWorld world, BlockPos at, Strip strip) {
+        StripPath path = strip.path();
+        return new Strip(path, endAt(world, at, path.first()), endAt(world, at, path.second()));
+    }
+
+    /** What a strip does at an end, by the strips beside it: round where it goes on round a corner into one. */
+    private static EndKind endAt(StripWorld world, BlockPos at, StripPath.End end) {
+        return wraps(world, at, end) ? EndKind.ROUND : EndKind.PLAIN;
     }
 
     /** Whether a strip leaving its block at an end goes on round the outside of what it lies on, into another strip. */
@@ -246,21 +251,21 @@ public final class StripLaying {
     private static final class Overlay implements StripWorld {
         private final StripWorld under;
         /** The strips laid or turned, in the order they were, the new strip first. */
-        private final Map<BlockPos, StripPath> laid = new LinkedHashMap<>();
+        private final Map<BlockPos, Strip> laid = new LinkedHashMap<>();
 
         Overlay(StripWorld under) {
             this.under = under;
         }
 
-        void put(BlockPos pos, StripPath path) {
-            laid.put(pos.immutable(), path);
+        void put(BlockPos pos, Strip strip) {
+            laid.put(pos.immutable(), strip);
         }
 
         @Nullable
         @Override
-        public StripPath stripAt(BlockPos pos) {
-            StripPath path = laid.get(pos);
-            return path != null ? path : under.stripAt(pos);
+        public Strip stripAt(BlockPos pos) {
+            Strip strip = laid.get(pos);
+            return strip != null ? strip : under.stripAt(pos);
         }
 
         @Override

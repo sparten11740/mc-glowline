@@ -1,6 +1,6 @@
 package dev.glowline.strip;
 
-import dev.glowline.strip.rules.StripPath;
+import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripWorld;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -22,9 +22,9 @@ final class LevelStrips implements StripWorld {
 
     @Nullable
     @Override
-    public StripPath stripAt(BlockPos pos) {
+    public Strip stripAt(BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof LedStripBlock ? StripStates.path(state) : null;
+        return state.getBlock() instanceof LedStripBlock ? StripStates.strip(state) : null;
     }
 
     @Override

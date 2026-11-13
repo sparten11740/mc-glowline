@@ -10,9 +10,9 @@ import net.minecraft.core.Direction;
  * level.
  */
 public interface StripWorld {
-    /** The path of the strip lying in a block, or nothing where none does. */
+    /** The strip lying in a block, or nothing where none does. */
     @Nullable
-    StripPath stripAt(BlockPos pos);
+    Strip stripAt(BlockPos pos);
 
     /** Whether something holds a strip lying on a face of a block: a sturdy middle there, behind that face. */
     boolean holds(BlockPos pos, Direction face);

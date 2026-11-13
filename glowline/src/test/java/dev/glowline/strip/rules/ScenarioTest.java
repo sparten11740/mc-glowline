@@ -45,9 +45,8 @@ class ScenarioTest {
 
         @Nullable
         @Override
-        public StripPath stripAt(BlockPos pos) {
-            Strip strip = strips.get(pos);
-            return strip == null ? null : strip.path();
+        public Strip stripAt(BlockPos pos) {
+            return strips.get(pos);
         }
 
         @Override

@@ -3,20 +3,22 @@ package dev.glowline.strip.rules;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * A strip as it lies in its block: its path, and at each end whether it goes on round the outside of what it lies on
- * into the strip there, where its bar reaches a little past its block to fill that corner.
- */
-public record Strip(StripPath path, boolean wrapsFirst, boolean wrapsSecond) {
-    /** The ends at which it fills a corner. */
+/** A strip as it lies in its block: its path, and what it does at its first end and at its second. */
+public record Strip(StripPath path, EndKind first, EndKind second) {
+    /** A strip with a path, plain at both ends, as one is laid. */
+    public static Strip plain(StripPath path) {
+        return new Strip(path, EndKind.PLAIN, EndKind.PLAIN);
+    }
+
+    /** What it does at one of its ends. */
+    public EndKind at(StripPath.End end) {
+        return end.equals(path.first()) ? first : second;
+    }
+
+    /** The ends at which it goes on round the outside of a block, filling the corner. */
     public List<StripPath.End> wraps() {
         List<StripPath.End> wraps = new ArrayList<>();
-        if (wrapsFirst) {
-            wraps.add(path.first());
-        }
-        if (wrapsSecond) {
-            wraps.add(path.second());
-        }
+        path.ends().stream().filter(end -> at(end) == EndKind.ROUND).forEach(wraps::add);
         return wraps;
     }
 }

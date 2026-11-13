@@ -97,7 +97,7 @@ function blockstate(modId) {
       multipart.push({ when: { path }, apply: { model: modelName(modId, "bar", face, edge) } });
     }
     ends.forEach(({ face, edge }, which) => multipart.push({
-      when: { path, [which === 0 ? "wrap_first" : "wrap_second"]: "true" },
+      when: { path, [which === 0 ? "first_end" : "second_end"]: "round" },
       apply: { model: modelName(modId, "corner", face, edge) },
     }));
   });
