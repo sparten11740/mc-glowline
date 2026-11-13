@@ -1,6 +1,7 @@
 package dev.glowline.gametest;
 
 import dev.glowline.strip.LedStripBlock;
+import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +26,28 @@ final class StripGameTests {
         }
         if (strip.getShape(helper.getLevel(), at).isEmpty()) {
             throw new IllegalStateException("a strip has no outline to aim at and break");
+        }
+    }
+
+    /**
+     * Laid in water a strip lies under it, as a rail does; and when the floor holding it goes, the water stays where
+     * the strip was.
+     */
+    static void liesUnderWater(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(1, 0, 1);
+        BlockPos pool = floor.above();
+        helper.setBlock(floor, Blocks.STONE);
+        helper.setBlock(pool, Blocks.WATER);
+        double[] top = {0.5, 1, 0.5};
+        ScenarioGameTest.lay(helper, GameTestKit.creativePlayer(helper),
+            new Scenario.Lay(floor, Direction.UP, top, 180, 40, false));
+        BlockState laid = helper.getBlockState(pool);
+        if (!(laid.getBlock() instanceof LedStripBlock) || !laid.getValue(StripStates.WATERLOGGED)) {
+            throw new IllegalStateException("a strip laid in water does not lie under it: " + laid);
+        }
+        helper.setBlock(floor, Blocks.AIR);
+        if (!helper.getBlockState(pool).is(Blocks.WATER)) {
+            throw new IllegalStateException("a strip in water, its floor gone, left " + helper.getBlockState(pool));
         }
     }
 

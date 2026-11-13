@@ -15,11 +15,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -28,7 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * block, laid and joined as train track is. Everything it does is in {@link StripBehaviour}, {@link StripStates} and
  * {@link StripShapes}, the same on every version; this class keeps only these versions' signatures for them.
  */
-public final class LedStripBlock extends Block {
+public final class LedStripBlock extends Block implements SimpleWaterloggedBlock {
     //? if <26.3
     private static final MapCodec<LedStripBlock> CODEC = simpleCodec(LedStripBlock::new);
 
@@ -66,17 +68,25 @@ public final class LedStripBlock extends Block {
         return StripBehaviour.survives(level, pos, state);
     }
 
-    /** What held it gone, it goes, as a torch on a wall does. */
+    /** What held it gone, it goes, as a torch on a wall does; under water, the water flows on. */
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
         Direction direction, BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
-        return StripBehaviour.survives(level, pos, state) ? state : Blocks.AIR.defaultBlockState();
+        if (state.getValue(StripStates.WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return StripBehaviour.survives(level, pos, state) ? state : StripBehaviour.leftBehind(state);
     }
 
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
         super.affectNeighborsAfterRemoval(state, level, pos, moved);
         StripBehaviour.removed(level, pos);
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return StripBehaviour.fluid(state);
     }
 
     @Override

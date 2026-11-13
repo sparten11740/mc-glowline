@@ -14,12 +14,14 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 
 /**
  * What a strip does as a block, the same on every Minecraft version: each version's {@link LedStripBlock} hands its
  * block methods here, keeping only their signatures. It lies as {@link StripLaying} chooses when laid, has the strips
  * it joins turn to meet it once it is down, stays only while every face it lies on is held, and when it goes, has the
- * strips round it look again at the corners they fill.
+ * strips round it look again at the corners they fill. Laid in water it lies under it, as a rail does.
  */
 final class StripBehaviour {
     private StripBehaviour() {
@@ -35,7 +37,11 @@ final class StripBehaviour {
         Direction face = context.getClickedFace().getOpposite();
         Map<BlockPos, Strip> laid = StripLaying.lay(new LevelStrips(context.getLevel()), pos, face,
             context.getHorizontalDirection(), pitch, alone);
-        return laid == null ? null : StripStates.with(block.defaultBlockState(), laid.get(pos));
+        if (laid == null) {
+            return null;
+        }
+        boolean underWater = context.getLevel().getFluidState(pos).getType() == Fluids.WATER;
+        return StripStates.with(block.defaultBlockState(), laid.get(pos)).setValue(StripStates.WATERLOGGED, underWater);
     }
 
     /** Laid, the strips it joins turn to meet it and fill the corners round to it; laid sneaking, none turns. */
@@ -49,6 +55,20 @@ final class StripBehaviour {
     /** Whether a strip stays where it is: only while every face it lies on is held. */
     static boolean survives(BlockGetter level, BlockPos pos, BlockState state) {
         return StripLaying.survives(new LevelStrips(level), pos, StripStates.path(state));
+    }
+
+    /** The water a strip lies under, or none. */
+    static FluidState fluid(BlockState state) {
+        boolean underWater = state.getValue(StripStates.WATERLOGGED);
+        return underWater ? Fluids.WATER.getSource(false) : Fluids.EMPTY.defaultFluidState();
+    }
+
+    /**
+     * What a strip leaves behind when what held it goes: the water it lay under, or nothing, so a strip coming away in
+     * a pool leaves the pool as it was.
+     */
+    static BlockState leftBehind(BlockState state) {
+        return fluid(state).createLegacyBlock();
     }
 
     /** Gone, by whatever means, the strips round it look again at the corners they fill. */

@@ -11,11 +11,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -26,7 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * methods are public.
  */
 @SuppressWarnings("deprecation")
-public final class LedStripBlock extends Block {
+public final class LedStripBlock extends Block implements SimpleWaterloggedBlock {
     public LedStripBlock(Properties properties) {
         super(properties);
         registerDefaultState(StripStates.initial(stateDefinition.any()));
@@ -54,11 +56,14 @@ public final class LedStripBlock extends Block {
         return StripBehaviour.survives(level, pos, state);
     }
 
-    /** What held it gone, it goes, as a torch on a wall does. */
+    /** What held it gone, it goes, as a torch on a wall does; under water, the water flows on. */
     @Override
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighbour, LevelAccessor level,
         BlockPos pos, BlockPos neighbourPos) {
-        return StripBehaviour.survives(level, pos, state) ? state : Blocks.AIR.defaultBlockState();
+        if (state.getValue(StripStates.WATERLOGGED)) {
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return StripBehaviour.survives(level, pos, state) ? state : StripBehaviour.leftBehind(state);
     }
 
     @Override
@@ -67,6 +72,11 @@ public final class LedStripBlock extends Block {
         if (!now.is(this)) {
             StripBehaviour.removed(level, pos);
         }
+    }
+
+    @Override
+    public FluidState getFluidState(BlockState state) {
+        return StripBehaviour.fluid(state);
     }
 
     @Override
