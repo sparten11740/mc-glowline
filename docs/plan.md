@@ -1,0 +1,385 @@
+# Glowline: plan
+
+Glowline is the useful LED strip: strips that lie on any face, join up like train track without any tool, and glow in
+colours and moving patterns, set by pictures on a controller or by redstone; and strips that do work in survival,
+showing a redstone level, a chest's fill or nearby monsters, and leading the way home through a cave. It grows out of
+Skyliners' hand-laid LED strips (`LedStripLineBlock`, `StripPath`) and its LED panel (`LedSetting`, `LedLights`).
+
+This is the second version of the plan, after review by a panel of six (build engineering, rendering and performance,
+gameplay, other mods, testing and releases, young players and safety). Each milestone ends in a release that works on
+its own. Open questions for Jan are in section 13.
+
+## 1. Goals, non-goals and where it stands
+
+Goals:
+
+- Strips that are a joy to build with: on floors, walls and ceilings, joining straight on, round turns, round the
+  outside of a block and into inside corners, the strip already down turning to meet a new one.
+- A controller worked by pictures, colours and sounds alone, for children who cannot read.
+- Useful in survival: crafted cheaply without the Nether, showing redstone, levels and danger, lighting the way home.
+- Works with the mods people build with: Create, CC:Tweaked, Jade, Sodium and Iris.
+- On the versions people play: Minecraft 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.
+- Safe to look at: nothing flashes faster than photosensitive guidance allows, and a calm setting takes the motion out.
+- Cheap: no world scans every tick, nothing remeshed or relit while a pattern runs, no packets per tick.
+
+Non-goals: light shows to rival RGBCraft's (moving heads, show consoles), per-block real coloured light in the first
+releases (see 4.6), and Quilt-specific builds (Quilt runs the Fabric jar).
+
+Others in the niche, from their listings (13 Nov 2026): Ledz (NeoForge only, 1.21.1 and 26.x, edge strips, gradients
+and a colour wash, a few hundred downloads), RGBCraft (NeoForge and Forge, alpha, cables, 18 effects, light shows),
+Smart LEDs (Forge 1.19.2). None ships on Fabric; only RGBCraft on 1.20.1. Glowline sets itself apart by its
+tool-free joining, its survival uses, its picture-only controller, and Fabric and 1.20.1.
+
+## 2. Targets and build
+
+### 2.1 The matrix
+
+The rule: each modding era's anchor version and the newest drops.
+
+| Minecraft | Java | Fabric | NeoForge | Forge |
+|---|---|---|---|---|
+| 1.20.1 | 17 | yes (Fabric API 0.92.x) | the Forge jar, which NeoForge 47.1 loads | yes (47.4.x) |
+| 1.21.1 | 21 | yes | yes (21.1.x) | M7 (52.1.x) |
+| 26.1.2 | 25 | yes | yes | M7 (64.1.x) |
+| 26.2 | 25 | yes | yes | M7 (65.1.x) |
+| 26.3 | 25 | yes | yes | M7 (66.1.x) |
+
+Ten nodes from the start: 1.20.1 on Fabric and Forge, and 1.21.1, 26.1.2, 26.2 and 26.3 on Fabric and NeoForge.
+Forge after 1.20.1 needs ForgeGradle 7 as a third build plugin beside ModDevGradle and Loom, for very few players (at
+most 24 Modrinth modpacks per version, against thousands on Fabric and NeoForge), and none of the mods in section 8 has
+a Forge build after 1.20.1; it is milestone M7, taken when players ask. Modrinth's modpack counts also put 1.21.11 on
+Fabric high (about 2,950); it is a candidate node (section 13).
+
+The 1.20.1 Forge jar runs on NeoForge 47.1 only if: its mod constructor takes no arguments and uses
+`FMLJavaModLoadingContext.get()` (Forge 47.3.10's constructor injection crashes NeoForge 47.1); `loaderVersion` is
+`[47,)` and the `forge` dependency `[47.1,)`; and CI boots it on NeoForge 47.1.106 (legacyforge's
+`enable { neoForgeVersion = "47.1.106" }`). It is published tagged `forge` and `neoforge`.
+
+### 2.2 Layout (Blockpilot's, extended)
+
+- `settings.gradle.kts`: Stonecutter 0.9.8 (as Blockpilot; upgrade both together), one node per
+  `<minecraft>-<loader>`, each built by `build.<loader>.gradle.kts`; `vcsVersion` is `1.21.1-neoforge`. A
+  `-Pglowline.nodes=...` filter builds only some nodes locally.
+- Root `build.gradle.kts`: ModDevGradle (`moddev` and `legacyforge`, 2.0.148), Fabric Loom (`fabric-loom-remap` up to
+  1.21.x, `fabric-loom` from 26.1, through `loom-back-compat`).
+- `glowline/stonecutter.gradle.kts`: constants `fabric`, `neoforge`, `forge` and the derived `forgelike`; rename rules
+  only upward from the checked-in node (Blockpilot's list to start); differences below it go into the version trees,
+  not into renames.
+- `glowline/build.forge.gradle.kts` (legacyforge, 1.20.1): the production jar is `reobfJar`'s output, sent to the root
+  `build/libs`; a `META-INF/mods.toml` template (`mandatory=true`); `pack.mcmeta` with `pack_format` 15; no mixins in
+  phase 1 (if ever needed: `MixinConfigs` manifest attribute, refmap, the 0.8.5 processor).
+- `glowline/versions/<node>/gradle.properties`: exact versions, matching what Blockpilot's jars pin; `data_format`
+  (section 2.4); `deps.<mod>=<version>` for each integration, blank where the mod has no build.
+- Code:
+  - `src/main` (shared, compiled by every node, so Java 17 language and API: no pattern-matching `switch`, record
+    patterns, `getFirst`, `reversed` or `Math.clamp`): the logic, which touches only `BlockPos`, `Direction`,
+    `BlockState` and a small `StripWorld` interface: `StripPath`, joining, run walking, modes and their timing, the
+    flash limits, redstone mapping.
+  - `src/1.20.1`, `src/1.21.1` and `src/26.1` (or `src/1.21.11` if that node joins): the classes that override
+    Minecraft's, which differ most between versions: blocks, block entities, the renderer, the screen, the GameTest
+    glue (`dev/glowline/mc/`), with helpers like `Mc.id(namespace, path)`.
+  - `dev/glowline/platform/<loader>/`: entry points, registration, menu types, events; reached only through `Platform`.
+    `Platform.registerBlock(name, Function<Properties, T>)` takes a factory, so 1.21.2's `Properties.setId` fits.
+  - `dev/glowline/compat/<mod>/`: integrations, excluded from a node whose `deps.<mod>` is blank.
+- Version differences to plan for: `MapCodec` and `useWithoutItem` (1.20.5); `HolderLookup.Provider` in block entity
+  data (1.20.5); `Properties.setId` and the new `updateShape` and `neighborChanged` signatures (1.21.2);
+  `affectNeighborsAfterRemoval` replacing `onRemove` (1.21.5); `ValueInput` and `ValueOutput` (1.21.6); render states
+  for block entity renderers (1.21.9); `VertexConsumer.addVertex` (1.21); `ResourceLocation` to `Identifier`
+  (1.21.11); the 26.x renderer (`renderpearl`, Vulkan as an option from 26.2).
+
+### 2.3 Networking without custom packets
+
+The controller screen is a slotless vanilla menu: each choice goes to the server as `clickMenuButton` (category × 256 +
+value), checked there; the screen reads the settings through `ContainerData`; the world sees changes through the
+block entities' update packets. No `SimpleChannel`, no Fabric packets, no `CustomPacketPayload`: only the menu type's
+registration differs by loader.
+
+### 2.4 Generated resources
+
+`tools/generate_resources.mjs` writes blockstates, models, recipes, loot tables, tags and lang by data format, into
+`glowline/src/generated/<format>/`, added to each node by its `data_format`. Formats: 1.20.1 (plural folders, item
+results); 1.21.1 (singular folders `recipe`, `loot_table`, `tags/block`, result `id`); 1.21.4 and later (string
+ingredients from 1.21.2, item model definitions in `assets/<id>/items/`). The strips' paths come from a table Java
+writes (`strip_paths.json`), so the generator never re-derives them. Recipes name vanilla items only, plus Glowline's
+own tags. Rerunning the generator leaves `git status` clean; CI checks that.
+
+## 3. The strip (milestone M1)
+
+- One `led_strip` block, waterloggable as rails are (pools, aquariums, flooded caves). Its way through its block is one
+  of 144 paths (two ends, each lying on a face at the middle of one of its edges; through the middle of one face,
+  straight or bending round, or round the inside corner across two faces). WRAP_FIRST and WRAP_SECOND fill the corner
+  where it goes on round the outside of a block. The path is an integer state whose meaning is frozen: Java writes
+  `strip_paths.json` (number to ends), committed, and a unit test fails if any number's ends change.
+- Bars 1 px thick and 2 px wide, drawn and solid alike (a floor and a ceiling strip in a two-high hall leave 1.875
+  blocks, more than a player needs; 2 px would not).
+- Laid by hand it joins as track does: strips already running toward it first, then those with an end free to turn;
+  with none, the way the player looks, up a wall when they look steeply. A translucent ghost shows how it will lie and
+  which neighbours will turn before it is placed. A joint forming plays a snap and a brief glint.
+- Sneaking while laying gives a strip that joins and turns nothing. Shears on a strip's end cut that joint, saved in its
+  block entity and drawn as an end cap, so two runs can meet end to end in different colours.
+- Held by any face with a sturdy centre (glass, slabs, copycats and framed blocks included), and by
+  `#glowline:holds_strips` for pack makers. Refused: no item used, a dull thunk and a puff of grey smoke.
+- Goes when what holds it goes, and gives one strip back; registered with Create as attached to each face it lies on.
+  `PushReaction.DESTROY`, so pistons are not blocked.
+- Light levels 0, 5, 9 and 12 (the most in the server config); any level keeps mobs from spawning along a path.
+- 17 items, one per colour: undyed warm white and the 16 dyes (white dye cool white, black dye UV violet). One item per
+  colour keeps recipes and item models plain JSON on every version, with no item data.
+
+## 4. Colour, the controller and modes (milestone M2)
+
+### 4.1 Runs and who owns them
+
+- A run is the strips joined end to end, found by walking the joints, bounded (256 strips, in the server config) and
+  never into unloaded chunks. Walking happens lazily, at most once a tick, after a strip in it is placed or removed by
+  any means (`onPlace` and removal, which commands, explosions, pistons, Create and WorldEdit all reach).
+- A per-level index from strip to controller lets a change find its run without scanning every controller.
+- A run has one controller: the first placed. A second controller touching it blinks its lamp grey, buzzes and controls
+  nothing. When a new strip joins two runs, the longer run's controller keeps both. A broken controller hands its runs
+  back to their strips' own dyes. Strips past the bound keep their own dye, and the boundary strip blinks grey while the
+  screen is open.
+- Sneak-using a controller's item on strips links up to 8 runs within 32 blocks to it, so it can be hidden and drive a
+  whole facade. Sneak-using a controller with another controller item copies its settings.
+
+### 4.2 Colour
+
+- Each strip's block entity holds its dye and one effective tint, written by the server: its dye, or its controller's
+  colour at the mode's base level. A controller's change sets the tint along its run; the colour provider reads only
+  the block entity of the position it is handed, null-safe, so it works the same in vanilla, Sodium, Embeddium, Create
+  contraptions, Sable ships, Ponder and schematics. A strip whose tint changes on the client marks only its own section
+  dirty, without forcing an immediate rebuild.
+- A dye used on an uncontrolled strip dyes its whole run (sneak: just that strip). A dye used on a controlled strip sets
+  the controller's colour, and a wave of the new colour flows out along the run from the strip clicked.
+- The controller's colours are the same 17 as the dyes, in rainbow order (red to pink, then brown, then the neutrals),
+  each with a familiar item as its picture (a poppy, a carrot, a sunflower, slime, lapis, amethyst), plus "own colours":
+  the run keeps its hand-dyed pattern (a candy cane, a flag) and the controller only dims, switches and animates it.
+
+### 4.3 The controller
+
+- A slim panel on any face, touching a run. Used, it opens a screen of big tiles (at least 24 GUI px), docked low so the
+  run stays in view, with no blur or darkening: the 17 swatches, four sun tiles for brightness (off as a struck-through
+  ring, then bigger suns), mode tiles each showing its animation (a still frame unless hovered), and one redstone tile
+  that opens a second page (redstone settings and the alarm) with a back arrow.
+- Hovering previews on the real run; clicking commits. A picked tile gets a white border with a dark line inside; an
+  unavailable one is dimmed. Each kind of tile has its own sound: swatches chime pitched by their place in the rainbow,
+  suns rise in pitch, modes each have a short sound (a whoosh, a twinkle, a beat), redstone tiles click like a lever.
+- A wave flows along each run the controller drives when it is placed and after every change, with a rising chime.
+- The panel's lamp says why a run is dark, by picture and sound: an unlit redstone torch (Switch with no signal), a
+  strip with a gap (touching no run), a grey blink (another controller owns it).
+- The setting lives in the controller's block entity and reaches clients through its update packet.
+
+### 4.4 Modes
+
+Still, Breathe, Chase (soft-tailed comets), Rainbow (colours flowing along the run), Sparkle (twinkles), Club (pulses
+to a beat), Flicker (a candle), Fill and Alternate (two colours). Chase and Gauge count from the strip the controller
+touches, both ways when it touches mid-run or a ring. Each run's phase is offset by its controller's position, so
+parallel runs never form moving stripes.
+
+### 4.5 Flashing limits and calm lights
+
+At 20 ticks a second, for every mode, colour and cause (controller, redstone or a computer):
+
+- A brightness cycle takes at least 10 ticks (at most two a second); a change to or from a saturated red at most once a
+  second; every rise and fall at least 3 ticks, never a one-tick switch; a whole-run change fades over at least 3 ticks.
+- Club, Sparkle, Chase and the alarm never drop below 35% of their peak. Club at most 120 beats a minute, changing
+  colour every two beats. Sparkle: each strip twinkles at most once in 40 ticks, at most one in eight at once, offset by
+  position. Rainbow and Breathe take at least 60 ticks a cycle. The alarm pulses smoothly over 30 ticks between 45% and
+  100%, in orange-red, which red-weak eyes see better.
+- These hold across the whole screen: every run keeps time with one clock, so all Club runs in view pulse together.
+- **Calm lights**, a client setting (Auto, On, Off; Auto follows vanilla's "Hide Lightning Flashes"): Breathe at least
+  120 ticks, Chase one slow comet, Rainbow a slow drift of the whole run, Sparkle still glints, Club a slow colour
+  cross-fade, the alarm steady with its sound and picture, screen tiles still. A server setting, "calm world", forces it
+  for everyone, so a parent sets it once.
+- A unit test samples every mode in every colour each tick and between ticks for 1,200 ticks, counts flashes (and red
+  flashes) in every 20-tick window by relative luminance, and fails above the limits; the calm forms count none.
+
+### 4.6 How it is drawn
+
+- Strips are meshed once with their effective tint. Faces are fullbright by each node's own means: `forge_data` on
+  Forge 1.20.1, `neoforge_data` on NeoForge 1.21.1, the element's `light_emission` from 1.21.2 on every loader, and a
+  Fabric Rendering API emissive material on Fabric 1.20.1 and 1.21.1 (Sodium 0.5 on 1.20.1 needs Indium). Not
+  `emissiveRendering`, which makes the wall under a dim strip fullbright at night.
+- Animated modes mesh the run dimmed (single-colour modes at their colour's 30%, multi-colour ones a neutral dim white)
+  and the controller's block entity renderer adds the moving light on top, in vanilla's eyes render type (which Iris and
+  Oculus draw glowing). Its quads are built from `StripPath.arms()` and the corner pieces, clipped so arms meeting at a
+  block's middle or a corner never overlap (additive overlap shows as a bright dot), built once per walk, with only
+  colours set each frame. The client walks the run itself on the renderer's own level, which on a contraption is
+  Create's virtual world, again whenever the controller's run stamp changes.
+- The renderer draws over the whole run: its render bounds are the run's box, `shouldRenderOffScreen` is true, its
+  distance is measured to the run's box, its view distance is the client's render distance; it culls the run in
+  segments of about 16 strips itself and skips quads with nothing to add.
+- Timing goes by a smoothed client clock of Glowline's own (the server corrects the client's game time about once a
+  second, and a mode drawn from it would snap back), never the level's time, which on a contraption is the virtual one.
+- Each version range's tree writes the vertices (`vertex().endVertex()` on 1.20.1, `addVertex` on 1.21.1, render
+  states and the submit collector on 26.x); the quads and colours come from shared code.
+- A soft halo: the renderer adds a faint wash of the run's colour on the face each strip lies on, as Skyliners'
+  `LedPanelRenderer` does, for most of the look of coloured light at almost no cost and on a Mac.
+- Real coloured light (light spreading in colour) is not built: Veil exists only for 1.21.1, and an own renderer would
+  cost weeks per version and break with every update. "Colored Light" (Fabric 1.19 to 26.3, NeoForge 1.21 to 26.3) is
+  to be checked for an API letting other mods colour their light; if it has one, it becomes an optional integration.
+
+## 5. Redstone (milestone M3)
+
+The controller's redstone page, each setting a picture:
+
+- **Off** (redstone dust struck through): redstone does nothing.
+- **Switch** (a lever and a lamp): powered, the run lights; a second picture inverts it. **Toggle** (a copper bulb):
+  each pulse flips it, so buttons at both ends of a hall work.
+- **Dimmer** (a torch beside a growing sun): signal 0 to 15 sets the visible brightness in 16 steps.
+- **Scenes** (four numbered bars): four saved scenes of colour, mode and brightness, picked by signal bands 1 to 4, 5 to
+  8, 9 to 12 and 13 to 15, so a traffic-light indicator takes one controller.
+- **Gauge** (a bar filling up): the signal lights that share of the run from the controller out, the unlit share dim
+  rather than dark; optionally green to amber to red as it fills.
+- **Pulse** (a dot running along a line): each rising edge sends one bright pulse along the run, for doorbells, note
+  blocks and observers beside item pipes.
+
+While redstone drives brightness or the scene, those tiles show a redstone-wire overlay and give a locked click when
+pressed. A comparator reading the controller gives 15 while its alarm sees a monster, the lit share in Gauge, else its
+brightness.
+
+Per strip: redstone dust used on a strip makes that one strip light only while the block it lies on is powered, as
+bright as the signal, a strip that is its own indicator. It reads only its own support and passes nothing along.
+
+Cost rules: what redstone changes is the tint and the overlay, at most four visible changes a second per run, the latest
+winning; Gauge is drawn by the overlay alone. The brightness state, which sets the light the strips give off, follows
+only a setting held for two seconds, applied at most 64 strips a tick, so a fast clock on a long run never relights
+the area each tick. A play test runs a two-tick clock on a 256-strip run and measures tick time.
+
+## 6. Survival and play (milestone M4)
+
+- **Crafting.** LED strip ×12, shaped: three glass panes over a copper ingot, redstone dust and a glow source
+  (`#glowline:glow_sources`: glow lichen, glow ink sac, glowstone dust), so it needs no Nether trip and does not clash
+  with Ledz's recipe. Dyed strips: eight round a dye. Controller: redstone, comparator, glass pane, copper ingot. Shown
+  in JEI, REI and EMI through vanilla recipe types.
+- **Alarm** (a zombie head with a bell): the run turns orange-red and pulses while an enemy mob is within 6 blocks of
+  the run sideways and 3 up or down, checked once a second on a scheduled tick; a bell rings from the controller when it
+  starts and at most every 5 seconds after, heard about 16 blocks off; the lamp shows a monster's face.
+- Strips show levels through Gauge, and redstone through per-strip indicators (section 5).
+
+The light reel (a reel that lays a strip behind the player as they walk; use to start and stop, sneak stops too, a
+spinning sound while laying, an empty-spool sound; every eighth strip carries a chevron pointing back to where laying
+began; walking back along the trail with it picks the strips up; it fires the normal place events so claim mods can
+refuse) is its own milestone after 1.0, as is power (section 8).
+
+## 7. Children, discovery and feedback
+
+Every cue is a picture, a colour or a sound; tile names show as tooltips only for those who read. A child learns by
+doing: the ghost shows where a strip goes, joints snap, a refused strip thunks, the controller's wave shows what it
+drives, and a dark run's lamp says why. Colour pairs that red-green colour-blind players confuse are never used for
+Club's partner colours or the gauge's ends.
+
+## 8. Other mods
+
+Every integration is optional: compiled against an API jar where one exists (`modCompileOnly` on 1.20.1 Forge and the
+obfuscated Fabric nodes, `compileOnly` elsewhere), excluded from a node whose `deps.<mod>` is blank, reached through one
+`Compat` table that names classes as strings and enters one only when `Platform.isModLoaded` and its version is in
+range, each init wrapped in `catch (LinkageError e)`. Client-only parts are never reachable from server code. Declared
+optional in the metadata (`type="optional"`, `mandatory=false`, `suggests`), never with a hard version range.
+
+| Integration | What | Where it exists | Milestone |
+|---|---|---|---|
+| Tags (no code) | `#create:wrench_pickup`, `#create:safe_nbt` (so the schematicannon keeps dyes and settings), `#create:brittle`; convention dye tags, so modded dyes work (`forge:dyes/*` on Forge 1.20.1, `c:*_dyes` on Fabric 1.20.1, `c:dyes/*` from 1.21) | all nodes | M5 |
+| Jade | Looking at a strip: its run's length, a colour swatch and the mode's icon | all ten nodes | M5 |
+| Sodium, Embeddium, Iris, Oculus | Tested, not compiled against: every Fabric node with Sodium and Iris, NeoForge with Sodium (Embeddium and Oculus on 1.20.1 Forge), with Complementary, BSL and one more pack | all | from M1 |
+| CC:Tweaked | One `GenericPeripheral` from common code: colour, mode, brightness, scenes, and a bulk `setPixels` for the run; changes reach clients at most four times a second and keep the flash limits | 1.20.1, 1.21.1; 26.x alpha and beta builds | M6 |
+| Create | Display Link target: Create's progress-bar sources send a bar of `█` and `▒` as long as the run, which lights that share; most gauges need no code at all (Threshold Switch, the analog Redstone Link, the Smart Observer feed Dimmer and Gauge) | 1.20.1 Forge and Fabric, 1.21.1 NeoForge; nothing official on 26.x | M6 |
+| Create contraptions | Strips carried keep their colour first; animation aboard later; 1.21.1 NeoForge first | as Create | after 1.0 |
+| Energy | Server switch: the controller takes Forge Energy (three different APIs on Forge 1.20.1, NeoForge 1.21.1 and NeoForge 26.x) or Team Reborn Energy on Fabric, a set cost per lit strip a second; unpowered, its lamp blinks slow red. Redstone is never power | all, by loader | after 1.0, if asked |
+| Colored Light / Veil | Real coloured light, behind a client switch, off by default (section 4.6) | to check / 1.21.1 only | later |
+| Sable | One play test: a ring aboard a ship, flown, its chase drawn in place | 1.21.1 NeoForge | M6 |
+
+Each integration starts on 1.21.1 NeoForge, the one node with Create, CC:Tweaked, Jade, Iris, Veil and Blockpilot
+together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until official Create reaches 26.x.
+
+## 9. Testing
+
+- **Unit tests** (no game): `StripPath`'s frozen table, joints and turning, run walking and ownership, mode timing and
+  the flash budget, redstone mapping; Blockpilot's `RenameRulesTest`, and a boundary test that shared code imports no
+  `platform`, `mc` or client classes. Run on the checked-in node and one 1.20.1 node.
+- **One source of scenarios**: `src/test/resources/scenarios/*.json`, each step setting a block or laying a strip (the
+  block clicked, its face, the hit point, the player's yaw and pitch, so nothing is left to aiming), each expectation a
+  position and a path by its ends (`down:north down:south`). JUnit, the GameTest adapter and the play tests read the
+  same files.
+- **GameTests on all ten nodes**, headless, on every push: joining, drops, losing support, run walking and ownership,
+  every redstone setting, the comparator, the alarm, recipes, and each integration where its mod exists. They also
+  prove no client class loads on a server. Annotation-style glue for 1.20.1 and 1.21.1, data-driven for 26.x, in a
+  `gameTests` source set that never reaches the jar.
+- **Production jars**: every built jar boots a dedicated server (and a client, through `mc-runtime-test` under xvfb)
+  bare and with every integration its node has; the 1.20.1 Forge jar also on NeoForge 47.1.106. Remapping, refmap and
+  access-transformer faults only show here.
+- **Blockpilot**, Jan's choice for testing in game, on the eight nodes it runs on (NeoForge and Fabric, 1.21.1 and
+  26.x): `tools/playtest.mjs --node <n> | --nodes all [--smoke] [checks...]` starts each dev client
+  (`-Pblockpilot.autocreate=flat`), runs the smoke checks (the game starts, a strip is laid and read back, the
+  controller screen opens, the game quits cleanly) and the play tests of what only a client shows: laying by where the
+  player looks, the ghost, screens and sounds, the renderer by `tick freeze` and `pixels @pos` per mode, no packets
+  while a mode runs (`perf`), no section rebuilds while animating. Each check names the nodes and mods it needs; a check
+  skipped on one node but run on a sibling of the same tree fails. Strips are read with `block`, so no extra Blockpilot
+  command is needed.
+- **1.20.1**: GameTests, the production boots and `docs/release-checklist.md` (a ring of strips, the controller, each
+  mode, a Create contraption, screenshots attached to each release), until Blockpilot supports 1.20.1 (section 13).
+- **A check fails without its fix**: before committing, run the new check with the fix stashed on the node where the
+  fault was seen; the commit body says `Seen failing on <node> without the fix`. A ported feature with no earlier fault
+  is shown to fail with the rule it guards deliberately broken in one uncommitted line.
+- **Budgets**: a 256-strip Rainbow run adds under 1 ms to the 99th-percentile tick time.
+
+## 10. CI and releases
+
+- On every push and pull request (GitHub's Ubuntu runners): a generator check; one build job with JDK 17, 21 and 25
+  (`-Porg.gradle.java.installations.fromEnv=...`) building every node with unit tests, the jar audit (only its own
+  loader's classes, metadata pins its game version), the check that the node list matches the release rows, and every
+  node's GameTest server; the production-boot matrix. Pushes to `main` write the Gradle cache.
+- Nightly, not blocking at first: headless clients and the Blockpilot smoke on its eight nodes under xvfb (26.x under
+  xvfb is an M0 spike).
+- Before each alpha, locally: `playtest.mjs --nodes all`, which posts a `playtest/<node>` commit status per node.
+- Release on a tag: checks the tag equals `mod_version`; builds every node with all tests; refuses unless all ten jars
+  exist and every Blockpilot node's status is green; uploads one row per jar (`fail-fast: false`) to Modrinth and
+  CurseForge (environment both; the 1.20.1 Forge row tagged `forge,neoforge`; Fabric rows require Fabric API;
+  integrations as optional dependencies on their rows); creates the GitHub release last. Notes come from `feat` and
+  `fix` subjects since the last tag. Every `uses:` is pinned to a full commit SHA.
+- Versions: one `mod_version` for every node; 0.N.0 per milestone, 1.0.0 at M4, `-alpha.N` per build handed out; jars
+  `glowline-<version>+<minecraft>-<loader>.jar`, Modrinth version numbers the same.
+- Saves: block and item ids frozen from the first upload; enums saved by name with a fallback; block entity keys
+  stable; the path table frozen. Each release records a structure per node (every path, colour, mode and controller
+  setting); a GameTest loads it on the same node and on the next Minecraft version's, through vanilla's data upgrade.
+  Downgrading a world is not supported.
+- Network: no custom packets (section 2.3); a protocol version would come with the first one.
+- Licence: Apache-2.0 OR MIT.
+
+## 11. Docs and conventions
+
+`README.md` is short and for players. `AGENTS.md` holds the conventions for agents. `docs/` holds building notes, the
+release checklist and this plan. Commits are atomic Conventional Commits, each reviewed with the diff-check skill.
+
+## 12. Milestones
+
+| Milestone | Contents | Done when |
+|---|---|---|
+| M0 Scaffold | Ten nodes building an empty mod; platform layer; generator by data format; CI tiers; GameTest skeleton (`glowline:loads`) per node; production boots incl. NeoForge 47.1.106; release workflow tried as a GitHub prerelease only | all of that green; Blockpilot smoke on eight nodes |
+| M1 Strip | Strip, joining, ghost, sneak and shears, waterlogging, 17 colours, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on ten nodes and play tests on eight; first save fixture |
+| M2 Colour and controller | Runs and ownership, tint, controller screen and sounds, modes, flash limits and calm lights, renderer, halo, emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
+| M3 Redstone | The settings of section 5, comparator output, per-strip indicators, cost rules | GameTests per setting on ten nodes; clock-on-a-long-run perf test |
+| M4 Survival | Recipes, alarm; **1.0.0** | GameTests; play tests of screens and sounds |
+| M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
+| M6 Mod interop | CC:Tweaked, Create Display Link, Sable play test | GameTests with each mod present |
+| M7 Forge after 1.20.1 | ForgeGradle 7 nodes, no integrations there | when players ask |
+| Later | Light reel, power, Create contraptions animated, coloured light | each its own milestone |
+
+Every milestone: docs updated, version bumped, save fixture recorded, released on both sites from M2.
+
+## 13. Questions for Jan
+
+1. Forge after 1.20.1 (1.21.1 and 26.x): build it from the start with ForgeGradle 7, or wait for players to ask (M7)?
+2. Add 1.21.11 on Fabric and NeoForge (the most-packed Fabric version after 1.20.1 and 1.21.1)?
+3. Port Blockpilot to 1.20.1 (Fabric first, then Forge through legacyforge) before Glowline's M2, so the most-played
+   node gets in-game tests?
+4. mod-publish-actions has only CurseForge upload on `main`; its Modrinth actions are on the `modrinth-actions` branch.
+   Merge them and tag a v2 before the first public alpha?
+
+## 14. Risks
+
+- Ten nodes multiply every change: logic stays in `src/main`, version trees stay small, every node builds in CI.
+- Remapping faults show only in production jars; they are booted in CI.
+- The renderer is the most version-sensitive code, rewritten per range; it is checked by pixels on eight nodes and by
+  checklist on 1.20.1.
+- Other mods' APIs change within a Minecraft version (Create 6.0.x patches, Jade per minor version); with about forty
+  integration-by-node cells to rebuild on every update, integrations stay few and small.
+- Others move fast (Ledz updates almost daily); the first public alpha comes at M2, not at the end.
