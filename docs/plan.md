@@ -112,16 +112,19 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
 
 - One `led_strip` block, waterloggable as rails are (pools, aquariums, flooded caves). Its way through its block is one
   of 144 paths (two ends, each lying on a face at the middle of one of its edges; through the middle of one face,
-  straight or bending round, or round the inside corner across two faces). WRAP_FIRST and WRAP_SECOND fill the corner
-  where it goes on round the outside of a block. The path is an integer state whose meaning is frozen: Java writes
-  `strip_paths.json` (number to ends), committed, and a unit test fails if any number's ends change.
+  straight or bending round, or round the inside corner across two faces). Each end is plain, round (filling the
+  corner where it goes on round the outside of a block) or cut, in the state properties `first_end` and `second_end`
+  (panel, 14 Nov 2026). The path is an integer state whose meaning is frozen: Java writes `strip_paths.json` (number to
+  ends), committed, and a unit test fails if any number's ends change.
 - Bars 1 px thick and 2 px wide, outlined as drawn for aiming and breaking, and walked over and through as rails are:
   no collision (Jan, 14 Nov 2026).
 - Laid by hand it joins as track does: strips already running toward it first, then those with an end free to turn;
-  with none, the way the player looks, up a wall when they look steeply. A translucent ghost shows how it will lie and
-  which neighbours will turn before it is placed. A joint forming plays a snap and a brief glint.
+  with none, the way the player looks, up a wall when they look steeply. A joint forming plays a snap and a brief
+  glint, and each strip it joins glints too, so a player sees what turned. A translucent ghost showing how it will lie
+  and which neighbours will turn comes in M2, drawn from the renderer's quads (panel, 14 Nov 2026).
 - Sneaking while laying gives a strip that joins and turns nothing. Shears on a strip's end cut that joint, saved in its
-  block entity and drawn as an end cap, so two runs can meet end to end in different colours.
+  block state (so structures, contraptions and schematics turn it with the strip) and drawn as an end cap, so two runs
+  can meet end to end in different colours.
 - Held by any face with a sturdy centre (glass, slabs, copycats and framed blocks included), and by
   `#glowline:holds_strips` for pack makers. Refused: no item used, a dull thunk and a puff of grey smoke.
 - Goes when what holds it goes, and gives one strip back; registered with Create as attached to each face it lies on.
@@ -380,8 +383,8 @@ release checklist and this plan. Commits are atomic Conventional Commits, each r
 | Milestone | Contents | Done when |
 |---|---|---|
 | M0 Scaffold | Twelve nodes building an empty mod; platform layer; generator by data format; CI tiers; GameTest skeleton (`glowline:loads`) per node; production boots incl. NeoForge 47.1.106; release workflow tried as a GitHub prerelease only | all of that green; Blockpilot smoke on eight nodes |
-| M1 Strip | Strip, joining, ghost, sneak and shears, waterlogging, 17 colours, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on twelve nodes and play tests on eight; first save fixture |
-| M2 Colour and controller | Runs and ownership, tint, the LED panel ported from Skyliners with its tiles and sounds, modes, flash limits and calm lights, renderer, `GlowLights` with the halo as its first sink, emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
+| M1 Strip | Strip, joining, snap and glints, sneak and shears, waterlogging, 17 colours, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on twelve nodes and play tests on eight; first save fixture |
+| M2 Colour and controller | Runs and ownership, tint, the LED panel ported from Skyliners with its tiles and sounds, modes, flash limits and calm lights, renderer, the laying ghost, `GlowLights` with the halo as its first sink, emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
 | M3 Redstone | The settings of section 5, comparator output, per-strip indicators, cost rules | GameTests per setting on twelve nodes; clock-on-a-long-run perf test |
 | M4 Survival | Recipes, alarm; **1.0.0** | GameTests; play tests of the panel's tiles and sounds |
 | M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
@@ -400,6 +403,20 @@ Jan's answers (13 Nov 2026):
 3. The Blockpilot session adds 1.20.1 to Blockpilot, Fabric first and then Forge.
 4. Releases go to CurseForge only for now; Modrinth later.
 5. Real coloured light plugs in later through `GlowLightSink` (section 4.6); Glowline starts without it.
+
+Jan's answers (14 Nov 2026): strips have no collision, as rails have none; the strip looks like Skyliners' LED strip.
+
+A panel of three agents (architecture, players, risk), asked during the night of 14 Nov 2026 while Jan slept, for him
+to confirm or overturn:
+
+6. Cut ends live in the block state, one plain/round/cut property per end in place of the two corner booleans: drawn
+   by the block's own model wherever block models are drawn, turned with structures and contraptions, which never turn
+   block entity data; 2,592 states with waterlogging.
+7. Colour lives in the block entity, as section 4.2 has it: as a state it would be 19,584 states (about 210 MB of state
+   tables on 1.20.1 and 1.21.1 without FerriteCore). Its dye is saved by name with a fallback through one shared
+   reader; the update tag, middle click, the coloured drop and `#create:safe_nbt` come with it in M1.
+8. The drawn ghost moves from M1 to M2, built on the renderer's quads: the world-render hooks it needs change on nearly
+   every node, and M2 builds them anyway. M1 shows the snap and glints instead.
 
 ## 14. Risks
 
