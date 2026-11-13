@@ -12,6 +12,9 @@ plan and its milestones; `README.md` is for players and stays short.
   `./gradlew :glowline:<node>:build` does one, as `:glowline:1.21.1-neoforge:build`, and `assemble` only builds. Jars
   land in `build/libs` as `glowline-<version>+<minecraft>-<loader>.jar`. A node's GameTests alone: `runGameTestServer`
   on NeoForge and Forge, `runGameTest` on Fabric.
+- `node tools/boot.mjs [node...]` boots each built jar on a real dedicated server of its loader, as players run it,
+  and the 1.20.1 Forge jar also on NeoForge 47.1.106: remapping and refmap faults show only there. Run it on the jars
+  of a build before handing it out; servers are kept in `build/boot/`.
 - `./gradlew :glowline:<node>:runClient` starts a dev client of that node. The active node, the one the sources are
   checked in for, is `1.21.1-neoforge`; switch it with the "Set active project to ..." tasks and switch back before
   committing.
