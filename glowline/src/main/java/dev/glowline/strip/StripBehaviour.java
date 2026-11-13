@@ -2,6 +2,7 @@ package dev.glowline.strip;
 
 import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripLaying;
+import dev.glowline.strip.rules.StripPath;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -44,11 +45,18 @@ final class StripBehaviour {
         return StripStates.with(block.defaultBlockState(), laid.get(pos)).setValue(StripStates.WATERLOGGED, underWater);
     }
 
-    /** Laid, the strips it joins turn to meet it and fill the corners round to it; laid sneaking, none turns. */
+    /**
+     * Laid, the strips it joins turn to meet it and fill the corners round to it, with a snap and a glint where it
+     * joins; laid sneaking, none turns.
+     */
     static void placed(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer) {
-        if (level instanceof ServerLevel) {
+        if (level instanceof ServerLevel server) {
             boolean alone = placer != null && placer.isShiftKeyDown();
-            set(level, StripLaying.meet(new LevelStrips(level), pos, StripStates.path(state), alone));
+            LevelStrips strips = new LevelStrips(level);
+            StripPath path = StripStates.path(state);
+            Map<BlockPos, Strip> changed = StripLaying.meet(strips, pos, path, alone);
+            set(level, changed);
+            StripCues.laid(server, pos, StripLaying.joinedEnds(strips, pos, path), changed.keySet());
         }
     }
 

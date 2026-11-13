@@ -83,6 +83,11 @@ public final class StripLaying {
         return strips;
     }
 
+    /** The ends of a strip that go on into another strip: where it is joined. */
+    public static List<StripPath.End> joinedEnds(StripWorld world, BlockPos pos, StripPath path) {
+        return path.ends().stream().filter(end -> joins(world, pos, end)).toList();
+    }
+
     /** Whether a strip with a path stays in its block: only while every face it lies on is held. */
     public static boolean survives(StripWorld world, BlockPos pos, StripPath path) {
         return path.faces().stream().allMatch(face -> world.holds(pos, face));

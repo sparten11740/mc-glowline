@@ -25,6 +25,8 @@ const BLOCKPILOT_VERSION = "1.2.0";
 const MOD_ID = treeProperties().mod_id;
 // The strip's paths by their numbers, as its block state keeps them and strip_paths.json records them.
 const STRIP_PATHS = stripPaths();
+// The sound a strip makes when it joins another: a lever's click, pitched up.
+const SNAP = "minecraft:block.lever.click";
 // The test world the checks play in, made afresh for each run.
 const WORLD = "glowline-test";
 // The node the sources are checked in for, played when no node is named.
@@ -208,12 +210,39 @@ function checkLays(node) {
     "strips laid by a player lie the way they look and the run's end turns to a strip laid beside it", laid.join(", "));
 }
 
+/** The game's tick now, as Blockpilot counts the sounds and messages it hears. */
+function now(node) {
+  return must(node, "messages limit=1").tick;
+}
+
+/** The sounds matching a pattern played since a tick, after waiting a moment for any still to come. */
+function played(node, match, since) {
+  const reply = must(node, `wait 10t; sounds since=${since} match=${match} limit=100`);
+  return reply.rows.filter((sound) => sound.tick <= reply.tick);
+}
+
+// A strip laid on its own makes no snap; one laid to join it snaps, so a player hears it join as well as sees it.
+function checkSnaps(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const strip = `${MOD_ID}:led_strip`;
+  must(node, `server give @p ${strip} 8; wait 5t; select 0; server tp @p ${x + 0.5} ${y} ${z - 3.5} 180 40; wait 5t`);
+  const alone = now(node);
+  must(node, `place ${strip} ${x},${y},${z - 6}`);
+  const snapsAlone = played(node, SNAP, alone).length;
+  const joining = now(node);
+  must(node, `place ${strip} ${x},${y},${z - 7}`);
+  const snapsJoining = played(node, SNAP, joining).length;
+  expect(snapsAlone === 0 && snapsJoining > 0, "a strip laid on its own makes no snap, and one laid to join it snaps",
+    `${snapsAlone} alone, ${snapsJoining} joining`);
+}
+
 // Each check: what it plays, whether it is a smoke check (one that says a node starts and the mod works at all), and
 // what it says held.
 const CHECKS = {
   loads: { run: checkLoads, smoke: true, about: "the game starts with Glowline loaded on the node's loader" },
   "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
   lays: { run: checkLays, smoke: true, about: "strips laid by a player lie the way they look and join as track does" },
+  snaps: { run: checkSnaps, smoke: false, about: "a strip laid to join another snaps; one laid on its own does not" },
 };
 
 /**
