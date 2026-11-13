@@ -83,6 +83,9 @@ plan and its milestones; `README.md` is for players and stays short.
 - **Commits** are atomic, one change each, with Conventional Commits subjects (`feat(strip): ...`,
   `fix(controller): ...`, `chore(release): ...`). The body says what changed for the player and why.
 - **Review before every commit** with the diff-check skill, and fix what it finds first.
+- **CI.** GitHub Actions (`.github/workflows/build.yml`) checks every push to `main` and every pull request: the
+  generator rerun leaves nothing changed, `./gradlew build` with every node's GameTests, `tools/audit.mjs`, and a boot
+  of each jar (`tools/boot.mjs`, one job per node). A red build is fixed before anything else lands.
 - **Test in game with Blockpilot** on the nodes it runs on: `node tools/playtest.mjs --node <node> --smoke` checks a
   node starts and the mod works at all; `node tools/playtest.mjs --node <node> [checks...]` plays what has gone wrong
   before, and `--nodes all` every Blockpilot node. With no client of the node running, the script starts one with

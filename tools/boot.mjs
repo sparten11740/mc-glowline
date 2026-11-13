@@ -6,11 +6,13 @@
 // the jar's loader, finishes starting and stops cleanly when told to.
 //
 //   node tools/boot.mjs [node...]
+//   node tools/boot.mjs --matrix
 //
-// With no node named, every node boots. Servers are installed under build/boot/<boot>/ and kept for the next run; each
-// boot starts with a fresh world and mods folder, and leaves its log in build/boot/<boot>/logs/latest.log. Java comes
-// from JAVA_HOME_<version>_* (as GitHub's setup-java sets them), Gradle's toolchains in ~/.gradle/jdks, or macOS's
-// java_home. The exit code is 0 when every boot held and 1 when one failed.
+// With no node named, every node boots. --matrix prints the nodes and their Java versions as a GitHub Actions matrix,
+// for CI to boot each in a job of its own. Servers are installed under build/boot/<boot>/ and kept for the next run;
+// each boot starts with a fresh world and mods folder, and leaves its log in build/boot/<boot>/logs/latest.log. Java
+// comes from JAVA_HOME_<version>_* (as GitHub's setup-java sets them), Gradle's toolchains in ~/.gradle/jdks, or
+// macOS's java_home. The exit code is 0 when every boot held and 1 when one failed.
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import {
@@ -229,10 +231,21 @@ async function boot(item) {
   return held;
 }
 
+/** The nodes and the Java each runs on, as a GitHub Actions matrix. */
+function matrix(nodes) {
+  const javaOf = (node) => readProperties(join(TREE, "versions", node, "gradle.properties")).java_version;
+  const include = nodes.map((node) => ({ node, java: javaOf(node) }));
+  return JSON.stringify({ include });
+}
+
 async function main() {
   const modVersion = readProperties(join(TREE, "gradle.properties")).mod_version;
-  const named = process.argv.slice(2);
+  const named = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
   const nodes = named.length ? named : readdirSync(join(TREE, "versions")).sort();
+  if (process.argv.includes("--matrix")) {
+    console.log(matrix(nodes));
+    return 0;
+  }
   const failed = [];
   for (const item of nodes.flatMap((node) => bootsOf(node, modVersion))) {
     try {
