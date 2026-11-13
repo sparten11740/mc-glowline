@@ -327,18 +327,17 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 - **Production jars**: every built jar boots a dedicated server (and a client, through `mc-runtime-test` under xvfb)
   bare and with every integration its node has; the 1.20.1 Forge jar also on NeoForge 47.1.106. Remapping, refmap and
   access-transformer faults only show here.
-- **Blockpilot**, Jan's choice for testing in game, on the eight nodes it runs on (NeoForge and Fabric, 1.21.1 and
-  26.x), and on 1.20.1 as the Blockpilot session adds it (Fabric first, then Forge; asked on 13 Nov 2026; `tick freeze`
-  does not exist before 1.20.3, so frozen-frame checks need another way there): `tools/playtest.mjs --node <n> | --nodes
-  all [--smoke] [checks...]` starts each dev client (`-Pblockpilot.autocreate=flat`), runs the smoke checks (the game
-  starts, a strip is laid and read back, a touch on the controller changes the run, the game quits cleanly) and the play
-  tests of what only a client shows: laying by where the player looks, the ghost, the panel's tiles and sounds, the
+- **Blockpilot**, Jan's choice for testing in game, on the ten nodes it runs on: every node but 1.21.11's (1.20.1 since
+  Blockpilot 1.2.0, 13 Nov 2026, where `tick freeze` runs on Blockpilot's own port of 1.20.3's tick manager):
+  `tools/playtest.mjs --node <n> | --nodes all [--smoke] [checks...]` starts each dev client, runs the smoke checks (the
+  game starts, a strip is laid and read back, a touch on the controller changes the run, the game quits cleanly) and the
+  play tests of what only a client shows: laying by where the player looks, the ghost, the panel's tiles and sounds, the
   renderer by `tick freeze` and `pixels @pos` per mode, no packets while a mode runs (`perf`), no section rebuilds while
   animating. Each check names the nodes and mods it needs; a check skipped on one node but run on a sibling of the same
   tree fails. Strips are read with `block`, so no extra Blockpilot command is needed.
-- **1.20.1 and 1.21.11**: GameTests, the production boots and `docs/release-checklist.md` (a ring of strips, the
-  controller, each mode, a Create contraption on 1.20.1, screenshots attached to each release), until Blockpilot
-  supports them.
+- **1.21.11**: GameTests, the production boots and `docs/release-checklist.md` (a ring of strips, the controller, each
+  mode, screenshots attached to each release), until Blockpilot supports it. A Create contraption on 1.20.1 joins the
+  checklist.
 - **A check fails without its fix**: before committing, run the new check with the fix stashed on the node where the
   fault was seen; the commit body says `Seen failing on <node> without the fix`. A ported feature with no earlier fault
   is shown to fail with the rule it guards deliberately broken in one uncommitted line.
@@ -350,7 +349,7 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   (`-Porg.gradle.java.installations.fromEnv=...`) building every node with unit tests, the jar audit (only its own
   loader's classes, metadata pins its game version), the check that the node list matches the release rows, and every
   node's GameTest server; the production-boot matrix. Pushes to `main` write the Gradle cache.
-- Nightly, not blocking at first: headless clients and the Blockpilot smoke on its eight nodes under xvfb (26.x under
+- Nightly, not blocking at first: headless clients and the Blockpilot smoke on its ten nodes under xvfb (26.x under
   xvfb is an M0 spike).
 - Before each alpha, locally: `playtest.mjs --nodes all`, which posts a `playtest/<node>` commit status per node.
 - Release on a tag: checks the tag equals `mod_version`; builds every node with all tests; refuses unless all twelve
@@ -404,8 +403,8 @@ Jan's answers (13 Nov 2026):
 
 - Twelve nodes multiply every change: logic stays in `src/main`, version trees stay small, every node builds in CI.
 - Remapping faults show only in production jars; they are booted in CI.
-- The renderer is the most version-sensitive code, rewritten per range; it is checked by pixels on eight nodes and by
-  checklist on 1.20.1.
+- The renderer is the most version-sensitive code, rewritten per range; it is checked by pixels on ten nodes and by
+  checklist on 1.21.11.
 - Other mods' APIs change within a Minecraft version (Create 6.0.x patches, Jade per minor version); with about forty
   integration-by-node cells to rebuild on every update, integrations stay few and small.
 - Others move fast (Ledz updates almost daily); the first public alpha comes at M2, not at the end.

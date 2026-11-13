@@ -1,10 +1,10 @@
 // Blockpilot in development runs, for the smoke and play tests (tools/playtest.mjs): ./gradlew runClient
 // -Pglowline.blockpilot=<version> puts Blockpilot's release jar for this node, from its GitHub releases, on the
 // client's runtime classpath only, never in Glowline's jar or its metadata. Blockpilot releases jars for some nodes
-// only (1.21.1 and 26.x on NeoForge and Fabric), each marked `blockpilot=true` in its gradle.properties; the others
-// leave it out. -Pglowline.blockpilotJar=<path> takes a Blockpilot jar built locally instead, to try one not yet
-// released, on the one node its name ends with (blockpilot-<version>+<node>.jar). Applied by every loader's build,
-// after it sets extra["blockpilotConfiguration"].
+// (every node but 1.21.11's), each marked `blockpilot=true` in its gradle.properties; the others leave it out.
+// -Pglowline.blockpilotJar=<path> takes a Blockpilot jar built locally instead, to try one not yet released, on the one
+// node its name ends with (blockpilot-<version>+<node>.jar). Applied by every loader's build, after it sets
+// extra["blockpilotConfiguration"].
 val localJar = providers.gradleProperty("glowline.blockpilotJar").orNull?.let { file(it) }
     ?.takeIf { it.nameWithoutExtension.endsWith("+$name") }
 val blockpilotVersion = providers.gradleProperty("glowline.blockpilot").orNull

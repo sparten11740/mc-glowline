@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TREE = join(ROOT, "glowline");
 // The Blockpilot release the dev clients run, from its GitHub releases (see glowline/blockpilot.gradle.kts).
-const BLOCKPILOT_VERSION = "1.1.0";
+const BLOCKPILOT_VERSION = "1.2.0";
 // The test world the checks play in, made afresh for each run.
 const WORLD = "glowline-test";
 // The node the sources are checked in for, played when no node is named.
