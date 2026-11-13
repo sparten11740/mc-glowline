@@ -84,9 +84,10 @@ plan and its milestones; `README.md` is for players and stays short.
 - **Test in game with Blockpilot** on the nodes it runs on: `node tools/playtest.mjs --node <node> --smoke` checks a
   node starts and the mod works at all; `node tools/playtest.mjs --node <node> [checks...]` plays what has gone wrong
   before, and `--nodes all` every Blockpilot node. With no client of the node running, the script starts one with
-  Blockpilot's release jar (`runClient -Pglowline.blockpilot=<version>`) and closes it at the end unless `--keep`; it
-  plays in a fresh flat world, `glowline-test`, which stays to be looked at when a check fails. Close a dev client with
-  Blockpilot's `quit`, which saves its world. GameTests run the same scenarios headless on all twelve nodes. A bug
+  Blockpilot's release jar (`runClient -Pglowline.blockpilot=<version>`), or with `--blockpilot-jar <jar>` one built
+  locally and not yet released, and closes it at the end unless `--keep`; it plays in a fresh flat world,
+  `glowline-test`, which stays to be looked at when a check fails. Close a dev client with Blockpilot's `quit`, which
+  saves its world. GameTests run the same scenarios headless on all twelve nodes. A bug
   found in play gets a check with its fix, seen to fail without it on the node where it was found (the commit body says
   so). Say plainly what was not checked in game.
 - **Versions.** Semantic versions; a build handed out for testing gets its own `-alpha.N`, in its own

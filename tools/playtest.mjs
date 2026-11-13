@@ -2,17 +2,19 @@
 // Plays Glowline in its dev client through Blockpilot (github.com/sparten11740/mc-blockpilot), a client mod that lets a
 // script drive the game with real keys and clicks and read back what happened, and says what held.
 //
-//   node tools/playtest.mjs [--node <node> | --nodes all] [--smoke] [--keep] [--list] [check...]
+//   node tools/playtest.mjs [--node <node> | --nodes all] [--smoke] [--keep] [--blockpilot-jar <jar>] [--list]
+//     [check...]
 //
 // --node names the node to play (default the checked-in 1.21.1-neoforge); --nodes all plays every node Blockpilot has a
 // jar for, one after another. --smoke plays only the smoke checks, which say a node starts and the mod works at all;
 // naming checks plays only those. With no dev client of the node running, one is started (./gradlew
-// :glowline:<node>:runClient with Blockpilot) and closed again at the end, unless --keep. The checks play in a fresh
-// flat world, made for them and deleted again once every check held; a failed run leaves it to be looked at. The exit
-// code is 0 when every check held, 1 when one failed, and 2 when a game could not be started or reached.
+// :glowline:<node>:runClient with Blockpilot's release, or with the jar --blockpilot-jar names, to try one built
+// locally) and closed again at the end, unless --keep. The checks play in a fresh flat world, made for them and deleted
+// again once every check held; a failed run leaves it to be looked at. The exit code is 0 when every check held, 1 when
+// one failed, and 2 when a game could not be started or reached.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -94,8 +96,8 @@ function alive(pid) {
   return stdout === null || (stdout.trim() !== "" && !stdout.trim().startsWith("Z"));
 }
 
-/** Starts a node's dev client with Blockpilot, unless one answers; whether it was started here. */
-function reachGame(node) {
+/** Starts a node's dev client with Blockpilot (its release, or a jar given), unless one answers; whether it started it. */
+function reachGame(node, blockpilotJar) {
   if (answers(node)) {
     return false;
   }
@@ -104,7 +106,10 @@ function reachGame(node) {
     // With the display asleep a window cannot open, so keep it awake while the client runs.
     spawn("caffeinate", ["-u", "-t", "3600"], { detached: true, stdio: "ignore" }).unref();
   }
-  const gradle = spawn("./gradlew", [`:glowline:${node}:runClient`, `-Pglowline.blockpilot=${BLOCKPILOT_VERSION}`, "--console=plain"],
+  const blockpilot = blockpilotJar
+    ? `-Pglowline.blockpilotJar=${blockpilotJar}`
+    : `-Pglowline.blockpilot=${BLOCKPILOT_VERSION}`;
+  const gradle = spawn("./gradlew", [`:glowline:${node}:runClient`, blockpilot, "--console=plain"],
     { cwd: ROOT, detached: true, stdio: "ignore" });
   gradle.unref();
   const deadline = Date.now() + START_SECONDS * 1000;
@@ -190,9 +195,17 @@ function main() {
     Object.entries(CHECKS).forEach(([name, check]) => console.log(`${name.padEnd(20)}${check.smoke ? "smoke " : "      "}${check.about}`));
     return 0;
   }
-  const nodeAt = args.indexOf("--node");
-  const nodes = args.includes("--nodes") ? blockpilotNodes() : [nodeAt >= 0 ? args[nodeAt + 1] : CHECKED_IN];
-  const named = args.filter((arg, i) => !arg.startsWith("--") && args[i - 1] !== "--node" && args[i - 1] !== "--nodes");
+  const valueOf = (option) => (args.includes(option) ? args[args.indexOf(option) + 1] : undefined);
+  const nodes = args.includes("--nodes") ? blockpilotNodes() : [valueOf("--node") ?? CHECKED_IN];
+  // A jar is built for one Minecraft version and loader, so it plays one node; Gradle would read a relative path from
+  // the node's folder, so it goes on whole.
+  const blockpilotJar = valueOf("--blockpilot-jar") && resolve(valueOf("--blockpilot-jar"));
+  if (blockpilotJar && (!existsSync(blockpilotJar) || args.includes("--nodes"))) {
+    console.error(`--blockpilot-jar takes one node and a jar that is there: ${blockpilotJar}`);
+    return 2;
+  }
+  const takesValue = ["--node", "--nodes", "--blockpilot-jar"];
+  const named = args.filter((arg, i) => !arg.startsWith("--") && !takesValue.includes(args[i - 1]));
   const unknown = named.filter((name) => !CHECKS[name]);
   if (unknown.length) {
     console.error(`No such check: ${unknown.join(", ")}. See --list.`);
@@ -205,7 +218,7 @@ function main() {
     let started = false;
     const failedBefore = failures.length;
     try {
-      started = reachGame(node);
+      started = reachGame(node, blockpilotJar);
       freshWorld(node);
       for (const name of chosen) {
         runCheck(name, node);
