@@ -197,12 +197,13 @@ function stripAt(node, [x, y, z]) {
 }
 
 // Laid by a player, a strip lies the way they look and joins the strips beside it as track does: two laid in a row
-// facing north run straight on, and one laid beside the run's end facing east turns that end round to it.
+// facing north run straight on, and one laid beside the run's end facing east turns that end round to it. Each row is
+// laid farthest first, so no strip laid stands between the player's eye and the next spot's floor.
 function checkLays(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const strip = `${MOD_ID}:led_strip`;
   must(node, `server give @p ${strip} 8; wait 5t; select 0; server tp @p ${x + 0.5} ${y} ${z + 2.5} 180 40; wait 5t; `
-    + `place ${strip} ${x},${y},${z}; place ${strip} ${x},${y},${z - 1}; `
+    + `place ${strip} ${x},${y},${z - 1}; place ${strip} ${x},${y},${z}; `
     + `server tp @p ${x + 3.5} ${y} ${z - 0.5} 90 40; wait 5t; place ${strip} ${x + 1},${y},${z - 1}; wait 5t`);
   const laid = [stripAt(node, [x, y, z]), stripAt(node, [x, y, z - 1]), stripAt(node, [x + 1, y, z - 1])];
   const wanted = ["down:north down:south", "down:south down:east", "down:west down:east"];
@@ -227,10 +228,10 @@ function checkSnaps(node) {
   const strip = `${MOD_ID}:led_strip`;
   must(node, `server give @p ${strip} 8; wait 5t; select 0; server tp @p ${x + 0.5} ${y} ${z - 3.5} 180 40; wait 5t`);
   const alone = now(node);
-  must(node, `place ${strip} ${x},${y},${z - 6}`);
+  must(node, `place ${strip} ${x},${y},${z - 7}`);
   const snapsAlone = played(node, SNAP, alone).length;
   const joining = now(node);
-  must(node, `place ${strip} ${x},${y},${z - 7}`);
+  must(node, `place ${strip} ${x},${y},${z - 6}`);
   const snapsJoining = played(node, SNAP, joining).length;
   expect(snapsAlone === 0 && snapsJoining > 0, "a strip laid on its own makes no snap, and one laid to join it snaps",
     `${snapsAlone} alone, ${snapsJoining} joining`);
