@@ -7,7 +7,7 @@ Skyliners' hand-laid LED strips (`LedStripLineBlock`, `StripPath`) and its LED p
 
 This is the second version of the plan, after review by a panel of six (build engineering, rendering and performance,
 gameplay, other mods, testing and releases, young players and safety). Each milestone ends in a release that works on
-its own. Open questions for Jan are in section 13.
+its own. Jan's decisions on it are in section 13.
 
 ## 1. Goals, non-goals and where it stands
 
@@ -18,7 +18,7 @@ Goals:
 - A controller worked by pictures, colours and sounds alone, for children who cannot read.
 - Useful in survival: crafted cheaply without the Nether, showing redstone, levels and danger, lighting the way home.
 - Works with the mods people build with: Create, CC:Tweaked, Jade, Sodium and Iris.
-- On the versions people play: Minecraft 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.
+- On the versions people play: Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3.
 - Safe to look at: nothing flashes faster than photosensitive guidance allows, and a calm setting takes the motion out.
 - Cheap: no world scans every tick, nothing remeshed or relit while a pattern runs, no packets per tick.
 
@@ -40,15 +40,17 @@ The rule: each modding era's anchor version and the newest drops.
 |---|---|---|---|---|
 | 1.20.1 | 17 | yes (Fabric API 0.92.x) | the Forge jar, which NeoForge 47.1 loads | yes (47.4.x) |
 | 1.21.1 | 21 | yes | yes (21.1.x) | M7 (52.1.x) |
+| 1.21.11 | 21 | yes | yes | M7 (61.2.x) |
 | 26.1.2 | 25 | yes | yes | M7 (64.1.x) |
 | 26.2 | 25 | yes | yes | M7 (65.1.x) |
 | 26.3 | 25 | yes | yes | M7 (66.1.x) |
 
-Ten nodes from the start: 1.20.1 on Fabric and Forge, and 1.21.1, 26.1.2, 26.2 and 26.3 on Fabric and NeoForge.
+Twelve nodes from the start: 1.20.1 on Fabric and Forge, and 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 on Fabric and
+NeoForge. 1.21.11 is there for its players: it has the most Modrinth modpacks on Fabric (about 2,950) after 1.20.1 and
+1.21.1.
 Forge after 1.20.1 needs ForgeGradle 7 as a third build plugin beside ModDevGradle and Loom, for very few players (at
 most 24 Modrinth modpacks per version, against thousands on Fabric and NeoForge), and none of the mods in section 8 has
-a Forge build after 1.20.1; it is milestone M7, taken when players ask. Modrinth's modpack counts also put 1.21.11 on
-Fabric high (about 2,950); it is a candidate node (section 13).
+a Forge build after 1.20.1; it is milestone M7, taken when players ask.
 
 The 1.20.1 Forge jar runs on NeoForge 47.1 only if: its mod constructor takes no arguments and uses
 `FMLJavaModLoadingContext.get()` (Forge 47.3.10's constructor injection crashes NeoForge 47.1); `loaderVersion` is
@@ -75,7 +77,8 @@ The 1.20.1 Forge jar runs on NeoForge 47.1 only if: its mod constructor takes no
     patterns, `getFirst`, `reversed` or `Math.clamp`): the logic, which touches only `BlockPos`, `Direction`,
     `BlockState` and a small `StripWorld` interface: `StripPath`, joining, run walking, modes and their timing, the
     flash limits, redstone mapping.
-  - `src/1.20.1`, `src/1.21.1` and `src/26.1` (or `src/1.21.11` if that node joins): the classes that override
+  - `src/1.20.1`, `src/1.21.1` and `src/1.21.11` (serving 1.21.11 to 26.3, which M0 confirms; else `src/26.1` as
+    well): the classes that override
     Minecraft's, which differ most between versions: blocks, block entities, the renderer, the screen, the GameTest
     glue (`dev/glowline/mc/`), with helpers like `Mc.id(namespace, path)`.
   - `dev/glowline/platform/<loader>/`: entry points, registration, menu types, events; reached only through `Platform`.
@@ -213,9 +216,14 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
   states and the submit collector on 26.x); the quads and colours come from shared code.
 - A soft halo: the renderer adds a faint wash of the run's colour on the face each strip lies on, as Skyliners'
   `LedPanelRenderer` does, for most of the look of coloured light at almost no cost and on a Mac.
-- Real coloured light (light spreading in colour) is not built: Veil exists only for 1.21.1, and an own renderer would
-  cost weeks per version and break with every update. "Colored Light" (Fabric 1.19 to 26.3, NeoForge 1.21 to 26.3) is
-  to be checked for an API letting other mods colour their light; if it has one, it becomes an optional integration.
+- Real coloured light (light spreading in colour) plugs in later and Glowline starts without it. The client keeps the
+  lit runs in one place, `GlowLights`: each run's strips' positions and the faces they lie on, its colour and its
+  brightness now, updated as they change. A light renderer reads them through a small interface, `GlowLightSink`, that
+  Glowline calls when a run lights, changes or goes dark; the halo is the first sink. Later sinks, each an optional
+  integration: "Colored Light" (Fabric 1.19 to 26.3, NeoForge 1.21 to 26.3) if it lets other mods colour their light,
+  Veil on 1.21.1, or a renderer of our own as a separate mod, decided after a trial of one or two days (Colored Light's
+  API, and a prototype glow pass on 1.21.1 NeoForge looked at on a Mac). An own renderer would cost weeks per version
+  and break with every update, so it is not built before Glowline 1.0.
 
 ## 5. Redstone (milestone M3)
 
@@ -278,9 +286,9 @@ optional in the metadata (`type="optional"`, `mandatory=false`, `suggests`), nev
 | Integration | What | Where it exists | Milestone |
 |---|---|---|---|
 | Tags (no code) | `#create:wrench_pickup`, `#create:safe_nbt` (so the schematicannon keeps dyes and settings), `#create:brittle`; convention dye tags, so modded dyes work (`forge:dyes/*` on Forge 1.20.1, `c:*_dyes` on Fabric 1.20.1, `c:dyes/*` from 1.21) | all nodes | M5 |
-| Jade | Looking at a strip: its run's length, a colour swatch and the mode's icon | all ten nodes | M5 |
+| Jade | Looking at a strip: its run's length, a colour swatch and the mode's icon | all twelve nodes | M5 |
 | Sodium, Embeddium, Iris, Oculus | Tested, not compiled against: every Fabric node with Sodium and Iris, NeoForge with Sodium (Embeddium and Oculus on 1.20.1 Forge), with Complementary, BSL and one more pack | all | from M1 |
-| CC:Tweaked | One `GenericPeripheral` from common code: colour, mode, brightness, scenes, and a bulk `setPixels` for the run; changes reach clients at most four times a second and keep the flash limits | 1.20.1, 1.21.1; 26.x alpha and beta builds | M6 |
+| CC:Tweaked | One `GenericPeripheral` from common code: colour, mode, brightness, scenes, and a bulk `setPixels` for the run; changes reach clients at most four times a second and keep the flash limits | 1.20.1, 1.21.1, 1.21.11; 26.x alpha and beta builds | M6 |
 | Create | Display Link target: Create's progress-bar sources send a bar of `█` and `▒` as long as the run, which lights that share; most gauges need no code at all (Threshold Switch, the analog Redstone Link, the Smart Observer feed Dimmer and Gauge) | 1.20.1 Forge and Fabric, 1.21.1 NeoForge; nothing official on 26.x | M6 |
 | Create contraptions | Strips carried keep their colour first; animation aboard later; 1.21.1 NeoForge first | as Create | after 1.0 |
 | Energy | Server switch: the controller takes Forge Energy (three different APIs on Forge 1.20.1, NeoForge 1.21.1 and NeoForge 26.x) or Team Reborn Energy on Fabric, a set cost per lit strip a second; unpowered, its lamp blinks slow red. Redstone is never power | all, by loader | after 1.0, if asked |
@@ -299,7 +307,7 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   block clicked, its face, the hit point, the player's yaw and pitch, so nothing is left to aiming), each expectation a
   position and a path by its ends (`down:north down:south`). JUnit, the GameTest adapter and the play tests read the
   same files.
-- **GameTests on all ten nodes**, headless, on every push: joining, drops, losing support, run walking and ownership,
+- **GameTests on all twelve nodes**, headless, on every push: joining, drops, losing support, run walking and ownership,
   every redstone setting, the comparator, the alarm, recipes, and each integration where its mod exists. They also
   prove no client class loads on a server. Annotation-style glue for 1.20.1 and 1.21.1, data-driven for 26.x, in a
   `gameTests` source set that never reaches the jar.
@@ -307,15 +315,17 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   bare and with every integration its node has; the 1.20.1 Forge jar also on NeoForge 47.1.106. Remapping, refmap and
   access-transformer faults only show here.
 - **Blockpilot**, Jan's choice for testing in game, on the eight nodes it runs on (NeoForge and Fabric, 1.21.1 and
-  26.x): `tools/playtest.mjs --node <n> | --nodes all [--smoke] [checks...]` starts each dev client
-  (`-Pblockpilot.autocreate=flat`), runs the smoke checks (the game starts, a strip is laid and read back, the
-  controller screen opens, the game quits cleanly) and the play tests of what only a client shows: laying by where the
-  player looks, the ghost, screens and sounds, the renderer by `tick freeze` and `pixels @pos` per mode, no packets
-  while a mode runs (`perf`), no section rebuilds while animating. Each check names the nodes and mods it needs; a check
-  skipped on one node but run on a sibling of the same tree fails. Strips are read with `block`, so no extra Blockpilot
-  command is needed.
-- **1.20.1**: GameTests, the production boots and `docs/release-checklist.md` (a ring of strips, the controller, each
-  mode, a Create contraption, screenshots attached to each release), until Blockpilot supports 1.20.1 (section 13).
+  26.x), and on 1.20.1 as the Blockpilot session adds it (Fabric first, then Forge; asked on 13 Nov 2026; `tick freeze`
+  does not exist before 1.20.3, so frozen-frame checks need another way there): `tools/playtest.mjs --node <n> | --nodes
+  all [--smoke] [checks...]` starts each dev client (`-Pblockpilot.autocreate=flat`), runs the smoke checks (the game
+  starts, a strip is laid and read back, the controller screen opens, the game quits cleanly) and the play tests of what
+  only a client shows: laying by where the player looks, the ghost, screens and sounds, the renderer by `tick freeze`
+  and `pixels @pos` per mode, no packets while a mode runs (`perf`), no section rebuilds while animating. Each check
+  names the nodes and mods it needs; a check skipped on one node but run on a sibling of the same tree fails. Strips are
+  read with `block`, so no extra Blockpilot command is needed.
+- **1.20.1 and 1.21.11**: GameTests, the production boots and `docs/release-checklist.md` (a ring of strips, the
+  controller, each mode, a Create contraption on 1.20.1, screenshots attached to each release), until Blockpilot
+  supports them.
 - **A check fails without its fix**: before committing, run the new check with the fix stashed on the node where the
   fault was seen; the commit body says `Seen failing on <node> without the fix`. A ported feature with no earlier fault
   is shown to fail with the rule it guards deliberately broken in one uncommitted line.
@@ -330,13 +340,15 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 - Nightly, not blocking at first: headless clients and the Blockpilot smoke on its eight nodes under xvfb (26.x under
   xvfb is an M0 spike).
 - Before each alpha, locally: `playtest.mjs --nodes all`, which posts a `playtest/<node>` commit status per node.
-- Release on a tag: checks the tag equals `mod_version`; builds every node with all tests; refuses unless all ten jars
-  exist and every Blockpilot node's status is green; uploads one row per jar (`fail-fast: false`) to Modrinth and
-  CurseForge (environment both; the 1.20.1 Forge row tagged `forge,neoforge`; Fabric rows require Fabric API;
-  integrations as optional dependencies on their rows); creates the GitHub release last. Notes come from `feat` and
-  `fix` subjects since the last tag. Every `uses:` is pinned to a full commit SHA.
+- Release on a tag: checks the tag equals `mod_version`; builds every node with all tests; refuses unless all twelve
+  jars exist and every Blockpilot node's status is green; uploads one row per jar (`fail-fast: false`) to CurseForge
+  (environment both; the 1.20.1 Forge row tagged `forge,neoforge`; Fabric rows require Fabric API; integrations as
+  optional dependencies on their rows); creates the GitHub release last. Notes come from `feat` and `fix` subjects since
+  the last tag. Every `uses:` is pinned to a full commit SHA.
+- Modrinth comes later: mod-publish-actions uploads only to CurseForge on its `main` branch, and Jan chose CurseForge
+  only for now (13 Nov 2026). When Modrinth is added, its version numbers are the jars' names.
 - Versions: one `mod_version` for every node; 0.N.0 per milestone, 1.0.0 at M4, `-alpha.N` per build handed out; jars
-  `glowline-<version>+<minecraft>-<loader>.jar`, Modrinth version numbers the same.
+  `glowline-<version>+<minecraft>-<loader>.jar`.
 - Saves: block and item ids frozen from the first upload; enums saved by name with a fallback; block entity keys
   stable; the path table frozen. Each release records a structure per node (every path, colour, mode and controller
   setting); a GameTest loads it on the same node and on the next Minecraft version's, through vanilla's data upgrade.
@@ -353,10 +365,10 @@ release checklist and this plan. Commits are atomic Conventional Commits, each r
 
 | Milestone | Contents | Done when |
 |---|---|---|
-| M0 Scaffold | Ten nodes building an empty mod; platform layer; generator by data format; CI tiers; GameTest skeleton (`glowline:loads`) per node; production boots incl. NeoForge 47.1.106; release workflow tried as a GitHub prerelease only | all of that green; Blockpilot smoke on eight nodes |
-| M1 Strip | Strip, joining, ghost, sneak and shears, waterlogging, 17 colours, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on ten nodes and play tests on eight; first save fixture |
-| M2 Colour and controller | Runs and ownership, tint, controller screen and sounds, modes, flash limits and calm lights, renderer, halo, emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
-| M3 Redstone | The settings of section 5, comparator output, per-strip indicators, cost rules | GameTests per setting on ten nodes; clock-on-a-long-run perf test |
+| M0 Scaffold | Twelve nodes building an empty mod; platform layer; generator by data format; CI tiers; GameTest skeleton (`glowline:loads`) per node; production boots incl. NeoForge 47.1.106; release workflow tried as a GitHub prerelease only | all of that green; Blockpilot smoke on eight nodes |
+| M1 Strip | Strip, joining, ghost, sneak and shears, waterlogging, 17 colours, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on twelve nodes and play tests on eight; first save fixture |
+| M2 Colour and controller | Runs and ownership, tint, controller screen and sounds, modes, flash limits and calm lights, renderer, `GlowLights` with the halo as its first sink, emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
+| M3 Redstone | The settings of section 5, comparator output, per-strip indicators, cost rules | GameTests per setting on twelve nodes; clock-on-a-long-run perf test |
 | M4 Survival | Recipes, alarm; **1.0.0** | GameTests; play tests of screens and sounds |
 | M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
 | M6 Mod interop | CC:Tweaked, Create Display Link, Sable play test | GameTests with each mod present |
@@ -365,18 +377,19 @@ release checklist and this plan. Commits are atomic Conventional Commits, each r
 
 Every milestone: docs updated, version bumped, save fixture recorded, released on both sites from M2.
 
-## 13. Questions for Jan
+## 13. Decisions
 
-1. Forge after 1.20.1 (1.21.1 and 26.x): build it from the start with ForgeGradle 7, or wait for players to ask (M7)?
-2. Add 1.21.11 on Fabric and NeoForge (the most-packed Fabric version after 1.20.1 and 1.21.1)?
-3. Port Blockpilot to 1.20.1 (Fabric first, then Forge through legacyforge) before Glowline's M2, so the most-played
-   node gets in-game tests?
-4. mod-publish-actions has only CurseForge upload on `main`; its Modrinth actions are on the `modrinth-actions` branch.
-   Merge them and tag a v2 before the first public alpha?
+Jan's answers (13 Nov 2026):
+
+1. Forge after 1.20.1 waits until players ask (M7).
+2. 1.21.11 joins, on Fabric and NeoForge: twelve nodes.
+3. The Blockpilot session adds 1.20.1 to Blockpilot, Fabric first and then Forge.
+4. Releases go to CurseForge only for now; Modrinth later.
+5. Real coloured light plugs in later through `GlowLightSink` (section 4.6); Glowline starts without it.
 
 ## 14. Risks
 
-- Ten nodes multiply every change: logic stays in `src/main`, version trees stay small, every node builds in CI.
+- Twelve nodes multiply every change: logic stays in `src/main`, version trees stay small, every node builds in CI.
 - Remapping faults show only in production jars; they are booted in CI.
 - The renderer is the most version-sensitive code, rewritten per range; it is checked by pixels on eight nodes and by
   checklist on 1.20.1.

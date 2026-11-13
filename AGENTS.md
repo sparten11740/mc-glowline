@@ -2,9 +2,9 @@
 
 Glowline is a small Minecraft mod of LED strips that lie on any face, join up like train track and light up in colours
 and moving patterns, set from a controller or by redstone. One source tree builds it with Stonecutter, the setup of
-Blockpilot (github.com/sparten11740/mc-blockpilot), for ten nodes: Minecraft 1.20.1 on Fabric and Forge (whose jar also
-runs on NeoForge 47.1), and 1.21.1, 26.1.2, 26.2 and 26.3 on Fabric and NeoForge. `docs/plan.md` is the plan and its
-milestones; `README.md` is for players and stays short.
+Blockpilot (github.com/sparten11740/mc-blockpilot), for twelve nodes: Minecraft 1.20.1 on Fabric and Forge (whose jar
+also runs on NeoForge 47.1), and 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 on Fabric and NeoForge. `docs/plan.md` is the
+plan and its milestones; `README.md` is for players and stays short.
 
 ## Build and run
 
@@ -24,7 +24,7 @@ milestones; `README.md` is for players and stays short.
   each node's versions.
 - `glowline/src/main`: the logic (strip paths, joining, runs, modes, flash limits, redstone mapping), touching only
   `BlockPos`, `Direction`, `BlockState` and `StripWorld`, compiled by every node.
-- `glowline/src/<range>` (1.20.1, 1.21.1, 26.1): the classes that override Minecraft's (blocks, block entities, the
+- `glowline/src/<range>` (1.20.1, 1.21.1, 1.21.11): the classes that override Minecraft's (blocks, block entities, the
   renderer, the screen, GameTest glue) in `dev/glowline/mc/`, each tree serving the versions from its own up to the
   next. Editing one needs its node made active, which rewrites `src/main`; switch back before committing.
 - `dev/glowline/platform/<loader>/`: entry points, registration, menu types and events of one loader, reached only
@@ -69,7 +69,7 @@ milestones; `README.md` is for players and stays short.
 - **Review before every commit** with the diff-check skill, and fix what it finds first.
 - **Test in game with Blockpilot** on the nodes it runs on: `node tools/playtest.mjs --node <node> --smoke` checks a
   node starts and the mod works at all; `node tools/playtest.mjs --node <node> [checks...]` plays what has gone wrong
-  before, and `--nodes all` every Blockpilot node. GameTests run the same scenarios headless on all ten nodes. A bug
+  before, and `--nodes all` every Blockpilot node. GameTests run the same scenarios headless on all twelve nodes. A bug
   found in play gets a check with its fix, seen to fail without it on the node where it was found (the commit body says
   so). Say plainly what was not checked in game.
 - **Versions.** Semantic versions; a build handed out for testing gets its own `-alpha.N`, in its own

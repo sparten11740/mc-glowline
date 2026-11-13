@@ -4,7 +4,7 @@ LED strips for Minecraft that lie on floors, walls and ceilings, join up like tr
 still or moving. Lay them round a house, up a wall or along a cave path; set a whole run's colour and pattern from a
 controller, or with redstone.
 
-For Minecraft 1.20.1 (Fabric, Forge and NeoForge), and 1.21.1, 26.1.2, 26.2 and 26.3 (Fabric and NeoForge).
+For Minecraft 1.20.1 (Fabric, Forge and NeoForge), and 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 (Fabric and NeoForge).
 
 ## Install
 
