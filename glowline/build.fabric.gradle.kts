@@ -24,12 +24,26 @@ loomx.modJar {
     destinationDirectory = rootProject.layout.buildDirectory.dir("libs")
 }
 
+// The other loaders' halves of the mod (their entry points, event wiring and GameTest glue), left out of this build.
+val otherLoaders = arrayOf("dev/glowline/platform/neoforge/**", "dev/glowline/platform/forge/**")
 sourceSets.main {
-    // The other loaders' halves of the mod (their entry points and event wiring) are left out of this build.
-    java.exclude("dev/glowline/platform/neoforge/**", "dev/glowline/platform/forge/**")
+    java.exclude(*otherLoaders)
+    // What tools/generate_resources.mjs writes for this node's data format.
+    resources.srcDir(treeDir.resolve("src/generated/${prop("data_format")}"))
 }
 // The classes that override Minecraft's for this node's range of versions: one tree per range.
 apply(from = treeDir.resolve("version-sources.gradle.kts"))
+
+// The GameTests (src/gametest), in a source set of their own that never reaches the jar, loaded in development as a
+// mod of their own, glowline-gametest: ./gradlew runGameTest runs them headless on Fabric API's GameTest server, and
+// check runs that.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "$modId-gametest"
+        enableClientGameTests = false
+    }
+}
 
 repositories {
     maven("https://maven.parchmentmc.org") {
@@ -89,4 +103,26 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
 
 sourceSets.main {
     resources.srcDir(generateModMetadata)
+}
+
+// The GameTest mod's fabric.mod.json.
+val generateGameTestMetadata = tasks.register<ProcessResources>("generateGameTestMetadata") {
+    val properties = mapOf(
+        "mod_id" to modId,
+        "mod_name" to treeProp("mod_name"),
+        "mod_version" to treeProp("mod_version"),
+        "mod_license" to repoProp("mod_license"),
+    )
+    inputs.properties(properties)
+    expand(properties)
+    from(treeDir.resolve("src/gametest/templates")) {
+        include("fabric.mod.json")
+    }
+    into(layout.buildDirectory.dir("generated/sources/gameTestMetadata"))
+}
+
+sourceSets.named("gametest") {
+    java.exclude(*otherLoaders)
+    resources.srcDir(generateGameTestMetadata)
+    resources.srcDir(treeDir.resolve("src/gametest/generated/${prop("data_format")}"))
 }

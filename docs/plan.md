@@ -323,7 +323,7 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 - **GameTests on all twelve nodes**, headless, on every push: joining, drops, losing support, run walking and ownership,
   every redstone setting, the comparator, the alarm, recipes, and each integration where its mod exists. They also
   prove no client class loads on a server. Annotation-style glue for 1.20.1 and 1.21.1, data-driven for 26.x, in a
-  `gameTests` source set that never reaches the jar.
+  `gametest` source set that never reaches the jar.
 - **Production jars**: every built jar boots a dedicated server (and a client, through `mc-runtime-test` under xvfb)
   bare and with every integration its node has; the 1.20.1 Forge jar also on NeoForge 47.1.106. Remapping, refmap and
   access-transformer faults only show here.

@@ -1,0 +1,24 @@
+package dev.glowline.platform.forge;
+
+import dev.glowline.Glowline;
+import dev.glowline.gametest.GlowlineTests;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Glowline's GameTests on Forge, which finds them by their holder and runs them on its GameTest server, each standing
+ * in Glowline's empty site.
+ */
+@GameTestHolder(Glowline.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class GlowlineGameTests {
+    private GlowlineGameTests() {
+    }
+
+    @GameTest(template = GlowlineTests.SITE, timeoutTicks = GlowlineTests.MAX_TICKS)
+    public static void loads(GameTestHelper helper) {
+        GlowlineTests.loads(helper);
+    }
+}

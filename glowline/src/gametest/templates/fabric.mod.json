@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}-gametest",
+  "version": "${mod_version}",
+  "name": "${mod_name} GameTests",
+  "description": "Glowline's GameTests, run on Fabric API's GameTest server in development only.",
+  "license": "${mod_license}",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["dev.glowline.platform.fabric.GlowlineGameTests"]
+  },
+  "depends": {
+    "${mod_id}": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

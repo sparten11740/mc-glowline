@@ -22,12 +22,24 @@ tasks.jar {
     destinationDirectory = rootProject.layout.buildDirectory.dir("libs")
 }
 
+// The other loaders' halves of the mod (their entry points, event wiring and GameTest glue), left out of this build.
+val otherLoaders = arrayOf("dev/glowline/platform/fabric/**", "dev/glowline/platform/forge/**")
 sourceSets.main {
-    // The other loaders' halves of the mod (their entry points and event wiring) are left out of this build.
-    java.exclude("dev/glowline/platform/fabric/**", "dev/glowline/platform/forge/**")
+    java.exclude(*otherLoaders)
+    // What tools/generate_resources.mjs writes for this node's data format.
+    resources.srcDir(treeDir.resolve("src/generated/${prop("data_format")}"))
 }
 // The classes that override Minecraft's for this node's range of versions: one tree per range.
 apply(from = treeDir.resolve("version-sources.gradle.kts"))
+
+// The GameTests (src/gametest), in a source set of their own that never reaches the jar and is loaded as part of the
+// mod in development: ./gradlew runGameTestServer runs them headless, and check runs that.
+val gametest = sourceSets.create("gametest") {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+    java.exclude(*otherLoaders)
+    resources.srcDir(treeDir.resolve("src/gametest/generated/${prop("data_format")}"))
+}
 
 repositories {
     mavenCentral()
@@ -55,13 +67,23 @@ neoForge {
         register("server") {
             server()
         }
+        register("gameTestServer") {
+            type = "gameTestServer"
+            sourceSet = gametest
+            systemProperty("neoforge.enabledGameTestNamespaces", modId)
+        }
     }
 
     mods {
         register(modId) {
             sourceSet(sourceSets.main.get())
+            sourceSet(gametest)
         }
     }
+}
+neoForge.addModdingDependenciesTo(gametest)
+tasks.named("check") {
+    dependsOn("runGameTestServer")
 }
 
 val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
