@@ -25,8 +25,9 @@ plan and its milestones; `README.md` is for players and stays short.
 - `glowline/src/main`: the logic (strip paths, joining, runs, modes, flash limits, redstone mapping), touching only
   `BlockPos`, `Direction`, `BlockState` and `StripWorld`, compiled by every node.
 - `glowline/src/<range>` (1.20.1, 1.21.1, 1.21.11): the classes that override Minecraft's (blocks, block entities, the
-  renderer, the screen, GameTest glue) in `dev/glowline/mc/`, each tree serving the versions from its own up to the
-  next. Editing one needs its node made active, which rewrites `src/main`; switch back before committing.
+  renderers, the touch panel's layout and art, GameTest glue) in `dev/glowline/mc/`, each tree serving the versions from
+  its own up to the next. Editing one needs its node made active, which rewrites `src/main`; switch back before
+  committing.
 - `dev/glowline/platform/<loader>/`: entry points, registration, menu types and events of one loader, reached only
   through `Platform`. `dev/glowline/compat/<mod>/`: optional integrations, left out of a node with no build of that mod.
 - `glowline/src/generated/<format>/`: what the generator writes, by data format. `src/test/resources/scenarios/`: the
@@ -39,8 +40,9 @@ plan and its milestones; `README.md` is for players and stays short.
 - **Saves.** What the last release saved still loads: a missing key gets a sensible default, enums go by name with a
   fallback, a block state property is never removed or renamed, and the strip path table (`strip_paths.json`) is
   frozen, a number never changing its ends.
-- **Network.** No custom packets: the controller screen is a vanilla menu (choices by `clickMenuButton`, checked on the
-  server; settings by `ContainerData`), and the world learns of changes through block entities' update packets.
+- **Network.** No custom packets: the controller is a touch panel worked in the world, as Skyliners' LED panel is (a
+  touch is a block's use, its hit point a tile by the layout the client draws, checked on the server), and the world
+  learns of changes through block entities' update packets.
 - **Other mods.** Every integration is optional: compiled against, loaded only behind a mod-list check, and left out
   of a node where the other mod has no build.
 - **Cost.** Nothing scans the world every tick without a bound; runs are walked when they change, not every tick; a

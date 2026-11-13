@@ -79,7 +79,7 @@ The 1.20.1 Forge jar runs on NeoForge 47.1 only if: its mod constructor takes no
     flash limits, redstone mapping.
   - `src/1.20.1`, `src/1.21.1` and `src/1.21.11` (serving 1.21.11 to 26.3, which M0 confirms; else `src/26.1` as
     well): the classes that override
-    Minecraft's, which differ most between versions: blocks, block entities, the renderer, the screen, the GameTest
+    Minecraft's, which differ most between versions: blocks, block entities, the renderers, the GameTest
     glue (`dev/glowline/mc/`), with helpers like `Mc.id(namespace, path)`.
   - `dev/glowline/platform/<loader>/`: entry points, registration, menu types, events; reached only through `Platform`.
     `Platform.registerBlock(name, Function<Properties, T>)` takes a factory, so 1.21.2's `Properties.setId` fits.
@@ -92,10 +92,10 @@ The 1.20.1 Forge jar runs on NeoForge 47.1 only if: its mod constructor takes no
 
 ### 2.3 Networking without custom packets
 
-The controller screen is a slotless vanilla menu: each choice goes to the server as `clickMenuButton` (category × 256 +
-value), checked there; the screen reads the settings through `ContainerData`; the world sees changes through the
-block entities' update packets. No `SimpleChannel`, no Fabric packets, no `CustomPacketPayload`: only the menu type's
-registration differs by loader.
+The controller is touched in the world, as Skyliners' LED panel is (section 4.3): a touch is the vanilla use of a block,
+whose hit point the server turns into a tile by the same layout the client draws, and checks there; the world sees
+changes through the block entities' update packets. No menu, no `SimpleChannel`, no Fabric packets, no
+`CustomPacketPayload`.
 
 ### 2.4 Generated resources
 
@@ -138,8 +138,8 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
 - A per-level index from strip to controller lets a change find its run without scanning every controller.
 - A run has one controller: the first placed. A second controller touching it blinks its lamp grey, buzzes and controls
   nothing. When a new strip joins two runs, the longer run's controller keeps both. A broken controller hands its runs
-  back to their strips' own dyes. Strips past the bound keep their own dye, and the boundary strip blinks grey while the
-  screen is open.
+  back to their strips' own dyes. Strips past the bound keep their own dye, and the boundary strip blinks grey while a
+  player looks at the controller.
 - Sneak-using a controller's item on strips links up to 8 runs within 32 blocks to it, so it can be hidden and drive a
   whole facade. Sneak-using a controller with another controller item copies its settings.
 
@@ -156,18 +156,31 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   each with a familiar item as its picture (a poppy, a carrot, a sunflower, slime, lapis, amethyst), plus "own colours":
   the run keeps its hand-dyed pattern (a candy cane, a flag) and the controller only dims, switches and animates it.
 
-### 4.3 The controller
+### 4.3 The controller: Skyliners' LED panel
 
-- A slim panel on any face, touching a run. Used, it opens a screen of big tiles (at least 24 GUI px), docked low so the
-  run stays in view, with no blur or darkening: the 17 swatches, four sun tiles for brightness (off as a struck-through
-  ring, then bigger suns), mode tiles each showing its animation (a still frame unless hovered), and one redstone tile
-  that opens a second page (redstone settings and the alarm) with a back arrow.
-- Hovering previews on the real run; clicking commits. A picked tile gets a white border with a dark line inside; an
-  unavailable one is dimmed. Each kind of tile has its own sound: swatches chime pitched by their place in the rainbow,
-  suns rise in pitch, modes each have a short sound (a whoosh, a twinkle, a beat), redstone tiles click like a lever.
+The controller is the LED panel that sets the strips round each story of Skyliners' rocket (`LedPanelBlock`,
+`LedControls`, `LedControlsArt`, `TouchPanel`, `TouchPanelArt`, drawn by `LedPanelRenderer`), ported with its look and
+feel: a slim panel of dark glass in a black casing, one block square, on any face, touching a run; a touch panel worked
+in the world, with no screen opening, every control a picture.
+
+- Touching a tile changes the run at once, with a note or a click. The tile under the crosshair brightens and stands a
+  hair larger; what is picked now has a white border inside its edge; a tile that can do nothing now is dimmed; the
+  game's block outline is left off, the tile looked at lighting up in its place. Server and client work out the tile
+  from the same layout, so what lights up is what a touch does.
+- Its face has pages, chosen by three tabs along its bottom, each a picture: a paint drop (colours: the 17 swatches and
+  "own colours", six by three), a sun (brightness and pattern: four suns from a dark ring struck through to blazing, and
+  a little strip for each mode doing what it does), and redstone dust (the redstone settings of section 5 and the
+  alarm).
+- Each kind of tile has its own sound: swatches chime pitched by their place in the rainbow, suns rise in pitch, modes
+  each have a short sound (a whoosh, a twinkle, a beat), redstone tiles click like a lever, tabs turn a page.
+- Looking at a swatch or a mode for a moment previews it on the run, on the looking player's client only; touching
+  commits it.
+- A wide panel, two blocks wide (as Skyliners' wide screens are, `WideScreenBlock`), its own item crafted from two
+  panels, shows two pages side by side for those who want every control at hand; panels placed side by side stay
+  separate controllers.
 - A wave flows along each run the controller drives when it is placed and after every change, with a rising chime.
-- The panel's lamp says why a run is dark, by picture and sound: an unlit redstone torch (Switch with no signal), a
-  strip with a gap (touching no run), a grey blink (another controller owns it).
+- The panel's lamp, a corner of its face, says why a run is dark, by picture and sound: an unlit redstone torch (Switch
+  with no signal), a strip with a gap (touching no run), a grey blink (another controller owns it).
 - The setting lives in the controller's block entity and reaches clients through its update packet.
 
 ### 4.4 Modes
@@ -190,7 +203,7 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
 - These hold across the whole screen: every run keeps time with one clock, so all Club runs in view pulse together.
 - **Calm lights**, a client setting (Auto, On, Off; Auto follows vanilla's "Hide Lightning Flashes"): Breathe at least
   120 ticks, Chase one slow comet, Rainbow a slow drift of the whole run, Sparkle still glints, Club a slow colour
-  cross-fade, the alarm steady with its sound and picture, screen tiles still. A server setting, "calm world", forces it
+  cross-fade, the alarm steady with its sound and picture, panel tiles still. A server setting, "calm world", forces it
   for everyone, so a parent sets it once.
 - A unit test samples every mode in every colour each tick and between ticks for 1,200 ticks, counts flashes (and red
   flashes) in every 20-tick window by relative luminance, and fails above the limits; the calm forms count none.
@@ -318,11 +331,11 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   26.x), and on 1.20.1 as the Blockpilot session adds it (Fabric first, then Forge; asked on 13 Nov 2026; `tick freeze`
   does not exist before 1.20.3, so frozen-frame checks need another way there): `tools/playtest.mjs --node <n> | --nodes
   all [--smoke] [checks...]` starts each dev client (`-Pblockpilot.autocreate=flat`), runs the smoke checks (the game
-  starts, a strip is laid and read back, the controller screen opens, the game quits cleanly) and the play tests of what
-  only a client shows: laying by where the player looks, the ghost, screens and sounds, the renderer by `tick freeze`
-  and `pixels @pos` per mode, no packets while a mode runs (`perf`), no section rebuilds while animating. Each check
-  names the nodes and mods it needs; a check skipped on one node but run on a sibling of the same tree fails. Strips are
-  read with `block`, so no extra Blockpilot command is needed.
+  starts, a strip is laid and read back, a touch on the controller changes the run, the game quits cleanly) and the play
+  tests of what only a client shows: laying by where the player looks, the ghost, the panel's tiles and sounds, the
+  renderer by `tick freeze` and `pixels @pos` per mode, no packets while a mode runs (`perf`), no section rebuilds while
+  animating. Each check names the nodes and mods it needs; a check skipped on one node but run on a sibling of the same
+  tree fails. Strips are read with `block`, so no extra Blockpilot command is needed.
 - **1.20.1 and 1.21.11**: GameTests, the production boots and `docs/release-checklist.md` (a ring of strips, the
   controller, each mode, a Create contraption on 1.20.1, screenshots attached to each release), until Blockpilot
   supports them.
@@ -367,9 +380,9 @@ release checklist and this plan. Commits are atomic Conventional Commits, each r
 |---|---|---|
 | M0 Scaffold | Twelve nodes building an empty mod; platform layer; generator by data format; CI tiers; GameTest skeleton (`glowline:loads`) per node; production boots incl. NeoForge 47.1.106; release workflow tried as a GitHub prerelease only | all of that green; Blockpilot smoke on eight nodes |
 | M1 Strip | Strip, joining, ghost, sneak and shears, waterlogging, 17 colours, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on twelve nodes and play tests on eight; first save fixture |
-| M2 Colour and controller | Runs and ownership, tint, controller screen and sounds, modes, flash limits and calm lights, renderer, `GlowLights` with the halo as its first sink, emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
+| M2 Colour and controller | Runs and ownership, tint, the LED panel ported from Skyliners with its tiles and sounds, modes, flash limits and calm lights, renderer, `GlowLights` with the halo as its first sink, emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
 | M3 Redstone | The settings of section 5, comparator output, per-strip indicators, cost rules | GameTests per setting on twelve nodes; clock-on-a-long-run perf test |
-| M4 Survival | Recipes, alarm; **1.0.0** | GameTests; play tests of screens and sounds |
+| M4 Survival | Recipes, alarm; **1.0.0** | GameTests; play tests of the panel's tiles and sounds |
 | M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
 | M6 Mod interop | CC:Tweaked, Create Display Link, Sable play test | GameTests with each mod present |
 | M7 Forge after 1.20.1 | ForgeGradle 7 nodes, no integrations there | when players ask |
