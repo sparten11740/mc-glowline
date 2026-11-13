@@ -8,12 +8,10 @@
 //
 // Reads build/libs as ./gradlew assemble leaves it. The exit code is 0 when every jar holds up and 1 when one does not.
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, readdirSync } from "node:fs";
+import { basename, join } from "node:path";
+import { jarOf, loaderOf, nodeProperties, nodes, ROOT, treeProperties } from "./nodes.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const TREE = join(ROOT, "glowline");
 const LIBS = join(ROOT, "build", "libs");
 
 // Each loader's metadata file, and how it names the Minecraft versions the jar accepts.
@@ -31,13 +29,6 @@ const failures = [];
 /** Records a jar's fault. */
 function fault(jar, what) {
   failures.push(`${jar}: ${what}`);
-}
-
-/** A gradle.properties file as a map, comments left out. */
-function readProperties(file) {
-  const lines = readFileSync(file, "utf8").split("\n").filter((line) => line.includes("=") && !line.startsWith("#"));
-  const pairs = lines.map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]);
-  return Object.fromEntries(pairs.map(([key, value]) => [key.trim(), value.trim()]));
 }
 
 /** The versionRange of the minecraft dependency in a mods.toml or neoforge.mods.toml. */
@@ -58,15 +49,15 @@ function entryText(jar, path) {
 }
 
 /** Audits one node's jar against its node's loader and Minecraft versions. */
-function audit(node, modVersion) {
-  const name = `glowline-${modVersion}+${node}.jar`;
-  const jar = join(LIBS, name);
+function audit(node) {
+  const jar = jarOf(node);
+  const name = basename(jar);
   if (!existsSync(jar)) {
     fault(name, "missing");
     return;
   }
-  const loader = node.slice(node.lastIndexOf("-") + 1);
-  const range = readProperties(join(TREE, "versions", node, "gradle.properties")).minecraft_version_range;
+  const loader = loaderOf(node);
+  const range = nodeProperties(node).minecraft_version_range;
   const paths = entries(jar);
   const own = METADATA[loader];
   if (!paths.includes(own.file)) {
@@ -83,15 +74,14 @@ function audit(node, modVersion) {
 }
 
 function main() {
-  const modVersion = readProperties(join(TREE, "gradle.properties")).mod_version;
-  const nodes = readdirSync(join(TREE, "versions")).sort();
-  nodes.forEach((node) => audit(node, modVersion));
-  const expected = new Set(nodes.map((node) => `glowline-${modVersion}+${node}.jar`));
+  const every = nodes();
+  every.forEach(audit);
+  const expected = new Set(every.map((node) => basename(jarOf(node))));
   const built = existsSync(LIBS) ? readdirSync(LIBS) : [];
-  const ofThisVersion = built.filter((name) => name.startsWith(`glowline-${modVersion}+`));
+  const ofThisVersion = built.filter((name) => name.startsWith(`glowline-${treeProperties().mod_version}+`));
   ofThisVersion.filter((name) => !expected.has(name)).forEach((name) => fault(name, "belongs to no node"));
   console.log(failures.length === 0
-    ? `Every jar holds up: ${nodes.length} nodes.`
+    ? `Every jar holds up: ${every.length} nodes.`
     : `${failures.length} faults:\n  ${failures.join("\n  ")}`);
   return failures.length === 0 ? 0 : 1;
 }

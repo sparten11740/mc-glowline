@@ -15,21 +15,15 @@
 // macOS's java_home. The exit code is 0 when every boot held and 1 when one failed.
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import {
-  closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync,
-} from "node:fs";
+import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
+import { jarOf, LOADER_NAMES, loaderOf, nodeProperties, nodes as allNodes, ROOT } from "./nodes.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const TREE = join(ROOT, "glowline");
 const BOOTS = join(ROOT, "build", "boot");
 // How long a server may take to start, the first time with the game and its libraries to fetch, in seconds.
 const BOOT_SECONDS = 600;
-// What each loader is called in the line Glowline logs as it loads (Glowline.init).
-const LOADER_NAMES = { neoforge: "NeoForge", fabric: "Fabric", forge: "Forge" };
 // The Fabric installer whose server launcher Fabric boots start from.
 const FABRIC_INSTALLER = "1.1.2";
 // The argument file an installed Forge or NeoForge server starts from, by system.
@@ -37,13 +31,6 @@ const ARGS_FILE = process.platform === "win32" ? "win_args.txt" : "unix_args.txt
 // The Maven repositories the Forge and NeoForge installers come from.
 const NEOFORGED_MAVEN = "https://maven.neoforged.net/releases";
 const FORGE_MAVEN = "https://maven.minecraftforge.net";
-
-/** A gradle.properties file as a map, comments left out. */
-function readProperties(file) {
-  const lines = readFileSync(file, "utf8").split("\n").filter((line) => line.includes("=") && !line.startsWith("#"));
-  const pairs = lines.map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]);
-  return Object.fromEntries(pairs.map(([key, value]) => [key.trim(), value.trim()]));
-}
 
 /**
  * A Forge or NeoForge server: its installer, a Maven artifact at the path and version given, and the argument file
@@ -83,11 +70,10 @@ const SERVERS = {
 };
 
 /** The boots of one node: its jar on its own loader, and on NeoForge for 1.20.1 where the node names one. */
-function bootsOf(name, modVersion) {
-  const node = readProperties(join(TREE, "versions", name, "gradle.properties"));
-  const loader = name.slice(name.lastIndexOf("-") + 1);
-  const jar = join(ROOT, "build", "libs", `glowline-${modVersion}+${name}.jar`);
-  const base = { loader, java: node.java_version, jar };
+function bootsOf(name) {
+  const node = nodeProperties(name);
+  const loader = loaderOf(name);
+  const base = { loader, java: node.java_version, jar: jarOf(name) };
   const boots = [{ ...base, name, server: SERVERS[loader](node) }];
   if (node.boot_neoforge_version) {
     const alsoOn = `${name}-on-neoforge-${node.boot_neoforge_version}`;
@@ -233,21 +219,19 @@ async function boot(item) {
 
 /** The nodes and the Java each runs on, as a GitHub Actions matrix. */
 function matrix(nodes) {
-  const javaOf = (node) => readProperties(join(TREE, "versions", node, "gradle.properties")).java_version;
-  const include = nodes.map((node) => ({ node, java: javaOf(node) }));
+  const include = nodes.map((node) => ({ node, java: nodeProperties(node).java_version }));
   return JSON.stringify({ include });
 }
 
 async function main() {
-  const modVersion = readProperties(join(TREE, "gradle.properties")).mod_version;
   const named = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
-  const nodes = named.length ? named : readdirSync(join(TREE, "versions")).sort();
+  const nodes = named.length ? named : allNodes();
   if (process.argv.includes("--matrix")) {
     console.log(matrix(nodes));
     return 0;
   }
   const failed = [];
-  for (const item of nodes.flatMap((node) => bootsOf(node, modVersion))) {
+  for (const item of nodes.flatMap(bootsOf)) {
     try {
       if (!(await boot(item))) {
         failed.push(item.name);

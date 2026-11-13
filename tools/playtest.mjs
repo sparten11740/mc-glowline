@@ -15,12 +15,10 @@
 // status playtest/<node> on HEAD (through gh), which the release workflow needs green on every Blockpilot node: only a
 // run of every check, of a working tree that is HEAD as pushed, posts.
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, readFileSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
+import { LOADER_NAMES, loaderOf, nodeProperties, nodes, ROOT, TREE } from "./nodes.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const TREE = join(ROOT, "glowline");
 // The Blockpilot release the dev clients run, from its GitHub releases (see glowline/blockpilot.gradle.kts).
 const BLOCKPILOT_VERSION = "1.2.0";
 // The test world the checks play in, made afresh for each run.
@@ -31,8 +29,6 @@ const CHECKED_IN = "1.21.1-neoforge";
 const START_SECONDS = 600;
 const WORLD_SECONDS = 120;
 const REPLY_SECONDS = 60;
-// What each loader is called in the line Glowline logs as it loads (Glowline.init).
-const LOADER_NAMES = { neoforge: "NeoForge", fabric: "Fabric", forge: "Forge" };
 
 /** The game could not be started or reached: a node fails as a whole, not check by check. */
 class GameGone extends Error {}
@@ -47,7 +43,7 @@ function expect(held, what, seen = "") {
   }
 }
 
-/** A node's directory, where its run directory and its gradle.properties are. */
+/** A node's directory, where its run directory is. */
 function nodeDir(node) {
   return join(TREE, "versions", node);
 }
@@ -59,15 +55,13 @@ function launcher(node) {
 
 /** The nodes Blockpilot has a jar for: those marked `blockpilot=true` in their gradle.properties. */
 function blockpilotNodes() {
-  return readdirSync(join(TREE, "versions")).filter((node) => {
-    const properties = join(nodeDir(node), "gradle.properties");
-    return existsSync(properties) && /^blockpilot=true$/m.test(readFileSync(properties, "utf8"));
-  }).sort();
+  return nodes().filter((node) => nodeProperties(node).blockpilot === "true");
 }
 
 /** Runs a script of Blockpilot commands on a node's client; its replies, one per command. */
 function send(node, script, seconds = REPLY_SECONDS) {
-  const done = spawnSync(launcher(node), ["--json", "--timeout", String(seconds), script], { encoding: "utf8", maxBuffer: 1 << 28 });
+  const done = spawnSync(launcher(node), ["--json", "--timeout", String(seconds), script],
+    { encoding: "utf8", maxBuffer: 1 << 28 });
   if (done.status === 2 || done.error || !done.stdout.trim()) {
     throw new GameGone(`could not reach the game: ${done.stderr || done.error}`);
   }
@@ -86,7 +80,8 @@ function must(node, script, seconds) {
 
 /** Whether a node's client answers now. */
 function answers(node) {
-  return existsSync(launcher(node)) && spawnSync(launcher(node), ["--json", "status"], { encoding: "utf8" }).status !== 2;
+  return existsSync(launcher(node))
+    && spawnSync(launcher(node), ["--json", "status"], { encoding: "utf8" }).status !== 2;
 }
 
 /**
@@ -118,9 +113,12 @@ function reachGame(node, blockpilotJar) {
   while (Date.now() < deadline) {
     spawnSync("sleep", ["5"]);
     if (!alive(gradle.pid)) {
-      throw new GameGone(`${node}'s dev client closed as it started: run ./gradlew :glowline:${node}:runClient to see why`);
+      throw new GameGone(`${node}'s dev client closed as it started: `
+        + `run ./gradlew :glowline:${node}:runClient to see why`);
     }
-    if (existsSync(launcher(node)) && spawnSync(launcher(node), ["--json", "--wait-ready", "5", "status"], { encoding: "utf8" }).status === 0) {
+    const ready = existsSync(launcher(node))
+      && spawnSync(launcher(node), ["--json", "--wait-ready", "5", "status"], { encoding: "utf8" }).status === 0;
+    if (ready) {
       return true;
     }
   }
@@ -171,9 +169,11 @@ function closeGame(node) {
 // The game starts with Glowline in it: its log says Glowline loaded on the node's own loader.
 function checkLoads(node) {
   const log = join(nodeDir(node), "run", "logs", "latest.log");
-  const loader = LOADER_NAMES[node.slice(node.lastIndexOf("-") + 1)];
-  const line = existsSync(log) && readFileSync(log, "utf8").split("\n").find((entry) => entry.includes("Glowline loaded on"));
-  expect(Boolean(line) && line.includes(`Glowline loaded on ${loader}`), "the game starts with Glowline loaded on its loader",
+  const loader = LOADER_NAMES[loaderOf(node)];
+  const lines = existsSync(log) ? readFileSync(log, "utf8").split("\n") : [];
+  const line = lines.find((entry) => entry.includes("Glowline loaded on"));
+  expect(Boolean(line) && line.includes(`Glowline loaded on ${loader}`),
+    "the game starts with Glowline loaded on its loader",
     line ? line.slice(line.indexOf("Glowline loaded")) : "no line in the log");
 }
 
@@ -215,7 +215,9 @@ function postStatus(node, held) {
     `description=${held ? "every check held" : "a check failed"}`];
   const posted = spawnSync("gh", ["api", "-X", "POST", `repos/{owner}/{repo}/statuses/${sha}`,
     ...fields.flatMap((field) => ["-f", field])], { cwd: ROOT, encoding: "utf8" });
-  console.log(posted.status === 0 ? `  posted playtest/${node}` : `  could not post playtest/${node}: ${posted.stderr.trim()}`);
+  console.log(posted.status === 0
+    ? `  posted playtest/${node}`
+    : `  could not post playtest/${node}: ${posted.stderr.trim()}`);
 }
 
 /** Plays the checks chosen on one node, starting its client if need be and closing it again unless kept. */
@@ -248,7 +250,8 @@ function playNode(node, chosen, blockpilotJar, keep) {
 function main() {
   const args = process.argv.slice(2);
   if (args.includes("--list")) {
-    Object.entries(CHECKS).forEach(([name, check]) => console.log(`${name.padEnd(20)}${check.smoke ? "smoke " : "      "}${check.about}`));
+    const row = ([name, check]) => `${name.padEnd(20)}${check.smoke ? "smoke " : "      "}${check.about}`;
+    Object.entries(CHECKS).forEach((check) => console.log(row(check)));
     return 0;
   }
   const valueOf = (option) => (args.includes(option) ? args[args.indexOf(option) + 1] : undefined);
@@ -258,7 +261,8 @@ function main() {
   const blockpilotJar = valueOf("--blockpilot-jar") && resolve(valueOf("--blockpilot-jar"));
   const forNode = blockpilotJar && nodes.length === 1 && basename(blockpilotJar).endsWith(`+${nodes[0]}.jar`);
   if (blockpilotJar && (!existsSync(blockpilotJar) || !forNode || args.includes("--nodes"))) {
-    console.error(`--blockpilot-jar takes one node and a jar there for it, blockpilot-<version>+<node>.jar: ${blockpilotJar}`);
+    console.error("--blockpilot-jar takes one node and a jar there for it, blockpilot-<version>+<node>.jar: "
+      + blockpilotJar);
     return 2;
   }
   const refusal = args.includes("--status") && statusRefusal(args);
@@ -273,7 +277,8 @@ function main() {
     console.error(`No such check: ${unknown.join(", ")}. See --list.`);
     return 2;
   }
-  const chosen = Object.keys(CHECKS).filter((name) => (named.length ? named.includes(name) : !args.includes("--smoke") || CHECKS[name].smoke));
+  const wanted = (name) => (named.length ? named.includes(name) : !args.includes("--smoke") || CHECKS[name].smoke);
+  const chosen = Object.keys(CHECKS).filter(wanted);
   let unreachable = false;
   for (const node of nodes) {
     const { reached, held } = playNode(node, chosen, blockpilotJar, args.includes("--keep"));
@@ -282,7 +287,9 @@ function main() {
       postStatus(node, held);
     }
   }
-  console.log(failures.length === 0 ? "\nEvery check held." : `\n${failures.length} failed:\n  ${failures.join("\n  ")}`);
+  console.log(failures.length === 0
+    ? "\nEvery check held."
+    : `\n${failures.length} failed:\n  ${failures.join("\n  ")}`);
   if (unreachable) {
     return 2;
   }

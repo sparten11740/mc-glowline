@@ -7,12 +7,10 @@
 //   node tools/generate_resources.mjs
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
 import { crc32 } from "node:zlib";
+import { ROOT, TREE, treeProperties } from "./nodes.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const TREE = join(ROOT, "glowline");
-const MOD_ID = "glowline";
+const MOD_ID = treeProperties().mod_id;
 
 // Each data format, the versions it serves, and what its data packs call differently: the data version a structure
 // file is written at (newer versions upgrade it as they load it) and the folder structures sit in.
