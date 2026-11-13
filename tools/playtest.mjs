@@ -16,7 +16,7 @@
 // run of every check, of a working tree that is HEAD as pushed, posts.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -253,11 +253,12 @@ function main() {
   }
   const valueOf = (option) => (args.includes(option) ? args[args.indexOf(option) + 1] : undefined);
   const nodes = args.includes("--nodes") ? blockpilotNodes() : [valueOf("--node") ?? CHECKED_IN];
-  // A jar is built for one Minecraft version and loader, so it plays one node; Gradle would read a relative path from
-  // the node's folder, so it goes on whole.
+  // A jar is built for one Minecraft version and loader, named for it (blockpilot-<version>+<node>.jar), so it plays
+  // that one node; Gradle would read a relative path from the node's folder, so it goes on whole.
   const blockpilotJar = valueOf("--blockpilot-jar") && resolve(valueOf("--blockpilot-jar"));
-  if (blockpilotJar && (!existsSync(blockpilotJar) || args.includes("--nodes"))) {
-    console.error(`--blockpilot-jar takes one node and a jar that is there: ${blockpilotJar}`);
+  const forNode = blockpilotJar && nodes.length === 1 && basename(blockpilotJar).endsWith(`+${nodes[0]}.jar`);
+  if (blockpilotJar && (!existsSync(blockpilotJar) || !forNode || args.includes("--nodes"))) {
+    console.error(`--blockpilot-jar takes one node and a jar there for it, blockpilot-<version>+<node>.jar: ${blockpilotJar}`);
     return 2;
   }
   const refusal = args.includes("--status") && statusRefusal(args);

@@ -49,6 +49,11 @@ repositories {
     mavenCentral()
 }
 
+// Blockpilot in the client run, for tools/playtest.mjs, when asked for: remapped from its SRG names to the development
+// names, as legacyforge's mod configurations do.
+extra["blockpilotConfiguration"] = "modRuntimeOnly"
+apply(from = treeDir.resolve("blockpilot.gradle.kts"))
+
 legacyForge {
     version = "$minecraft-${prop("forge_version")}"
 
