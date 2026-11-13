@@ -55,7 +55,7 @@ final class ScenarioGameTest {
     }
 
     /** Lays a strip as a player does: facing and looking as the step says, clicking a face with a strip in hand. */
-    private static void lay(GameTestHelper helper, Player player, Scenario.Lay lay) {
+    static void lay(GameTestHelper helper, Player player, Scenario.Lay lay) {
         player.setYRot(lay.yaw());
         player.setXRot(lay.pitch());
         player.setShiftKeyDown(lay.sneak());

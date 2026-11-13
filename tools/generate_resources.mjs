@@ -15,24 +15,25 @@ import { stripResources } from "./resources/strip.mjs";
 const MOD_ID = treeProperties().mod_id;
 
 // Each data format, the versions it serves, and what its packs call differently: the data version a structure file is
-// written at (newer versions upgrade it as they load it), the folders structures and loot tables sit in, whether items
-// need a definition beside their model, and what a model element says to glow at full brightness whatever the light
-// round it (Forge's and NeoForge's own data before 1.21.4, which Fabric does not read; vanilla's from 1.21.4).
+// written at (newer versions upgrade it as they load it), the folders structures, loot tables and block tags sit in,
+// whether items need a definition beside their model, and what a model element says to glow at full brightness
+// whatever the light round it (Forge's and NeoForge's own data before 1.21.4, which Fabric does not read; vanilla's
+// from 1.21.4).
 const FORMATS = {
   // 1.20.1: plural folders.
   "1.20.1": {
-    dataVersion: 3465, structures: "structures", lootTables: "loot_tables", itemDefinitions: false,
-    glow: { forge_data: { block_light: 15, sky_light: 15 } },
+    dataVersion: 3465, structures: "structures", lootTables: "loot_tables", blockTags: "tags/blocks",
+    itemDefinitions: false, glow: { forge_data: { block_light: 15, sky_light: 15 } },
   },
   // 1.21.1: singular folders.
   "1.21.1": {
-    dataVersion: 3955, structures: "structure", lootTables: "loot_table", itemDefinitions: false,
-    glow: { neoforge_data: { block_light: 15, sky_light: 15 } },
+    dataVersion: 3955, structures: "structure", lootTables: "loot_table", blockTags: "tags/block",
+    itemDefinitions: false, glow: { neoforge_data: { block_light: 15, sky_light: 15 } },
   },
   // 1.21.4 and later (1.21.11 and 26.x): item model definitions in assets/<id>/items.
   "1.21.4": {
-    dataVersion: 4189, structures: "structure", lootTables: "loot_table", itemDefinitions: true,
-    glow: { light_emission: 15 },
+    dataVersion: 4189, structures: "structure", lootTables: "loot_table", blockTags: "tags/block",
+    itemDefinitions: true, glow: { light_emission: 15 },
   },
 };
 

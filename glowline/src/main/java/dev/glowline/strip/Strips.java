@@ -1,10 +1,14 @@
 package dev.glowline.strip;
 
 import dev.glowline.Platform;
+import dev.glowline.mc.Mc;
 import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
@@ -18,6 +22,8 @@ public final class Strips {
     private static final float STRENGTH = 0.3F;
     /** How bright a strip glows, as a light level: enough that no monster spawns along it. */
     private static final int LIGHT = 12;
+    /** Blocks that hold a strip on any face though no face of theirs is sturdy, for pack makers to fill. */
+    public static final TagKey<Block> HOLDS_STRIPS = TagKey.create(Registries.BLOCK, Mc.id("holds_strips"));
 
     private static Supplier<LedStripBlock> block;
     private static Supplier<Item> item;

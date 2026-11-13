@@ -44,6 +44,7 @@ public final class GlowlineTests {
         tests.put("loads", GlowlineTests::loads);
         tests.put("scenarios", ScenarioGameTest::playAll);
         tests.put("strip_walked_through", StripGameTests::walkedThrough);
+        tests.put("strip_refused_where_nothing_holds", StripGameTests::refusedWhereNothingHolds);
         return tests;
     }
 

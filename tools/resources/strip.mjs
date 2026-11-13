@@ -174,5 +174,7 @@ export function stripResources(out) {
   out.write("main", `assets/${modId}/textures/block/led_strip.png`, blockTexture());
   out.write("main", `assets/${modId}/textures/item/led_strip.png`, itemTexture(WARM_WHITE));
   out.json("main", `data/${modId}/${format.lootTables}/blocks/led_strip.json`, lootTable(modId));
+  // Blocks that hold a strip on any face though none is sturdy: none of its own, for packs to add to.
+  out.json("main", `data/${modId}/${format.blockTags}/holds_strips.json`, { values: [] });
   out.lang({ [`block.${modId}.led_strip`]: "LED Strip", [`item.${modId}.led_strip`]: "LED Strip" });
 }
