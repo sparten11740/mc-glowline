@@ -3,7 +3,10 @@ package dev.glowline.strip;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -18,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -72,6 +76,14 @@ public final class LedStripBlock extends Block implements SimpleWaterloggedBlock
         if (!now.is(this)) {
             StripBehaviour.removed(level, pos);
         }
+    }
+
+    /** Shears used on it cut or mend a joint (see {@link StripBehaviour#usedOn}). */
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+        BlockHitResult hit) {
+        boolean used = StripBehaviour.usedOn(level, pos, state, player.getItemInHand(hand), hit.getLocation());
+        return used ? InteractionResult.sidedSuccess(level.isClientSide()) : InteractionResult.PASS;
     }
 
     @Override

@@ -17,8 +17,22 @@ public record Strip(StripPath path, EndKind first, EndKind second) {
 
     /** The ends at which it goes on round the outside of a block, filling the corner. */
     public List<StripPath.End> wraps() {
-        List<StripPath.End> wraps = new ArrayList<>();
-        path.ends().stream().filter(end -> at(end) == EndKind.ROUND).forEach(wraps::add);
-        return wraps;
+        return endsOfKind(EndKind.ROUND);
+    }
+
+    /** The ends at which it is cut, joining nothing. */
+    public List<StripPath.End> cuts() {
+        return endsOfKind(EndKind.CUT);
+    }
+
+    /** Whether it is cut at one of its ends. */
+    public boolean cutAt(StripPath.End end) {
+        return path.has(end) && at(end) == EndKind.CUT;
+    }
+
+    private List<StripPath.End> endsOfKind(EndKind kind) {
+        List<StripPath.End> ends = new ArrayList<>();
+        path.ends().stream().filter(end -> at(end) == kind).forEach(ends::add);
+        return ends;
     }
 }

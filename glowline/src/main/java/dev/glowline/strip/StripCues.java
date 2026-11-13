@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundSource;
  * What a player hears and sees as strips join, each cue both a sound and a picture, so that a player who cannot read
  * follows them too: a crisp snap where a strip laid joins another, a glint of sparks at each joint it makes, and a
  * glint on each strip it joins, which turned to meet it where it had to, so a player sees what laying it changed.
+ * Shears cutting a joint snip, the cap they leave showing it; mending one snaps and glints as a joint laid does.
  */
 final class StripCues {
     /** How loud the snap is, and how high, against a lever's click. */
@@ -39,6 +40,16 @@ final class StripCues {
         level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, SNAP_VOLUME, SNAP_PITCH);
         joints.forEach(end -> glint(level, pos, end.face(), end.edge(), 0.5));
         met.stream().filter(at -> !at.equals(pos)).forEach(at -> glintOn(level, at));
+    }
+
+    /** Cues shears used on a strip: a snip where they cut a joint, a snap and glints where they mended one. */
+    static void sheared(ServerLevel level, BlockPos pos, boolean mended, Collection<BlockPos> changed) {
+        if (mended) {
+            level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, SNAP_VOLUME, SNAP_PITCH);
+            changed.forEach(at -> glintOn(level, at));
+        } else {
+            level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 1, 1);
+        }
     }
 
     /** A glint on the strip in a block, at the middle of the first face it lies on. */

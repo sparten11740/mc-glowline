@@ -237,6 +237,24 @@ function checkSnaps(node) {
     `${snapsAlone} alone, ${snapsJoining} joining`);
 }
 
+// Shears used near a joint cut it: both strips' ends there are cut, each capped, with a snip.
+function checkShears(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const strip = `${MOD_ID}:led_strip`;
+  const run = [z - 10, z - 11, z - 12];
+  must(node, `server give @p ${strip} 8; server give @p minecraft:shears 1; wait 5t; select 0; `
+    + `server tp @p ${x + 0.5} ${y} ${z - 8.5} 180 50; wait 5t; `
+    + [...run].reverse().map((at) => `place ${strip} ${x},${y},${at}`).join("; "));
+  const since = now(node);
+  must(node, `select 1; use ${x},${y},${run[1]} at 0.5,0.03,0.08; wait 5t`);
+  const props = (at) => must(node, `block ${x},${y},${at}`).props ?? {};
+  const [middle, far] = [props(run[1]), props(run[2])];
+  const snipped = played(node, "minecraft:entity.sheep.shear", since).length > 0;
+  expect(middle.first_end === "cut" && far.second_end === "cut" && snipped,
+    "shears used near a joint cut both strips' ends there, with a snip",
+    `middle ${middle.first_end}/${middle.second_end}, far ${far.first_end}/${far.second_end}, snip ${snipped}`);
+}
+
 // Each check: what it plays, whether it is a smoke check (one that says a node starts and the mod works at all), and
 // what it says held.
 const CHECKS = {
@@ -244,6 +262,7 @@ const CHECKS = {
   "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
   lays: { run: checkLays, smoke: true, about: "strips laid by a player lie the way they look and join as track does" },
   snaps: { run: checkSnaps, smoke: false, about: "a strip laid to join another snaps; one laid on its own does not" },
+  shears: { run: checkShears, smoke: false, about: "shears near a joint cut both strips' ends there, with a snip" },
 };
 
 /**

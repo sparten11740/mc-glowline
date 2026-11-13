@@ -1,0 +1,13 @@
+{
+  "about": "A strip laid beside a cut end does not join it: it lies the way its layer looks, and the cut strip does not turn.",
+  "steps": [
+    {"fill": [[0, 0, 0], [7, 0, 7]], "block": "minecraft:stone"},
+    {"lay": {"click": [3, 0, 5], "face": "up", "hit": [0.5, 1, 0.5], "yaw": 180, "pitch": 40}},
+    {"shear": {"at": [3, 1, 5], "hit": [0.5, 0.03, 0.02]}},
+    {"lay": {"click": [3, 0, 4], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40}}
+  ],
+  "expect": [
+    {"at": [3, 1, 5], "path": "down:north down:south", "cuts": ["down:north"]},
+    {"at": [3, 1, 4], "path": "down:west down:east", "cuts": []}
+  ]
+}

@@ -36,6 +36,24 @@
     },
     {
       "when": {
+        "path": "0",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "0",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_south"
+      }
+    },
+    {
+      "when": {
         "path": "1"
       },
       "apply": {
@@ -70,6 +88,24 @@
     },
     {
       "when": {
+        "path": "1",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "1",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_west"
+      }
+    },
+    {
+      "when": {
         "path": "2"
       },
       "apply": {
@@ -100,6 +136,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "2",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "2",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_east"
       }
     },
     {
@@ -154,6 +208,24 @@
     },
     {
       "when": {
+        "path": "3",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "3",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_up"
+      }
+    },
+    {
+      "when": {
         "path": "4"
       },
       "apply": {
@@ -200,6 +272,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "4",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "4",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_west"
       }
     },
     {
@@ -254,6 +344,24 @@
     },
     {
       "when": {
+        "path": "5",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "5",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_east"
+      }
+    },
+    {
+      "when": {
         "path": "6"
       },
       "apply": {
@@ -300,6 +408,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "6",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "6",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_up"
       }
     },
     {
@@ -354,6 +480,24 @@
     },
     {
       "when": {
+        "path": "7",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "7",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_north"
+      }
+    },
+    {
+      "when": {
         "path": "8"
       },
       "apply": {
@@ -400,6 +544,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "8",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "8",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_south"
       }
     },
     {
@@ -454,6 +616,24 @@
     },
     {
       "when": {
+        "path": "9",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "9",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_up"
+      }
+    },
+    {
+      "when": {
         "path": "10"
       },
       "apply": {
@@ -500,6 +680,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "10",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "10",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_north"
       }
     },
     {
@@ -554,6 +752,24 @@
     },
     {
       "when": {
+        "path": "11",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_north"
+      }
+    },
+    {
+      "when": {
+        "path": "11",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_south"
+      }
+    },
+    {
+      "when": {
         "path": "12"
       },
       "apply": {
@@ -588,6 +804,24 @@
     },
     {
       "when": {
+        "path": "12",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "12",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_west"
+      }
+    },
+    {
+      "when": {
         "path": "13"
       },
       "apply": {
@@ -618,6 +852,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "13",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "13",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_east"
       }
     },
     {
@@ -672,6 +924,24 @@
     },
     {
       "when": {
+        "path": "14",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "14",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_up"
+      }
+    },
+    {
+      "when": {
         "path": "15"
       },
       "apply": {
@@ -718,6 +988,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "15",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "15",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_west"
       }
     },
     {
@@ -772,6 +1060,24 @@
     },
     {
       "when": {
+        "path": "16",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "16",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_east"
+      }
+    },
+    {
+      "when": {
         "path": "17"
       },
       "apply": {
@@ -818,6 +1124,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "17",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "17",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_up"
       }
     },
     {
@@ -872,6 +1196,24 @@
     },
     {
       "when": {
+        "path": "18",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "18",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_north"
+      }
+    },
+    {
+      "when": {
         "path": "19"
       },
       "apply": {
@@ -918,6 +1260,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "19",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "19",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_south"
       }
     },
     {
@@ -972,6 +1332,24 @@
     },
     {
       "when": {
+        "path": "20",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "20",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_up"
+      }
+    },
+    {
+      "when": {
         "path": "21"
       },
       "apply": {
@@ -1018,6 +1396,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "21",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "21",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_north"
       }
     },
     {
@@ -1072,6 +1468,24 @@
     },
     {
       "when": {
+        "path": "22",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_south"
+      }
+    },
+    {
+      "when": {
+        "path": "22",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_south"
+      }
+    },
+    {
+      "when": {
         "path": "23"
       },
       "apply": {
@@ -1102,6 +1516,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "23",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "23",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_east"
       }
     },
     {
@@ -1156,6 +1588,24 @@
     },
     {
       "when": {
+        "path": "24",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "24",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_up"
+      }
+    },
+    {
+      "when": {
         "path": "25"
       },
       "apply": {
@@ -1202,6 +1652,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "25",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "25",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_west"
       }
     },
     {
@@ -1256,6 +1724,24 @@
     },
     {
       "when": {
+        "path": "26",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "26",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_east"
+      }
+    },
+    {
+      "when": {
         "path": "27"
       },
       "apply": {
@@ -1302,6 +1788,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "27",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "27",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_up"
       }
     },
     {
@@ -1356,6 +1860,24 @@
     },
     {
       "when": {
+        "path": "28",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "28",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_west"
+      }
+    },
+    {
+      "when": {
         "path": "29"
       },
       "apply": {
@@ -1402,6 +1924,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "29",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "29",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_east"
       }
     },
     {
@@ -1456,6 +1996,24 @@
     },
     {
       "when": {
+        "path": "30",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "30",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_up"
+      }
+    },
+    {
+      "when": {
         "path": "31"
       },
       "apply": {
@@ -1502,6 +2060,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "31",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "31",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_north"
       }
     },
     {
@@ -1556,6 +2132,24 @@
     },
     {
       "when": {
+        "path": "32",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_west"
+      }
+    },
+    {
+      "when": {
+        "path": "32",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_south"
+      }
+    },
+    {
+      "when": {
         "path": "33"
       },
       "apply": {
@@ -1602,6 +2196,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "33",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "33",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_up"
       }
     },
     {
@@ -1656,6 +2268,24 @@
     },
     {
       "when": {
+        "path": "34",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "34",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_west"
+      }
+    },
+    {
+      "when": {
         "path": "35"
       },
       "apply": {
@@ -1706,6 +2336,24 @@
     },
     {
       "when": {
+        "path": "35",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "35",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_east"
+      }
+    },
+    {
+      "when": {
         "path": "36"
       },
       "apply": {
@@ -1752,6 +2400,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "36",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "36",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_up"
       }
     },
     {
@@ -1806,6 +2472,24 @@
     },
     {
       "when": {
+        "path": "37",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "37",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_west"
+      }
+    },
+    {
+      "when": {
         "path": "38"
       },
       "apply": {
@@ -1856,6 +2540,24 @@
     },
     {
       "when": {
+        "path": "38",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "38",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_east"
+      }
+    },
+    {
+      "when": {
         "path": "39"
       },
       "apply": {
@@ -1902,6 +2604,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "39",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "39",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_up"
       }
     },
     {
@@ -1956,6 +2676,24 @@
     },
     {
       "when": {
+        "path": "40",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "40",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_north"
+      }
+    },
+    {
+      "when": {
         "path": "41"
       },
       "apply": {
@@ -2006,6 +2744,24 @@
     },
     {
       "when": {
+        "path": "41",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_down_east"
+      }
+    },
+    {
+      "when": {
+        "path": "41",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_south"
+      }
+    },
+    {
+      "when": {
         "path": "42"
       },
       "apply": {
@@ -2036,6 +2792,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "42",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "42",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_south"
       }
     },
     {
@@ -2074,6 +2848,24 @@
     },
     {
       "when": {
+        "path": "43",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "43",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_west"
+      }
+    },
+    {
+      "when": {
         "path": "44"
       },
       "apply": {
@@ -2104,6 +2896,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "44",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "44",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_east"
       }
     },
     {
@@ -2158,6 +2968,24 @@
     },
     {
       "when": {
+        "path": "45",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "45",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_down"
+      }
+    },
+    {
+      "when": {
         "path": "46"
       },
       "apply": {
@@ -2204,6 +3032,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "46",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "46",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_west"
       }
     },
     {
@@ -2258,6 +3104,24 @@
     },
     {
       "when": {
+        "path": "47",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "47",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_east"
+      }
+    },
+    {
+      "when": {
         "path": "48"
       },
       "apply": {
@@ -2304,6 +3168,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "48",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "48",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_down"
       }
     },
     {
@@ -2358,6 +3240,24 @@
     },
     {
       "when": {
+        "path": "49",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "49",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_north"
+      }
+    },
+    {
+      "when": {
         "path": "50"
       },
       "apply": {
@@ -2404,6 +3304,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "50",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "50",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_south"
       }
     },
     {
@@ -2458,6 +3376,24 @@
     },
     {
       "when": {
+        "path": "51",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "51",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_down"
+      }
+    },
+    {
+      "when": {
         "path": "52"
       },
       "apply": {
@@ -2504,6 +3440,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "52",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "52",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_north"
       }
     },
     {
@@ -2558,6 +3512,24 @@
     },
     {
       "when": {
+        "path": "53",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_north"
+      }
+    },
+    {
+      "when": {
+        "path": "53",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_south"
+      }
+    },
+    {
+      "when": {
         "path": "54"
       },
       "apply": {
@@ -2592,6 +3564,24 @@
     },
     {
       "when": {
+        "path": "54",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "54",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_west"
+      }
+    },
+    {
+      "when": {
         "path": "55"
       },
       "apply": {
@@ -2622,6 +3612,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "55",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "55",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_east"
       }
     },
     {
@@ -2676,6 +3684,24 @@
     },
     {
       "when": {
+        "path": "56",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "56",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_down"
+      }
+    },
+    {
+      "when": {
         "path": "57"
       },
       "apply": {
@@ -2722,6 +3748,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "57",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "57",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_west"
       }
     },
     {
@@ -2776,6 +3820,24 @@
     },
     {
       "when": {
+        "path": "58",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "58",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_east"
+      }
+    },
+    {
+      "when": {
         "path": "59"
       },
       "apply": {
@@ -2822,6 +3884,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "59",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "59",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_down"
       }
     },
     {
@@ -2876,6 +3956,24 @@
     },
     {
       "when": {
+        "path": "60",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "60",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_north"
+      }
+    },
+    {
+      "when": {
         "path": "61"
       },
       "apply": {
@@ -2922,6 +4020,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_south"
+      }
+    },
+    {
+      "when": {
+        "path": "61",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "61",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_south"
       }
     },
     {
@@ -2976,6 +4092,24 @@
     },
     {
       "when": {
+        "path": "62",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "62",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_down"
+      }
+    },
+    {
+      "when": {
         "path": "63"
       },
       "apply": {
@@ -3022,6 +4156,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "63",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "63",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_north"
       }
     },
     {
@@ -3076,6 +4228,24 @@
     },
     {
       "when": {
+        "path": "64",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_south"
+      }
+    },
+    {
+      "when": {
+        "path": "64",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_south"
+      }
+    },
+    {
+      "when": {
         "path": "65"
       },
       "apply": {
@@ -3106,6 +4276,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "65",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "65",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_east"
       }
     },
     {
@@ -3160,6 +4348,24 @@
     },
     {
       "when": {
+        "path": "66",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "66",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_down"
+      }
+    },
+    {
+      "when": {
         "path": "67"
       },
       "apply": {
@@ -3206,6 +4412,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "67",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "67",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_west"
       }
     },
     {
@@ -3260,6 +4484,24 @@
     },
     {
       "when": {
+        "path": "68",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "68",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_east"
+      }
+    },
+    {
+      "when": {
         "path": "69"
       },
       "apply": {
@@ -3306,6 +4548,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "69",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "69",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_down"
       }
     },
     {
@@ -3360,6 +4620,24 @@
     },
     {
       "when": {
+        "path": "70",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "70",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_west"
+      }
+    },
+    {
+      "when": {
         "path": "71"
       },
       "apply": {
@@ -3406,6 +4684,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "71",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "71",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_east"
       }
     },
     {
@@ -3460,6 +4756,24 @@
     },
     {
       "when": {
+        "path": "72",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "72",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_down"
+      }
+    },
+    {
+      "when": {
         "path": "73"
       },
       "apply": {
@@ -3506,6 +4820,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "73",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "73",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_north"
       }
     },
     {
@@ -3560,6 +4892,24 @@
     },
     {
       "when": {
+        "path": "74",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_west"
+      }
+    },
+    {
+      "when": {
+        "path": "74",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_south"
+      }
+    },
+    {
+      "when": {
         "path": "75"
       },
       "apply": {
@@ -3606,6 +4956,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "75",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "75",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_down"
       }
     },
     {
@@ -3660,6 +5028,24 @@
     },
     {
       "when": {
+        "path": "76",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "76",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_west"
+      }
+    },
+    {
+      "when": {
         "path": "77"
       },
       "apply": {
@@ -3710,6 +5096,24 @@
     },
     {
       "when": {
+        "path": "77",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "77",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_east"
+      }
+    },
+    {
+      "when": {
         "path": "78"
       },
       "apply": {
@@ -3756,6 +5160,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "78",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "78",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_down"
       }
     },
     {
@@ -3810,6 +5232,24 @@
     },
     {
       "when": {
+        "path": "79",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "79",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_west"
+      }
+    },
+    {
+      "when": {
         "path": "80"
       },
       "apply": {
@@ -3860,6 +5300,24 @@
     },
     {
       "when": {
+        "path": "80",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "80",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_east"
+      }
+    },
+    {
+      "when": {
         "path": "81"
       },
       "apply": {
@@ -3906,6 +5364,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "81",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "81",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_down"
       }
     },
     {
@@ -3960,6 +5436,24 @@
     },
     {
       "when": {
+        "path": "82",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "82",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_north"
+      }
+    },
+    {
+      "when": {
         "path": "83"
       },
       "apply": {
@@ -4010,6 +5504,24 @@
     },
     {
       "when": {
+        "path": "83",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_up_east"
+      }
+    },
+    {
+      "when": {
+        "path": "83",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_south"
+      }
+    },
+    {
+      "when": {
         "path": "84"
       },
       "apply": {
@@ -4040,6 +5552,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "84",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "84",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_up"
       }
     },
     {
@@ -4078,6 +5608,24 @@
     },
     {
       "when": {
+        "path": "85",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "85",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_west"
+      }
+    },
+    {
+      "when": {
         "path": "86"
       },
       "apply": {
@@ -4108,6 +5656,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "86",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "86",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_east"
       }
     },
     {
@@ -4162,6 +5728,24 @@
     },
     {
       "when": {
+        "path": "87",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "87",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_down"
+      }
+    },
+    {
+      "when": {
         "path": "88"
       },
       "apply": {
@@ -4208,6 +5792,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "88",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "88",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_up"
       }
     },
     {
@@ -4262,6 +5864,24 @@
     },
     {
       "when": {
+        "path": "89",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "89",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_south"
+      }
+    },
+    {
+      "when": {
         "path": "90"
       },
       "apply": {
@@ -4308,6 +5928,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "90",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "90",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_down"
       }
     },
     {
@@ -4362,6 +6000,24 @@
     },
     {
       "when": {
+        "path": "91",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "91",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_up"
+      }
+    },
+    {
+      "when": {
         "path": "92"
       },
       "apply": {
@@ -4412,6 +6068,24 @@
     },
     {
       "when": {
+        "path": "92",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_down"
+      }
+    },
+    {
+      "when": {
+        "path": "92",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_south"
+      }
+    },
+    {
+      "when": {
         "path": "93"
       },
       "apply": {
@@ -4446,6 +6120,24 @@
     },
     {
       "when": {
+        "path": "93",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "93",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_west"
+      }
+    },
+    {
+      "when": {
         "path": "94"
       },
       "apply": {
@@ -4476,6 +6168,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "94",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "94",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_east"
       }
     },
     {
@@ -4530,6 +6240,24 @@
     },
     {
       "when": {
+        "path": "95",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "95",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_down"
+      }
+    },
+    {
+      "when": {
         "path": "96"
       },
       "apply": {
@@ -4576,6 +6304,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "96",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "96",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_up"
       }
     },
     {
@@ -4630,6 +6376,24 @@
     },
     {
       "when": {
+        "path": "97",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "97",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_south"
+      }
+    },
+    {
+      "when": {
         "path": "98"
       },
       "apply": {
@@ -4676,6 +6440,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "98",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "98",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_down"
       }
     },
     {
@@ -4730,6 +6512,24 @@
     },
     {
       "when": {
+        "path": "99",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "99",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_up"
+      }
+    },
+    {
+      "when": {
         "path": "100"
       },
       "apply": {
@@ -4780,6 +6580,24 @@
     },
     {
       "when": {
+        "path": "100",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_up"
+      }
+    },
+    {
+      "when": {
+        "path": "100",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_south"
+      }
+    },
+    {
+      "when": {
         "path": "101"
       },
       "apply": {
@@ -4810,6 +6628,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "101",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "101",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_east"
       }
     },
     {
@@ -4864,6 +6700,24 @@
     },
     {
       "when": {
+        "path": "102",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "102",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_down"
+      }
+    },
+    {
+      "when": {
         "path": "103"
       },
       "apply": {
@@ -4910,6 +6764,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "103",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "103",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_up"
       }
     },
     {
@@ -4964,6 +6836,24 @@
     },
     {
       "when": {
+        "path": "104",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_west"
+      }
+    },
+    {
+      "when": {
+        "path": "104",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_south"
+      }
+    },
+    {
+      "when": {
         "path": "105"
       },
       "apply": {
@@ -5010,6 +6900,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "105",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "105",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_down"
       }
     },
     {
@@ -5064,6 +6972,24 @@
     },
     {
       "when": {
+        "path": "106",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "106",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_up"
+      }
+    },
+    {
+      "when": {
         "path": "107"
       },
       "apply": {
@@ -5114,6 +7040,24 @@
     },
     {
       "when": {
+        "path": "107",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_north_east"
+      }
+    },
+    {
+      "when": {
+        "path": "107",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_south"
+      }
+    },
+    {
+      "when": {
         "path": "108"
       },
       "apply": {
@@ -5144,6 +7088,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "108",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "108",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_up"
       }
     },
     {
@@ -5182,6 +7144,24 @@
     },
     {
       "when": {
+        "path": "109",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "109",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_west"
+      }
+    },
+    {
+      "when": {
         "path": "110"
       },
       "apply": {
@@ -5212,6 +7192,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "110",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "110",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_east"
       }
     },
     {
@@ -5266,6 +7264,24 @@
     },
     {
       "when": {
+        "path": "111",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "111",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_down"
+      }
+    },
+    {
+      "when": {
         "path": "112"
       },
       "apply": {
@@ -5312,6 +7328,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "112",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "112",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_up"
       }
     },
     {
@@ -5366,6 +7400,24 @@
     },
     {
       "when": {
+        "path": "113",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "113",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_north"
+      }
+    },
+    {
+      "when": {
         "path": "114"
       },
       "apply": {
@@ -5412,6 +7464,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "114",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "114",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_down"
       }
     },
     {
@@ -5466,6 +7536,24 @@
     },
     {
       "when": {
+        "path": "115",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "115",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_up"
+      }
+    },
+    {
+      "when": {
         "path": "116"
       },
       "apply": {
@@ -5516,6 +7604,24 @@
     },
     {
       "when": {
+        "path": "116",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_down"
+      }
+    },
+    {
+      "when": {
+        "path": "116",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_north"
+      }
+    },
+    {
+      "when": {
         "path": "117"
       },
       "apply": {
@@ -5550,6 +7656,24 @@
     },
     {
       "when": {
+        "path": "117",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "117",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_west"
+      }
+    },
+    {
+      "when": {
         "path": "118"
       },
       "apply": {
@@ -5580,6 +7704,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "118",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "118",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_east"
       }
     },
     {
@@ -5634,6 +7776,24 @@
     },
     {
       "when": {
+        "path": "119",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "119",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_down"
+      }
+    },
+    {
+      "when": {
         "path": "120"
       },
       "apply": {
@@ -5680,6 +7840,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "120",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "120",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_up"
       }
     },
     {
@@ -5734,6 +7912,24 @@
     },
     {
       "when": {
+        "path": "121",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "121",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_north"
+      }
+    },
+    {
+      "when": {
         "path": "122"
       },
       "apply": {
@@ -5780,6 +7976,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "122",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "122",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_down"
       }
     },
     {
@@ -5834,6 +8048,24 @@
     },
     {
       "when": {
+        "path": "123",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "123",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_up"
+      }
+    },
+    {
+      "when": {
         "path": "124"
       },
       "apply": {
@@ -5884,6 +8116,24 @@
     },
     {
       "when": {
+        "path": "124",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_up"
+      }
+    },
+    {
+      "when": {
+        "path": "124",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_north"
+      }
+    },
+    {
+      "when": {
         "path": "125"
       },
       "apply": {
@@ -5914,6 +8164,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "125",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "125",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_east"
       }
     },
     {
@@ -5968,6 +8236,24 @@
     },
     {
       "when": {
+        "path": "126",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "126",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_down"
+      }
+    },
+    {
+      "when": {
         "path": "127"
       },
       "apply": {
@@ -6014,6 +8300,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "127",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "127",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_up"
       }
     },
     {
@@ -6068,6 +8372,24 @@
     },
     {
       "when": {
+        "path": "128",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_west"
+      }
+    },
+    {
+      "when": {
+        "path": "128",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_north"
+      }
+    },
+    {
+      "when": {
         "path": "129"
       },
       "apply": {
@@ -6114,6 +8436,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "129",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "129",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_down"
       }
     },
     {
@@ -6168,6 +8508,24 @@
     },
     {
       "when": {
+        "path": "130",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "130",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_up"
+      }
+    },
+    {
+      "when": {
         "path": "131"
       },
       "apply": {
@@ -6218,6 +8576,24 @@
     },
     {
       "when": {
+        "path": "131",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_south_east"
+      }
+    },
+    {
+      "when": {
+        "path": "131",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_north"
+      }
+    },
+    {
+      "when": {
         "path": "132"
       },
       "apply": {
@@ -6248,6 +8624,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "132",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "132",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_up"
       }
     },
     {
@@ -6286,6 +8680,24 @@
     },
     {
       "when": {
+        "path": "133",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "133",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_north"
+      }
+    },
+    {
+      "when": {
         "path": "134"
       },
       "apply": {
@@ -6320,6 +8732,24 @@
     },
     {
       "when": {
+        "path": "134",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_down"
+      }
+    },
+    {
+      "when": {
+        "path": "134",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_south"
+      }
+    },
+    {
+      "when": {
         "path": "135"
       },
       "apply": {
@@ -6350,6 +8780,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "135",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "135",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_north"
       }
     },
     {
@@ -6388,6 +8836,24 @@
     },
     {
       "when": {
+        "path": "136",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_up"
+      }
+    },
+    {
+      "when": {
+        "path": "136",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_south"
+      }
+    },
+    {
+      "when": {
         "path": "137"
       },
       "apply": {
@@ -6422,6 +8888,24 @@
     },
     {
       "when": {
+        "path": "137",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_north"
+      }
+    },
+    {
+      "when": {
+        "path": "137",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_west_south"
+      }
+    },
+    {
+      "when": {
         "path": "138"
       },
       "apply": {
@@ -6452,6 +8936,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "138",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "138",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_up"
       }
     },
     {
@@ -6490,6 +8992,24 @@
     },
     {
       "when": {
+        "path": "139",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "139",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_north"
+      }
+    },
+    {
+      "when": {
         "path": "140"
       },
       "apply": {
@@ -6524,6 +9044,24 @@
     },
     {
       "when": {
+        "path": "140",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_down"
+      }
+    },
+    {
+      "when": {
+        "path": "140",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_south"
+      }
+    },
+    {
+      "when": {
         "path": "141"
       },
       "apply": {
@@ -6554,6 +9092,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "141",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "141",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_north"
       }
     },
     {
@@ -6592,6 +9148,24 @@
     },
     {
       "when": {
+        "path": "142",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_up"
+      }
+    },
+    {
+      "when": {
+        "path": "142",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_south"
+      }
+    },
+    {
+      "when": {
         "path": "143"
       },
       "apply": {
@@ -6622,6 +9196,24 @@
       },
       "apply": {
         "model": "glowline:block/led_strip_corner_east_south"
+      }
+    },
+    {
+      "when": {
+        "path": "143",
+        "first_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_north"
+      }
+    },
+    {
+      "when": {
+        "path": "143",
+        "second_end": "cut"
+      },
+      "apply": {
+        "model": "glowline:block/led_strip_cap_east_south"
       }
     }
   ]

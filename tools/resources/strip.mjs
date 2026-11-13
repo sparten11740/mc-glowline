@@ -10,9 +10,14 @@ const PATHS = stripPaths().map((path) => path.split(" ").map((end) => {
   return { face, edge };
 }));
 
-// How thick a bar is, out from the face it lies on, and how wide, in pixels, as StripShapes makes it solid.
+// How thick a bar is, out from the face it lies on, and how wide, in pixels, as StripShapes outlines it.
 const THICKNESS = 1;
 const WIDTH = 2;
+// How long the cap at a cut end is along the bar, how thick and how wide, in pixels: a little proud of the bar, so it
+// reads as the strip's end.
+const CAP_LENGTH = 1;
+const CAP_THICKNESS = THICKNESS + 0.5;
+const CAP_WIDTH = WIDTH + 1;
 
 // The faces of a block, each with its axis (0 x, 1 y, 2 z) and whether it is on the far side along it.
 const FACES = {
@@ -48,31 +53,48 @@ function cornerSpan(axis, face, edge) {
   return span(axis, face, edge);
 }
 
+/** Where the cap at a cut end spans along an axis: against the face, at the very end, a little wider than the bar. */
+function capSpan(axis, face, edge) {
+  const [faceAxis, faceFar] = FACES[face];
+  const [edgeAxis, edgeFar] = FACES[edge];
+  if (axis === faceAxis) {
+    return faceFar ? [16 - CAP_THICKNESS, 16] : [0, CAP_THICKNESS];
+  }
+  if (axis === edgeAxis) {
+    return edgeFar ? [16 - CAP_LENGTH, 16] : [0, CAP_LENGTH];
+  }
+  return [8 - CAP_WIDTH / 2, 8 + CAP_WIDTH / 2];
+}
+
 /** A box from its spans along each axis. */
 function box(spanOf, face, edge) {
   const spans = [0, 1, 2].map((axis) => spanOf(axis, face, edge));
   return { from: spans.map(([low]) => low), to: spans.map(([, high]) => high) };
 }
 
-// Where on the texture every face of a bar is drawn from: the diffuser's bright middle, so bars meeting at a block's
-// middle or round a corner show as one line of light.
+// Where on the texture a bar's faces are drawn from, the diffuser's bright middle, so bars meeting at a block's middle
+// or round a corner show as one line of light; and a cap's, the pale channel along the texture's edge.
 const STRIP_UV = [8, 7, 9, 9];
+const CHANNEL_UV = [0, 0, 2, 1];
+
+/** How a bar looks: the diffuser's middle, tinted for the strip's colour, unshaded, glowing as the format lets it. */
+const lit = (glow) => ({ uv: STRIP_UV, tinted: true, element: { shade: false, ...glow } });
+/** How a cap looks: the plain channel, untinted and unlit, shaded as any block is. */
+const CAPPED = { uv: CHANNEL_UV, tinted: false, element: {} };
 
 /**
- * A model of one glowing box, unshaded and lit as the format lets it, every face the texture's bright middle, tinted
- * for the strip's colour; the face against what holds it is left out when that is solid.
+ * A model of one box with the strip's texture on every face, as it looks; the face against what holds it is left out
+ * when that is solid.
  */
-function boxModel(modId, glow, { from, to }, face) {
+function boxModel(modId, { from, to }, face, look) {
   const faces = {};
   for (const side of Object.keys(FACES)) {
-    faces[side] = { texture: "#strip", uv: STRIP_UV, tintindex: 0, ...(side === face ? { cullface: face } : {}) };
+    const tint = look.tinted ? { tintindex: 0 } : {};
+    faces[side] = { texture: "#strip", uv: look.uv, ...tint, ...(side === face ? { cullface: face } : {}) };
   }
   const strip = `${modId}:block/led_strip`;
-  return {
-    ambientocclusion: false,
-    textures: { strip, particle: strip },
-    elements: [{ from, to, shade: false, ...glow, faces }],
-  };
+  const elements = [{ from, to, ...look.element, faces }];
+  return { ambientocclusion: false, textures: { strip, particle: strip }, elements };
 }
 
 /** The name of a model drawn for a face and edge. */
@@ -88,7 +110,10 @@ function arms([first, second]) {
   return [[first.face, first.edge], [first.face, second.face], [second.face, first.face], [second.face, second.edge]];
 }
 
-/** The blockstate: each path's bars, and the corner past each end it fills round the outside of a block. */
+/**
+ * The blockstate: each path's bars, the corner past each end it fills round the outside of a block, and the cap on each
+ * end shears cut.
+ */
 function blockstate(modId) {
   const multipart = [];
   PATHS.forEach((ends, number) => {
@@ -96,10 +121,12 @@ function blockstate(modId) {
     for (const [face, edge] of arms(ends)) {
       multipart.push({ when: { path }, apply: { model: modelName(modId, "bar", face, edge) } });
     }
-    ends.forEach(({ face, edge }, which) => multipart.push({
-      when: { path, [which === 0 ? "first_end" : "second_end"]: "round" },
-      apply: { model: modelName(modId, "corner", face, edge) },
-    }));
+    for (const [kind, model] of [["round", "corner"], ["cut", "cap"]]) {
+      ends.forEach(({ face, edge }, which) => multipart.push({
+        when: { path, [which === 0 ? "first_end" : "second_end"]: kind },
+        apply: { model: modelName(modId, model, face, edge) },
+      }));
+    }
   });
   return { multipart };
 }
@@ -161,9 +188,11 @@ export function stripResources(out) {
   out.json("main", `assets/${modId}/blockstates/led_strip.json`, blockstate(modId));
   for (const { face, edge } of FACE_EDGES) {
     out.json("main", `assets/${modId}/models/block/led_strip_bar_${face}_${edge}.json`,
-      boxModel(modId, format.glow, box(span, face, edge), face));
+      boxModel(modId, box(span, face, edge), face, lit(format.glow)));
     out.json("main", `assets/${modId}/models/block/led_strip_corner_${face}_${edge}.json`,
-      boxModel(modId, format.glow, box(cornerSpan, face, edge), null));
+      boxModel(modId, box(cornerSpan, face, edge), null, lit(format.glow)));
+    out.json("main", `assets/${modId}/models/block/led_strip_cap_${face}_${edge}.json`,
+      boxModel(modId, box(capSpan, face, edge), face, CAPPED));
   }
   out.json("main", `assets/${modId}/models/item/led_strip.json`,
     { parent: "minecraft:item/generated", textures: { layer0: `${modId}:item/led_strip` } });

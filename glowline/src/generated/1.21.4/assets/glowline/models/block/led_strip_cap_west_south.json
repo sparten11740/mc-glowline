@@ -1,0 +1,78 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "strip": "glowline:block/led_strip",
+    "particle": "glowline:block/led_strip"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        6.5,
+        15
+      ],
+      "to": [
+        1.5,
+        9.5,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#strip",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#strip",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ]
+        },
+        "north": {
+          "texture": "#strip",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#strip",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#strip",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#strip",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

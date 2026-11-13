@@ -124,7 +124,7 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   and which neighbours will turn comes in M2, drawn from the renderer's quads (panel, 14 Nov 2026).
 - Sneaking while laying gives a strip that joins and turns nothing. Shears on a strip's end cut that joint, saved in its
   block state (so structures, contraptions and schematics turn it with the strip) and drawn as an end cap, so two runs
-  can meet end to end in different colours.
+  can meet end to end in different colours; shears on a cut end mend it, with a snap.
 - Held by any face with a sturdy centre (glass, slabs, copycats and framed blocks included), and by
   `#glowline:holds_strips` for pack makers. Refused: no item used, a dull thunk and a puff of grey smoke.
 - Goes when what holds it goes, and gives one strip back; registered with Create as attached to each face it lies on.

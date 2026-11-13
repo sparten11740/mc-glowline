@@ -3,6 +3,7 @@ package dev.glowline.strip;
 import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripLaying;
 import dev.glowline.strip.rules.StripPath;
+import dev.glowline.strip.rules.StripShears;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -10,6 +11,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -17,6 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * What a strip does as a block, the same on every Minecraft version: each version's {@link LedStripBlock} hands its
@@ -58,6 +62,24 @@ final class StripBehaviour {
             set(level, changed);
             StripCues.laid(server, pos, StripLaying.joinedEnds(strips, pos, path), changed.keySet());
         }
+    }
+
+    /**
+     * Something used on a strip: shears cut the joint at the end nearest where they touched, or mend it where it was
+     * cut, with a snip or a snap; anything else does nothing. Whether shears were used, so the hand swings.
+     */
+    static boolean usedOn(Level level, BlockPos pos, BlockState state, ItemStack stack, Vec3 hit) {
+        if (!(stack.getItem() instanceof ShearsItem)) {
+            return false;
+        }
+        if (level instanceof ServerLevel server) {
+            Map<BlockPos, Strip> changed = StripShears.shear(new LevelStrips(level), pos, hit.x - pos.getX(),
+                hit.y - pos.getY(), hit.z - pos.getZ());
+            set(level, changed);
+            boolean mended = changed.get(pos).cuts().size() < StripStates.strip(state).cuts().size();
+            StripCues.sheared(server, pos, mended, changed.keySet());
+        }
+        return true;
     }
 
     /** Whether a strip stays where it is: only while every face it lies on is held. */

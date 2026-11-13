@@ -15,10 +15,10 @@ import net.minecraft.core.Direction;
  * it); with one, it runs straight on from it; with none, straight on the way whoever lays it looks, or on a wall along
  * it unless they look steeply up or down. The strips it joins that ran elsewhere then turn to meet it, as a straight
  * run of track bends round to a new piece laid beside its end. Laid alone (sneaking), it runs the way its layer looks
- * and turns nothing.
+ * and turns nothing. A strip cut at an end (see {@link StripShears}) joins nothing there, and is not turned from it.
  *
  * <p>Everything here reads a {@link StripWorld} and answers with the strips that change, so the same rules serve the
- * blocks of every Minecraft version, the ghost of a strip about to be laid, and the unit tests.
+ * blocks of every Minecraft version and the unit tests.
  */
 public final class StripLaying {
     /**
@@ -127,7 +127,7 @@ public final class StripLaying {
         if (there == null) {
             return;
         }
-        if (there.path().has(joint.end())) {
+        if (joinsAt(world, joint)) {
             waiting.add(joint);
         } else if (turnedToward(world, joint.at(), there, joint.end()) != null) {
             turnable.add(joint);
@@ -211,34 +211,52 @@ public final class StripLaying {
      */
     @Nullable
     private static Strip turnedToward(StripWorld world, BlockPos at, Strip strip, StripPath.End end) {
-        List<StripPath.End> joined = strip.path().ends().stream().filter(own -> joins(world, at, own)).toList();
-        if (joined.size() == 2 || !world.holds(at, end.face())) {
+        List<StripPath.End> fixed = strip.path().ends().stream()
+            .filter(own -> strip.cutAt(own) || joins(world, at, own)).toList();
+        if (fixed.size() == 2 || !world.holds(at, end.face())) {
             return null;
         }
-        StripPath turned = joined.isEmpty() ? StripPath.straightFrom(end, end.face())
-            : StripPath.between(joined.get(0), end);
-        return turned == null ? null : Strip.plain(turned);
+        StripPath turned = fixed.isEmpty() ? StripPath.straightFrom(end, end.face())
+            : StripPath.between(fixed.get(0), end);
+        return turned == null ? null : withCutsOf(strip, turned);
     }
 
-    /** Whether a strip leaving its block at an end goes on into another strip there. */
+    /** A strip turned to a new path, still cut at an end it was cut at and kept, plain at its others. */
+    private static Strip withCutsOf(Strip was, StripPath path) {
+        EndKind first = was.cutAt(path.first()) ? EndKind.CUT : EndKind.PLAIN;
+        EndKind second = was.cutAt(path.second()) ? EndKind.CUT : EndKind.PLAIN;
+        return new Strip(path, first, second);
+    }
+
+    /** Whether a strip leaving its block at an end goes on into another strip there; never at a cut end. */
     private static boolean joins(StripWorld world, BlockPos at, StripPath.End end) {
+        Strip own = world.stripAt(at);
+        if (own != null && own.cutAt(end)) {
+            return false;
+        }
         return end.joints(at).stream().anyMatch(joint -> joinsAt(world, joint));
     }
 
-    /** Whether the strip at a joint, if one lies there, runs out toward it. */
+    /** Whether the strip at a joint, if one lies there, runs out toward it, uncut. */
     private static boolean joinsAt(StripWorld world, StripPath.Joint joint) {
         Strip there = world.stripAt(joint.at());
-        return there != null && there.path().has(joint.end());
+        return there != null && there.path().has(joint.end()) && !there.cutAt(joint.end());
     }
 
-    /** A strip round at each end it leaves round the outside of a block into another strip, plain at the others. */
-    private static Strip withEnds(StripWorld world, BlockPos at, Strip strip) {
+    /**
+     * A strip round at each end it leaves round the outside of a block into another strip, cut where it was cut, and
+     * plain at the others.
+     */
+    static Strip withEnds(StripWorld world, BlockPos at, Strip strip) {
         StripPath path = strip.path();
-        return new Strip(path, endAt(world, at, path.first()), endAt(world, at, path.second()));
+        return new Strip(path, endAt(world, at, strip, path.first()), endAt(world, at, strip, path.second()));
     }
 
-    /** What a strip does at an end, by the strips beside it: round where it goes on round a corner into one. */
-    private static EndKind endAt(StripWorld world, BlockPos at, StripPath.End end) {
+    /** What a strip does at an end: cut where it was cut, else round where it goes on round a corner into a strip. */
+    private static EndKind endAt(StripWorld world, BlockPos at, Strip strip, StripPath.End end) {
+        if (strip.cutAt(end)) {
+            return EndKind.CUT;
+        }
         return wraps(world, at, end) ? EndKind.ROUND : EndKind.PLAIN;
     }
 

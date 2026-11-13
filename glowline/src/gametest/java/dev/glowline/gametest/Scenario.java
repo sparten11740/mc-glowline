@@ -32,7 +32,7 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
     public static final String FOLDER = "glowline.scenarios";
 
     /** A step of a scenario. */
-    public sealed interface Step permits Fill, Break, Lay {
+    public sealed interface Step permits Fill, Break, Lay, Shear {
     }
 
     /** Every block from one corner to the other set to a block, by its id; "minecraft:air" clears them. */
@@ -69,15 +69,23 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
     }
 
     /**
-     * What should lie in a block afterwards: a strip with a path, or none; and, when named, the ends at which the strip
-     * fills a corner round the outside of a block.
+     * Shears used on the strip in a block, as a player uses them: clicking it at a point on it (counted from the
+     * block's corner, in blocks), which picks the end nearest.
      */
-    public record Expectation(BlockPos at, @Nullable StripPath path, @Nullable List<StripPath.End> wraps) {
+    public record Shear(BlockPos at, double[] hit) implements Step {
+    }
+
+    /**
+     * What should lie in a block afterwards: a strip with a path, or none; and, when named, the ends at which the strip
+     * fills a corner round the outside of a block, and those at which it is cut.
+     */
+    public record Expectation(BlockPos at, @Nullable StripPath path, @Nullable List<StripPath.End> wraps,
+        @Nullable List<StripPath.End> cuts) {
         /** What failed, when the strip found in its block, or none, is not what it asks for; else nothing. */
         @Nullable
         public String missed(@Nullable Strip found) {
             return meets(found) ? null : this + ", but " + (found == null ? "no strip" : found.path() + ", corners at "
-                + found.wraps());
+                + found.wraps() + ", cut at " + found.cuts());
         }
 
         private boolean meets(@Nullable Strip found) {
@@ -85,14 +93,16 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
                 return found == null && path == null;
             }
             boolean cornersMatch = wraps == null || Set.copyOf(wraps).equals(Set.copyOf(found.wraps()));
-            return found.path().equals(path) && cornersMatch;
+            boolean cutsMatch = cuts == null || Set.copyOf(cuts).equals(Set.copyOf(found.cuts()));
+            return found.path().equals(path) && cornersMatch && cutsMatch;
         }
 
         /** The expectation as written, for saying what failed. */
         @Override
         public String toString() {
             String wrapped = wraps == null ? "" : ", corners at " + wraps;
-            return at.toShortString() + ": " + (path == null ? "no strip" : path) + wrapped;
+            String cut = cuts == null ? "" : ", cut at " + cuts;
+            return at.toShortString() + ": " + (path == null ? "no strip" : path) + wrapped + cut;
         }
     }
 
@@ -129,24 +139,38 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
         if (step.has("break")) {
             return new Break(pos(step.get("break")));
         }
+        if (step.has("shear")) {
+            JsonObject shear = step.getAsJsonObject("shear");
+            return new Shear(pos(shear.get("at")), point(shear.getAsJsonArray("hit")));
+        }
         JsonObject lay = step.getAsJsonObject("lay");
-        JsonArray hit = lay.getAsJsonArray("hit");
-        double[] point = {hit.get(0).getAsDouble(), hit.get(1).getAsDouble(), hit.get(2).getAsDouble()};
         boolean sneak = lay.has("sneak") && lay.get("sneak").getAsBoolean();
-        return new Lay(pos(lay.get("click")), StripPath.directionNamed(lay.get("face").getAsString()), point,
-            lay.get("yaw").getAsFloat(), lay.get("pitch").getAsFloat(), sneak);
+        return new Lay(pos(lay.get("click")), StripPath.directionNamed(lay.get("face").getAsString()),
+            point(lay.getAsJsonArray("hit")), lay.get("yaw").getAsFloat(), lay.get("pitch").getAsFloat(), sneak);
+    }
+
+    /** A point on a block, from its corner, in blocks. */
+    private static double[] point(JsonArray hit) {
+        return new double[] {hit.get(0).getAsDouble(), hit.get(1).getAsDouble(), hit.get(2).getAsDouble()};
     }
 
     private static Expectation expectation(JsonObject expect) {
         String path = expect.get("path").getAsString();
-        List<StripPath.End> wraps = null;
-        if (expect.has("wraps")) {
-            wraps = new ArrayList<>();
-            for (JsonElement end : expect.getAsJsonArray("wraps")) {
-                wraps.add(StripPath.End.parse(end.getAsString()));
-            }
+        return new Expectation(pos(expect.get("at")), path.equals("none") ? null : path(path), ends(expect, "wraps"),
+            ends(expect, "cuts"));
+    }
+
+    /** A list of ends an expectation names, by their names, or nothing where it names none. */
+    @Nullable
+    private static List<StripPath.End> ends(JsonObject expect, String key) {
+        if (!expect.has(key)) {
+            return null;
         }
-        return new Expectation(pos(expect.get("at")), path.equals("none") ? null : path(path), wraps);
+        List<StripPath.End> ends = new ArrayList<>();
+        for (JsonElement end : expect.getAsJsonArray(key)) {
+            ends.add(StripPath.End.parse(end.getAsString()));
+        }
+        return ends;
     }
 
     /** A path by its two ends, either way round, as "down:north down:south". */

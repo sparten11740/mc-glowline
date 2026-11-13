@@ -9,10 +9,12 @@ import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -51,6 +53,8 @@ final class ScenarioGameTest {
             helper.getLevel().destroyBlock(helper.absolutePos(broken.at()), false);
         } else if (step instanceof Scenario.Lay lay) {
             lay(helper, player, lay);
+        } else if (step instanceof Scenario.Shear shear) {
+            shear(helper, player, shear);
         }
     }
 
@@ -65,6 +69,14 @@ final class ScenarioGameTest {
         Vec3 point = Vec3.atLowerCornerOf(click).add(lay.hit()[0], lay.hit()[1], lay.hit()[2]);
         BlockHitResult hit = new BlockHitResult(point, lay.face(), click, false);
         strip.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+    }
+
+    /** Uses shears on a strip as a player does, clicking it at the step's point. */
+    private static void shear(GameTestHelper helper, Player player, Scenario.Shear shear) {
+        BlockPos at = helper.absolutePos(shear.at());
+        Vec3 point = Vec3.atLowerCornerOf(at).add(shear.hit()[0], shear.hit()[1], shear.hit()[2]);
+        BlockHitResult hit = new BlockHitResult(point, Direction.UP, at, false);
+        GameTestKit.useOn(helper, player, new ItemStack(Items.SHEARS), hit);
     }
 
     /** The strip lying in a block of the site, or nothing. */

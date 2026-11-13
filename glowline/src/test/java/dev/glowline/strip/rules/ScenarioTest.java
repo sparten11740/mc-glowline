@@ -62,6 +62,8 @@ class ScenarioTest {
                 removeStrip(broken.at());
             } else if (step instanceof Scenario.Lay lay) {
                 lay(lay);
+            } else if (step instanceof Scenario.Shear shear) {
+                strips.putAll(StripShears.shear(this, shear.at(), shear.hit()[0], shear.hit()[1], shear.hit()[2]));
             }
             settle();
         }
