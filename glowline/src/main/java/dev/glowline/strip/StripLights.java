@@ -96,11 +96,7 @@ public final class StripLights {
      */
     public static List<Bar> bars(BlockGetter level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof StripBlock)) {
-            return List.of();
-        }
-        return StripStates.path(state).arms().stream()
-            .map(arm -> new Bar(StripShapes.arm(arm.face(), arm.edge()).bounds(), arm.face(), arm.edge())).toList();
+        return state.getBlock() instanceof StripBlock ? bars(StripStates.strip(state)) : List.of();
     }
 
     /** The bars of a strip as it would lie, as its outline would have them, from its block's corner. */

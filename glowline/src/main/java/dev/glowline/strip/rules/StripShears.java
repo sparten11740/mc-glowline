@@ -4,7 +4,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 
 /**
  * What shears do to a strip: used near one of its ends, they cut the joint there, the strip's end and the end of the
@@ -64,17 +63,8 @@ public final class StripShears {
 
     /** The strips cut or mended, each with its corners worked out again by the strips round it now. */
     private static Map<BlockPos, Strip> mended(StripWorld world, Map<BlockPos, Strip> changed) {
-        StripWorld after = new StripWorld() {
-            @Override
-            public Strip stripAt(BlockPos pos) {
-                return changed.containsKey(pos) ? changed.get(pos) : world.stripAt(pos);
-            }
-
-            @Override
-            public boolean holds(BlockPos pos, Direction face) {
-                return world.holds(pos, face);
-            }
-        };
+        StripLaying.Overlay after = new StripLaying.Overlay(world);
+        changed.forEach(after::put);
         Map<BlockPos, Strip> settled = new LinkedHashMap<>();
         changed.forEach((at, strip) -> settled.put(at, StripLaying.withEnds(after, at, strip)));
         return settled;

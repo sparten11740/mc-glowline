@@ -113,6 +113,11 @@ final class RedstoneGameTests {
             throw new IllegalStateException("an armed alarm beside a zombie: alarmed " + panel.alarmed()
                 + ", comparator " + panel.comparatorSignal());
         }
+        ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL, new PanelControls.AlarmTile());
+        panel.serverTick(helper.getLevel());
+        if (panel.alarmed()) {
+            throw new IllegalStateException("an alarm disarmed beside a zombie still rings");
+        }
     }
 
     /** Turns the panel's face to its redstone page and touches a setting there. */

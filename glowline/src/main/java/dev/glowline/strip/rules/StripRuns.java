@@ -21,7 +21,7 @@ public final class StripRuns {
      * A run as walked: its strips, each by how many joints it lies from the first; and whether it went on past the
      * bound, leaving strips out.
      */
-    public record Run(Map<BlockPos, Integer> steps, boolean cut) {
+    public record Run(Map<BlockPos, Integer> steps, boolean bounded) {
         /** No run: no strip where one was looked for. */
         public static final Run NONE = new Run(Map.of(), false);
 
@@ -56,15 +56,15 @@ public final class StripRuns {
             BlockPos at = walk.waiting.removeFirst();
             StripLaying.joinedTo(world, at).forEach(next -> walk.reach(next, walk.steps.get(at) + 1));
         }
-        return new Run(walk.steps, walk.cut);
+        return new Run(walk.steps, walk.bounded);
     }
 
-    /** A walk under way: the strips reached so far and how far each lies, those still to walk on from, and the bound. */
+    /** A walk under way: the strips reached and how far each lies, those still to walk on from, and the bound. */
     private static final class Walk {
         private final int bound;
         private final Map<BlockPos, Integer> steps = new LinkedHashMap<>();
         private final Deque<BlockPos> waiting = new ArrayDeque<>();
-        private boolean cut;
+        private boolean bounded;
 
         Walk(int bound) {
             this.bound = bound;
@@ -76,7 +76,7 @@ public final class StripRuns {
                 return;
             }
             if (steps.size() >= bound) {
-                cut = true;
+                bounded = true;
                 return;
             }
             steps.put(at, step);

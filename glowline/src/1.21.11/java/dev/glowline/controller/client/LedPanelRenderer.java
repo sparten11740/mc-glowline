@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.glowline.client.Boxes;
 import dev.glowline.client.DrawingClock;
+import dev.glowline.client.VertexSink;
 import dev.glowline.controller.LedPanelBlockEntity;
 import dev.glowline.controller.PanelFace;
 import dev.glowline.mc.Mc;
@@ -98,7 +99,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     }
 
     private static void draw(State state, Matrix4f pose, VertexConsumer consumer) {
-        Shapes.Sink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
+        VertexSink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
         Matrix4f frame = new Matrix4f(pose).mul(PanelFace.of(state.panel).frame());
         PanelArt.draw(new Shapes(sink, frame), state.view);
         if (state.second != null) {
@@ -108,7 +109,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     }
 
     private static void drawHalos(State state, Matrix4f pose, VertexConsumer consumer) {
-        Shapes.Sink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
+        VertexSink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
         state.lights.halos().forEach(halo -> Halos.draw(sink, pose, halo.quad(), halo.argb()));
     }
 

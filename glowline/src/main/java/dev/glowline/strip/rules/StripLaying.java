@@ -282,8 +282,11 @@ public final class StripLaying {
         return end.joints(at).stream().anyMatch(joint -> joint.round() && joinsAt(world, joint));
     }
 
-    /** A world as it will be once a strip is laid: the strips laid or turned so far over the world as it is. */
-    private static final class Overlay implements StripWorld {
+    /**
+     * A world as it will be once strips change: those laid, turned, cut or mended so far over the world as it is, as
+     * laying and the shears both ask of it.
+     */
+    static final class Overlay implements StripWorld {
         private final StripWorld under;
         /** The strips laid or turned, in the order they were, the new strip first. */
         private final Map<BlockPos, Strip> laid = new LinkedHashMap<>();

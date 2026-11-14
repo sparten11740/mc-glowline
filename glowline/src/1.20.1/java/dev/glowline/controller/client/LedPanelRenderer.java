@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.glowline.client.Boxes;
 import dev.glowline.client.DrawingClock;
+import dev.glowline.client.VertexSink;
 import dev.glowline.controller.LedPanelBlockEntity;
 import dev.glowline.controller.PanelFace;
 import dev.glowline.mc.Mc;
@@ -33,7 +34,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     public void render(LedPanelBlockEntity panel, float partialTick, PoseStack pose, MultiBufferSource buffers,
         int light, int overlay) {
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutout(WHITE));
-        Shapes.Sink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
+        VertexSink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
         Matrix4f at = pose.last().pose();
         Matrix4f frame = new Matrix4f(at).mul(PanelFace.of(panel.getBlockState()).frame());
         PanelLook.Look look = PanelLook.of(panel);
@@ -46,7 +47,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         RunLights.Frame lights = RunLights.of(panel, look.control(), ticks);
         lights.lit().forEach(lit -> Boxes.draw(sink, at, lit.box(), lit.argb()));
         VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
-        Shapes.Sink halo = (x, y, z, argb) -> vertex(glow, x, y, z, argb);
+        VertexSink halo = (x, y, z, argb) -> vertex(glow, x, y, z, argb);
         lights.halos().forEach(quad -> Halos.draw(halo, at, quad.quad(), quad.argb()));
     }
 

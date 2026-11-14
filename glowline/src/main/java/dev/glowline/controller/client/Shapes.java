@@ -8,19 +8,16 @@ import org.joml.Vector3f;
  * Flat shapes drawn on a face, the same on every Minecraft version: rectangles, discs and lines, each in one colour, at
  * full brightness, in the face's own units (across and up from its bottom left corner, and a hair out from it to layer
  * one shape over another), moved to where the face is drawn by a frame. What takes their corners, a version's way of
- * writing vertices, is a {@link Sink}.
+ * writing vertices, is a {@link VertexSink}.
  */
 public final class Shapes {
-    /** What takes the corners of a shape's quads, four at a time, each already where it is drawn. */
-    public interface Sink extends VertexSink {
-    }
 
-    private final Sink sink;
+    private final VertexSink sink;
     private final Matrix4f frame;
     private final Vector3f at = new Vector3f();
 
     /** Shapes drawn into a sink, moved from the face's units to where it is drawn by a frame. */
-    public Shapes(Sink sink, Matrix4f frame) {
+    public Shapes(VertexSink sink, Matrix4f frame) {
         this.sink = sink;
         this.frame = frame;
     }

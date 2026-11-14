@@ -21,12 +21,6 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class StripBlockEntity extends BlockEntity {
     /** The key a strip's colour is saved under, by its name; saved worlds hold it, so it never changes. */
     protected static final String COLOUR = "colour";
-    /**
-     * How a client is told to draw a strip anew once its colours change though its block state did not: as a block
-     * changed, which marks its section to be built again in its turn, as asking that the blocks be redrawn would not
-     * where their state stays the same.
-     */
-    private static final int REDRAW = Block.UPDATE_CLIENTS;
     /** The key whether a strip is its own indicator is saved under (see {@link #indicator}); saved worlds hold it. */
     protected static final String INDICATOR = "indicator";
     /** The key the colour a strip shows in place of its own is sent to clients under, by its name; none for its own. */
@@ -62,10 +56,7 @@ public abstract class StripBlockEntity extends BlockEntity {
     void setIndicator(boolean on) {
         indicator = on;
         setChanged();
-        Level level = getLevel();
-        if (level != null) {
-            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        tellClients();
     }
 
     /** Takes whether it is its own indicator from a save or an update. */
@@ -92,10 +83,7 @@ public abstract class StripBlockEntity extends BlockEntity {
     public void setColour(StripColour colour) {
         this.colour = colour;
         setChanged();
-        Level level = getLevel();
-        if (level != null) {
-            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        tellClients();
     }
 
     /** Where the block lighting it is, as {@link StripLights#show} was told; nothing while nothing lights it. */
@@ -112,10 +100,7 @@ public abstract class StripBlockEntity extends BlockEntity {
         if (!Objects.equals(shown, colour) || !Objects.equals(litBy, by)) {
             shown = colour;
             litBy = by == null ? null : by.immutable();
-            Level level = getLevel();
-            if (level != null) {
-                level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-            }
+            tellClients();
         }
     }
 
@@ -139,7 +124,7 @@ public abstract class StripBlockEntity extends BlockEntity {
         litBy = position(litByName);
         Level level = getLevel();
         if (level != null && level.isClientSide()) {
-            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), REDRAW);
+            tellClients();
         }
     }
 
@@ -150,6 +135,18 @@ public abstract class StripBlockEntity extends BlockEntity {
             return packed.isEmpty() ? null : BlockPos.of(Long.parseLong(packed));
         } catch (NumberFormatException notOne) {
             return null;
+        }
+    }
+
+    /**
+     * Sends clients what changed, from a server, or on a client draws the strip anew: told as a block changed, which
+     * marks its section to be built again in its turn, as asking that the blocks be redrawn would not where their
+     * state stays the same.
+     */
+    private void tellClients() {
+        Level level = getLevel();
+        if (level != null) {
+            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 

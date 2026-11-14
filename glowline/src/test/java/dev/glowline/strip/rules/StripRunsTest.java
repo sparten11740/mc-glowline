@@ -23,7 +23,7 @@ class StripRunsTest {
         StripRuns.Run run = StripRuns.walk(world, at(2), 64);
         assertEquals(Map.of(at(0), 2, at(1), 1, at(2), 0, at(3), 1, at(4), 2), run.steps());
         assertEquals(2, run.length());
-        assertFalse(run.cut());
+        assertFalse(run.bounded());
     }
 
     /** A run longer than the bound is walked only so far, and says it left strips out. */
@@ -31,7 +31,7 @@ class StripRunsTest {
     void stopsAtTheBound() {
         StripRuns.Run run = StripRuns.walk(new World().row(10), at(0), 4);
         assertEquals(4, run.size());
-        assertTrue(run.cut());
+        assertTrue(run.bounded());
     }
 
     /** A cut joint ends a run: the strips past it are another run. */
@@ -57,7 +57,7 @@ class StripRunsTest {
         StripRuns.Run run = StripRuns.walk(world, new BlockPos(1, 0, 0), 64);
         assertEquals(4, run.size());
         assertEquals(2, run.length());
-        assertFalse(run.cut());
+        assertFalse(run.bounded());
     }
 
     /** Where no strip lies there is no run. */

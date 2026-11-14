@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 //? if >=26.1 {
 /*import net.minecraft.client.renderer.SubmitNodeCollector;
 *///?} else
@@ -54,7 +55,7 @@ public final class GhostRenderer {
     }
 
     /** Draws the ghost's boxes, from the camera, by a pose. */
-    private static void boxes(List<StripGhost.Ghost> ghosts, org.joml.Matrix4f pose, VertexConsumer consumer) {
+    private static void boxes(List<StripGhost.Ghost> ghosts, Matrix4f pose, VertexConsumer consumer) {
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         VertexSink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
         ghosts.forEach(ghost -> Boxes.draw(sink, pose, ghost.box().move(-camera.x, -camera.y, -camera.z),

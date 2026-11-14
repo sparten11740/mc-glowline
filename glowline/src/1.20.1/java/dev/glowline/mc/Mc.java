@@ -1,6 +1,9 @@
 package dev.glowline.mc;
 
 import dev.glowline.Glowline;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeItem;
@@ -53,15 +56,15 @@ public final class Mc {
     }
 
     /** The colour of dye an item is, by its name ("red"), or nothing for an item that is no dye. */
-    public static java.util.Optional<String> dyeColour(ItemStack stack) {
-        return stack.getItem() instanceof DyeItem dye ? java.util.Optional.of(dye.getDyeColor().getSerializedName())
-            : java.util.Optional.empty();
+    public static Optional<String> dyeColour(ItemStack stack) {
+        return stack.getItem() instanceof DyeItem dye ? Optional.of(dye.getDyeColor().getSerializedName())
+            : Optional.empty();
     }
 
     /** The strings an item keeps under Glowline's name, by key, as its tag holds them; none where it keeps none. */
-    public static java.util.Map<String, String> notes(ItemStack stack) {
+    public static Map<String, String> notes(ItemStack stack) {
         net.minecraft.nbt.CompoundTag tag = stack.getTagElement(Glowline.MOD_ID);
-        java.util.Map<String, String> notes = new java.util.LinkedHashMap<>();
+        Map<String, String> notes = new LinkedHashMap<>();
         if (tag != null) {
             tag.getAllKeys().forEach(key -> notes.put(key, tag.getString(key)));
         }
@@ -69,7 +72,7 @@ public final class Mc {
     }
 
     /** Has an item keep strings under Glowline's name, in its tag, in place of any it kept. */
-    public static void note(ItemStack stack, java.util.Map<String, String> notes) {
+    public static void note(ItemStack stack, Map<String, String> notes) {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         notes.forEach(tag::putString);
         stack.getOrCreateTag().put(Glowline.MOD_ID, tag);

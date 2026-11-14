@@ -1,6 +1,9 @@
 package dev.glowline.mc;
 
 import dev.glowline.Glowline;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -55,22 +58,22 @@ public final class Mc {
     }
 
     /** The colour of dye an item is, by its name ("red"), or nothing for an item that is no dye. */
-    public static java.util.Optional<String> dyeColour(ItemStack stack) {
-        return stack.getItem() instanceof DyeItem dye ? java.util.Optional.of(dye.getDyeColor().getSerializedName())
-            : java.util.Optional.empty();
+    public static Optional<String> dyeColour(ItemStack stack) {
+        return stack.getItem() instanceof DyeItem dye ? Optional.of(dye.getDyeColor().getSerializedName())
+            : Optional.empty();
     }
 
     /** The strings an item keeps under Glowline's name, by key, in its custom data; none where it keeps none. */
-    public static java.util.Map<String, String> notes(ItemStack stack) {
+    public static Map<String, String> notes(ItemStack stack) {
         net.minecraft.nbt.CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
             .getCompound(Glowline.MOD_ID);
-        java.util.Map<String, String> notes = new java.util.LinkedHashMap<>();
+        Map<String, String> notes = new LinkedHashMap<>();
         tag.getAllKeys().forEach(key -> notes.put(key, tag.getString(key)));
         return notes;
     }
 
     /** Has an item keep strings under Glowline's name, in its custom data, in place of any it kept. */
-    public static void note(ItemStack stack, java.util.Map<String, String> notes) {
+    public static void note(ItemStack stack, Map<String, String> notes) {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         notes.forEach(tag::putString);
         CustomData.update(DataComponents.CUSTOM_DATA, stack, all -> all.put(Glowline.MOD_ID, tag));

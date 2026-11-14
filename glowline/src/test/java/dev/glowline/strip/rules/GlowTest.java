@@ -23,4 +23,19 @@ class GlowTest {
         assertEquals(Glow.DARK, Glow.MID.capped(Glow.DARK));
         assertEquals(Glow.FULL, Glow.FULL.capped(Glow.FULL));
     }
+
+    /**
+     * A redstone signal lights a strip dark at none and at every strength in one of the three lit glows: low from 1,
+     * mid from 6, full from 11.
+     */
+    @Test
+    void forSignal() {
+        assertEquals(Glow.DARK, Glow.forSignal(0));
+        assertEquals(Glow.LOW, Glow.forSignal(1));
+        assertEquals(Glow.LOW, Glow.forSignal(5));
+        assertEquals(Glow.MID, Glow.forSignal(6));
+        assertEquals(Glow.MID, Glow.forSignal(10));
+        assertEquals(Glow.FULL, Glow.forSignal(11));
+        assertEquals(Glow.FULL, Glow.forSignal(15));
+    }
 }

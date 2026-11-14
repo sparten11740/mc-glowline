@@ -28,8 +28,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
 
 /**
  * Glowline's client platform on NeoForge and Forge, made by the entry point only on a client. Renderers are handed to
- * the game as it registers them. Tints are handed to the
- * game as it registers colour handlers: as a block colour up to 1.21.11, as a tint source from 26.1.
+ * the game as it registers them, and tints as it registers colour handlers: as a block colour up to 1.21.11, as a tint
+ * source from 26.1.
  */
 public final class ForgelikeClientPlatform implements ClientPlatform {
     /** Every tint asked for, with its block, to hand to the game as it registers colour handlers. */
