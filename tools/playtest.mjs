@@ -330,7 +330,8 @@ function checkColours(node) {
     `saved ${saved.join(", ")}, drawn ${rgb(pixels.red)} and ${rgb(pixels.blue)}`);
 }
 
-// A red dye used on the middle strip of a run lays the whole run in red, as a player sees it.
+// A red dye used on the middle strip of a run lays the whole run in red, as a player sees it; a blue one used sneaking
+// on its end strip colours that strip alone, though the game passes a block by when a player sneaks with an item.
 function checkDyes(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, run] = [x + 8, [z - 3, z - 4, z - 5]];
@@ -340,11 +341,18 @@ function checkDyes(node) {
     + [...run].reverse().map((at) => `place ${STRIP} ${column},${y},${at}`).join(`; wait ${USE_DELAY}; `)
     + `; wait ${USE_DELAY}; select 1; use ${column},${y},${run[1]} at 0.5,0.03,0.5; wait 10t`);
   const end = `@${column + 0.5},${y + 0.05},${run[2] + 0.5} r=0.04`;
-  const pixels = must(node, `camera at ${column + 0.5},${y + 1.5},${run[2] + 1.5} look ${column + 0.5},${y},`
-    + `${run[2] + 0.5}; wait 10t; pixels end=${end}`);
+  const middle = `@${column + 0.5},${y + 0.05},${run[1] + 0.5} r=0.04`;
+  const camera = `camera at ${column + 0.5},${y + 1.5},${run[2] + 1.5} look ${column + 0.5},${y},${run[1] + 0.5}`;
+  const red = must(node, `${camera}; wait 10t; pixels end=${end}`);
+  must(node, `camera reset; server give @p minecraft:blue_dye 1; wait 5t; select 2; `
+    + `use ${column},${y},${run[2]} at 0.5,0.03,0.5 sneak; wait 10t`);
+  const sneaked = mustAll(node, `${camera}; wait 10t; pixels end=${end}; pixels middle=${middle}`);
   must(node, "camera reset");
-  expect(shows(pixels.end, "r"), "a red dye used on a run's middle strip lays the whole run in red",
-    `the far end drawn ${rgb(pixels.end)}`);
+  const [blueEnd, stillRed] = [sneaked.find((reply) => reply.end).end, sneaked.find((reply) => reply.middle).middle];
+  expect(shows(red.end, "r") && shows(blueEnd, "b") && shows(stillRed, "r"),
+    "a red dye used on a run's middle strip lays the whole run in red, and a blue one used sneaking on its end strip "
+      + "colours that strip alone",
+    `the far end drawn ${rgb(red.end)}, then ${rgb(blueEnd)} sneaking blue, the middle ${rgb(stillRed)}`);
 }
 
 // What the crafting check gives the player to craft with: a strip's twelve, eight of them dyed red, and a panel.

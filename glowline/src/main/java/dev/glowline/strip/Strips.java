@@ -48,6 +48,7 @@ public final class Strips {
         dyedFirst.forEach(colour -> ITEMS.put(colour, platform.item(colour.item(),
             properties -> new LedStripItem(block.get(), properties))));
         StripColours.ALL.forEach(colour -> platform.list(CreativeModeTabs.COLORED_BLOCKS, ITEMS.get(colour)));
+        platform.usedOnBlock(StripBehaviour::usedSneaking);
     }
 
     /** The LED strip block. */

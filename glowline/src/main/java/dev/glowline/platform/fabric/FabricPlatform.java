@@ -6,12 +6,14 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -77,5 +79,11 @@ final class FabricPlatform implements Platform {
     @Override
     public void list(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item) {
         ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> entries.accept(item.get()));
+    }
+
+    @Override
+    public void usedOnBlock(UsedOnBlock heard) {
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> heard.used(level, player, hand, hit)
+            ? InteractionResult.SUCCESS : InteractionResult.PASS);
     }
 }

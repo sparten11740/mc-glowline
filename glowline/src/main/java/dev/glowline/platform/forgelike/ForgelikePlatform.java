@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -25,12 +26,16 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 //? if neoforge {
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 //?} else {
-/*import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+/*import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -123,5 +128,23 @@ public final class ForgelikePlatform implements Platform {
     /** Lists the items asked for in a creative menu tab, as the game builds it. */
     private void fillTab(BuildCreativeModeTabContentsEvent event) {
         listed.getOrDefault(event.getTabKey(), List.of()).forEach(item -> event.accept(item.get()));
+    }
+
+    @Override
+    public void usedOnBlock(UsedOnBlock heard) {
+        //? if neoforge {
+        NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock event) -> rightClicked(heard, event));
+        //?} else {
+        /*MinecraftForge.EVENT_BUS.addListener(
+            (PlayerInteractEvent.RightClickBlock event) -> rightClicked(heard, event));
+        *///?}
+    }
+
+    /** A block right-clicked: handled as heard, the game then doing nothing more, as if the use succeeded. */
+    private static void rightClicked(UsedOnBlock heard, PlayerInteractEvent.RightClickBlock event) {
+        if (heard.used(event.getLevel(), event.getEntity(), event.getHand(), event.getHitVec())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+        }
     }
 }

@@ -9,11 +9,13 @@ import dev.glowline.config.GlowlineConfig;
 import dev.glowline.mc.Mc;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.sounds.SoundEvents;
@@ -31,6 +33,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -96,7 +99,7 @@ final class StripBehaviour {
             dusted(level, pos, player, stack);
             return true;
         }
-        java.util.Optional<String> dye = Mc.dyeColour(stack);
+        Optional<String> dye = Mc.dyeColour(stack);
         if (dye.isPresent()) {
             dyed(level, pos, player, stack, StripColours.named(dye.get()));
             return true;
@@ -114,6 +117,22 @@ final class StripBehaviour {
             StripCues.sheared(server, pos, mended, changed.keySet());
             StripLights.changed(server, pos);
         }
+        return true;
+    }
+
+    /**
+     * An item used on a block while sneaking, which the game passes the block by for: a dye so used on a strip colours
+     * that strip alone (see {@link #dyed}). Whether it was, on a client too, so the hand swings and nothing more
+     * happens.
+     */
+    static boolean usedSneaking(Level level, Player player, InteractionHand hand, BlockHitResult hit) {
+        ItemStack stack = player.getItemInHand(hand);
+        Optional<String> dye = Mc.dyeColour(stack);
+        if (!player.isSecondaryUseActive() || dye.isEmpty()
+            || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof StripBlock)) {
+            return false;
+        }
+        dyed(level, hit.getBlockPos(), player, stack, StripColours.named(dye.get()));
         return true;
     }
 
