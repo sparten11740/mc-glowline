@@ -2,6 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": ["SSS", "SDS", "SSS"],
-  "key": {"S": {"tag": "glowline:strips"}, "D": {"item": "minecraft:magenta_dye"}},
+  "key": {
+    "S": {"tag": "glowline:strips"},
+    "D": [{"item": "minecraft:magenta_dye"}, {"tag": "forge:dyes/magenta"}, {"tag": "c:magenta_dyes"}]
+  },
   "result": {"item": "glowline:magenta_led_strip", "count": 8}
 }

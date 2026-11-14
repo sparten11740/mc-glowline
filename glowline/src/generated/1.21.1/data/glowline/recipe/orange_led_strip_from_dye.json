@@ -2,6 +2,6 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": ["SSS", "SDS", "SSS"],
-  "key": {"S": {"tag": "glowline:strips"}, "D": {"item": "minecraft:orange_dye"}},
+  "key": {"S": {"tag": "glowline:strips"}, "D": [{"item": "minecraft:orange_dye"}, {"tag": "c:dyes/orange"}]},
   "result": {"id": "glowline:orange_led_strip", "count": 8}
 }

@@ -2,6 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": ["SSS", "SDS", "SSS"],
-  "key": {"S": {"tag": "glowline:strips"}, "D": {"item": "minecraft:red_dye"}},
+  "key": {
+    "S": {"tag": "glowline:strips"},
+    "D": [{"item": "minecraft:red_dye"}, {"tag": "forge:dyes/red"}, {"tag": "c:red_dyes"}]
+  },
   "result": {"item": "glowline:red_led_strip", "count": 8}
 }

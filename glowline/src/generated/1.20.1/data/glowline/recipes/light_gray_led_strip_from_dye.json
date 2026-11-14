@@ -2,6 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": ["SSS", "SDS", "SSS"],
-  "key": {"S": {"tag": "glowline:strips"}, "D": {"item": "minecraft:light_gray_dye"}},
+  "key": {
+    "S": {"tag": "glowline:strips"},
+    "D": [{"item": "minecraft:light_gray_dye"}, {"tag": "forge:dyes/light_gray"}, {"tag": "c:light_gray_dyes"}]
+  },
   "result": {"item": "glowline:light_gray_led_strip", "count": 8}
 }

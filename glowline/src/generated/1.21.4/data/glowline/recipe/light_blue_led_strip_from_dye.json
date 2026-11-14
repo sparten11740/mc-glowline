@@ -2,6 +2,6 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": ["SSS", "SDS", "SSS"],
-  "key": {"S": "#glowline:strips", "D": "minecraft:light_blue_dye"},
+  "key": {"S": "#glowline:strips", "D": "#c:dyes/light_blue"},
   "result": {"id": "glowline:light_blue_led_strip", "count": 8}
 }

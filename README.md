@@ -14,8 +14,8 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 ## Use
 
 - **Craft strips**: twelve from three glass panes over a copper ingot, redstone dust and something that glows (glow
-  lichen, a glow ink sac or glowstone dust); eight strips round a dye make eight of its colour. An **LED Panel** is
-  redstone, a comparator, a glass pane and a copper ingot.
+  lichen, a glow ink sac or glowstone dust); eight strips round a dye make eight of its colour, other mods' dyes of
+  that colour too. An **LED Panel** is redstone, a comparator, a glass pane and a copper ingot.
 
 - **Lay strips** on any face. A new strip joins the strips beside it, straight on, round a turn, round a block's
   corner or up a wall, with a snap and a spark. Sneak to lay one without turning the strips beside it.

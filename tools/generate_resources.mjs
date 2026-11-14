@@ -20,30 +20,42 @@ const MOD_ID = treeProperties().mod_id;
 // written at (newer versions upgrade it as they load it), the folders structures, loot tables, recipes and block and
 // item tags sit in, whether items need a definition beside their model, what a model element says to glow at full
 // brightness whatever the light round it (Forge's and NeoForge's own data before 1.21.4, which Fabric does not read;
-// vanilla's from 1.21.4), and how a recipe names an ingredient, an item or a tag (#), and its result.
+// vanilla's from 1.21.4), how a recipe names an ingredient, an item or a tag (#), and its result, and a dye of a
+// colour as an ingredient, other mods' dyes in the convention tags taken too: Forge's and Fabric's own tags beside
+// vanilla's dye on 1.20.1, whose one format both read; the common c:dyes/<colour> from 1.21 on every loader, alone
+// from 1.21.2, when a list may name only items (both loaders put vanilla's dye in it).
 const FORMATS = {
   // 1.20.1: plural folders.
   "1.20.1": {
     dataVersion: 3465, structures: "structures", lootTables: "loot_tables", blockTags: "tags/blocks",
     itemDefinitions: false, glow: { forge_data: { block_light: 15, sky_light: 15 } },
-    recipes: "recipes", itemTags: "tags/items", ingredient: ingredientObject, result: (id, count) => ({ item: id, count }),
+    recipes: "recipes", itemTags: "tags/items", ingredient: ingredientObject,
+    result: (id, count) => ({ item: id, count }),
+    dye: (colour) => [`minecraft:${colour}_dye`, `#forge:dyes/${colour}`, `#c:${colour}_dyes`],
   },
   // 1.21.1: singular folders.
   "1.21.1": {
     dataVersion: 3955, structures: "structure", lootTables: "loot_table", blockTags: "tags/block",
     itemDefinitions: false, glow: { neoforge_data: { block_light: 15, sky_light: 15 } },
     recipes: "recipe", itemTags: "tags/item", ingredient: ingredientObject, result: (id, count) => ({ id, count }),
+    dye: (colour) => [`minecraft:${colour}_dye`, `#c:dyes/${colour}`],
   },
   // 1.21.4 and later (1.21.11 and 26.x): item model definitions in assets/<id>/items.
   "1.21.4": {
     dataVersion: 4189, structures: "structure", lootTables: "loot_table", blockTags: "tags/block",
     itemDefinitions: true, glow: { light_emission: 15 },
     recipes: "recipe", itemTags: "tags/item", ingredient: (ref) => ref, result: (id, count) => ({ id, count }),
+    dye: (colour) => `#c:dyes/${colour}`,
   },
 };
 
-/** An ingredient as recipes named one up to 1.21.1: an item's id, or a tag's after its #. */
+/**
+ * An ingredient as recipes named one up to 1.21.1: an item's id, or a tag's after its #; or, for a list, any of them.
+ */
 function ingredientObject(ref) {
+  if (Array.isArray(ref)) {
+    return ref.map(ingredientObject);
+  }
   return ref.startsWith("#") ? { tag: ref.slice(1) } : { item: ref };
 }
 
@@ -113,14 +125,15 @@ function removeStale(folder) {
   return readdirSync(folder).length === 0;
 }
 
-/** What a feature writes through for one format: files, JSON and lang entries, under the mod's id. */
 /**
  * A shaped crafting recipe in a format: its rows of key letters, each letter's ingredient (an item's id or a tag's, as
- * "#glowline:strips"), and so many of the item it makes.
+ * "#glowline:strips", or a list of either, any of which will do), and so many of the item it makes.
  */
 function shaped(format, pattern, key, result, count) {
   const keys = Object.fromEntries(Object.entries(key).map(([letter, ref]) => [letter, format.ingredient(ref)]));
-  return { type: "minecraft:crafting_shaped", category: "misc", pattern, key: keys, result: format.result(result, count) };
+  return {
+    type: "minecraft:crafting_shaped", category: "misc", pattern, key: keys, result: format.result(result, count),
+  };
 }
 
 /** A shapeless crafting recipe in a format: its ingredients, each an item's id or a tag's, and what it makes. */
@@ -131,6 +144,7 @@ function shapeless(format, ingredients, result, count) {
   };
 }
 
+/** What a feature writes through for one format: files, JSON and lang entries, under the mod's id. */
 function outputFor(formatName) {
   const lang = {};
   return {

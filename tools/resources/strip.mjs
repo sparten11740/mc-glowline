@@ -232,7 +232,7 @@ function stripRecipes(out) {
   out.shaped("led_strip", STRIP_PATTERN, { ...STRIP_KEY, S: `#${modId}:glow_sources` }, `${modId}:led_strip`,
     STRIPS_MADE);
   stripColours().filter(({ name }) => name !== "warm_white").forEach(({ name, item }) => out.shaped(`${item}_from_dye`,
-    ["SSS", "SDS", "SSS"], { S: `#${modId}:strips`, D: `minecraft:${name}_dye` }, `${modId}:${item}`, DYED_MADE));
+    ["SSS", "SDS", "SSS"], { S: `#${modId}:strips`, D: format.dye(name) }, `${modId}:${item}`, DYED_MADE));
 }
 
 /** Writes the item of one of the strip's colours: its model, its definition where the format has them, its texture. */

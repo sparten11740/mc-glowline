@@ -2,6 +2,6 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": ["SSS", "SDS", "SSS"],
-  "key": {"S": {"tag": "glowline:strips"}, "D": {"item": "minecraft:black_dye"}},
+  "key": {"S": {"tag": "glowline:strips"}, "D": [{"item": "minecraft:black_dye"}, {"tag": "c:dyes/black"}]},
   "result": {"id": "glowline:uv_led_strip", "count": 8}
 }
