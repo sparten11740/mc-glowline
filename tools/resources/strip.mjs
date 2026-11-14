@@ -206,10 +206,6 @@ export function stripResources(out) {
   out.json("main", `data/${modId}/${format.lootTables}/blocks/led_strip.json`, lootTable(modId));
   // Blocks that hold a strip on any face though none is sturdy: none of its own, for packs to add to.
   out.json("main", `data/${modId}/${format.blockTags}/holds_strips.json`, { values: [] });
-  // Create's schematicannon keeps the block entity data of these, so a strip printed keeps its colour.
-  out.json("main", `data/create/${format.blockTags}/safe_nbt.json`, { values: [`${modId}:led_strip`] });
-  // Create sets these down after every other block where a contraption stops, so a strip finds what holds it there.
-  out.json("main", `data/create/${format.blockTags}/brittle.json`, { values: [`${modId}:led_strip`] });
   out.lang({ [`block.${modId}.led_strip`]: "LED Strip" });
   stripRecipes(out);
 }

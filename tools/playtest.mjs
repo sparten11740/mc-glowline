@@ -497,6 +497,29 @@ function checkCreate(node) {
     `left behind ${left}, carried ${carried} in ${colour}`);
 }
 
+// A strip and a panel are picked up whole by a player sneaking with Create's wrench, as Create's own blocks are: each
+// stands on a stone in a row of its own, the panel lying on it, and a player in survival, who keeps what the wrench
+// picks up, uses the wrench on each from arm's length while sneaking.
+function checkWrench(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const row = z - 28;
+  const [strip, panel] = [`${x},${y + 1},${row}`, `${x + 2},${y + 1},${row}`];
+  send(node, "?server clear @p");
+  must(node, `server setblock ${x} ${y} ${row} minecraft:stone; server setblock ${x + 2} ${y} ${row} minecraft:stone; `
+    + `server setblock ${strip.replaceAll(",", " ")} ${STRIP}[path=0]; `
+    + `server setblock ${panel.replaceAll(",", " ")} ${MOD_ID}:led_panel[face=floor,facing=north]; `
+    + "server give @p create:wrench 1; server gamemode survival @p; wait 5t; select 0; "
+    + `server tp @p ${x + 1.5} ${y} ${row + 1.5} 180 60; wait 5t; use ${strip} at 0.5,0.03,0.5 sneak; `
+    + `wait ${USE_DELAY}; use ${panel} at 0.5,0.0625,0.5 sneak; wait ${USE_DELAY}`);
+  const rows = must(node, "inv").rows ?? [];
+  must(node, "server gamemode creative @p");
+  const kept = (item) => rows.some((held) => held.item === item);
+  const gone = [strip, panel].map((at) => must(node, `block ${at}`).id === "air");
+  expect(gone.every(Boolean) && kept(STRIP) && kept(`${MOD_ID}:led_panel`),
+    "a strip and a panel are picked up whole with Create's wrench, sneaking",
+    `blocks gone ${gone.join(", ")}; inventory ${rows.map((held) => held.item).join(", ")}`);
+}
+
 // Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next
 // that a player standing at arm's length from one is clear of the others; in blocks from the player's start.
 const SCENARIO_ROW = 4;
@@ -558,6 +581,9 @@ const CHECKS = {
   create: {
     run: checkCreate, smoke: false, needs: "create",
     about: "a strip goes along with a block a Create contraption moves",
+  },
+  wrench: {
+    run: checkWrench, smoke: false, needs: "create", about: "Create's wrench picks up a strip and a panel, sneaking",
   },
 };
 
