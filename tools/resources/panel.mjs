@@ -3,9 +3,10 @@
 // drops and its names; and the plain white texture its face is drawn over at run time, which tints every tile and
 // picture its colour (controller/client).
 import { png } from "./encoding.mjs";
+import { CASING } from "./strip.mjs";
 
-// The panel's casing, the dark glass of its face, and the colours of the tiles its item shows, as its face does.
-const CASING = [0x15, 0x17, 0x1c, 255];
+// The dark glass of the panel's face, and the colours of the tiles its item shows, as its face does; its casing is the
+// strip's channel's dark plastic (CASING).
 const GLASS = [0x09, 0x0a, 0x0d, 255];
 const ITEM_TILES = [
   [0xff, 0x30, 0x40], [0xff, 0xd8, 0x40], [0x40, 0xd0, 0x60],
@@ -80,18 +81,6 @@ function blockstate(modId) {
   return { variants: Object.fromEntries(variants) };
 }
 
-/** An item of a panel's model, its definition where the format has them, and its texture. */
-function panelItem(out, name, texture) {
-  const { modId, format } = out;
-  out.json("main", `assets/${modId}/models/item/${name}.json`,
-    { parent: "minecraft:item/generated", textures: { layer0: `${modId}:item/${name}` } });
-  if (format.itemDefinitions) {
-    out.json("main", `assets/${modId}/items/${name}.json`,
-      { model: { type: "minecraft:model", model: `${modId}:item/${name}` } });
-  }
-  out.write("main", `assets/${modId}/textures/item/${name}.png`, texture);
-}
-
 /**
  * What a panel drops, unless an explosion took it: a single panel its own item, a wide panel's left half the wide
  * panel's item, its right half nothing, so a wide panel drops once.
@@ -128,8 +117,8 @@ export function panelResources(out) {
   Object.entries(MOUNTS).forEach(([face, box]) => out.json("main",
     `assets/${modId}/models/block/led_panel_${face}.json`, model(modId, box)));
   out.write("main", `assets/${modId}/textures/block/led_panel.png`, blockTexture());
-  panelItem(out, "led_panel", itemTexture());
-  panelItem(out, "led_panel_wide", wideItemTexture());
+  out.item("led_panel", itemTexture());
+  out.item("led_panel_wide", wideItemTexture());
   out.write("main", `assets/${modId}/textures/misc/white.png`, png(16, 16, () => WHITE));
   out.json("main", `data/${modId}/${format.lootTables}/blocks/led_panel.json`, lootTable(out));
   out.lang({ [`block.${modId}.led_panel`]: "LED Panel", [`item.${modId}.led_panel`]: "LED Panel",

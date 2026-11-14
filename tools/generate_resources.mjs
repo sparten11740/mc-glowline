@@ -178,7 +178,22 @@ function shapeless(format, ingredients, result, count) {
   };
 }
 
-/** What a feature writes through for one format: files, JSON and lang entries, under the mod's id. */
+/**
+ * A flat item in a format, drawn from its own texture: its model, its definition where the format has them, and its
+ * texture's PNG.
+ */
+function writeItem(formatName, name, texture) {
+  const format = FORMATS[formatName];
+  write("main", formatName, `assets/${MOD_ID}/models/item/${name}.json`,
+    `${pretty({ parent: "minecraft:item/generated", textures: { layer0: `${MOD_ID}:item/${name}` } })}\n`);
+  if (format.itemDefinitions) {
+    write("main", formatName, `assets/${MOD_ID}/items/${name}.json`,
+      `${pretty({ model: { type: "minecraft:model", model: `${MOD_ID}:item/${name}` } })}\n`);
+  }
+  write("main", formatName, `assets/${MOD_ID}/textures/item/${name}.png`, texture);
+}
+
+/** What a feature writes through for one format: files, JSON, flat items and lang entries, under the mod's id. */
 function outputFor(formatName) {
   const lang = {};
   return {
@@ -192,6 +207,7 @@ function outputFor(formatName) {
     shapeless: (name, ingredients, result, count) => write("main", formatName,
       `data/${MOD_ID}/${FORMATS[formatName].recipes}/${name}.json`, `${pretty(shapeless(FORMATS[formatName],
         ingredients, result, count))}\n`),
+    item: (name, texture) => writeItem(formatName, name, texture),
     lang: (entries) => Object.assign(lang, entries),
     lines: lang,
   };

@@ -164,8 +164,9 @@ function blockTexture() {
   });
 }
 
-// The item texture's dark casing, and how bright every other light is against those in its colour.
-const ITEM_CASING = [0x15, 0x17, 0x1c, 255];
+// The dark plastic of a strip's channel on its item's texture, which the panel's casing shares; and how bright every
+// other light is against those in its colour.
+export const CASING = [0x15, 0x17, 0x1c, 255];
 const DIMMER_LIGHT = 0.75;
 const CLEAR = [0, 0, 0, 0];
 
@@ -180,7 +181,7 @@ function itemTexture(hex) {
       return CLEAR;
     }
     if (y === 6 || y === 9) {
-      return ITEM_CASING;
+      return CASING;
     }
     const light = x % 2 === 0 ? colour : colour.map((value) => Math.round(value * DIMMER_LIGHT));
     return [...light, 255];
@@ -236,13 +237,6 @@ function stripRecipes(out) {
 
 /** Writes the item of one of the strip's colours: its model, its definition where the format has them, its texture. */
 function colourItem(out, { item, rgb, label }) {
-  const { modId, format } = out;
-  out.json("main", `assets/${modId}/models/item/${item}.json`,
-    { parent: "minecraft:item/generated", textures: { layer0: `${modId}:item/${item}` } });
-  if (format.itemDefinitions) {
-    out.json("main", `assets/${modId}/items/${item}.json`,
-      { model: { type: "minecraft:model", model: `${modId}:item/${item}` } });
-  }
-  out.write("main", `assets/${modId}/textures/item/${item}.png`, itemTexture(rgb));
-  out.lang({ [`item.${modId}.${item}`]: label });
+  out.item(item, itemTexture(rgb));
+  out.lang({ [`item.${out.modId}.${item}`]: label });
 }
