@@ -336,18 +336,17 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 - **Production jars**: every built jar boots a dedicated server (a client, through `mc-runtime-test` under xvfb, is
   still to come) bare and with every integration its node has; the 1.20.1 Forge jar also on NeoForge 47.1.106.
   Remapping, refmap and access-transformer faults only show here.
-- **Blockpilot**, Jan's choice for testing in game, on the ten nodes it runs on: every node but 1.21.11's (1.20.1 since
-  Blockpilot 1.2.0, 13 Nov 2026, where `tick freeze` runs on Blockpilot's own port of 1.20.3's tick manager):
+- **Blockpilot**, Jan's choice for testing in game, on all twelve nodes (1.20.1 since Blockpilot 1.2.0, 13 Nov 2026,
+  where `tick freeze` runs on Blockpilot's own port of 1.20.3's tick manager; 1.21.11 since 1.3.0, 14 Nov 2026):
   `tools/playtest.mjs --node <n> | --nodes all [--smoke] [checks...]` starts each dev client, runs the smoke checks (the
   game starts, a strip is laid and read back, a touch on the controller changes the run, the game quits cleanly) and the
   play tests of what only a client shows: laying by where the player looks, the ghost, the panel's tiles and sounds, the
   renderer by `tick freeze` and `pixels @pos` per mode, no packets while a mode runs (`perf`), no section rebuilds while
   animating. Each check names the nodes and mods it needs; a check skipped on one node but run on a sibling of the same
   tree fails. Strips are read with `block`, so no extra Blockpilot command is needed.
-- **1.21.11**: GameTests, the production boots and `docs/release-checklist.md`, to be written before the first public
-  alpha (a ring of strips, the controller, each mode, screenshots attached to each release), until Blockpilot supports
-  it. A Create contraption on 1.20.1 joins the
-  checklist.
+- **The release checklist**, `docs/release-checklist.md`, to be written before the first public alpha, for what no
+  play test reaches: a Create contraption on 1.20.1 (Create runs in development on 1.21.1 NeoForge only), shader
+  packs, screenshots attached to each release.
 - **A check fails without its fix**: before committing, run the new check with the fix stashed on the node where the
   fault was seen; the commit body says `Seen failing on <node> without the fix`. A ported feature with no earlier fault
   is shown to fail with the rule it guards deliberately broken in one uncommitted line.
@@ -359,8 +358,8 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   (`-Porg.gradle.java.installations.fromEnv=...`) building every node with unit tests, the jar audit (only its own
   loader's classes, metadata pins its game version), the check that the node list matches the release rows, and every
   node's GameTest server; the production-boot matrix. Pushes to `main` write the Gradle cache.
-- Nightly, not blocking at first, and not set up yet: headless clients and the Blockpilot smoke on its ten nodes under
-  xvfb (26.x under xvfb is an M0 spike).
+- Nightly, not blocking at first, and not set up yet: headless clients and the Blockpilot smoke on its twelve nodes
+  under xvfb (26.x under xvfb is an M0 spike).
 - Before each alpha, locally: `playtest.mjs --nodes all --status`, which posts a `playtest/<node>` commit status per
   node.
 - Release on a tag: checks the tag equals `mod_version`; builds every node with all tests; refuses unless all twelve
@@ -391,7 +390,7 @@ release checklist and this plan. Commits are atomic Conventional Commits, each r
 | Milestone | Contents | Done when |
 |---|---|---|
 | M0 Scaffold | Twelve nodes building an empty mod; platform layer; generator by data format; CI tiers; GameTest skeleton (`glowline:loads`) per node; production boots incl. NeoForge 47.1.106; release workflow tried as a GitHub prerelease only | all of that green; Blockpilot smoke on ten nodes |
-| M1 Strip | Strip, joining, snap and glints, sneak and shears, waterlogging, 17 colours, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on twelve nodes and play tests on ten; first save fixture |
+| M1 Strip | Strip, joining, snap and glints, sneak and shears, waterlogging, 17 colours, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on twelve nodes and play tests on ten (all twelve since Blockpilot 1.3.0); first save fixture |
 | M2 Colour and controller | Runs and ownership, tint, the LED panel ported from Skyliners with its tiles and sounds, light levels, modes, flash limits and calm lights, renderer, the laying ghost, `GlowLights` with the halo as its first sink, emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
 | M3 Redstone | The settings of section 5, comparator output, per-strip indicators, cost rules | GameTests per setting on twelve nodes; clock-on-a-long-run perf test |
 | M4 Survival | Recipes, alarm; **1.0.0** | GameTests; play tests of the panel's tiles and sounds |
@@ -431,8 +430,8 @@ to confirm or overturn:
 
 - Twelve nodes multiply every change: logic stays in `src/main`, version trees stay small, every node builds in CI.
 - Remapping faults show only in production jars; they are booted in CI.
-- The renderer is the most version-sensitive code, rewritten per range; it is checked by pixels on ten nodes and by
-  checklist on 1.21.11.
+- The renderer is the most version-sensitive code, rewritten per range; it is checked by pixels on all twelve
+  nodes.
 - Other mods' APIs change within a Minecraft version (Create 6.0.x patches, Jade per minor version); with about forty
   integration-by-node cells to rebuild on every update, integrations stay few and small.
 - Others move fast (Ledz updates almost daily); the first public alpha comes at M2, not at the end.

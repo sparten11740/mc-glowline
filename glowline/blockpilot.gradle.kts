@@ -1,7 +1,7 @@
 // Blockpilot in development runs, for the smoke and play tests (tools/playtest.mjs): ./gradlew runClient
 // -Pglowline.blockpilot=<version> puts Blockpilot's release jar for this node, from its GitHub releases, on the
-// client's runtime classpath only, never in Glowline's jar or its metadata. Blockpilot releases jars for some nodes
-// (every node but 1.21.11's), each marked `blockpilot=true` in its gradle.properties; the others leave it out.
+// client's runtime classpath only, never in Glowline's jar or its metadata. Blockpilot releases jars for every node
+// since 1.3.0, each marked `blockpilot=true` in its gradle.properties; a node without the mark leaves it out.
 // -Pglowline.blockpilotJar=<path> takes a Blockpilot jar built locally instead, to try one not yet released, on the one
 // node its name ends with (blockpilot-<version>+<node>.jar). Applied by every loader's build, after it sets
 // extra["blockpilotConfiguration"].
