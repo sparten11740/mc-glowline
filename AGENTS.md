@@ -23,8 +23,8 @@ plan and its milestones; `README.md` is for players and stays short.
 - `./gradlew :glowline:<node>:runClient` starts a dev client of that node. The active node, the one the sources are
   checked in for, is `1.21.1-neoforge`; switch it with the "Set active project to ..." tasks and switch back before
   committing.
-- Assets come from `node tools/generate_resources.mjs` (blockstates, models, textures, loot tables, tags, lang, and
-  the GameTests' empty site, for each data format; recipes join with crafting in M4), each feature's from its own
+- Assets come from `node tools/generate_resources.mjs` (blockstates, models, textures, loot tables, recipes, tags,
+  lang, and the GameTests' empty site, for each data format), each feature's from its own
   `tools/resources/<feature>.mjs`. Change the generator, never what it writes; rerunning it leaves `git status` clean.
 - Java 17 for 1.20.1, 21 for 1.21.1 and 1.21.11, 25 for 26.x; Gradle's toolchains fetch them.
 

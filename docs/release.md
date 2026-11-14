@@ -14,11 +14,12 @@ milestones is done first, then he gives the word.
 3. **Locally, on the commit to release, pushed.**
    - `./gradlew build` (every node, its unit tests and GameTests), `node tools/audit.mjs`, `node tools/boot.mjs`.
    - `node tools/generate_resources.mjs` leaves `git status` clean.
-   - `node tools/playtest.mjs --nodes all --status` with no dev client running: every check on every Blockpilot
-     node, which posts a `playtest/<node>` commit status each; the release workflow refuses without all of them green.
    - For a release (not an alpha or beta): `node tools/fixtures.mjs`, straight after `./gradlew build`, freezes every
-     node's save fixture into `glowline/src/test/resources/fixtures/<mod_version>/`, committed before tagging, so later
-     versions are checked to load its saves.
+     node's save fixture into `glowline/src/test/resources/fixtures/<mod_version>/`, so later versions are checked to
+     load its saves; commit and push the fixtures now, as the commit to release, before playing it.
+   - Last, `node tools/playtest.mjs --nodes all --status` with no dev client running: every check on every Blockpilot
+     node, which posts a `playtest/<node>` commit status each on the commit played, which must be the one tagged; the
+     release workflow refuses without all of them green.
 4. **CI.** The build workflow is green on the commit.
 
 ## Release

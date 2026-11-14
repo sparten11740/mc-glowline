@@ -146,7 +146,7 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   any means (`onPlace` and removal, which commands, explosions, pistons, Create and WorldEdit all reach).
 - A per-level index from strip to controller lets a change find its run without scanning every controller.
 - A run has one controller: the first placed. A second controller touching it blinks its lamp grey, buzzes and controls
-  nothing. When a new strip joins two runs, the longer run's controller keeps both. A broken controller hands its runs
+  nothing. When a new strip joins two runs, the controller placed first takes both. A broken controller hands its runs
   back to their strips' own dyes. Strips past the bound keep their own dye, and the boundary strip blinks grey while a
   player looks at the controller.
 - Sneak-using a controller's item on strips links up to 8 runs within 32 blocks to it, so it can be hidden and drive a
@@ -373,12 +373,12 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 - **Blockpilot**, Jan's choice for testing in game, on all twelve nodes (1.20.1 since Blockpilot 1.2.0, 13 Nov 2026,
   where `tick freeze` runs on Blockpilot's own port of 1.20.3's tick manager; 1.21.11 since 1.3.0, 14 Nov 2026):
   `tools/playtest.mjs --node <n> | --nodes all [--smoke] [checks...]` starts each dev client, runs the smoke checks (the
-  game starts, a strip is laid and read back, a touch on the controller changes the run, the game quits cleanly) and the
+  game starts with Glowline loaded, a world is joined, strips are laid and read back) and the
   play tests of what only a client shows: laying by where the player looks, the ghost, the panel's tiles and sounds, the
   renderer by `tick freeze` and `pixels @pos` per mode, no packets while a mode runs (`perf`), no section rebuilds while
-  animating. Each check names the nodes and mods it needs; a check skipped on one node but run on a sibling of the same
-  tree fails. Strips are read with `block`, so no extra Blockpilot command is needed.
-- **The release checklist**, `docs/release-checklist.md`, to be written before the first public alpha, for what no
+  animating. A check that needs another mod plays only on the nodes whose client runs with it, and the summary names
+  each check skipped and why. Strips are read with `block`, so no extra Blockpilot command is needed.
+- **The release checklist**, `docs/release.md`, with `docs/checks.md` for what no
   play test reaches: a Create contraption on 1.20.1 (Create runs in development on 1.21.1 NeoForge only), shader
   packs, screenshots attached to each release.
 - **A check fails without its fix**: before committing, run the new check with the fix stashed on the node where the
@@ -390,7 +390,7 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 
 - On every push and pull request (GitHub's Ubuntu runners): a generator check; one build job with JDK 17, 21 and 25
   (`-Porg.gradle.java.installations.fromEnv=...`) building every node with unit tests, the jar audit (only its own
-  loader's classes, metadata pins its game version), the check that the node list matches the release rows, and every
+  loader's classes, metadata pins its game version), and every
   node's GameTest server; the production-boot matrix. Pushes to `main` write the Gradle cache.
 - Nightly, not blocking at first, and not set up yet: headless clients and the Blockpilot smoke on its twelve nodes
   under xvfb (26.x under xvfb is an M0 spike).
@@ -425,7 +425,7 @@ release checklist and this plan. Commits are atomic Conventional Commits, each r
 |---|---|---|
 | M0 Scaffold | Twelve nodes building an empty mod; platform layer; generator by data format; CI tiers; GameTest skeleton (`glowline:loads`) per node; production boots incl. NeoForge 47.1.106; release workflow tried as a GitHub prerelease only | all of that green; Blockpilot smoke on ten nodes |
 | M1 Strip | Strip, joining, snap and glints, sneak and shears, waterlogging, 17 colours, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on twelve nodes and play tests on ten (all twelve since Blockpilot 1.3.0); first save fixture |
-| M2 Colour and controller | Runs and ownership, tint, the LED panel ported from Skyliners with its tiles and sounds, light levels, modes, flash limits and calm lights, renderer, the laying ghost, `GlowLights` with the halo as its first sink, emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
+| M2 Colour and controller | Runs and ownership, tint, the LED panel ported from Skyliners with its tiles and sounds, light levels, modes, flash limits and calm lights, renderer, the laying ghost, the halo (drawn by the panel's renderer; `GlowLights` waits for real coloured light, decision 12), emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
 | M3 Redstone | The settings of section 5, comparator output, per-strip indicators, cost rules | GameTests per setting on twelve nodes; clock-on-a-long-run perf test |
 | M4 Survival | Recipes, alarm; **1.0.0** | GameTests; play tests of the panel's tiles and sounds |
 | M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
