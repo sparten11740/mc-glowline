@@ -49,6 +49,33 @@ class ModeTest {
         assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
     }
 
+    /** In its calm form no mode flashes at all: never two opposite swings in a second, nor a change to or from red. */
+    @Test
+    void calmFormsNeverFlash() throws IOException {
+        List<String> faults = new ArrayList<>();
+        for (Mode mode : Mode.values()) {
+            for (int colour : colours()) {
+                faults.addAll(calmFlashes(mode, colour, partnerOf(colour)));
+            }
+        }
+        assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
+    }
+
+    /** What flashes at all in a mode's calm form, in a colour, along a run. */
+    private static List<String> calmFlashes(Mode mode, int colour, int partner) {
+        int length = 32;
+        for (int step = 0; step <= length; step++) {
+            List<Integer> turns = new ArrayList<>();
+            List<Integer> reds = new ArrayList<>();
+            watch(mode::calm, colour, partner, length, step, turns, reds);
+            if (worstSecond(turns) > 1 || worstSecond(reds) > 1) {
+                return List.of(String.format("calm %s in %06X with %06X, strip %d: %d swings, %d red changes a second",
+                    mode, colour, partner, step, worstSecond(turns), worstSecond(reds)));
+            }
+        }
+        return List.of();
+    }
+
     @Test
     void oneColourModesRiseSlowlyAndStayLit() throws IOException {
         List<String> faults = new ArrayList<>();
@@ -66,7 +93,7 @@ class ModeTest {
         for (int step = 0; step <= length; step++) {
             List<Integer> turns = new ArrayList<>();
             List<Integer> reds = new ArrayList<>();
-            watch(mode, colour, partner, length, step, turns, reds);
+            watch(mode::light, colour, partner, length, step, turns, reds);
             int worstFlash = worstSecond(turns);
             int worstRed = worstSecond(reds);
             if (worstFlash > 2 * FLASHES || worstRed > RED_CHANGES) {
@@ -78,16 +105,22 @@ class ModeTest {
         return faults;
     }
 
+    /** A mode's light, in one of its forms: a strip's colour at a moment, along a run, from its colours. */
+    @FunctionalInterface
+    private interface Lights {
+        int light(double tick, int step, int length, int colour, int partner);
+    }
+
     /**
      * Watches a strip, noting each sample at which its luminance swings one way after the other, and turns red or not.
      */
-    private static void watch(Mode mode, int colour, int partner, int length, int step, List<Integer> turns,
+    private static void watch(Lights lights, int colour, int partner, int length, int step, List<Integer> turns,
         List<Integer> reds) {
-        double extreme = luminance(mode.light(0, step, length, colour, partner));
+        double extreme = luminance(lights.light(0, step, length, colour, partner));
         int direction = 0;
-        boolean red = red(mode.light(0, step, length, colour, partner));
+        boolean red = red(lights.light(0, step, length, colour, partner));
         for (int sample = 1; sample <= TICKS * SAMPLES_PER_TICK; sample++) {
-            int rgb = mode.light(sample / (double) SAMPLES_PER_TICK, step, length, colour, partner);
+            int rgb = lights.light(sample / (double) SAMPLES_PER_TICK, step, length, colour, partner);
             double now = luminance(rgb);
             boolean swung = direction >= 0 && extreme - now >= SWING && Math.min(extreme, now) < DARK_ENOUGH
                 || direction <= 0 && now - extreme >= SWING && Math.min(extreme, now) < DARK_ENOUGH;

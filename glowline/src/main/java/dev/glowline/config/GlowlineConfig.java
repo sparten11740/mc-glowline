@@ -18,24 +18,33 @@ import java.util.Arrays;
  *
  * @param runLength     the most strips a controller lights in one run (docs/plan.md 4.1)
  * @param brightestGlow the brightest a controller may make its runs glow, for servers that want dimmer worlds
+ * @param calmWorld     whether every player sees runs move in their calm forms, as a parent might set for a child
  */
-public record GlowlineConfig(int runLength, Glow brightestGlow) {
+public record GlowlineConfig(int runLength, Glow brightestGlow, boolean calmWorld) {
     /** The settings when the file says nothing. */
-    public static final GlowlineConfig DEFAULTS = new GlowlineConfig(256, Glow.FULL);
+    public static final GlowlineConfig DEFAULTS = new GlowlineConfig(256, Glow.FULL, false);
     /** The fewest and the most strips a run may be set to light. */
     private static final int SHORTEST_RUN = 1;
     private static final int LONGEST_RUN = 4096;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static GlowlineConfig current = DEFAULTS;
+    /** The folder the game keeps its mods' settings in, as found when the game started. */
+    private static Path folder = Path.of("config");
 
     /** The settings read as the game started. */
     public static GlowlineConfig get() {
         return current;
     }
 
+    /** The folder the game keeps its mods' settings in, where a client's own settings sit too. */
+    public static Path folder() {
+        return folder;
+    }
+
     /** Reads the settings from the config folder given, writing the file with its defaults where there is none. */
-    public static void load(Path folder) {
+    public static void load(Path settings) {
+        folder = settings;
         Path file = folder.resolve("glowline.json");
         try {
             if (!Files.exists(file)) {
@@ -55,13 +64,15 @@ public record GlowlineConfig(int runLength, Glow brightestGlow) {
         String brightest = json.has("brightestGlow") ? json.get("brightestGlow").getAsString() : "";
         Glow glow = Arrays.stream(Glow.values()).filter(each -> each.getSerializedName().equals(brightest)).findFirst()
             .orElse(DEFAULTS.brightestGlow());
-        return new GlowlineConfig(Math.max(SHORTEST_RUN, Math.min(LONGEST_RUN, runLength)), glow);
+        boolean calm = json.has("calmWorld") ? json.get("calmWorld").getAsBoolean() : DEFAULTS.calmWorld();
+        return new GlowlineConfig(Math.max(SHORTEST_RUN, Math.min(LONGEST_RUN, runLength)), glow, calm);
     }
 
     private static JsonObject json(GlowlineConfig config) {
         JsonObject json = new JsonObject();
         json.addProperty("runLength", config.runLength());
         json.addProperty("brightestGlow", config.brightestGlow().getSerializedName());
+        json.addProperty("calmWorld", config.calmWorld());
         return json;
     }
 }

@@ -2,6 +2,7 @@ package dev.glowline.controller.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.glowline.client.CalmLights;
 import dev.glowline.client.DrawingClock;
 import dev.glowline.controller.LedPanelBlockEntity;
 import dev.glowline.controller.PanelFace;
@@ -53,7 +54,8 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         int looked = PanelLook.lookedTile(panel.getBlockPos(), panel.getBlockState(), panel.page());
         double ticks = DrawingClock.ticks();
         state.panel = panel.getBlockState();
-        state.view = new PanelArt.View(panel.page(), panel.setting(), looked, panel.status(), ticks);
+        state.view = new PanelArt.View(panel.page(), panel.setting(), looked, panel.status(), ticks,
+            CalmLights.on() || panel.calmWorld());
         state.lit = RunLights.of(panel, looked, ticks);
     }
 

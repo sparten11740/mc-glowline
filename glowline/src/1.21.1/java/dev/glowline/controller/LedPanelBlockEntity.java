@@ -15,7 +15,7 @@ public final class LedPanelBlockEntity extends PanelBlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         load(tag.getString(COLOUR), tag.getString(GLOW), tag.getString(MODE), tag.getString(PAGE),
-            tag.contains(PLACED) ? tag.getLong(PLACED) : Long.MAX_VALUE, tag.getString(STATUS));
+            tag.contains(PLACED) ? tag.getLong(PLACED) : Long.MAX_VALUE, tag.getString(STATUS), tag.getBoolean(CALM));
     }
 
     @Override
@@ -27,6 +27,7 @@ public final class LedPanelBlockEntity extends PanelBlockEntity {
         tag.putString(PAGE, pageName());
         tag.putLong(PLACED, placedTime());
         tag.putString(STATUS, statusName());
+        tag.putBoolean(CALM, calmWorldToSend());
     }
 
     @Override

@@ -204,8 +204,11 @@ in the world, with no screen opening, every control a picture.
   the control's own note); the lamp at the bottom row's end (a dot in the run's colour, a strip with a gap, a slow grey
   blink), a touch on a dark panel answered by a low note as well; a swatch, sun or mode looked at for half a second
   previewed on the run for that player. Dyes on strips as 4.2 says, the panel taking the colour of a dye used on a
-  strip it lights (its wave flowing from the panel, not from the strip dyed). Still to come in M2: the wide panel, calm
-  lights, linking runs and copying settings, the halo, the ghost, and fullbright strips on Fabric up to 1.21.1.
+  strip it lights (its wave flowing from the panel, not from the strip dyed). Calm lights: a client setting in
+  config/glowline-client.json (auto, on, off), the server's calmWorld in config/glowline.json sent with each panel; each
+  mode's calm form never swings one way and back within a second, which the unit test checks too. Still to come in
+  M2: the wide panel, linking runs and copying settings, the halo, the ghost, and fullbright strips on Fabric up to
+  1.21.1.
 
 ### 4.4 Modes
 
@@ -293,8 +296,9 @@ the area each tick. A play test runs a two-tick clock on a 256-strip run and mea
 
 - **Crafting** (built 14 Nov 2026, ahead of M3; the play test `crafting` crafts each). LED strip ×12, shaped: three
   glass panes over a copper ingot, redstone dust and a glow source (`#glowline:glow_sources`: glow lichen, glow ink
-  sac, glowstone dust), so it needs no Nether trip and does not clash with Ledz's recipe. Dyed strips: eight round a dye. Controller: redstone, comparator, glass pane, copper ingot. Shown
-  in JEI, REI and EMI through vanilla recipe types.
+  sac, glowstone dust), so it needs no Nether trip and does not clash with Ledz's recipe. Dyed strips: eight round a
+  dye. Controller: redstone, comparator, glass pane, copper ingot. Shown in JEI, REI and EMI through vanilla recipe
+  types.
 - **Alarm** (a zombie head with a bell): the run turns orange-red and pulses while an enemy mob is within 6 blocks of
   the run sideways and 3 up or down, checked once a second on a scheduled tick; a bell rings from the controller when it
   starts and at most every 5 seconds after, heard about 16 blocks off; the lamp shows a monster's face.

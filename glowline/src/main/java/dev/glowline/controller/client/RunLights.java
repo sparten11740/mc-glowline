@@ -1,5 +1,6 @@
 package dev.glowline.controller.client;
 
+import dev.glowline.client.CalmLights;
 import dev.glowline.config.GlowlineConfig;
 import dev.glowline.controller.LightSetting;
 import dev.glowline.controller.PanelBlockEntity;
@@ -97,12 +98,14 @@ public final class RunLights {
             return List.of();
         }
         double time = ticks + Math.floorMod(panel.getBlockPos().hashCode(), PHASES);
+        boolean calm = CalmLights.on() || panel.calmWorld();
         int partner = PanelControls.partner(shown.colour()).rgb();
         float looks = shown.glow().looks();
         List<Lit> lit = new ArrayList<>(walked.bars().size());
         for (Bar bar : walked.bars()) {
             int colour = shown.colour() == null ? bar.own() : shown.colour().rgb();
-            int rgb = Mode.scaled(shown.mode().light(time, bar.step(), walked.length(), colour, partner), looks);
+            int rgb = Mode.scaled(shown.mode().light(time, bar.step(), walked.length(), colour, partner, calm),
+                looks);
             double wave = WAVE_WHITE * band(waved, bar.step(), walked.length());
             lit.add(new Lit(bar.box(), 0xFF000000 | Mode.mixed(rgb, 0xFFFFFF, wave)));
         }

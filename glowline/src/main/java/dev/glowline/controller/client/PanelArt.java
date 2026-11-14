@@ -83,9 +83,11 @@ public final class PanelArt {
 
     /**
      * A controller as a frame draws its face: the page it shows, what its runs are set to, the tile looked at (or none,
-     * -1), whether it lights a run, and the time, by the drawing clock.
+     * -1), whether it lights a run, the time, by the drawing clock, and whether the player sees lights calmly, its
+     * mode tiles then standing still.
      */
-    public record View(PanelControls.Page page, LightSetting setting, int looked, PanelStatus status, double ticks) {
+    public record View(PanelControls.Page page, LightSetting setting, int looked, PanelStatus status, double ticks,
+        boolean calm) {
     }
 
     /** How a tile stands: looked at under the crosshair, and set now. */
@@ -103,7 +105,7 @@ public final class PanelArt {
         double ticks = view.ticks();
         shapes.rect(0, 0, 1, 1, LAYER, CASING);
         shapes.rect(CASING_WIDTH, CASING_WIDTH, 1 - CASING_WIDTH, 1 - CASING_WIDTH, 2 * LAYER, GLASS);
-        Face face = new Face(page, setting, ticks);
+        Face face = new Face(page, setting, view.calm() ? 0 : ticks);
         PanelTiles.Layout layout = PanelControls.layout(page);
         List<PanelControls.Control> controls = PanelControls.controls(page);
         for (int tile = 0; tile < layout.size(); tile++) {

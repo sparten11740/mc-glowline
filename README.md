@@ -29,6 +29,9 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   rainbow, or alternating with a second colour. Rest your crosshair on a tile to see it on the run before you touch
   it. The little lamp in the corner says why a run stays dark: a strip with a gap means the panel touches no strip, a
   grey blink that another panel already lights it.
+- **Calm lights**: if moving light is hard for you, set `calmLights` to `on` in `config/glowline-client.json` (it
+  follows the game's "Hide Lightning Flashes" by default): every run moves slowly and softly, never flashing. A server
+  can set `calmWorld` in `config/glowline.json` to make it so for everyone.
 - Strips lie under water as rails do, and come off, giving the strip back, when what holds them goes.
 - With **Create**, strips ride along on contraptions with the blocks they lie on, and schematics keep their colours.
 

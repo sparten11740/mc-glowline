@@ -44,7 +44,8 @@ plan and its milestones; `README.md` is for players and stays short.
   and the controller (`controller/`: the LED panel, `PanelControls` laying out its face, `PanelBlockEntity` lighting
   its runs, `PanelRuns` keeping which controller lights which strip, `rules/Mode` the modes as pure functions, and in
   `client/` the face's art drawn through `Shapes`, and `RunLights`, a moving mode drawn over the run's bars). What
-  moves on a client goes by `client/DrawingClock`, never the level's time. A feature reaches another only through
+  moves on a client goes by `client/DrawingClock`, never the level's time; `client/CalmLights` is the player's
+  calm-lights setting. A feature reaches another only through
   what it offers: the controller lights strips through `strip/StripLights` and hears of strips changing through its
   watchers, so the strip knows nothing of controllers.
   Server settings are in `config/GlowlineConfig`, a JSON file of Glowline's own read as the game starts.

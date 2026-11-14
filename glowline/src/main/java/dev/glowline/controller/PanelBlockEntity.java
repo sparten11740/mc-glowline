@@ -35,6 +35,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
     protected static final String PAGE = "page";
     protected static final String PLACED = "placed";
     protected static final String STATUS = "status";
+    protected static final String CALM = "calm";
     /** The most strips whose glow it sets in a tick. */
     private static final int GLOWS_PER_TICK = 64;
 
@@ -48,6 +49,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private final Deque<BlockPos> unglowed = new ArrayDeque<>();
     /** Whether it lights a run, and if not, why not, as its lamp shows. */
     private PanelStatus status = PanelStatus.LIT;
+    /** Whether its server makes every run move calmly, as a client hears from it. */
+    private boolean calmWorld;
 
     protected PanelBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -64,6 +67,16 @@ public abstract class PanelBlockEntity extends BlockEntity {
     /** Whether it lights a run, and if not, why not. */
     public PanelStatus status() {
         return status;
+    }
+
+    /** Whether its server makes every run move calmly (see {@code CalmLights}). */
+    public boolean calmWorld() {
+        return calmWorld;
+    }
+
+    /** Whether its server makes every run move calmly, for clients to hear: the server's setting. */
+    protected boolean calmWorldToSend() {
+        return GlowlineConfig.get().calmWorld();
     }
 
     /** When it was placed, by the game's time; never, for one placed before Glowline kept it. */
@@ -200,7 +213,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
 
     /** Its setting, page and placing time, from their saved names, as a save or an update from the server has them. */
     protected void load(String colour, String glow, String mode, String pageName, long placedTime,
-        String statusName) {
+        String statusName, boolean calm) {
+        calmWorld = calm;
         setting = LightSetting.read(colour, glow, mode);
         status = PanelStatus.named(statusName);
         page = Arrays.stream(PanelControls.Page.values()).filter(each -> each.name().equals(pageName)).findFirst()

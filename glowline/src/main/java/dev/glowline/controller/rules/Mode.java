@@ -6,7 +6,8 @@ package dev.glowline.controller.rules;
  * flashing limits of plan 4.5: a brightness cycle takes at least 10 ticks, every rise and fall at least 3, a change of
  * colour fades over at least 3 ticks and comes at most once a second, and the moving modes never drop below 35% of
  * their peak. A strip's light is red, green and blue (0xRRGGBB), from the run's colour and its partner, the colour a
- * two-colour mode takes turns with; the controller's glow dims it further.
+ * two-colour mode takes turns with; the controller's glow dims it further. Each mode also has a calm form, never
+ * flashing at all, for players who find moving light hard (see {@link #calm}).
  */
 public enum Mode {
     /** Steady, in the run's colour. */
@@ -22,6 +23,11 @@ public enum Mode {
         public int light(double tick, int step, int length, int colour, int partner) {
             return scaled(colour, between(FLOOR, 1, wave(tick / BREATHE_TICKS)));
         }
+
+        @Override
+        public int calm(double tick, int step, int length, int colour, int partner) {
+            return scaled(colour, between(FLOOR, 1, wave(tick / CALM_BREATHE_TICKS)));
+        }
     },
     /** Soft-tailed comets running along the run from the strip the controller touches. */
     CHASE(true) {
@@ -32,12 +38,24 @@ public enum Mode {
                 : Math.max(0, 1 - (place - CHASE_HEAD) / CHASE_TAIL);
             return scaled(colour, between(FLOOR, 1, comet));
         }
+
+        @Override
+        public int calm(double tick, int step, int length, int colour, int partner) {
+            double place = floorMod(tick * CALM_CHASE_SPEED - step, length + 2 * CHASE_TAIL);
+            double comet = place < CHASE_TAIL ? place / CHASE_TAIL : Math.max(0, 1 - (place - CHASE_TAIL) / CHASE_TAIL);
+            return scaled(colour, between(FLOOR, 1, comet));
+        }
     },
     /** The colours of the rainbow flowing along the run. */
     RAINBOW(true) {
         @Override
         public int light(double tick, int step, int length, int colour, int partner) {
             return mixed(hue(floorMod(step / RAINBOW_SPREAD + tick / RAINBOW_TICKS, 1)), 0xFFFFFF, RAINBOW_WHITE);
+        }
+
+        @Override
+        public int calm(double tick, int step, int length, int colour, int partner) {
+            return mixed(hue(floorMod(tick / CALM_RAINBOW_TICKS, 1)), 0xFFFFFF, RAINBOW_WHITE);
         }
     },
     /** Twinkles here and there along a run lit softly: each strip at most once a while, few at once. */
@@ -47,6 +65,14 @@ public enum Mode {
             int slot = Math.floorMod(scatter(step), SPARKLE_SLOTS);
             double into = floorMod(tick - slot * SPARKLE_WINDOW, SPARKLE_SLOTS * SPARKLE_WINDOW);
             return scaled(colour, between(SPARKLE_FLOOR, 1, envelope(into, SPARKLE_RISE, SPARKLE_FALL)));
+        }
+
+        @Override
+        public int calm(double tick, int step, int length, int colour, int partner) {
+            int slot = Math.floorMod(scatter(step), SPARKLE_SLOTS);
+            double into = floorMod(tick - slot * CALM_SPARKLE_WINDOW, SPARKLE_SLOTS * CALM_SPARKLE_WINDOW);
+            return scaled(colour, between(CALM_SPARKLE_FLOOR, CALM_SPARKLE_PEAK, envelope(into, CALM_SPARKLE_RISE,
+                2 * CALM_SPARKLE_RISE)));
         }
     },
     /** Pulses on a beat, the run's colour and its partner taking turns every two beats. */
@@ -61,6 +87,11 @@ public enum Mode {
             int now = pair < CLUB_FADE ? mixed(other, shown, pair / CLUB_FADE) : shown;
             return scaled(now, between(FLOOR, 1, envelope(beat, CLUB_RISE, CLUB_BEAT - CLUB_RISE)));
         }
+
+        @Override
+        public int calm(double tick, int step, int length, int colour, int partner) {
+            return mixed(colour, partner, wave(tick / CALM_CLUB_TICKS));
+        }
     },
     /** A candle's flicker, each strip its own, never dark. */
     FLICKER(true) {
@@ -72,17 +103,32 @@ public enum Mode {
             double to = flame(step, point + 1);
             return scaled(colour, between(from, to, wave((at - point) / 2)));
         }
+
+        @Override
+        public int calm(double tick, int step, int length, int colour, int partner) {
+            double at = tick / CALM_FLICKER_TICKS;
+            long point = (long) Math.floor(at);
+            double from = CALM_FLICKER_LOW + (1 - CALM_FLICKER_LOW) * (flame(step, point) - FLICKER_LOW)
+                / (1 - FLICKER_LOW);
+            double to = CALM_FLICKER_LOW + (1 - CALM_FLICKER_LOW) * (flame(step, point + 1) - FLICKER_LOW)
+                / (1 - FLICKER_LOW);
+            return scaled(colour, between(from, to, wave((at - point) / 2)));
+        }
     },
     /** The run filling with light from the controller out, then emptying, its unlit part dim rather than dark. */
     FILL(true) {
         @Override
         public int light(double tick, int step, int length, int colour, int partner) {
-            double time = floorMod(tick, FILL_CYCLE);
-            double share = time < FILL_TICKS ? time / FILL_TICKS
-                : time < FILL_TICKS + FILL_HOLD ? 1 : 1 - (time - FILL_TICKS - FILL_HOLD) / FILL_EMPTY;
-            double edge = Math.max(1, length * FILL_EDGE_TICKS / (FILL_EMPTY - FILL_EDGE_TICKS));
-            double lit = Math.max(0, Math.min(1, (share * (length + edge) - step) / edge));
-            return scaled(colour, between(FLOOR, 1, lit));
+            double share = filled(floorMod(tick, FILL_CYCLE), FILL_TICKS, FILL_HOLD, FILL_EMPTY);
+            return scaled(colour, between(FLOOR, 1, litBy(share, step, length, FILL_EMPTY)));
+        }
+
+        @Override
+        public int calm(double tick, int step, int length, int colour, int partner) {
+            double empty = FILL_EMPTY * CALM_SLOWER;
+            double cycle = (FILL_TICKS + FILL_HOLD) * CALM_SLOWER + empty + CALM_FILL_REST;
+            double share = filled(floorMod(tick, cycle), FILL_TICKS * CALM_SLOWER, FILL_HOLD * CALM_SLOWER, empty);
+            return scaled(colour, between(FLOOR, 1, litBy(share, step, length, empty)));
         }
     },
     /** Every other strip in the run's colour and its partner, the two swapping now and then. */
@@ -97,6 +143,16 @@ public enum Mode {
             int mine = step % 2 == 0 ? even : odd;
             int before = step % 2 == 0 ? odd : even;
             return sinceSwap < ALTERNATE_FADE ? mixed(before, mine, sinceSwap / ALTERNATE_FADE) : mine;
+        }
+
+        @Override
+        public int calm(double tick, int step, int length, int colour, int partner) {
+            double time = floorMod(tick, 2 * CALM_ALTERNATE_TICKS);
+            boolean swapped = time >= CALM_ALTERNATE_TICKS;
+            double sinceSwap = floorMod(tick, CALM_ALTERNATE_TICKS);
+            int mine = step % 2 == 0 == swapped ? partner : colour;
+            int before = step % 2 == 0 == swapped ? colour : partner;
+            return sinceSwap < CALM_ALTERNATE_FADE ? mixed(before, mine, sinceSwap / CALM_ALTERNATE_FADE) : mine;
         }
     };
 
@@ -151,6 +207,28 @@ public enum Mode {
     private static final double ALTERNATE_TICKS = 40;
     private static final double ALTERNATE_FADE = 6;
 
+    /**
+     * The calm forms, which never swing one way and back within a second: a breath twice as long; one comet a run,
+     * slow; the rainbow drifting through the whole run at once; sparkles soft, each rising over more than a second; the
+     * club a slow cross-fade between its colours, without a beat; a flicker within a few hundredths of full; filling at
+     * a third of its pace, resting dark before it fills again; alternating slowly. All in ticks, strips a tick or
+     * shares.
+     */
+    private static final double CALM_BREATHE_TICKS = 160;
+    private static final double CALM_CHASE_SPEED = 0.1;
+    private static final double CALM_RAINBOW_TICKS = 600;
+    private static final double CALM_SPARKLE_WINDOW = 75;
+    private static final double CALM_SPARKLE_RISE = 25;
+    private static final double CALM_SPARKLE_FLOOR = 0.6;
+    private static final double CALM_SPARKLE_PEAK = 0.85;
+    private static final double CALM_CLUB_TICKS = 160;
+    private static final double CALM_FLICKER_TICKS = 30;
+    private static final double CALM_FLICKER_LOW = 0.96;
+    private static final double CALM_SLOWER = 3;
+    private static final double CALM_FILL_REST = 60;
+    private static final double CALM_ALTERNATE_TICKS = 120;
+    private static final double CALM_ALTERNATE_FADE = 30;
+
     private final boolean moving;
 
     Mode(boolean moving) {
@@ -162,6 +240,19 @@ public enum Mode {
      * strip it touches, along a run of so many joints; from the run's colour and its partner.
      */
     public abstract int light(double tick, int step, int length, int colour, int partner);
+
+    /**
+     * The light of a strip as {@link #light} has it, in the mode's calm form, for players who find moving light hard
+     * (docs/plan.md 4.5): slower, softer and never flashing; the still mode as it is.
+     */
+    public int calm(double tick, int step, int length, int colour, int partner) {
+        return light(tick, step, length, colour, partner);
+    }
+
+    /** The light of a strip in the mode's lively form or its calm one. */
+    public int light(double tick, int step, int length, int colour, int partner, boolean calm) {
+        return calm ? calm(tick, step, length, colour, partner) : light(tick, step, length, colour, partner);
+    }
 
     /** Whether it moves, so it is drawn afresh every frame rather than once in the strips' own meshes. */
     public boolean moving() {
@@ -208,6 +299,29 @@ public enum Mode {
             return into / rise;
         }
         return Math.max(0, 1 - (into - rise) / fall);
+    }
+
+    /**
+     * How much of a run is lit so far into a fill's cycle, from 0 to 1: rising over the fill, full through the hold,
+     * falling over the emptying, and none after it.
+     */
+    private static double filled(double time, double fill, double hold, double empty) {
+        if (time < fill) {
+            return time / fill;
+        }
+        if (time < fill + hold) {
+            return 1;
+        }
+        return Math.max(0, 1 - (time - fill - hold) / empty);
+    }
+
+    /**
+     * How lit a strip so many joints along a run so long is while so much of the run is lit: its edge soft enough that
+     * a strip takes at least {@link #FILL_EDGE_TICKS} to light or go dim as the run empties over so many ticks.
+     */
+    private static double litBy(double share, int step, int length, double empty) {
+        double edge = Math.max(1, length * FILL_EDGE_TICKS / (empty - FILL_EDGE_TICKS));
+        return Math.max(0, Math.min(1, (share * (length + edge) - step) / edge));
     }
 
     /** A flame's brightness at one of its aims, the same for a strip and an aim every time. */
