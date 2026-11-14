@@ -31,6 +31,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
     /** The keys its setting, its page and when it was placed are saved under; saved worlds hold them. */
     protected static final String COLOUR = "colour";
     protected static final String GLOW = "glow";
+    protected static final String MODE = "mode";
     protected static final String PAGE = "page";
     protected static final String PLACED = "placed";
     /** The most strips whose glow it sets in a tick. */
@@ -179,8 +180,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
     }
 
     /** Its setting, page and placing time, from their saved names, as a save or an update from the server has them. */
-    protected void load(String colour, String glow, String pageName, long placedTime) {
-        setting = LightSetting.read(colour, glow);
+    protected void load(String colour, String glow, String mode, String pageName, long placedTime) {
+        setting = LightSetting.read(colour, glow, mode);
         page = Arrays.stream(PanelControls.Page.values()).filter(each -> each.name().equals(pageName)).findFirst()
             .orElse(PanelControls.Page.COLOURS);
         placed = placedTime;

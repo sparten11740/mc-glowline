@@ -309,18 +309,25 @@ function checkColours(node) {
 }
 
 // Where touches land on a controller lying on the floor, facing north, as the block's own points, each a tile's middle
-// as PanelControls lays its face out: the red swatch, first of the paint drop's page; the sun's tab; and the dark sun,
-// first of the sun's page.
+// as PanelControls lays its face out: the red swatch, first of the paint drop's page; the sun's tab; the dark sun,
+// first along the sun's page's top; and the chase, third of its modes.
 const RED_SWATCH = "0.123,0.0625,0.172";
 const SUN_TAB = "0.726,0.0625,0.895";
-const DARK_SUN = "0.161,0.0625,0.42";
+const DARK_SUN = "0.161,0.0625,0.17";
+const CHASE = "0.801,0.0625,0.389";
+// How much a strip's red must change over the frames watched while it chases, 0-255; how many frames are watched, and
+// how many ticks apart: longer than a chasing strip stays dim between comets (20 ticks).
+const CHASING = 30;
+const CHASE_FRAMES = 7;
+const CHASE_FRAME_TICKS = 4;
 
 // How far west of the player a controller check's run lies, in blocks: beyond the light of any other check's strips,
 // which reaches 12 blocks, so the run's own light is all there is beside it.
 const CONTROLLER_WEST = 24;
 
-// A controller beside a run lights it in the colour touched on its face, as a player sees it, and its dark sun turns
-// the run's light off, so no block light is left beside the strips.
+// A controller beside a run lights it in the colour touched on its face, as a player sees it; its chase sends light
+// running along the run, so a strip's brightness changes from one frame to the next; and its dark sun turns the run's
+// light off, so no block light is left beside the strips.
 function checkController(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x - CONTROLLER_WEST, z - 6];
@@ -335,12 +342,18 @@ function checkController(node) {
   const strip = `@${column + 0.5},${y + 0.05},${run[1] + 0.5} r=0.04`;
   const pixels = must(node, `camera at ${column + 0.5},${y + 1.5},${run[1] + 1.5} look ${column + 0.5},${y},`
     + `${run[1] + 0.5}; wait 10t; pixels red=${strip}`);
-  must(node, `camera reset; use ${column + 1},${y},${panelAt} at ${SUN_TAB}; wait ${USE_DELAY}; `
-    + `use ${column + 1},${y},${panelAt} at ${DARK_SUN}; wait 20t`);
+  const watch = Array.from({ length: CHASE_FRAMES }, () => `pixels frame=${strip}`)
+    .join(`; wait ${CHASE_FRAME_TICKS}t; `);
+  const frames = send(node, `use ${column + 1},${y},${panelAt} at ${SUN_TAB}; wait ${USE_DELAY}; `
+    + `use ${column + 1},${y},${panelAt} at ${CHASE}; wait 10t; ${watch}`).filter((reply) => reply.frame)
+    .map((reply) => reply.frame.r);
+  const changed = frames.length ? Math.max(...frames) - Math.min(...frames) : 0;
+  must(node, `camera reset; use ${column + 1},${y},${panelAt} at ${DARK_SUN}; wait 20t`);
   const dark = must(node, `block ${column},${y},${run[1]} light`);
-  expect(shows(pixels.red, "r") && dark.props?.glow === "dark" && dark.block_light === 0,
-    "a controller beside a run lights it red when its red swatch is touched, and dark when its dark sun is",
-    `drawn ${rgb(pixels.red)}, then glow ${dark.props?.glow}, block light ${dark.block_light}`);
+  expect(shows(pixels.red, "r") && changed >= CHASING && dark.props?.glow === "dark" && dark.block_light === 0,
+    "a controller lights its run red from its red swatch, chases along it, and goes dark from its dark sun",
+    `drawn ${rgb(pixels.red)}, chasing red ${frames.join(" ")}, then glow ${dark.props?.glow}, `
+      + `block light ${dark.block_light}`);
 }
 
 // How long a creative motor's piston takes to push a block two blocks and set it down, in ticks, with time to spare.

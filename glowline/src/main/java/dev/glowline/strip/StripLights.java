@@ -14,6 +14,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 /**
  * What the strip offers whatever lights it, such as a controller, without that reaching into how strips lie: the runs
@@ -51,6 +52,24 @@ public final class StripLights {
     /** Whether a strip lies in a block. */
     public static boolean isStrip(BlockGetter level, BlockPos pos) {
         return level.getBlockState(pos).getBlock() instanceof StripBlock;
+    }
+
+    /**
+     * The boxes the bars of the strip in a block fill, in blocks from its corner, as its outline has them, for drawing
+     * light over them; none where no strip lies.
+     */
+    public static List<AABB> bars(BlockGetter level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof StripBlock)) {
+            return List.of();
+        }
+        return StripStates.path(state).arms().stream().map(arm -> StripShapes.arm(arm.face(), arm.edge()).bounds())
+            .toList();
+    }
+
+    /** The colour the strip in a block was laid in; warm white where none lies. */
+    public static StripColour ownColour(BlockGetter level, BlockPos pos) {
+        return StripBlockEntity.colourOf(level.getBlockEntity(pos));
     }
 
     /** The run of the strip in a block, walked both ways to at most so many strips, never into a chunk not loaded. */

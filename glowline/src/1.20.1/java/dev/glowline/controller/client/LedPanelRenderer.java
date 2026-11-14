@@ -2,6 +2,7 @@ package dev.glowline.controller.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.glowline.client.DrawingClock;
 import dev.glowline.controller.LedPanelBlockEntity;
 import dev.glowline.controller.PanelFace;
 import dev.glowline.mc.Mc;
@@ -15,7 +16,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
 /**
- * Draws a controller's face (see {@link PanelArt}) in Minecraft 1.20.1's terms: each frame, over the panel's casing, as
+ * Draws a controller's face (see {@link PanelArt}), and its moving mode over its runs (see {@link RunLights}), in
+ * Minecraft 1.20.1's terms: each frame, over the panel's casing, as
  * flat quads on a white texture at full brightness, their normal up, which the entity shader lights fully, so tiles
  * keep their colours on every face.
  */
@@ -29,10 +31,19 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     public void render(LedPanelBlockEntity panel, float partialTick, PoseStack pose, MultiBufferSource buffers,
         int light, int overlay) {
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutout(WHITE));
-        Matrix4f frame = new Matrix4f(pose.last().pose()).mul(PanelFace.of(panel.getBlockState()).frame());
+        Shapes.Sink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
+        Matrix4f at = pose.last().pose();
+        Matrix4f frame = new Matrix4f(at).mul(PanelFace.of(panel.getBlockState()).frame());
         int looked = PanelLook.lookedTile(panel.getBlockPos(), panel.getBlockState(), panel.page());
-        PanelArt.draw(new Shapes((x, y, z, argb) -> vertex(consumer, x, y, z, argb), frame), panel.page(),
-            panel.setting(), looked);
+        double ticks = DrawingClock.ticks();
+        PanelArt.draw(new Shapes(sink, frame), panel.page(), panel.setting(), looked, ticks);
+        RunLights.of(panel, ticks).forEach(lit -> Boxes.draw(sink, at, lit.box(), lit.argb()));
+    }
+
+    /** Drawn wherever its runs may be seen, though the panel itself is not. */
+    @Override
+    public boolean shouldRenderOffScreen(LedPanelBlockEntity panel) {
+        return true;
     }
 
     /** A corner of a quad, in one colour, at full brightness. */

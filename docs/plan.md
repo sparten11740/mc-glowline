@@ -194,8 +194,13 @@ in the world, with no screen opening, every control a picture.
   swatches round the colour wheel, then brown, the whites and greys, and own colours, ordered from the colour table)
   and the sun's page (four suns setting the glow, the dark one with two eyes in its ring); its tiles lit under the
   crosshair and set ones bordered; runs walked and kept by the first panel placed, as 4.1 says, but not yet linked,
-  copied or bounded per strip; a strip shows the panel's colour from its block entity, not saved. Still to come in M2:
-  the modes, the wave and chime, the lamp, the look preview, the wide panel, dyes on strips, calm lights.
+  copied or bounded per strip; a strip shows the panel's colour from its block entity, not saved. The nine modes,
+  each a pure function (`controller/rules/Mode`) held to 4.5's limits by a unit test sampling every mode in every
+  colour, with a tile each under the suns, a little strip doing what its mode does; a moving mode is drawn by the
+  panel's renderer as an opaque box a hair over each bar, in the mode's colour at full brightness (my call, 14 Nov
+  2026: exact colours on any strip, the mesh never changed, where light added over a dimmed mesh could not show a
+  pure colour over the dim base; whether shader packs draw it glowing is for M5). Still to come in M2: the wave and
+  chime, the lamp, the look preview, the wide panel, dyes on strips, calm lights.
 
 ### 4.4 Modes
 

@@ -19,7 +19,8 @@ public final class LedPanelBlockEntity extends PanelBlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        load(input.getStringOr(COLOUR, ""), input.getStringOr(GLOW, ""), input.getStringOr(PAGE, ""),
+        load(input.getStringOr(COLOUR, ""), input.getStringOr(GLOW, ""), input.getStringOr(MODE, ""),
+            input.getStringOr(PAGE, ""),
             input.getLongOr(PLACED, Long.MAX_VALUE));
     }
 
@@ -28,6 +29,7 @@ public final class LedPanelBlockEntity extends PanelBlockEntity {
         super.saveAdditional(output);
         output.putString(COLOUR, setting().colourName());
         output.putString(GLOW, setting().glow().getSerializedName());
+        output.putString(MODE, setting().modeName());
         output.putString(PAGE, pageName());
         output.putLong(PLACED, placed());
     }

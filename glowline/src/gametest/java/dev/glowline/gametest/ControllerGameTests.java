@@ -4,6 +4,7 @@ import dev.glowline.controller.Controllers;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.PanelFace;
+import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.PanelTiles;
 import dev.glowline.strip.StripBlockEntity;
 import dev.glowline.strip.StripColour;
@@ -41,7 +42,10 @@ final class ControllerGameTests {
     private ControllerGameTests() {
     }
 
-    /** A panel beside a run lights it red when its red swatch is touched, and dark when its dark sun is. */
+    /**
+     * A panel beside a run lights it red when its red swatch is touched, and dark when its dark sun is; touching the
+     * chase sets its mode.
+     */
     static void lightsItsRun(GameTestHelper helper) {
         layRun(helper);
         PanelBlockEntity panel = placePanel(helper, SOUTH_PANEL);
@@ -53,6 +57,10 @@ final class ControllerGameTests {
         touch(helper, SOUTH_PANEL, new PanelControls.Sun(Glow.DARK));
         tick(helper, panel);
         expectRun(helper, red, Glow.DARK, "touched the dark sun");
+        touch(helper, SOUTH_PANEL, new PanelControls.ModeTile(Mode.CHASE));
+        if (panel.setting().mode() != Mode.CHASE) {
+            throw new IllegalStateException("touched the chase, the panel's mode is " + panel.setting().mode());
+        }
     }
 
     /**

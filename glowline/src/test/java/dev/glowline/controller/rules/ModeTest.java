@@ -1,0 +1,174 @@
+package dev.glowline.controller.rules;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The modes keep the flashing limits (docs/plan.md 4.5) in every colour: every strip of a short run and of a long one
+ * is sampled twice a tick for a minute of play, and in every second no strip flashes more than twice, by relative
+ * luminance as WCAG counts flashes, nor changes to or from a saturated red more than once; a single-colour moving mode
+ * takes at least 3 ticks over every rise and fall and never drops below 35% of its peak.
+ */
+class ModeTest {
+    /** How long each mode is watched, and how many samples a tick, and how many ticks a second. */
+    private static final int TICKS = 1200;
+    private static final int SAMPLES_PER_TICK = 2;
+    private static final int SECOND = 20;
+    /** The runs watched, by their lengths in joints. */
+    private static final int[] LENGTHS = {12, 256};
+    /** The most a strip may flash in a second, and change to or from a saturated red. */
+    private static final int FLASHES = 2;
+    private static final int RED_CHANGES = 1;
+    /** A flash's swing, as relative luminance, and how dark its darker side must be to count (WCAG 2.3.1). */
+    private static final double SWING = 0.1;
+    private static final double DARK_ENOUGH = 0.8;
+    /** How much of a colour is red, as a share of all three, for it to count as a saturated red (WCAG). */
+    private static final double SATURATED_RED = 0.8;
+    /** The modes with one colour, whose brightness alone moves. */
+    private static final List<Mode> ONE_COLOUR = List.of(Mode.BREATHE, Mode.CHASE, Mode.SPARKLE, Mode.FLICKER,
+        Mode.FILL);
+
+    @Test
+    void noModeFlashesTooOften() throws IOException {
+        List<String> faults = new ArrayList<>();
+        for (Mode mode : Mode.values()) {
+            for (int colour : colours()) {
+                for (int length : LENGTHS) {
+                    faults.addAll(flashes(mode, colour, partnerOf(colour), length));
+                }
+            }
+        }
+        assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
+    }
+
+    @Test
+    void oneColourModesRiseSlowlyAndStayLit() throws IOException {
+        List<String> faults = new ArrayList<>();
+        for (Mode mode : ONE_COLOUR) {
+            for (int colour : colours()) {
+                faults.addAll(gentle(mode, colour, 32));
+            }
+        }
+        assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
+    }
+
+    /** What flashes too often in a mode, a colour and a run so long, each strip's worst second. */
+    private static List<String> flashes(Mode mode, int colour, int partner, int length) {
+        List<String> faults = new ArrayList<>();
+        for (int step = 0; step <= length; step++) {
+            List<Integer> turns = new ArrayList<>();
+            List<Integer> reds = new ArrayList<>();
+            watch(mode, colour, partner, length, step, turns, reds);
+            int worstFlash = worstSecond(turns);
+            int worstRed = worstSecond(reds);
+            if (worstFlash > 2 * FLASHES || worstRed > RED_CHANGES) {
+                faults.add(String.format("%s in %06X with %06X, strip %d of %d: %d swings, %d red changes a second",
+                    mode, colour, partner, step, length, worstFlash, worstRed));
+                break;
+            }
+        }
+        return faults;
+    }
+
+    /**
+     * Watches a strip, noting each sample at which its luminance swings one way after the other, and turns red or not.
+     */
+    private static void watch(Mode mode, int colour, int partner, int length, int step, List<Integer> turns,
+        List<Integer> reds) {
+        double extreme = luminance(mode.light(0, step, length, colour, partner));
+        int direction = 0;
+        boolean red = red(mode.light(0, step, length, colour, partner));
+        for (int sample = 1; sample <= TICKS * SAMPLES_PER_TICK; sample++) {
+            int rgb = mode.light(sample / (double) SAMPLES_PER_TICK, step, length, colour, partner);
+            double now = luminance(rgb);
+            boolean swung = direction >= 0 && extreme - now >= SWING && Math.min(extreme, now) < DARK_ENOUGH
+                || direction <= 0 && now - extreme >= SWING && Math.min(extreme, now) < DARK_ENOUGH;
+            if (swung) {
+                direction = now > extreme ? 1 : -1;
+                turns.add(sample);
+                extreme = now;
+            } else if (direction >= 0 ? now > extreme : now < extreme) {
+                extreme = now;
+            }
+            if (red(rgb) != red) {
+                red = !red;
+                reds.add(sample);
+            }
+        }
+    }
+
+    /** The most of some moments that fall in any one second. */
+    private static int worstSecond(List<Integer> samples) {
+        int worst = 0;
+        int from = 0;
+        for (int to = 0; to < samples.size(); to++) {
+            while (samples.get(to) - samples.get(from) >= SECOND * SAMPLES_PER_TICK) {
+                from++;
+            }
+            worst = Math.max(worst, to - from + 1);
+        }
+        return worst;
+    }
+
+    /** What rises or falls in less than 3 ticks, or drops below the floor, in a one-colour mode. */
+    private static List<String> gentle(Mode mode, int colour, int length) {
+        double peak = brightest(colour);
+        double step = peak * (1 - Mode.FLOOR) / 3 + 1;
+        for (int strip = 0; strip <= length; strip++) {
+            double before = brightest(mode.light(0, strip, length, colour, colour));
+            for (int tick = 1; tick <= TICKS; tick++) {
+                double now = brightest(mode.light(tick, strip, length, colour, colour));
+                if (Math.abs(now - before) > step || now < Mode.FLOOR * peak - 1) {
+                    return List.of(String.format("%s in %06X, strip %d, tick %d: %.0f after %.0f of %.0f", mode,
+                        colour, strip, tick, now, before, peak));
+                }
+                before = now;
+            }
+        }
+        return List.of();
+    }
+
+    /** The strip's colours, from the table the mod reads, as red, green and blue. */
+    private static List<Integer> colours() throws IOException {
+        List<Integer> colours = new ArrayList<>();
+        try (InputStream table = ModeTest.class.getResourceAsStream("/glowline/strip_colours.json")) {
+            JsonParser.parseReader(new InputStreamReader(table, StandardCharsets.UTF_8)).getAsJsonObject()
+                .getAsJsonArray("colours").forEach(colour -> colours.add(Integer.parseInt(
+                    colour.getAsJsonObject().get("rgb").getAsString(), 16)));
+        }
+        return colours;
+    }
+
+    /** A partner for a colour: its opposite on the colour wheel, the hardest pair for flashing. */
+    private static int partnerOf(int rgb) {
+        return 0xFFFFFF ^ rgb;
+    }
+
+    private static int brightest(int rgb) {
+        return Math.max(rgb >> 16 & 0xFF, Math.max(rgb >> 8 & 0xFF, rgb & 0xFF));
+    }
+
+    private static boolean red(int rgb) {
+        int red = rgb >> 16 & 0xFF;
+        int all = red + (rgb >> 8 & 0xFF) + (rgb & 0xFF);
+        return all > 0 && red / (double) all >= SATURATED_RED;
+    }
+
+    /** A colour's relative luminance, from 0 (black) to 1 (white), as WCAG reckons it. */
+    private static double luminance(int rgb) {
+        return 0.2126 * linear(rgb >> 16) + 0.7152 * linear(rgb >> 8) + 0.0722 * linear(rgb);
+    }
+
+    private static double linear(int channel) {
+        double value = (channel & 0xFF) / 255.0;
+        return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+    }
+}

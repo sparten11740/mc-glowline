@@ -2,6 +2,7 @@ package dev.glowline.controller.client;
 
 import dev.glowline.controller.LightSetting;
 import dev.glowline.controller.PanelControls;
+import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.PanelTiles;
 import dev.glowline.strip.StripColour;
 import dev.glowline.strip.rules.Glow;
@@ -49,11 +50,20 @@ public final class PanelArt {
     private static final double EYE_SIZE = 0.035;
     /** How many pieces a round shape is drawn of. */
     private static final int ROUND = 16;
+    /**
+     * A mode's tile: how many lights its little strip has, how much of the tile's width it spans and how much of its
+     * height it is thick, as shares, and the gap between two lights, as a share of a light's width.
+     */
+    private static final int MODE_LIGHTS = 6;
+    private static final double MODE_STRIP = 0.8;
+    private static final double MODE_THICKNESS = 0.22;
+    private static final double MODE_GAP = 0.12;
 
     /** How each kind of control is drawn on its tile, by its class. */
     private static final Map<Class<?>, Painter> PAINTERS = Map.of(
         PanelControls.Swatch.class, PanelArt::swatch,
         PanelControls.Sun.class, PanelArt::sun,
+        PanelControls.ModeTile.class, PanelArt::mode,
         PanelControls.Tab.class, PanelArt::tab);
 
     /** How a control is drawn on its tile, set as it is and looked at or not. */
@@ -62,8 +72,8 @@ public final class PanelArt {
         void paint(Shapes shapes, PanelTiles.Tile tile, PanelControls.Control control, Face face, Look look);
     }
 
-    /** What the face shows: the page, the setting its runs are set to. */
-    private record Face(PanelControls.Page page, LightSetting setting) {
+    /** What the face shows: the page, the setting its runs are set to, and the time, by the drawing clock. */
+    private record Face(PanelControls.Page page, LightSetting setting, double ticks) {
     }
 
     /** How a tile stands: looked at under the crosshair, and set now. */
@@ -73,11 +83,14 @@ public final class PanelArt {
     private PanelArt() {
     }
 
-    /** Draws a controller's face, showing a page, its runs set so, the player looking at one tile (or none, -1). */
-    public static void draw(Shapes shapes, PanelControls.Page page, LightSetting setting, int looked) {
+    /**
+     * Draws a controller's face, showing a page, its runs set so, the player looking at one tile (or none, -1), at so
+     * many ticks of the drawing clock, by which its mode tiles move.
+     */
+    public static void draw(Shapes shapes, PanelControls.Page page, LightSetting setting, int looked, double ticks) {
         shapes.rect(0, 0, 1, 1, LAYER, CASING);
         shapes.rect(CASING_WIDTH, CASING_WIDTH, 1 - CASING_WIDTH, 1 - CASING_WIDTH, 2 * LAYER, GLASS);
-        Face face = new Face(page, setting);
+        Face face = new Face(page, setting, ticks);
         PanelTiles.Layout layout = PanelControls.layout(page);
         List<PanelControls.Control> controls = PanelControls.controls(page);
         for (int tile = 0; tile < layout.size(); tile++) {
@@ -138,6 +151,27 @@ public final class PanelArt {
                 x + Math.sin(angle) * out * size, y + Math.cos(angle) * out * size, 4 * LAYER, STROKE * size, colour);
         }
         shapes.disc(x, y, (RAY_FROM - RAY_STEP + 0.03 * glow.ordinal()) * size, ROUND, 5 * LAYER, colour);
+    }
+
+    /**
+     * A mode's tile: a little strip of a few lights across its middle, doing now what the mode does, in the colour the
+     * runs show and its partner.
+     */
+    private static void mode(Shapes shapes, PanelTiles.Tile tile, PanelControls.Control control, Face face,
+        Look look) {
+        Mode mode = ((PanelControls.ModeTile) control).mode();
+        shapes.rect(tile.left(), tile.bottom(), tile.right(), tile.top(), 3 * LAYER, lit(TILE, look));
+        int colour = shownColour(face.setting());
+        int partner = 0xFF000000 | PanelControls.partner(face.setting().colour()).rgb();
+        double width = tile.width() * MODE_STRIP / MODE_LIGHTS;
+        double left = tile.middleX() - tile.width() * MODE_STRIP / 2;
+        double half = tile.height() * MODE_THICKNESS / 2;
+        for (int light = 0; light < MODE_LIGHTS; light++) {
+            int rgb = mode.light(face.ticks(), light, MODE_LIGHTS - 1, colour & 0xFFFFFF, partner & 0xFFFFFF);
+            double from = left + light * width;
+            shapes.rect(from + width * MODE_GAP, tile.middleY() - half, from + width * (1 - MODE_GAP),
+                tile.middleY() + half, 4 * LAYER, 0xFF000000 | rgb);
+        }
     }
 
     /** A tab: a paint drop for the colours' page, a sun for the glow's, in the colour the runs show. */

@@ -2,11 +2,13 @@ package dev.glowline.controller.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.glowline.client.DrawingClock;
 import dev.glowline.controller.LedPanelBlockEntity;
 import dev.glowline.controller.LightSetting;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.PanelFace;
 import dev.glowline.mc.Mc;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -23,9 +25,10 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * Draws a controller's face (see {@link PanelArt}) in the terms of Minecraft 1.21.11 to 26.x: what it shows taken from
- * its block entity each frame into a render state, then drawn over the panel's casing as flat quads on a white texture
- * at full brightness, their normal up, which the entity shader lights fully, so tiles keep their colours on every face.
+ * Draws a controller's face (see {@link PanelArt}), and its moving mode over its runs (see {@link RunLights}), in the
+ * terms of Minecraft 1.21.11 to 26.x: what it shows taken from its block entity each frame into a render state, then
+ * drawn over the panel's casing as flat quads on a white texture at full brightness, their normal up, which the entity
+ * shader lights fully, so tiles keep their colours on every face.
  */
 public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlockEntity, LedPanelRenderer.State> {
     private static final Identifier WHITE = Mc.id("textures/misc/white.png");
@@ -36,6 +39,8 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         private PanelControls.Page page = PanelControls.Page.COLOURS;
         private LightSetting setting = LightSetting.PLACED;
         private int looked = -1;
+        private double ticks;
+        private List<RunLights.Lit> lit = List.of();
     }
 
     public LedPanelRenderer(BlockEntityRendererProvider.Context context) {
@@ -54,6 +59,14 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         state.page = panel.page();
         state.setting = panel.setting();
         state.looked = PanelLook.lookedTile(panel.getBlockPos(), panel.getBlockState(), panel.page());
+        state.ticks = DrawingClock.ticks();
+        state.lit = RunLights.of(panel, state.ticks);
+    }
+
+    /** Drawn wherever its runs may be seen, though the panel itself is not. */
+    @Override
+    public boolean shouldRenderOffScreen() {
+        return true;
     }
 
     @Override
@@ -63,9 +76,10 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     }
 
     private static void draw(State state, Matrix4f pose, VertexConsumer consumer) {
+        Shapes.Sink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
         Matrix4f frame = new Matrix4f(pose).mul(PanelFace.of(state.panel).frame());
-        PanelArt.draw(new Shapes((x, y, z, argb) -> vertex(consumer, x, y, z, argb), frame), state.page,
-            state.setting, state.looked);
+        PanelArt.draw(new Shapes(sink, frame), state.page, state.setting, state.looked, state.ticks);
+        state.lit.forEach(lit -> Boxes.draw(sink, pose, lit.box(), lit.argb()));
     }
 
     /** A corner of a quad, in one colour, at full brightness. */

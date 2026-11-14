@@ -1,5 +1,6 @@
 package dev.glowline.controller;
 
+import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.PanelTiles;
 import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripColours;
@@ -103,6 +104,22 @@ public final class PanelControls {
         }
     }
 
+    /**
+     * A mode's tile, a little strip doing what the mode does: the runs move so. Each mode has a short sound of its own,
+     * a whoosh, a twinkle or a beat.
+     */
+    public record ModeTile(Mode mode) implements Control {
+        @Override
+        public LightSetting changed(LightSetting setting) {
+            return setting.withMode(mode);
+        }
+
+        @Override
+        public Note note() {
+            return ModeNotes.NOTES.get(mode);
+        }
+    }
+
     /** The pages a controller's face shows, one at a time, in the order of their tabs. */
     public enum Page {
         COLOURS,
@@ -121,6 +138,11 @@ public final class PanelControls {
     /** Where the tabs lie, side by side along the bottom, and where a page's controls lie, above them. */
     private static final PanelTiles.Tile TABS = new PanelTiles.Tile(0.06, 0.04, 0.94, 0.17);
     private static final PanelTiles.Tile PAGE = new PanelTiles.Tile(0.06, 0.22, 0.94, 0.94);
+    /** On the sun's page, where the suns lie, along its top, and where the modes lie, in a grid under them. */
+    private static final PanelTiles.Tile SUNS = new PanelTiles.Tile(0.06, 0.72, 0.94, 0.94);
+    private static final PanelTiles.Tile MODES = new PanelTiles.Tile(0.06, 0.22, 0.94, 0.68);
+    private static final int MODE_COLUMNS = 3;
+
     /** How many swatches a row holds. */
     private static final int SWATCH_COLUMNS = 6;
     /**
@@ -145,9 +167,15 @@ public final class PanelControls {
     private static final Map<Page, PanelTiles.Layout> LAYOUTS = new EnumMap<>(Page.class);
 
     static {
-        page(Page.COLOURS, SWATCHES.stream().<Control>map(Swatch::new).toList(), SWATCH_COLUMNS);
+        page(Page.COLOURS, List.of(new Section(SWATCHES.stream().<Control>map(Swatch::new).toList(), SWATCH_COLUMNS,
+            PAGE)));
         List<Control> suns = Arrays.stream(Glow.values()).<Control>map(Sun::new).toList();
-        page(Page.LIGHT, suns, suns.size());
+        List<Control> modes = Arrays.stream(Mode.values()).<Control>map(ModeTile::new).toList();
+        page(Page.LIGHT, List.of(new Section(suns, suns.size(), SUNS), new Section(modes, MODE_COLUMNS, MODES)));
+    }
+
+    /** Some of a page's controls, in rows of so many over an area of it. */
+    private record Section(List<Control> controls, int columns, PanelTiles.Tile area) {
     }
 
     private PanelControls() {
@@ -170,15 +198,56 @@ public final class PanelControls {
         return tile < 0 ? null : controls(page).get(tile);
     }
 
-    /** Lays out a page: its own controls in rows of so many over the page's area, then a tab for every page. */
-    private static void page(Page page, List<Control> own, int columns) {
-        List<Control> controls = new ArrayList<>(own);
+    /** Lays out a page: each section's controls in rows over its area, then a tab for every page. */
+    private static void page(Page page, List<Section> sections) {
+        List<Control> controls = new ArrayList<>();
+        List<PanelTiles.Tile> tiles = new ArrayList<>();
+        for (Section section : sections) {
+            controls.addAll(section.controls());
+            tiles.addAll(PanelTiles.Layout.grid(section.controls().size(), section.columns(),
+                section.area().inset(-INSET)).tiles());
+        }
         Arrays.stream(Page.values()).map(Tab::new).forEach(controls::add);
-        List<PanelTiles.Tile> tiles = new ArrayList<>(PanelTiles.Layout.grid(own.size(), columns, PAGE.inset(-INSET))
-            .tiles());
         tiles.addAll(PanelTiles.Layout.row(Page.values().length, TABS.inset(-INSET)).tiles());
         CONTROLS.put(page, List.copyOf(controls));
         LAYOUTS.put(page, new PanelTiles.Layout(tiles));
+    }
+
+    /**
+     * The colour a two-colour mode takes turns with: on the colour wheel, the one across from it, so the two stand
+     * apart and red never meets green, which red-green colour-blind players cannot tell apart; for the whites and
+     * greys, the other white; for the run's own colours, warm white.
+     */
+    public static StripColour partner(@Nullable StripColour colour) {
+        List<StripColour> wheel = SWATCHES.stream().filter(each -> each != null && onWheel(each)).toList();
+        int at = wheel.indexOf(colour);
+        if (at >= 0) {
+            return wheel.get((at + wheel.size() / 2) % wheel.size());
+        }
+        return colour == StripColours.WARM_WHITE ? StripColours.named("white") : StripColours.WARM_WHITE;
+    }
+
+    /**
+     * Each mode's sound, as its tile is touched, made the first time one is: the game's sounds exist only once it has
+     * started, which the unit tests reading the face's layout never do.
+     */
+    private static final class ModeNotes {
+        private static final Map<Mode, Note> NOTES = modeNotes();
+    }
+
+    /** Each mode's sound: still a soft pling; breathing a slow whoosh; chasing bits; the rainbow a high chime. */
+    private static Map<Mode, Note> modeNotes() {
+        Map<Mode, Note> notes = new EnumMap<>(Mode.class);
+        notes.put(Mode.STILL, new Note(SoundEvents.NOTE_BLOCK_PLING.value(), 0.8F));
+        notes.put(Mode.BREATHE, new Note(SoundEvents.PHANTOM_FLAP, 0.7F));
+        notes.put(Mode.CHASE, new Note(SoundEvents.NOTE_BLOCK_BIT.value(), 1.5F));
+        notes.put(Mode.RAINBOW, new Note(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.8F));
+        notes.put(Mode.SPARKLE, new Note(SoundEvents.AMETHYST_CLUSTER_PLACE, 1.6F));
+        notes.put(Mode.CLUB, new Note(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1));
+        notes.put(Mode.FLICKER, new Note(SoundEvents.FIRECHARGE_USE, 1.6F));
+        notes.put(Mode.FILL, new Note(SoundEvents.BOTTLE_FILL, 1.2F));
+        notes.put(Mode.ALTERNATE, new Note(SoundEvents.NOTE_BLOCK_COW_BELL.value(), 1.2F));
+        return notes;
     }
 
     private static List<StripColour> swatches() {
