@@ -199,8 +199,12 @@ in the world, with no screen opening, every control a picture.
   colour, with a tile each under the suns, a little strip doing what its mode does; a moving mode is drawn by the
   panel's renderer as an opaque box a hair over each bar, in the mode's colour at full brightness (my call, 14 Nov
   2026: exact colours on any strip, the mesh never changed, where light added over a dimmed mesh could not show a
-  pure colour over the dim base; whether shader packs draw it glowing is for M5). Still to come in M2: the wave and
-  chime, the lamp, the look preview, the wide panel, dyes on strips, calm lights.
+  pure colour over the dim base; whether shader packs draw it glowing is for M5). The wave, brightening toward white
+  as it passes each strip over at least 4 ticks, on placing (with a beacon's rising chime) and on every change (with
+  the control's own note); the lamp at the bottom row's end (a dot in the run's colour, a strip with a gap, a slow grey
+  blink), a touch on a dark panel answered by a low note as well; a swatch, sun or mode looked at for half a second
+  previewed on the run for that player. Still to come in M2: the wide panel, dyes on strips, calm lights, linking runs
+  and copying settings, the halo, the ghost, and fullbright strips on Fabric up to 1.21.1.
 
 ### 4.4 Modes
 

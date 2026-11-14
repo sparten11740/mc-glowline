@@ -4,6 +4,7 @@ import dev.glowline.controller.Controllers;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.PanelFace;
+import dev.glowline.controller.PanelStatus;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.PanelTiles;
 import dev.glowline.strip.StripBlockEntity;
@@ -77,10 +78,26 @@ final class ControllerGameTests {
         touch(helper, NORTH_PANEL, new PanelControls.Swatch(green));
         tick(helper, second);
         expectRun(helper, StripColours.named("blue"), Glow.FULL, "a second panel touched the run");
+        expectStatus(first, PanelStatus.LIT, "the first panel");
+        expectStatus(second, PanelStatus.TAKEN, "a second panel on the same run");
         helper.setBlock(SOUTH_PANEL, Blocks.AIR);
         expectRun(helper, StripColours.WARM_WHITE, Glow.FULL, "its panel gone");
         tick(helper, second);
         expectRun(helper, green, Glow.FULL, "the first panel gone, the second ticked");
+    }
+
+    /** A panel touching no strip says so: its lamp shows a strip with a gap. */
+    static void saysWhenItTouchesNoRun(GameTestHelper helper) {
+        layRun(helper);
+        PanelBlockEntity alone = placePanel(helper, new BlockPos(5, 1, 5));
+        tick(helper, alone);
+        expectStatus(alone, PanelStatus.NO_RUN, "a panel touching no strip");
+    }
+
+    private static void expectStatus(PanelBlockEntity panel, PanelStatus status, String which) {
+        if (panel.status() != status) {
+            throw new IllegalStateException(which + " says " + panel.status() + ", not " + status);
+        }
     }
 
     /** Lays the run on a stone floor, the strips warm white. */

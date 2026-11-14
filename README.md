@@ -22,7 +22,9 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 - **Light a run** with an LED Panel: hang it beside a strip and touch its face. A colour colours the whole run; the
   striped swatch keeps each strip's own colour. The sun tab's suns dim the run, or switch it off, so its light goes too,
   and its little moving strips set the run breathing, chasing, sparkling, flickering, filling, pulsing to a beat, in a
-  rainbow, or alternating with a second colour.
+  rainbow, or alternating with a second colour. Rest your crosshair on a tile to see it on the run before you touch
+  it. The little lamp in the corner says why a run stays dark: a strip with a gap means the panel touches no strip, a
+  grey blink that another panel already lights it.
 - Strips lie under water as rails do, and come off, giving the strip back, when what holds them goes.
 - With **Create**, strips ride along on contraptions with the blocks they lie on, and schematics keep their colours.
 

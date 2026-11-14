@@ -174,7 +174,7 @@ public enum Mode {
     }
 
     /** A colour so far from one to another, 0 the first and 1 the second. */
-    static int mixed(int from, int to, double toward) {
+    public static int mixed(int from, int to, double toward) {
         return blend(from >> 16, to >> 16, toward) << 16 | blend(from >> 8, to >> 8, toward) << 8
             | blend(from, to, toward);
     }

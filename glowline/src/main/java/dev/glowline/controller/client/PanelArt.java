@@ -2,6 +2,7 @@ package dev.glowline.controller.client;
 
 import dev.glowline.controller.LightSetting;
 import dev.glowline.controller.PanelControls;
+import dev.glowline.controller.PanelStatus;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.PanelTiles;
 import dev.glowline.strip.StripColour;
@@ -48,6 +49,10 @@ public final class PanelArt {
     /** The eyes in the off ring: how far apart, how big, as shares of the tile. */
     private static final double EYE_APART = 0.07;
     private static final double EYE_SIZE = 0.035;
+    /** The lamp: its dot, as a share of its size; how dim a blink goes, as a share; and how long a blink takes. */
+    private static final double LAMP_SIZE = 0.28;
+    private static final double LAMP_DIM = 0.25;
+    private static final double LAMP_BLINK_TICKS = 40;
     /** How many pieces a round shape is drawn of. */
     private static final int ROUND = 16;
     /**
@@ -76,6 +81,13 @@ public final class PanelArt {
     private record Face(PanelControls.Page page, LightSetting setting, double ticks) {
     }
 
+    /**
+     * A controller as a frame draws its face: the page it shows, what its runs are set to, the tile looked at (or none,
+     * -1), whether it lights a run, and the time, by the drawing clock.
+     */
+    public record View(PanelControls.Page page, LightSetting setting, int looked, PanelStatus status, double ticks) {
+    }
+
     /** How a tile stands: looked at under the crosshair, and set now. */
     private record Look(boolean looked, boolean set) {
     }
@@ -83,11 +95,12 @@ public final class PanelArt {
     private PanelArt() {
     }
 
-    /**
-     * Draws a controller's face, showing a page, its runs set so, the player looking at one tile (or none, -1), at so
-     * many ticks of the drawing clock, by which its mode tiles move.
-     */
-    public static void draw(Shapes shapes, PanelControls.Page page, LightSetting setting, int looked, double ticks) {
+    /** Draws a controller's face as a frame sees it; its mode tiles and its lamp move by the drawing clock. */
+    public static void draw(Shapes shapes, View view) {
+        PanelControls.Page page = view.page();
+        LightSetting setting = view.setting();
+        int looked = view.looked();
+        double ticks = view.ticks();
         shapes.rect(0, 0, 1, 1, LAYER, CASING);
         shapes.rect(CASING_WIDTH, CASING_WIDTH, 1 - CASING_WIDTH, 1 - CASING_WIDTH, 2 * LAYER, GLASS);
         Face face = new Face(page, setting, ticks);
@@ -103,6 +116,30 @@ public final class PanelArt {
                 border(shapes, button);
             }
         }
+        lamp(shapes, PanelControls.LAMP.inset(PanelControls.INSET), view);
+    }
+
+    /**
+     * The lamp at the end of the bottom row, saying whether the panel lights a run: a dot in the run's colour while it
+     * does; a strip broken by a gap while it touches none; a grey dot slowly blinking while another panel lights it.
+     */
+    private static void lamp(Shapes shapes, PanelTiles.Tile lamp, View view) {
+        double x = lamp.middleX();
+        double y = lamp.middleY();
+        double size = lamp.side();
+        if (view.status() == PanelStatus.NO_RUN) {
+            shapes.rect(lamp.left(), y - 0.08 * size, x - 0.12 * size, y + 0.08 * size, 3 * LAYER, DARK_ICON);
+            shapes.rect(x + 0.12 * size, y - 0.08 * size, lamp.right(), y + 0.08 * size, 3 * LAYER, DARK_ICON);
+            return;
+        }
+        int colour = view.status() == PanelStatus.LIT ? scaled(shownColour(view.setting()), view.setting().glow()
+            .looks()) : scaled(WHITE, (float) (LAMP_DIM + (1 - LAMP_DIM) * blink(view.ticks())));
+        shapes.disc(x, y, LAMP_SIZE * size, ROUND, 3 * LAYER, colour);
+    }
+
+    /** A slow blink, from 0 to 1 and back, once in {@link #LAMP_BLINK_TICKS}, smooth so it never flashes. */
+    private static double blink(double ticks) {
+        return 0.5 - 0.5 * Math.cos(2 * Math.PI * ticks / LAMP_BLINK_TICKS);
     }
 
     /** Whether a control is what the face is set to now: its colour, its glow, or its page shown. */

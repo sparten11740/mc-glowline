@@ -135,8 +135,12 @@ public final class PanelControls {
     private static final float DARK_PITCH = 1.4F;
     /** How far in from its tile each control is drawn: half the gap between two, so a touch in the gap picks one. */
     public static final double INSET = 0.012;
-    /** Where the tabs lie, side by side along the bottom, and where a page's controls lie, above them. */
-    private static final PanelTiles.Tile TABS = new PanelTiles.Tile(0.06, 0.04, 0.94, 0.17);
+    /**
+     * Where the tabs lie, side by side along the bottom, the lamp at that row's end (no control: it shows, but does
+     * nothing), and where a page's controls lie, above them.
+     */
+    private static final PanelTiles.Tile TABS = new PanelTiles.Tile(0.06, 0.04, 0.78, 0.17);
+    public static final PanelTiles.Tile LAMP = new PanelTiles.Tile(0.81, 0.04, 0.94, 0.17);
     private static final PanelTiles.Tile PAGE = new PanelTiles.Tile(0.06, 0.22, 0.94, 0.94);
     /** On the sun's page, where the suns lie, along its top, and where the modes lie, in a grid under them. */
     private static final PanelTiles.Tile SUNS = new PanelTiles.Tile(0.06, 0.72, 0.94, 0.94);

@@ -19,12 +19,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /**
- * The light a controller's moving mode draws over its runs each frame (docs/plan.md 4.6): over every bar of every strip
- * a box a hair larger, in the colour the mode gives that strip now, as bright as the controller's glow looks, covering
- * the strip's own mesh, which therefore never changes while the mode runs. The client walks the runs itself, from the
- * strips beside the controller, on its own level, again every second, so a strip laid or broken joins in; each strip is
- * known by how far it lies along its run from the controller, as the mode counts. Each controller's runs are kept while
- * the controller is.
+ * The light a controller draws over its runs each frame (docs/plan.md 4.3 to 4.6), over every bar of every strip a box
+ * a hair larger, in the colour the run shows that strip now, as bright as the controller's glow looks, covering the
+ * strip's own mesh, which therefore never changes: while its mode moves; while a wave of light runs out along its runs
+ * from the panel, as it is placed and after every change, so a player sees what it drives; and while the player's
+ * crosshair has rested a moment on a swatch, a sun or a mode, previewing it on the run for that player alone, until a
+ * touch sets it. The client walks the runs itself, from the strips beside the controller, on its own level, again every
+ * second, so a strip laid or broken joins in; each strip is known by how far along its run from the controller it lies,
+ * as modes and waves count. What it watches of each controller is kept while the controller is.
  */
 public final class RunLights {
     /** A bar lit, as a box in blocks from the controller's corner, and its colour now, opaque. */
@@ -41,40 +43,121 @@ public final class RunLights {
     private record Walked(List<Bar> bars, int length, double at) {
     }
 
+    /**
+     * What is watched of a controller: the setting last seen, when the last wave set out, the tile last looked at and
+     * since when, all by the drawing clock.
+     */
+    private record Watch(LightSetting seen, double waveFrom, int looked, double lookedSince) {
+    }
+
     /** How far a lit box stands out from the bar it covers, in blocks, so it is drawn over the strip's own mesh. */
     private static final double COVER = 0.002;
     /** How often a controller's runs are walked again, in ticks. */
     private static final double WALK_TICKS = 20;
     /** How many ticks of the clock apart controllers' modes may start, so parallel runs never move as one stripe. */
     private static final int PHASES = 997;
+    /**
+     * A wave: how long it takes to run the length of its run, in ticks, and the fewest strips it runs a tick; how many
+     * ticks its band takes to pass a strip, rising and falling, so it never flashes; how far toward white it brightens
+     * a strip, as a share; and how long after a panel is placed a client first seeing it still shows its wave, in
+     * ticks.
+     */
+    private static final double WAVE_TICKS = 30;
+    private static final double WAVE_LEAST_SPEED = 0.5;
+    private static final double WAVE_RISE_TICKS = 4;
+    private static final double WAVE_WHITE = 0.55;
+    private static final long WAVE_FRESH = 20;
+    /** How long the crosshair rests on a control before the run previews it, in ticks. */
+    private static final double PREVIEW_TICKS = 10;
 
     private static final Map<PanelBlockEntity, Walked> WALKED = new WeakHashMap<>();
+    private static final Map<PanelBlockEntity, Watch> WATCHED = new WeakHashMap<>();
 
     private RunLights() {
     }
 
-    /** The bars a controller's mode lights now, at so many ticks of the drawing clock; none while it is still. */
-    public static List<Lit> of(PanelBlockEntity panel, double ticks) {
-        LightSetting setting = panel.setting();
+    /**
+     * The bars a controller lights now, at so many ticks of the drawing clock, the player's crosshair resting on one of
+     * its tiles (or none, -1); none while its run is still and settled, its own mesh showing it.
+     */
+    public static List<Lit> of(PanelBlockEntity panel, int looked, double ticks) {
         Level level = panel.getLevel();
-        if (!setting.mode().moving() || level == null) {
+        if (level == null) {
             return List.of();
         }
+        Watch watch = watch(panel, level, looked, ticks);
+        LightSetting shown = previewed(panel, watch, ticks);
+        boolean still = !shown.mode().moving() && shown.equals(panel.setting());
+        double waved = ticks - watch.waveFrom();
+        if (still && waved > WAVE_TICKS * 2 + WALK_TICKS) {
+            return List.of();
+        }
+        Walked walked = walked(panel, level, ticks);
+        if (still && waved > waveTicks(walked.length())) {
+            return List.of();
+        }
+        double time = ticks + Math.floorMod(panel.getBlockPos().hashCode(), PHASES);
+        int partner = PanelControls.partner(shown.colour()).rgb();
+        float looks = shown.glow().looks();
+        List<Lit> lit = new ArrayList<>(walked.bars().size());
+        for (Bar bar : walked.bars()) {
+            int colour = shown.colour() == null ? bar.own() : shown.colour().rgb();
+            int rgb = Mode.scaled(shown.mode().light(time, bar.step(), walked.length(), colour, partner), looks);
+            double wave = WAVE_WHITE * band(waved, bar.step(), walked.length());
+            lit.add(new Lit(bar.box(), 0xFF000000 | Mode.mixed(rgb, 0xFFFFFF, wave)));
+        }
+        return lit;
+    }
+
+    /**
+     * What is watched of a controller, brought up to now: a new wave set out where its setting changed, or where it
+     * was placed a moment ago and this client sees it for the first time; the tile looked at, and since when.
+     */
+    private static Watch watch(PanelBlockEntity panel, Level level, int looked, double ticks) {
+        Watch was = WATCHED.get(panel);
+        double waveFrom;
+        if (was == null) {
+            boolean fresh = level.getGameTime() - panel.placedTime() <= WAVE_FRESH;
+            waveFrom = fresh ? ticks : Double.NEGATIVE_INFINITY;
+        } else {
+            waveFrom = was.seen().equals(panel.setting()) ? was.waveFrom() : ticks;
+        }
+        double since = was != null && was.looked() == looked ? was.lookedSince() : ticks;
+        Watch now = new Watch(panel.setting(), waveFrom, looked, since);
+        WATCHED.put(panel, now);
+        return now;
+    }
+
+    /** What the run shows: the controller's setting, or what the control the crosshair has rested on would make it. */
+    private static LightSetting previewed(PanelBlockEntity panel, Watch watch, double ticks) {
+        List<PanelControls.Control> controls = PanelControls.controls(panel.page());
+        boolean resting = watch.looked() >= 0 && watch.looked() < controls.size()
+            && ticks - watch.lookedSince() >= PREVIEW_TICKS;
+        return resting ? controls.get(watch.looked()).changed(panel.setting()) : panel.setting();
+    }
+
+    /** How far a wave so many ticks out brightens a strip so many joints along a run so long: 0 to 1. */
+    private static double band(double waved, int step, int length) {
+        double speed = Math.max(WAVE_LEAST_SPEED, length / WAVE_TICKS);
+        double width = WAVE_RISE_TICKS * speed;
+        double front = waved * speed - width;
+        return Math.max(0, 1 - Math.abs(front - step) / width);
+    }
+
+    /** How long a wave takes to run past the end of a run so long, its band and all, in ticks. */
+    private static double waveTicks(int length) {
+        double speed = Math.max(WAVE_LEAST_SPEED, length / WAVE_TICKS);
+        return (length + 2 * WAVE_RISE_TICKS * speed) / speed;
+    }
+
+    /** A controller's runs, walked again where they were last walked over a second ago. */
+    private static Walked walked(PanelBlockEntity panel, Level level, double ticks) {
         Walked walked = WALKED.get(panel);
         if (walked == null || ticks - walked.at() > WALK_TICKS || ticks < walked.at()) {
             walked = walk(level, panel.getBlockPos(), ticks);
             WALKED.put(panel, walked);
         }
-        double time = ticks + Math.floorMod(panel.getBlockPos().hashCode(), PHASES);
-        int partner = PanelControls.partner(setting.colour()).rgb();
-        float looks = setting.glow().looks();
-        List<Lit> lit = new ArrayList<>(walked.bars().size());
-        for (Bar bar : walked.bars()) {
-            int colour = setting.colour() == null ? bar.own() : setting.colour().rgb();
-            int rgb = setting.mode().light(time, bar.step(), walked.length(), colour, partner);
-            lit.add(new Lit(bar.box(), 0xFF000000 | Mode.scaled(rgb, looks)));
-        }
-        return lit;
+        return walked;
     }
 
     /** Walks a controller's runs on a client's level: every bar of each strip, from the controller's corner. */

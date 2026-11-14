@@ -36,8 +36,9 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         Matrix4f frame = new Matrix4f(at).mul(PanelFace.of(panel.getBlockState()).frame());
         int looked = PanelLook.lookedTile(panel.getBlockPos(), panel.getBlockState(), panel.page());
         double ticks = DrawingClock.ticks();
-        PanelArt.draw(new Shapes(sink, frame), panel.page(), panel.setting(), looked, ticks);
-        RunLights.of(panel, ticks).forEach(lit -> Boxes.draw(sink, at, lit.box(), lit.argb()));
+        PanelArt.draw(new Shapes(sink, frame), new PanelArt.View(panel.page(), panel.setting(), looked,
+            panel.status(), ticks));
+        RunLights.of(panel, looked, ticks).forEach(lit -> Boxes.draw(sink, at, lit.box(), lit.argb()));
     }
 
     /** Drawn wherever its runs may be seen, though the panel itself is not. */

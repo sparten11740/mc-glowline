@@ -86,6 +86,7 @@ public final class GlowlineTests {
         tests.put("strip_glows_as_its_state_says", StripGameTests::glowsAsItsStateSays);
         tests.put("controller_lights_its_run", ControllerGameTests::lightsItsRun);
         tests.put("controller_first_keeps_its_run", ControllerGameTests::firstKeepsItsRun);
+        tests.put("controller_says_when_it_touches_no_run", ControllerGameTests::saysWhenItTouchesNoRun);
         tests.put("save_fixture_recorded", SaveFixtures::record);
         tests.put("saved_strips_load", SaveFixtures::loadAll);
         return tests;

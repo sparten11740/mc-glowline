@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -30,6 +31,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * version's {@link LedPanelBlock} adds the overrides whose signatures are that version's own, handing the work here.
  */
 public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock implements EntityBlock {
+    /** The rising chime a panel placed sounds, as its light runs out along its runs: a beacon powering up, high. */
+    private static final PanelControls.Note PLACED_CHIME = new PanelControls.Note(SoundEvents.BEACON_ACTIVATE, 1.6F);
+
     protected PanelBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACE, AttachFace.WALL).setValue(FACING, Direction.NORTH));
@@ -50,12 +54,16 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
         return new LedPanelBlockEntity(pos, state);
     }
 
-    /** Placed, it is the newest controller: any placed before it keeps the strips it already lights. */
+    /**
+     * Placed, it is the newest controller: any placed before it keeps the strips it already lights. It sounds a rising
+     * chime as the wave of its light runs out along its runs (see the client's {@code RunLights}).
+     */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer,
         ItemStack stack) {
         if (level.getBlockEntity(pos) instanceof PanelBlockEntity panel) {
             panel.placedAt(level.getGameTime());
+            PLACED_CHIME.play(level, pos);
         }
     }
 
@@ -87,6 +95,7 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
         if (control != null && !level.isClientSide()) {
             panel.touched(control);
             control.note().play(level, pos);
+            panel.status().dud().ifPresent(dud -> dud.play(level, pos));
         }
         return true;
     }

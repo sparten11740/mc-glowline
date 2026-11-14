@@ -4,8 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.glowline.client.DrawingClock;
 import dev.glowline.controller.LedPanelBlockEntity;
-import dev.glowline.controller.LightSetting;
-import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.PanelFace;
 import dev.glowline.mc.Mc;
 import java.util.List;
@@ -33,13 +31,10 @@ import org.joml.Matrix4f;
 public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlockEntity, LedPanelRenderer.State> {
     private static final Identifier WHITE = Mc.id("textures/misc/white.png");
 
-    /** What a frame draws of a controller: its block state, the page and setting it shows, and the tile looked at. */
+    /** What a frame draws of a controller: its block state, its face as seen, and the bars of its runs lit. */
     public static final class State extends BlockEntityRenderState {
         private BlockState panel;
-        private PanelControls.Page page = PanelControls.Page.COLOURS;
-        private LightSetting setting = LightSetting.PLACED;
-        private int looked = -1;
-        private double ticks;
+        private PanelArt.View view;
         private List<RunLights.Lit> lit = List.of();
     }
 
@@ -55,12 +50,11 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     public void extractRenderState(LedPanelBlockEntity panel, State state, float partialTick, Vec3 camera,
         @Nullable ModelFeatureRenderer.CrumblingOverlay crumbling) {
         BlockEntityRenderer.super.extractRenderState(panel, state, partialTick, camera, crumbling);
+        int looked = PanelLook.lookedTile(panel.getBlockPos(), panel.getBlockState(), panel.page());
+        double ticks = DrawingClock.ticks();
         state.panel = panel.getBlockState();
-        state.page = panel.page();
-        state.setting = panel.setting();
-        state.looked = PanelLook.lookedTile(panel.getBlockPos(), panel.getBlockState(), panel.page());
-        state.ticks = DrawingClock.ticks();
-        state.lit = RunLights.of(panel, state.ticks);
+        state.view = new PanelArt.View(panel.page(), panel.setting(), looked, panel.status(), ticks);
+        state.lit = RunLights.of(panel, looked, ticks);
     }
 
     /** Drawn wherever its runs may be seen, though the panel itself is not. */
@@ -78,7 +72,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     private static void draw(State state, Matrix4f pose, VertexConsumer consumer) {
         Shapes.Sink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
         Matrix4f frame = new Matrix4f(pose).mul(PanelFace.of(state.panel).frame());
-        PanelArt.draw(new Shapes(sink, frame), state.page, state.setting, state.looked, state.ticks);
+        PanelArt.draw(new Shapes(sink, frame), state.view);
         state.lit.forEach(lit -> Boxes.draw(sink, pose, lit.box(), lit.argb()));
     }
 

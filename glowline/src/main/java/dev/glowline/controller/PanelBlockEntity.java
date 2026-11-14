@@ -34,6 +34,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
     protected static final String MODE = "mode";
     protected static final String PAGE = "page";
     protected static final String PLACED = "placed";
+    protected static final String STATUS = "status";
     /** The most strips whose glow it sets in a tick. */
     private static final int GLOWS_PER_TICK = 64;
 
@@ -45,6 +46,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private boolean walk = true;
     /** The strips it lights whose glow is still to set. */
     private final Deque<BlockPos> unglowed = new ArrayDeque<>();
+    /** Whether it lights a run, and if not, why not, as its lamp shows. */
+    private PanelStatus status = PanelStatus.LIT;
 
     protected PanelBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -56,6 +59,16 @@ public abstract class PanelBlockEntity extends BlockEntity {
 
     public PanelControls.Page page() {
         return page;
+    }
+
+    /** Whether it lights a run, and if not, why not. */
+    public PanelStatus status() {
+        return status;
+    }
+
+    /** When it was placed, by the game's time; never, for one placed before Glowline kept it. */
+    public long placedTime() {
+        return placed;
     }
 
     /** Marks it placed now, after every controller before it. */
@@ -121,7 +134,13 @@ public abstract class PanelBlockEntity extends BlockEntity {
                 mine.addAll(StripLights.runOf(level, beside, GlowlineConfig.get().runLength()).strips());
             }
         }
+        boolean touching = !mine.isEmpty();
         mine.removeIf(strip -> litByEarlier(level, runs, strip));
+        PanelStatus now = PanelStatus.of(touching, !mine.isEmpty());
+        if (now != status) {
+            status = now;
+            changed();
+        }
         Set<BlockPos> lost = runs.light(worldPosition, mine);
         lost.forEach(strip -> handBack(level, strip));
         if (!lost.isEmpty()) {
@@ -180,8 +199,10 @@ public abstract class PanelBlockEntity extends BlockEntity {
     }
 
     /** Its setting, page and placing time, from their saved names, as a save or an update from the server has them. */
-    protected void load(String colour, String glow, String mode, String pageName, long placedTime) {
+    protected void load(String colour, String glow, String mode, String pageName, long placedTime,
+        String statusName) {
         setting = LightSetting.read(colour, glow, mode);
+        status = PanelStatus.named(statusName);
         page = Arrays.stream(PanelControls.Page.values()).filter(each -> each.name().equals(pageName)).findFirst()
             .orElse(PanelControls.Page.COLOURS);
         placed = placedTime;
@@ -192,9 +213,9 @@ public abstract class PanelBlockEntity extends BlockEntity {
         return page.name();
     }
 
-    /** When it was placed, as saved. */
-    protected long placed() {
-        return placed;
+    /** The name its status is saved and sent under. */
+    protected String statusName() {
+        return status.name().toLowerCase(java.util.Locale.ROOT);
     }
 
     @Override
