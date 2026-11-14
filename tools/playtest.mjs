@@ -94,13 +94,24 @@ function reachGame(node, blockpilotJar) {
 
 /**
  * A fresh flat world, the player standing in it, with the chunks in view arrived and drawn, so the first check finds
- * the ground where it clicks; a world already open is saved and left first.
+ * the ground where it clicks; a world already open is saved and left first. Where the player stands in it: where every
+ * check starts.
  */
 function freshWorld(node) {
   send(node, "?leave", WORLD_SECONDS);
   send(node, `?delete world ${WORLD}`);
   must(node, `create world ${WORLD} flat peaceful rule:doDaylightCycle=false rule:doMobSpawning=false`, WORLD_SECONDS);
-  must(node, `wait 40t; settle timeout=${WORLD_SECONDS}s`, WORLD_SECONDS + REPLY_SECONDS);
+  return must(node, `wait 40t; settle timeout=${WORLD_SECONDS}s; status`, WORLD_SECONDS + REPLY_SECONDS).pos;
+}
+
+/**
+ * Puts the player back where every check starts, whatever the check before left: on the spot they joined the world on,
+ * standing on the ground in creative mode, not flying, with nothing in their inventory and the camera their own. Each
+ * check lays its blocks on a site of its own measured from there.
+ */
+function backToStart(node, [x, y, z]) {
+  send(node, "?server clear @p; ?fly off; ?camera reset");
+  must(node, `server gamemode creative @p; server tp @p ${x} ${y} ${z} 0 0; wait 5t`);
 }
 
 /** Leaves the test world, and deletes it when every check on the node held. */
@@ -111,9 +122,13 @@ function leaveWorld(node, held) {
   }
 }
 
-/** Plays a check: one that throws has failed, but the others still play; only losing the game ends the node. */
-function runCheck(name, node) {
+/**
+ * Plays a check from where every check starts: one that throws has failed, but the others still play; only losing the
+ * game ends the node.
+ */
+function runCheck(name, node, start) {
   try {
+    backToStart(node, start);
     CHECKS[name].run(node);
   } catch (error) {
     if (error instanceof GameGone) {
@@ -293,14 +308,15 @@ function rgb(region) {
 function checkColours(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [red, blue] = ["red", "blue"].map((colour) => `${MOD_ID}:${colour}_led_strip`);
-  const row = z - 16;
-  must(node, `server fill ${x} ${y - 1} ${row} ${x + 2} ${y - 1} ${row} minecraft:white_concrete; `
-    + `server give @p ${red} 1; server give @p ${blue} 1; wait 5t; server tp @p ${x + 1.5} ${y} ${row + 2.5} 180 50; `
-    + `wait 5t; place ${red} ${x},${y},${row}; wait ${USE_DELAY}; place ${blue} ${x + 2},${y},${row}; wait 10t`);
-  const saved = [x, x + 2].map((at) => must(node, `nbt ${at},${y},${row} path=colour`).value);
+  const [column, row] = [x + 4, z - 16];
+  must(node, `server fill ${column} ${y - 1} ${row} ${column + 2} ${y - 1} ${row} minecraft:white_concrete; `
+    + `server give @p ${red} 1; server give @p ${blue} 1; wait 5t; `
+    + `server tp @p ${column + 1.5} ${y} ${row + 2.5} 180 50; wait 5t; place ${red} ${column},${y},${row}; `
+    + `wait ${USE_DELAY}; place ${blue} ${column + 2},${y},${row}; wait 10t`);
+  const saved = [column, column + 2].map((at) => must(node, `nbt ${at},${y},${row} path=colour`).value);
   const centre = (at) => `@${at + 0.5},${y + 0.05},${row + 0.5} r=0.04`;
-  const pixels = must(node, `camera at ${x + 1.5},${y + 1.5},${row + 1.5} look ${x + 1.5},${y},${row + 0.5}; wait 10t; `
-    + `pixels red=${centre(x)} blue=${centre(x + 2)}`);
+  const pixels = must(node, `camera at ${column + 1.5},${y + 1.5},${row + 1.5} look ${column + 1.5},${y},`
+    + `${row + 0.5}; wait 10t; pixels red=${centre(column)} blue=${centre(column + 2)}`);
   must(node, "camera reset");
   const seen = shows(pixels.red, "r") && shows(pixels.blue, "b");
   expect(saved[0] === "red" && saved[1] === "blue" && seen,
@@ -333,7 +349,6 @@ const CRAFTED_FROM = ["minecraft:glass_pane 4", "minecraft:copper_ingot 2", "min
 // a player crafts them: twelve strips from glass, copper, redstone and glow lichen, eight of them dyed red round a red
 // dye, and a panel from redstone, a comparator, glass and copper.
 function checkCrafting(node) {
-  send(node, "?server clear @p");
   must(node, `server recipe give @p *; server setblock ~1 ~ ~ minecraft:crafting_table; `
     + CRAFTED_FROM.map((stack) => `server give @p ${stack}`).join("; ")
     + `; wait 5t; craft ${STRIP}; wait 5t; craft ${MOD_ID}:red_led_strip; wait 5t; craft ${MOD_ID}:led_panel; wait 5t`);
@@ -430,10 +445,11 @@ function checkRedstone(node) {
 }
 
 // Redstone dust used on a strip makes it its own indicator: dark until a lever on the block it lies on is pulled, then
-// glowing full, as a player sees by its light.
+// glowing full, as a player sees by its light. Its site, south of the start, lies farther from every other check's lit
+// strips than their light reaches.
 function checkIndicator(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const [column, row] = [x + 12, z - 3];
+  const [column, row] = [x + 12, z + 12];
   const strip = `${column},${y + 1},${row}`;
   const lever = `${column + 1},${y},${row}`;
   must(node, `server setblock ${column} ${y} ${row} minecraft:stone; server give @p ${STRIP} 1; `
@@ -504,7 +520,6 @@ function checkWrench(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const row = z - 28;
   const [strip, panel] = [`${x},${y + 1},${row}`, `${x + 2},${y + 1},${row}`];
-  send(node, "?server clear @p");
   must(node, `server setblock ${x} ${y} ${row} minecraft:stone; server setblock ${x + 2} ${y} ${row} minecraft:stone; `
     + `server setblock ${strip.replaceAll(",", " ")} ${STRIP}[path=0]; `
     + `server setblock ${panel.replaceAll(",", " ")} ${MOD_ID}:led_panel[face=floor,facing=north]; `
@@ -634,8 +649,8 @@ function playNode(node, chosen, blockpilotJar, keep) {
   const failedBefore = failures.length;
   try {
     started = reachGame(node, blockpilotJar);
-    freshWorld(node);
-    chosen.filter((name) => playsOn(name, node)).forEach((name) => runCheck(name, node));
+    const start = freshWorld(node);
+    chosen.filter((name) => playsOn(name, node)).forEach((name) => runCheck(name, node, start));
     leaveWorld(node, failures.length === failedBefore);
   } catch (error) {
     if (!(error instanceof GameGone)) {
