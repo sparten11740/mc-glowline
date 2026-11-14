@@ -1,0 +1,22 @@
+{
+  "about": "The strip's 17 colours, read by StripColours in the game and by tools/resources/strip.mjs: each one's name as a strip's block entity saves it (never renamed), which for a dyed colour is its dye's; its item; its light as red, green and blue; and its item's English name.",
+  "colours": [
+    {"name": "warm_white", "item": "led_strip", "rgb": "FFE2B0", "label": "LED Strip"},
+    {"name": "white", "item": "white_led_strip", "rgb": "E6F0FF", "label": "Cool White LED Strip"},
+    {"name": "orange", "item": "orange_led_strip", "rgb": "FF8A20", "label": "Orange LED Strip"},
+    {"name": "magenta", "item": "magenta_led_strip", "rgb": "FF40D0", "label": "Magenta LED Strip"},
+    {"name": "light_blue", "item": "light_blue_led_strip", "rgb": "60C8FF", "label": "Light Blue LED Strip"},
+    {"name": "yellow", "item": "yellow_led_strip", "rgb": "FFD840", "label": "Yellow LED Strip"},
+    {"name": "lime", "item": "lime_led_strip", "rgb": "90FF50", "label": "Lime LED Strip"},
+    {"name": "pink", "item": "pink_led_strip", "rgb": "FF88B8", "label": "Pink LED Strip"},
+    {"name": "gray", "item": "gray_led_strip", "rgb": "9AA0AE", "label": "Gray LED Strip"},
+    {"name": "light_gray", "item": "light_gray_led_strip", "rgb": "CDD2DC", "label": "Light Gray LED Strip"},
+    {"name": "cyan", "item": "cyan_led_strip", "rgb": "30E0D0", "label": "Cyan LED Strip"},
+    {"name": "purple", "item": "purple_led_strip", "rgb": "A458FF", "label": "Purple LED Strip"},
+    {"name": "blue", "item": "blue_led_strip", "rgb": "4070FF", "label": "Blue LED Strip"},
+    {"name": "brown", "item": "brown_led_strip", "rgb": "C07840", "label": "Amber LED Strip"},
+    {"name": "green", "item": "green_led_strip", "rgb": "40D060", "label": "Green LED Strip"},
+    {"name": "red", "item": "red_led_strip", "rgb": "FF3040", "label": "Red LED Strip"},
+    {"name": "black", "item": "uv_led_strip", "rgb": "7A30FF", "label": "UV LED Strip"}
+  ]
+}

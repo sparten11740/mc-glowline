@@ -1,4 +1,20 @@
 {
   "block.glowline.led_strip": "LED Strip",
-  "item.glowline.led_strip": "LED Strip"
+  "item.glowline.blue_led_strip": "Blue LED Strip",
+  "item.glowline.brown_led_strip": "Amber LED Strip",
+  "item.glowline.cyan_led_strip": "Cyan LED Strip",
+  "item.glowline.gray_led_strip": "Gray LED Strip",
+  "item.glowline.green_led_strip": "Green LED Strip",
+  "item.glowline.led_strip": "LED Strip",
+  "item.glowline.light_blue_led_strip": "Light Blue LED Strip",
+  "item.glowline.light_gray_led_strip": "Light Gray LED Strip",
+  "item.glowline.lime_led_strip": "Lime LED Strip",
+  "item.glowline.magenta_led_strip": "Magenta LED Strip",
+  "item.glowline.orange_led_strip": "Orange LED Strip",
+  "item.glowline.pink_led_strip": "Pink LED Strip",
+  "item.glowline.purple_led_strip": "Purple LED Strip",
+  "item.glowline.red_led_strip": "Red LED Strip",
+  "item.glowline.uv_led_strip": "UV LED Strip",
+  "item.glowline.white_led_strip": "Cool White LED Strip",
+  "item.glowline.yellow_led_strip": "Yellow LED Strip"
 }

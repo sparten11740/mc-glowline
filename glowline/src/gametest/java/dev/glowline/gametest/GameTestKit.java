@@ -1,5 +1,6 @@
 package dev.glowline.gametest;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 //? if >=1.21.5
@@ -32,6 +33,16 @@ final class GameTestKit {
         state.useItemOn(stack, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
         //?} else
         /*state.use(helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);*/
+    }
+
+    /** What picking a block of the site gives, as middle-clicking it in creative mode does. */
+    static ItemStack picked(GameTestHelper helper, BlockPos at) {
+        BlockPos pos = helper.absolutePos(at);
+        BlockState state = helper.getLevel().getBlockState(pos);
+        //? if >=1.21.4 {
+        /*return state.getCloneItemStack(helper.getLevel(), pos, true);
+        *///?} else
+        return state.getBlock().getCloneItemStack(helper.getLevel(), pos, state);
     }
 
     /** Fails the test, saying why. */

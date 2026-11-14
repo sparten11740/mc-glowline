@@ -7,7 +7,8 @@
   "license": "${mod_license}",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.glowline.platform.fabric.FabricEntrypoint"]
+    "main": ["dev.glowline.platform.fabric.FabricEntrypoint"],
+    "client": ["dev.glowline.platform.fabric.client.FabricClientEntrypoint"]
   },
   "depends": {
     "fabricloader": ">=${fabric_loader_min_version}",

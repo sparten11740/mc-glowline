@@ -4,6 +4,7 @@ import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripLaying;
 import dev.glowline.strip.rules.StripPath;
 import dev.glowline.strip.rules.StripShears;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -20,6 +21,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -50,10 +53,14 @@ final class StripBehaviour {
     }
 
     /**
-     * Laid, the strips it joins turn to meet it and fill the corners round to it, with a snap and a glint where it
-     * joins; laid sneaking, none turns.
+     * Laid, it takes the colour of the item it was laid from, on the client as well so it shows at once; the strips it
+     * joins turn to meet it and fill the corners round to it, with a snap and a glint where it joins; laid sneaking,
+     * none turns.
      */
-    static void placed(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer) {
+    static void placed(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        if (level.getBlockEntity(pos) instanceof StripBlockEntity strip) {
+            strip.setColour(Strips.colourOf(stack.getItem()));
+        }
         if (level instanceof ServerLevel server) {
             boolean alone = placer != null && placer.isShiftKeyDown();
             LevelStrips strips = new LevelStrips(level);
@@ -85,6 +92,21 @@ final class StripBehaviour {
     /** Whether a strip stays where it is: only while every face it lies on is held. */
     static boolean survives(BlockGetter level, BlockPos pos, BlockState state) {
         return StripLaying.survives(new LevelStrips(level), pos, StripStates.path(state));
+    }
+
+    /** What picking a strip gives, as middle-clicking it does: the item of its colour. */
+    static ItemStack picked(BlockGetter level, BlockPos pos) {
+        return new ItemStack(Strips.item(StripBlockEntity.colourOf(level.getBlockEntity(pos))));
+    }
+
+    /**
+     * What a strip drops, as its loot table says (one strip, unless an explosion destroyed it), each strip dropped of
+     * its own colour.
+     */
+    static List<ItemStack> drops(List<ItemStack> dropped, LootParams.Builder params) {
+        StripColour colour = StripBlockEntity.colourOf(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY));
+        return dropped.stream().map(stack -> Strips.lays(stack.getItem())
+            ? new ItemStack(Strips.item(colour), stack.getCount()) : stack).toList();
     }
 
     /** The water a strip lies under, or none. */

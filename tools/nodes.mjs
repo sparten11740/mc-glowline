@@ -43,6 +43,15 @@ export function stripPaths() {
   return JSON.parse(readFileSync(join(TREE, "src", "test", "resources", "strip_paths.json"), "utf8")).paths;
 }
 
+/**
+ * The strip's colours, as the mod reads them (StripColours): each one's name, item, light as six hex digits and its
+ * item's English name, the undyed warm white first.
+ */
+export function stripColours() {
+  return JSON.parse(readFileSync(join(TREE, "src", "main", "resources", "glowline", "strip_colours.json"), "utf8"))
+    .colours;
+}
+
 /** A gradle.properties file as a map, comments left out. */
 function readProperties(file) {
   const lines = readFileSync(file, "utf8").split("\n").filter((line) => line.includes("=") && !line.startsWith("#"));

@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "glowline:item/purple_led_strip"
+  }
+}

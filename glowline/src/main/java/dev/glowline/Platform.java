@@ -1,20 +1,25 @@
 package dev.glowline;
 
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * What Glowline asks of the loader it runs on: registering its blocks and items under its id, and listing them in the
- * creative menu. Each loader's half of the mod (in {@code dev.glowline.platform}) is one and hands itself to
- * {@link Glowline#init} as the loader starts the mod, so nothing else in the mod names a loader. Registration may come
- * later than asked, as NeoForge and Forge register when the game is ready, so each answer is a supplier of what is
- * registered.
+ * What Glowline asks of the loader it runs on: registering its blocks, block entities and items under its id, and
+ * listing the items in the creative menu. Each loader's half of the mod (in {@code dev.glowline.platform}) is one and
+ * hands itself to {@link Glowline#init} as the loader starts the mod, so nothing else in the mod names a loader.
+ * Registration may come later than asked, as NeoForge and Forge register when the game is ready, so each answer is a
+ * supplier of what is registered.
  */
 public interface Platform {
     /** The loader's name, as players know it. */
@@ -26,6 +31,13 @@ public interface Platform {
 
     /** Registers an item by its name, made from fresh properties when the game registers items. */
     <T extends Item> Supplier<T> item(String name, Function<Item.Properties, T> factory);
+
+    /**
+     * Registers a block entity type by its name, for the block given, its block entities made by the factory from
+     * their position and block state, when the game registers them.
+     */
+    <T extends BlockEntity> Supplier<BlockEntityType<T>> blockEntity(String name,
+        BiFunction<BlockPos, BlockState, T> factory, Supplier<? extends Block> block);
 
     /** Lists an item in one of the game's creative menu tabs. */
     void list(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item);

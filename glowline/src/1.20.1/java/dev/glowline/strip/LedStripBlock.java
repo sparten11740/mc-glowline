@@ -1,5 +1,6 @@
 package dev.glowline.strip;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,13 +15,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -32,7 +36,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * methods are public.
  */
 @SuppressWarnings("deprecation")
-public final class LedStripBlock extends Block implements SimpleWaterloggedBlock {
+public final class LedStripBlock extends Block implements SimpleWaterloggedBlock, EntityBlock {
     public LedStripBlock(Properties properties) {
         super(properties);
         registerDefaultState(StripStates.initial(stateDefinition.any()));
@@ -52,7 +56,7 @@ public final class LedStripBlock extends Block implements SimpleWaterloggedBlock
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer,
         ItemStack stack) {
-        StripBehaviour.placed(level, pos, state, placer);
+        StripBehaviour.placed(level, pos, state, placer, stack);
     }
 
     @Override
@@ -89,6 +93,23 @@ public final class LedStripBlock extends Block implements SimpleWaterloggedBlock
     @Override
     public FluidState getFluidState(BlockState state) {
         return StripBehaviour.fluid(state);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new LedStripBlockEntity(pos, state);
+    }
+
+    /** It drops a strip of its own colour. */
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return StripBehaviour.drops(super.getDrops(state, params), params);
+    }
+
+    /** Middle-clicked, it gives the item of its colour. */
+    @Override
+    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        return StripBehaviour.picked(level, pos);
     }
 
     @Override

@@ -33,7 +33,9 @@ plan and its milestones; `README.md` is for players and stays short.
 - Each feature has its own package, `dev/glowline/<feature>/`, holding everything it is: its rules in `rules/`, the
   same on every version, touching only `BlockPos`, `Direction`, `BlockState` and its own small world interface (the
   strip's `StripWorld`), and unit-tested; and beside them, in `glowline/src/main`, its game-facing code that is the same
-  on every version (the strip's states, shapes, behaviour and registration in `Strips`). `Glowline.FEATURES` lists the
+  on every version (the strip's states, shapes, behaviour and registration in `Strips`), with what only a client runs
+  in its `client/` (the strip's tint). A feature's tables that the generator reads too sit in
+  `glowline/src/main/resources/glowline/` (the strip's colours, `strip_colours.json`). `Glowline.FEATURES` lists the
   features; each registers what it brings through `Platform`.
 - `glowline/src/<range>` (1.20.1, 1.21.1, 1.21.11, the last serving up to 26.3): what differs between Minecraft
   versions, each tree serving the versions from its own up to the next. A feature's class that overrides Minecraft's
@@ -41,7 +43,8 @@ plan and its milestones; `README.md` is for players and stays short.
   handing the work to shared code; `dev/glowline/mc/Mc` names things and sets up properties as the version wants. A
   plain rename between versions goes in the rename rules instead.
 - `dev/glowline/platform/`: one loader each in `fabric/`, `neoforge/` and `forge/` (entry points and GameTest glue),
-  and `forgelike/` for what NeoForge and Forge do alike (`ForgelikePlatform`), whose imports `//? if neoforge` switches.
+  and `forgelike/` for what NeoForge and Forge do alike (`ForgelikePlatform`), whose imports `//? if neoforge` switches;
+  each with what only a client runs in its own `client/`, which the entry point starts only on a client.
   Nothing outside these names a loader. `dev/glowline/compat/<mod>/`: optional integrations, left out of a node with no
   build of that mod.
 - `glowline/src/gametest`: the GameTests, a source set every node runs in development and none puts in its jar. The

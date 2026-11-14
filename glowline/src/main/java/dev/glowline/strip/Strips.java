@@ -2,20 +2,25 @@ package dev.glowline.strip;
 
 import dev.glowline.Platform;
 import dev.glowline.mc.Mc;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * The strip feature's blocks and items: the LED strip block and the item it is laid from, registered through the
- * loader's platform and listed with the game's coloured blocks.
+ * The strip feature's blocks and items: the LED strip block, its block entity keeping its colour, and an item for each
+ * of its colours (see {@link StripColours}), registered through the loader's platform and listed with the game's
+ * coloured blocks.
  */
 public final class Strips {
     /** How long a strip takes to break by hand, as a block's strength. */
@@ -26,16 +31,25 @@ public final class Strips {
     public static final TagKey<Block> HOLDS_STRIPS = TagKey.create(Registries.BLOCK, Mc.id("holds_strips"));
 
     private static Supplier<LedStripBlock> block;
-    private static Supplier<Item> item;
+    private static Supplier<BlockEntityType<LedStripBlockEntity>> blockEntityType;
+    /** The item a strip of each colour is laid from, by its colour. */
+    private static final Map<StripColour, Supplier<Item>> ITEMS = new LinkedHashMap<>();
 
     private Strips() {
     }
 
-    /** Registers the strip's block and item, and lists the item in the creative menu. */
+    /**
+     * Registers the strip's block, its block entity and its items, and lists the items in the creative menu in the
+     * table's order. The undyed item is registered last, so it is the one the game takes for the block itself.
+     */
     public static void register(Platform platform) {
         block = platform.block("led_strip", LedStripBlock::new, Strips::properties);
-        item = platform.item("led_strip", properties -> new BlockItem(block.get(), properties));
-        platform.list(CreativeModeTabs.COLORED_BLOCKS, item);
+        blockEntityType = platform.blockEntity("led_strip", LedStripBlockEntity::new, block);
+        List<StripColour> dyedFirst = new ArrayList<>(StripColours.ALL.subList(1, StripColours.ALL.size()));
+        dyedFirst.add(StripColours.WARM_WHITE);
+        dyedFirst.forEach(colour -> ITEMS.put(colour, platform.item(colour.item(),
+            properties -> new LedStripItem(block.get(), properties))));
+        StripColours.ALL.forEach(colour -> platform.list(CreativeModeTabs.COLORED_BLOCKS, ITEMS.get(colour)));
     }
 
     /** The LED strip block. */
@@ -43,9 +57,30 @@ public final class Strips {
         return block.get();
     }
 
-    /** The item a strip is laid from. */
+    /** The strip's block entity type. */
+    public static BlockEntityType<LedStripBlockEntity> blockEntityType() {
+        return blockEntityType.get();
+    }
+
+    /** The item an undyed strip is laid from. */
     public static Item item() {
-        return item.get();
+        return item(StripColours.WARM_WHITE);
+    }
+
+    /** The item a strip of a colour is laid from. */
+    public static Item item(StripColour colour) {
+        return ITEMS.get(colour).get();
+    }
+
+    /** Whether an item lays a strip, of whatever colour. */
+    public static boolean lays(Item item) {
+        return ITEMS.values().stream().anyMatch(laid -> laid.get() == item);
+    }
+
+    /** The colour of strip an item lays; warm white for any other item. */
+    public static StripColour colourOf(Item item) {
+        return ITEMS.entrySet().stream().filter(entry -> entry.getValue().get() == item).map(Map.Entry::getKey)
+            .findFirst().orElse(StripColours.WARM_WHITE);
     }
 
     /**

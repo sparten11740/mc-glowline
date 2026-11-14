@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -60,10 +61,15 @@ final class ScenarioGameTest {
 
     /** Lays a strip as a player does: facing and looking as the step says, clicking a face with a strip in hand. */
     static void lay(GameTestHelper helper, Player player, Scenario.Lay lay) {
+        lay(helper, player, lay, Strips.item());
+    }
+
+    /** Lays a strip as a player does, as {@link #lay(GameTestHelper, Player, Scenario.Lay)}, from a strip's item. */
+    static void lay(GameTestHelper helper, Player player, Scenario.Lay lay, Item item) {
         player.setYRot(lay.yaw());
         player.setXRot(lay.pitch());
         player.setShiftKeyDown(lay.sneak());
-        ItemStack strip = new ItemStack(Strips.item());
+        ItemStack strip = new ItemStack(item);
         player.setItemInHand(InteractionHand.MAIN_HAND, strip);
         BlockPos click = helper.absolutePos(lay.click());
         Vec3 point = Vec3.atLowerCornerOf(click).add(lay.hit()[0], lay.hit()[1], lay.hit()[2]);

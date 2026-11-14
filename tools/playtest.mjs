@@ -255,6 +255,40 @@ function checkShears(node) {
     `middle ${middle.first_end}/${middle.second_end}, far ${far.first_end}/${far.second_end}, snip ${snipped}`);
 }
 
+// How much more of its own colour than of either other a strip must show on screen to be seen in it, 0-255.
+const SEEN_IN_COLOUR = 60;
+
+/** Whether a region of pixels measured shows a colour ("r", "g" or "b") clearly more than the other two. */
+function shows(region, channel) {
+  const others = ["r", "g", "b"].filter((other) => other !== channel);
+  return others.every((other) => region[channel] > region[other] + SEEN_IN_COLOUR);
+}
+
+/** A region of pixels measured, as its mean red, green and blue. */
+function rgb(region) {
+  return [region.r, region.g, region.b].join(",");
+}
+
+// A strip laid from a coloured strip's item keeps that colour, saved with it on the server, and the client draws it in
+// it: a red one and a blue one laid on white concrete show red and blue.
+function checkColours(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [red, blue] = ["red", "blue"].map((colour) => `${MOD_ID}:${colour}_led_strip`);
+  const row = z - 16;
+  must(node, `server fill ${x} ${y - 1} ${row} ${x + 2} ${y - 1} ${row} minecraft:white_concrete; `
+    + `server give @p ${red} 1; server give @p ${blue} 1; wait 5t; server tp @p ${x + 1.5} ${y} ${row + 2.5} 180 50; `
+    + `wait 5t; place ${red} ${x},${y},${row}; place ${blue} ${x + 2},${y},${row}; wait 10t`);
+  const saved = [x, x + 2].map((at) => must(node, `nbt ${at},${y},${row} path=colour`).value);
+  const centre = (at) => `@${at + 0.5},${y + 0.05},${row + 0.5} r=0.04`;
+  const pixels = must(node, `camera at ${x + 1.5},${y + 1.5},${row + 1.5} look ${x + 1.5},${y},${row + 0.5}; wait 10t; `
+    + `pixels red=${centre(x)} blue=${centre(x + 2)}`);
+  must(node, "camera reset");
+  const seen = shows(pixels.red, "r") && shows(pixels.blue, "b");
+  expect(saved[0] === "red" && saved[1] === "blue" && seen,
+    "strips laid from red and blue strips keep their colours and are drawn in them",
+    `saved ${saved.join(", ")}, drawn ${rgb(pixels.red)} and ${rgb(pixels.blue)}`);
+}
+
 // Each check: what it plays, whether it is a smoke check (one that says a node starts and the mod works at all), and
 // what it says held.
 const CHECKS = {
@@ -263,6 +297,7 @@ const CHECKS = {
   lays: { run: checkLays, smoke: true, about: "strips laid by a player lie the way they look and join as track does" },
   snaps: { run: checkSnaps, smoke: false, about: "a strip laid to join another snaps; one laid on its own does not" },
   shears: { run: checkShears, smoke: false, about: "shears near a joint cut both strips' ends there, with a snip" },
+  colours: { run: checkColours, smoke: false, about: "coloured strips keep their colours and are drawn in them" },
 };
 
 /**

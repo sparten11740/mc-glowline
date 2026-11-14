@@ -303,7 +303,7 @@ optional in the metadata (`type="optional"`, `mandatory=false`, `suggests`), nev
 
 | Integration | What | Where it exists | Milestone |
 |---|---|---|---|
-| Tags (no code) | `#create:wrench_pickup`, `#create:safe_nbt` (so the schematicannon keeps dyes and settings), `#create:brittle`; convention dye tags, so modded dyes work (`forge:dyes/*` on Forge 1.20.1, `c:*_dyes` on Fabric 1.20.1, `c:dyes/*` from 1.21) | all nodes | M5 |
+| Tags (no code) | `#create:wrench_pickup`, `#create:brittle` (`#create:safe_nbt`, so the schematicannon keeps colours and settings, came in M1); convention dye tags, so modded dyes work (`forge:dyes/*` on Forge 1.20.1, `c:*_dyes` on Fabric 1.20.1, `c:dyes/*` from 1.21) | all nodes | M5 |
 | Jade | Looking at a strip: its run's length, a colour swatch and the mode's icon | all twelve nodes | M5 |
 | Sodium, Embeddium, Iris, Oculus | Tested, not compiled against: every Fabric node with Sodium and Iris, NeoForge with Sodium (Embeddium and Oculus on 1.20.1 Forge), with Complementary, BSL and one more pack | all | from M1 |
 | CC:Tweaked | One `GenericPeripheral` from common code: colour, mode, brightness, scenes, and a bulk `setPixels` for the run; changes reach clients at most four times a second and keep the flash limits | 1.20.1, 1.21.1, 1.21.11; 26.x alpha and beta builds | M6 |

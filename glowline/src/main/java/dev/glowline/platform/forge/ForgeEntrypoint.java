@@ -2,8 +2,11 @@ package dev.glowline.platform.forge;
 
 import dev.glowline.Glowline;
 import dev.glowline.platform.forgelike.ForgelikePlatform;
+import dev.glowline.platform.forgelike.client.ForgelikeClient;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 /**
  * Starts Glowline on Forge 1.20.1, which makes one of these as it loads the mod, on the client and on a server. Its
@@ -14,6 +17,10 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 @Mod(Glowline.MOD_ID)
 public final class ForgeEntrypoint {
     public ForgeEntrypoint() {
-        Glowline.init(new ForgelikePlatform("Forge", FMLJavaModLoadingContext.get().getModEventBus()));
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        Glowline.init(new ForgelikePlatform("Forge", modBus));
+        if (FMLEnvironment.dist.isClient()) {
+            ForgelikeClient.start(modBus);
+        }
     }
 }

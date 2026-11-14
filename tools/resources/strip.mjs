@@ -1,8 +1,9 @@
-// The strip's resources: its blockstate, a bar and a corner model for each face and edge, its item's model, their
-// textures, what it drops and its name. Its paths come from strip_paths.json, which Java writes and freezes
-// (StripPath), so nothing here works them out again; its bars are drawn by the rule StripShapes makes them solid by.
+// The strip's resources: its blockstate, a bar, a corner and a cap model for each face and edge, an item for each of
+// its colours, their textures, what it drops, its tags and its names. Its paths come from strip_paths.json, which Java
+// writes and freezes (StripPath), so nothing here works them out again; its bars are drawn by the rule StripShapes
+// makes them solid by. Its colours come from strip_colours.json, which the mod reads too (StripColours).
 import { png } from "./encoding.mjs";
-import { stripPaths } from "../nodes.mjs";
+import { stripColours, stripPaths } from "../nodes.mjs";
 
 /** Every path, by its number: its two ends, each the face it lies on and the edge it leaves that face by. */
 const PATHS = stripPaths().map((path) => path.split(" ").map((end) => {
@@ -155,14 +156,17 @@ function blockTexture() {
   });
 }
 
-// The item texture's dark casing, its warm white lights, and how bright every other light is against them.
+// The item texture's dark casing, and how bright every other light is against those in its colour.
 const ITEM_CASING = [0x15, 0x17, 0x1c, 255];
-const WARM_WHITE = [0xff, 0xe8, 0xc0];
 const DIMMER_LIGHT = 0.75;
 const CLEAR = [0, 0, 0, 0];
 
-/** The item texture, as Skyliners draws its strip's: a bar of little lights across the middle in a dark casing. */
-function itemTexture(colour) {
+/**
+ * An item's texture, as Skyliners draws its strip's: a bar of little lights in its colour (six hex digits) across the
+ * middle, in a dark casing.
+ */
+function itemTexture(hex) {
+  const colour = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
   return png(16, 16, (x, y) => {
     if (y < 6 || y > 9) {
       return CLEAR;
@@ -175,7 +179,7 @@ function itemTexture(colour) {
   });
 }
 
-/** One strip back when it breaks, unless an explosion destroys it. */
+/** One strip back when it breaks, unless an explosion destroys it; the block gives it the strip's colour. */
 function lootTable(modId) {
   const entries = [{ type: "minecraft:item", name: `${modId}:led_strip` }];
   const conditions = [{ condition: "minecraft:survives_explosion" }];
@@ -194,16 +198,25 @@ export function stripResources(out) {
     out.json("main", `assets/${modId}/models/block/led_strip_cap_${face}_${edge}.json`,
       boxModel(modId, box(capSpan, face, edge), face, CAPPED));
   }
-  out.json("main", `assets/${modId}/models/item/led_strip.json`,
-    { parent: "minecraft:item/generated", textures: { layer0: `${modId}:item/led_strip` } });
-  if (format.itemDefinitions) {
-    out.json("main", `assets/${modId}/items/led_strip.json`,
-      { model: { type: "minecraft:model", model: `${modId}:item/led_strip` } });
-  }
+  stripColours().forEach((colour) => colourItem(out, colour));
   out.write("main", `assets/${modId}/textures/block/led_strip.png`, blockTexture());
-  out.write("main", `assets/${modId}/textures/item/led_strip.png`, itemTexture(WARM_WHITE));
   out.json("main", `data/${modId}/${format.lootTables}/blocks/led_strip.json`, lootTable(modId));
   // Blocks that hold a strip on any face though none is sturdy: none of its own, for packs to add to.
   out.json("main", `data/${modId}/${format.blockTags}/holds_strips.json`, { values: [] });
-  out.lang({ [`block.${modId}.led_strip`]: "LED Strip", [`item.${modId}.led_strip`]: "LED Strip" });
+  // Create's schematicannon keeps the block entity data of these, so a strip printed keeps its colour.
+  out.json("main", `data/create/${format.blockTags}/safe_nbt.json`, { values: [`${modId}:led_strip`] });
+  out.lang({ [`block.${modId}.led_strip`]: "LED Strip" });
+}
+
+/** Writes the item of one of the strip's colours: its model, its definition where the format has them, its texture. */
+function colourItem(out, { item, rgb, label }) {
+  const { modId, format } = out;
+  out.json("main", `assets/${modId}/models/item/${item}.json`,
+    { parent: "minecraft:item/generated", textures: { layer0: `${modId}:item/${item}` } });
+  if (format.itemDefinitions) {
+    out.json("main", `assets/${modId}/items/${item}.json`,
+      { model: { type: "minecraft:model", model: `${modId}:item/${item}` } });
+  }
+  out.write("main", `assets/${modId}/textures/item/${item}.png`, itemTexture(rgb));
+  out.lang({ [`item.${modId}.${item}`]: label });
 }
