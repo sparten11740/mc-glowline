@@ -10,7 +10,7 @@
 // Run it on a release's commit straight after `./gradlew build`, so every node's recording is that commit's.
 import { cpSync, existsSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
-import { nodes, ROOT, TREE, treeProperties } from "./nodes.mjs";
+import { nodeDir, nodes, ROOT, TREE, treeProperties } from "./nodes.mjs";
 
 // The files a recording holds: the structure, and what each strip in it is.
 const FILES = ["strips.nbt", "strips.json"];
@@ -33,5 +33,5 @@ console.log(`Froze ${nodes().length} nodes' fixtures in ${relative(ROOT, frozen)
 
 /** Where a node's GameTests record its fixture. */
 function recordingOf(node) {
-  return join(TREE, "versions", node, "build", "fixture");
+  return join(nodeDir(node), "build", "fixture");
 }

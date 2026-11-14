@@ -19,7 +19,7 @@ import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, 
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
-import { jarOf, LOADER_NAMES, loaderOf, nodeProperties, nodes as allNodes, ROOT } from "./nodes.mjs";
+import { jarOf, LOADED_ON, LOADER_NAMES, loaderOf, nodeProperties, nodes as allNodes, ROOT } from "./nodes.mjs";
 
 const BOOTS = join(ROOT, "build", "boot");
 // How long a server may take to start, the first time with the game and its libraries to fetch, in seconds.
@@ -176,7 +176,7 @@ async function prepare(boot, folder) {
 
 /** Notes what a server's log line says: Glowline's line, or the server up, which is told to stop then. */
 function note(line, seen, server) {
-  seen.loadedOn ??= line.match(/Glowline loaded on (\w+)/)?.[1];
+  seen.loadedOn ??= line.match(new RegExp(`${LOADED_ON} (\\w+)`))?.[1];
   if (!seen.up && /Done \(\d/.test(line)) {
     seen.up = true;
     server.stdin.write("stop\n");

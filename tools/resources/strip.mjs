@@ -5,11 +5,14 @@
 import { png } from "./encoding.mjs";
 import { stripColours, stripPaths } from "../nodes.mjs";
 
-/** Every path, by its number: its two ends, each the face it lies on and the edge it leaves that face by. */
-const PATHS = stripPaths().map((path) => path.split(" ").map((end) => {
-  const [face, edge] = end.split(":");
+/** An end by the name strip_paths.json gives it ("down:north"): the face it lies on and the edge it leaves that by. */
+function endNamed(name) {
+  const [face, edge] = name.split(":");
   return { face, edge };
-}));
+}
+
+/** Every path, by its number: its two ends. */
+const PATHS = stripPaths().map((path) => path.split(" ").map(endNamed));
 
 // How thick a bar is, out from the face it lies on, and how wide, in pixels, as StripShapes outlines it.
 const THICKNESS = 1;
@@ -111,25 +114,26 @@ function arms([first, second]) {
   return [[first.face, first.edge], [first.face, second.face], [second.face, first.face], [second.face, second.edge]];
 }
 
-/**
- * The blockstate: each path's bars, the corner past each end it fills round the outside of a block, and the cap on each
- * end shears cut.
- */
+// The kinds of end that draw a model past it, and the model each draws: a round end fills the corner round the outside
+// of a block, and a cut end is capped. And the block state property each end's kind is kept in, first end first.
+const END_MODELS = [["round", "corner"], ["cut", "cap"]];
+const END_PROPERTIES = ["first_end", "second_end"];
+
+/** The blockstate: each path's bars, then the corner or cap past each of its ends whose kind draws one. */
 function blockstate(modId) {
-  const multipart = [];
-  PATHS.forEach((ends, number) => {
-    const path = String(number);
-    for (const [face, edge] of arms(ends)) {
-      multipart.push({ when: { path }, apply: { model: modelName(modId, "bar", face, edge) } });
-    }
-    for (const [kind, model] of [["round", "corner"], ["cut", "cap"]]) {
-      ends.forEach(({ face, edge }, which) => multipart.push({
-        when: { path, [which === 0 ? "first_end" : "second_end"]: kind },
-        apply: { model: modelName(modId, model, face, edge) },
-      }));
-    }
-  });
-  return { multipart };
+  return { multipart: PATHS.flatMap((ends, number) => pathParts(modId, String(number), ends)) };
+}
+
+/** A path's parts of the blockstate: its bars, whatever its ends, then each end's corner and cap, by the end's kind. */
+function pathParts(modId, path, ends) {
+  const bars = arms(ends).map(([face, edge]) => ({
+    when: { path }, apply: { model: modelName(modId, "bar", face, edge) },
+  }));
+  const pastEnds = END_MODELS.flatMap(([kind, model]) => ends.map(({ face, edge }, which) => ({
+    when: { path, [END_PROPERTIES[which]]: kind },
+    apply: { model: modelName(modId, model, face, edge) },
+  })));
+  return [...bars, ...pastEnds];
 }
 
 // The block texture's pale channel along its edges, and how bright its milky diffuser is at its edges and how much

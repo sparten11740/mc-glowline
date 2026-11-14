@@ -17,7 +17,9 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { LOADER_NAMES, loaderOf, nodeProperties, nodes, ROOT, stripPaths, TREE, treeProperties } from "./nodes.mjs";
+import {
+  checkedIn, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, stripPaths, treeProperties,
+} from "./nodes.mjs";
 
 // The Blockpilot release the dev clients run, from its GitHub releases (see glowline/blockpilot.gradle.kts).
 const BLOCKPILOT_VERSION = "1.2.0";
@@ -33,8 +35,6 @@ const SNAP = "minecraft:block.lever.click";
 const USE_DELAY = "5t";
 // The test world the checks play in, made afresh for each run.
 const WORLD = "glowline-test";
-// The node the sources are checked in for, played when no node is named.
-const CHECKED_IN = "1.21.1-neoforge";
 // How long a client may take to start, a world to be made or left, and any other reply, in seconds.
 const START_SECONDS = 600;
 const WORLD_SECONDS = 120;
@@ -51,11 +51,6 @@ function expect(held, what, seen = "") {
   if (!held) {
     failures.push(what);
   }
-}
-
-/** A node's directory, where its run directory is. */
-function nodeDir(node) {
-  return join(TREE, "versions", node);
 }
 
 /** The launcher a node's client writes as it starts. */
@@ -184,8 +179,8 @@ function checkLoads(node) {
   const log = join(nodeDir(node), "run", "logs", "latest.log");
   const loader = LOADER_NAMES[loaderOf(node)];
   const lines = existsSync(log) ? readFileSync(log, "utf8").split("\n") : [];
-  const line = lines.find((entry) => entry.includes("Glowline loaded on"));
-  expect(Boolean(line) && line.includes(`Glowline loaded on ${loader}`),
+  const line = lines.find((entry) => entry.includes(LOADED_ON));
+  expect(Boolean(line) && line.includes(`${LOADED_ON} ${loader}`),
     "the game starts with Glowline loaded on its loader",
     line ? line.slice(line.indexOf("Glowline loaded")) : "no line in the log");
 }
@@ -402,7 +397,7 @@ function main() {
     console.error(`--nodes takes only all, to play every Blockpilot node; --node <node> plays one`);
     return 2;
   }
-  const nodes = args.includes("--nodes") ? blockpilotNodes() : [valueOf("--node") ?? CHECKED_IN];
+  const nodes = args.includes("--nodes") ? blockpilotNodes() : [valueOf("--node") ?? checkedIn()];
   // A jar is built for one Minecraft version and loader, named for it (blockpilot-<version>+<node>.jar), so it plays
   // that one node; Gradle would read a relative path from the node's folder, so it goes on whole.
   const blockpilotJar = valueOf("--blockpilot-jar") && resolve(valueOf("--blockpilot-jar"));

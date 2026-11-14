@@ -2,7 +2,7 @@
 // glowline/versions, with its versions in the gradle.properties there, beside the tree's own (the mod's id, name and
 // version) in glowline/gradle.properties; and the strip's frozen path table. Shared by the tools so each reads them the
 // one way.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,12 +10,25 @@ import { fileURLToPath } from "node:url";
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const TREE = join(ROOT, "glowline");
 
-// What each loader is called in the line Glowline logs as it loads (Glowline.init).
+// The line Glowline logs as it loads (Glowline.init), followed by its loader's name, and what each loader is called
+// there: the boots and the play tests know the mod loaded by it.
+export const LOADED_ON = "Glowline loaded on";
 export const LOADER_NAMES = { neoforge: "NeoForge", fabric: "Fabric", forge: "Forge" };
 
-/** Every node, by name, in order. */
+/** Every node, by name, in order: each folder in glowline/versions with its gradle.properties, not a leftover. */
 export function nodes() {
-  return readdirSync(join(TREE, "versions")).sort();
+  return readdirSync(join(TREE, "versions")).filter((node) => existsSync(join(nodeDir(node), "gradle.properties")))
+    .sort();
+}
+
+/** A node's folder, where its build, runs and recordings are. */
+export function nodeDir(node) {
+  return join(TREE, "versions", node);
+}
+
+/** The node the sources are checked in for, as stonecutter.gradle.kts names it active. */
+export function checkedIn() {
+  return readFileSync(join(TREE, "stonecutter.gradle.kts"), "utf8").match(/^stonecutter active "([^"]+)"/m)[1];
 }
 
 /** A node's loader: the part of its name after the last dash. */
@@ -25,7 +38,7 @@ export function loaderOf(node) {
 
 /** A node's gradle.properties, as a map. */
 export function nodeProperties(node) {
-  return readProperties(join(TREE, "versions", node, "gradle.properties"));
+  return readProperties(join(nodeDir(node), "gradle.properties"));
 }
 
 /** The tree's gradle.properties, as a map: the mod's id, name and version. */

@@ -14,12 +14,24 @@ import { jarOf, loaderOf, nodeProperties, nodes, ROOT, treeProperties } from "./
 
 const LIBS = join(ROOT, "build", "libs");
 
-// Each loader's metadata file, and how it names the Minecraft versions the jar accepts.
+// Each loader's metadata file, how it names the Minecraft versions the jar accepts, and the halves of
+// dev/glowline/platform its jar must not hold: the other loaders', and forgelike/ outside NeoForge and Forge.
 const METADATA = {
-  fabric: { file: "fabric.mod.json", pins: (text, range) => JSON.parse(text).depends?.minecraft === range },
-  neoforge: { file: "META-INF/neoforge.mods.toml", pins: (text, range) => minecraftRange(text) === range },
-  forge: { file: "META-INF/mods.toml", pins: (text, range) => minecraftRange(text) === range },
+  fabric: {
+    file: "fabric.mod.json", pins: (text, range) => JSON.parse(text).depends?.minecraft === range,
+    foreign: ["neoforge", "forge", "forgelike"],
+  },
+  neoforge: {
+    file: "META-INF/neoforge.mods.toml", pins: (text, range) => minecraftRange(text) === range,
+    foreign: ["fabric", "forge"],
+  },
+  forge: {
+    file: "META-INF/mods.toml", pins: (text, range) => minecraftRange(text) === range,
+    foreign: ["fabric", "neoforge"],
+  },
 };
+// The most output an unzip may give, in bytes: far more than a jar's listing or any one entry of it.
+const UNZIP_OUTPUT = 1 << 26;
 
 // What no jar may hold: the GameTests, which stay in development, and Blockpilot, which only plays them.
 const NEVER = [/^dev\/glowline\/gametest\//, /GlowlineGameTests/, /\/structures?\/empty\.nbt$/, /blockpilot/i];
@@ -39,13 +51,13 @@ function minecraftRange(toml) {
 
 /** The paths of the entries in a jar. */
 function entries(jar) {
-  const listing = spawnSync("unzip", ["-Z1", jar], { encoding: "utf8", maxBuffer: 1 << 26 });
+  const listing = spawnSync("unzip", ["-Z1", jar], { encoding: "utf8", maxBuffer: UNZIP_OUTPUT });
   return listing.stdout.split("\n").filter(Boolean);
 }
 
 /** One entry of a jar, as text. */
 function entryText(jar, path) {
-  return spawnSync("unzip", ["-p", jar, path], { encoding: "utf8", maxBuffer: 1 << 26 }).stdout;
+  return spawnSync("unzip", ["-p", jar, path], { encoding: "utf8", maxBuffer: UNZIP_OUTPUT }).stdout;
 }
 
 /** Audits one node's jar against its node's loader and Minecraft versions. */
@@ -66,9 +78,8 @@ function audit(node) {
     fault(name, `${own.file} does not pin Minecraft ${range}`);
   }
   const othersMetadata = Object.entries(METADATA).filter(([other]) => other !== loader).map(([, meta]) => meta.file);
-  const otherLoaders = Object.keys(METADATA).filter((other) => other !== loader);
   const strays = paths.filter((path) => othersMetadata.includes(path)
-    || otherLoaders.some((other) => path.startsWith(`dev/glowline/platform/${other}/`))
+    || own.foreign.some((half) => path.startsWith(`dev/glowline/platform/${half}/`))
     || NEVER.some((pattern) => pattern.test(path)));
   strays.forEach((path) => fault(name, `holds ${path}`));
 }
