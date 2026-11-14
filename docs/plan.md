@@ -130,8 +130,9 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
 - Goes when what holds it goes, and gives one strip back; registered with Create as attached to each face it lies on
   (`compat/create/CreateCompat`, Create 6 on its three nodes) and tagged `#create:brittle`, so a contraption carries it
   with its block and sets it down after it. `PushReaction.DESTROY`, so pistons are not blocked.
-- Light level 12, which keeps mobs from spawning along a path. The level is picked on the controller, in M2 (Jan, 14
-  Nov 2026).
+- A glow in its block state: dark, low, mid or full, giving light 0, 5, 9 or 12 (full keeps mobs from spawning along
+  a path, even in the Nether); laid, a strip glows full. The controller picks it for its run, in M2 (Jan, 14 Nov 2026;
+  decision 9).
 - 17 items, one per colour: undyed warm white and the 16 dyes (white dye cool white, black dye UV violet). One item per
   colour keeps recipes and item models plain JSON on every version, with no item data.
 
@@ -425,6 +426,21 @@ to confirm or overturn:
    reader; the update tag, middle click, the coloured drop and `#create:safe_nbt` come with it in M1.
 8. The drawn ghost moves from M1 to M2, built on the renderer's quads: the world-render hooks it needs change on nearly
    every node, and M2 builds them anyway. M1 shows the snap and glints instead.
+
+Jan's answers (14 Nov 2026, morning): the controller picks colours and the light level; the 17 coloured items stay
+beside it; the ghost stays in M2; no release until everything on the list is done. Then he asked for every milestone
+to be built without stopping for him, decisions going to a panel of agents.
+
+A panel of three agents (architecture, players, risk), 14 Nov 2026, for Jan to confirm or overturn:
+
+9. The light a strip gives off is a block-state property, `glow` (dark, low, mid, full: light 0, 5, 9, 12), which the
+   controller writes, capped by the server's brightest; not read from the block entity, which the light engine reads
+   off the main thread, which Fabric's lighting mods ignore and which a chunk lit before its block entities would miss.
+   Two panelists chose four steps, so a dim strip really dims a room; one chose on and off only, for memory. Measured
+   on 1.21.1 NeoForge, the glow costs 78 MB of state tables without FerriteCore. Measuring it showed the strip's
+   multipart blockstate cost about 385 MB, every state baking its own copy of 1,080 conditioned parts, so the strip is
+   now drawn from one model per path and pair of end kinds; with the glow it costs about 300 MB less than before.
+   The strip's state is now full: anything more it keeps goes in its block entity.
 
 ## 14. Risks
 

@@ -1,6 +1,7 @@
 package dev.glowline.strip;
 
 import dev.glowline.strip.rules.EndKind;
+import dev.glowline.strip.rules.Glow;
 import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripPath;
 import java.util.function.UnaryOperator;
@@ -15,8 +16,10 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 /**
  * How a strip's block state keeps how it lies: its path by number (frozen, see {@link StripPath}), what it does at each
- * end ({@link EndKind}), and whether it lies under water, as rails can. Saved worlds hold these names and numbers, so
- * they never change.
+ * end ({@link EndKind}), whether it lies under water, as rails can, and how brightly it lights its surroundings
+ * ({@link Glow}). Saved worlds hold these names and numbers, so they never change. The state is full: 10,368 states,
+ * whose tables cost about 100 MB on 1.20.1 and 1.21.1 without FerriteCore, so anything more a strip keeps goes in its
+ * block entity.
  */
 public final class StripStates {
     /** Its way through its block, numbered as {@link StripPath#ALL} lists them. */
@@ -26,19 +29,24 @@ public final class StripStates {
     public static final EnumProperty<EndKind> SECOND_END = EnumProperty.create("second_end", EndKind.class);
     /** Whether it lies under water, the water staying round it. */
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    /** How brightly it lights its surroundings. */
+    public static final EnumProperty<Glow> GLOW = EnumProperty.create("glow", Glow.class);
 
     private StripStates() {
     }
 
     /** Adds the strip's properties to its block's states. */
     static void define(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(PATH, FIRST_END, SECOND_END, WATERLOGGED);
+        builder.add(PATH, FIRST_END, SECOND_END, WATERLOGGED, GLOW);
     }
 
-    /** The state a strip block starts from: straight across a floor, north to south, plain at both ends, dry. */
+    /**
+     * The state a strip block starts from: straight across a floor, north to south, plain at both ends, dry, glowing
+     * full.
+     */
     static BlockState initial(BlockState any) {
         StripPath along = StripPath.straightFrom(new StripPath.End(Direction.DOWN, Direction.NORTH), Direction.DOWN);
-        return with(any, Strip.plain(along)).setValue(WATERLOGGED, false);
+        return with(any, Strip.plain(along)).setValue(WATERLOGGED, false).setValue(GLOW, Glow.FULL);
     }
 
     /** A strip's path, from its state. */

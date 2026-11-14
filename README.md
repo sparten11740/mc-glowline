@@ -9,7 +9,8 @@ brightness and moving patterns, and redstone come later.
 
 ## Install
 
-Put the jar for your Minecraft version and loader into the game's `mods` folder. Fabric also needs Fabric API.
+Put the jar for your Minecraft version and loader into the game's `mods` folder. Fabric also needs Fabric API. On
+1.20.1 and 1.21.1, FerriteCore keeps the memory the strip's many shapes take down.
 
 ## Use
 

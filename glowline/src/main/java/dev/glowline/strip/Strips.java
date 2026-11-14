@@ -25,8 +25,6 @@ import net.minecraft.world.level.material.PushReaction;
 public final class Strips {
     /** How long a strip takes to break by hand, as a block's strength. */
     private static final float STRENGTH = 0.3F;
-    /** How bright a strip glows, as a light level: enough that no monster spawns along it. */
-    private static final int LIGHT = 12;
     /** Blocks that hold a strip on any face though no face of theirs is sturdy, for pack makers to fill. */
     public static final TagKey<Block> HOLDS_STRIPS = TagKey.create(Registries.BLOCK, Mc.id("holds_strips"));
 
@@ -84,11 +82,11 @@ public final class Strips {
     }
 
     /**
-     * A strip's properties: quick to break, glowing, walked over and through as rails are, and pushed off by a piston
-     * rather than blocking it.
+     * A strip's properties: quick to break, giving off the light its glow says, walked over and through as rails are,
+     * and pushed off by a piston rather than blocking it.
      */
     private static BlockBehaviour.Properties properties() {
         return BlockBehaviour.Properties.of().strength(STRENGTH).sound(SoundType.CANDLE).noOcclusion().noCollission()
-            .pushReaction(PushReaction.DESTROY).lightLevel(state -> LIGHT);
+            .pushReaction(PushReaction.DESTROY).lightLevel(state -> state.getValue(StripStates.GLOW).light());
     }
 }

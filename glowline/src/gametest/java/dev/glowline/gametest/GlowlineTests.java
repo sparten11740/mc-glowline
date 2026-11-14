@@ -83,6 +83,7 @@ public final class GlowlineTests {
         tests.put("strip_keeps_its_colour", StripGameTests::keepsItsColour);
         tests.put("strip_drops_its_colour", StripGameTests::dropsItsColour);
         tests.put("strip_keeps_its_ends_when_turned", StripGameTests::keepsItsEndsWhenTurned);
+        tests.put("strip_glows_as_its_state_says", StripGameTests::glowsAsItsStateSays);
         tests.put("save_fixture_recorded", SaveFixtures::record);
         tests.put("saved_strips_load", SaveFixtures::loadAll);
         return tests;

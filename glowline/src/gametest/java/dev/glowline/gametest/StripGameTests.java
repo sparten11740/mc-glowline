@@ -7,6 +7,7 @@ import dev.glowline.strip.StripColours;
 import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
 import dev.glowline.strip.rules.EndKind;
+import dev.glowline.strip.rules.Glow;
 import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripPath;
 import java.util.ArrayList;
@@ -40,6 +41,37 @@ final class StripGameTests {
     private static final BlockPos MIDDLE = new BlockPos(1, 1, 1);
 
     private StripGameTests() {
+    }
+
+    /**
+     * How many block states a strip has: its frozen paths, each end's kind, under water or not, and its glow. More would
+     * cost memory on 1.20.1 and 1.21.1 without FerriteCore (see {@link StripStates}), so one added fails here first.
+     */
+    private static final int STATES = StripPath.ALL.size() * 3 * 3 * 2 * Glow.values().length;
+
+    /**
+     * A strip gives off the light its glow says, none when dark; laid, it glows full, as every strip did before it had
+     * a glow; and it has no more states than counted.
+     */
+    static void glowsAsItsStateSays(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(1, 0, 1);
+        helper.setBlock(floor, Blocks.STONE);
+        ScenarioGameTest.lay(helper, GameTestKit.creativePlayer(helper),
+            new Scenario.Lay(floor, Direction.UP, TOP, 180, 40, false));
+        BlockState laid = helper.getBlockState(floor.above());
+        if (laid.getValue(StripStates.GLOW) != Glow.FULL) {
+            throw new IllegalStateException("a strip is laid glowing " + laid.getValue(StripStates.GLOW));
+        }
+        for (Glow glow : Glow.values()) {
+            int light = laid.setValue(StripStates.GLOW, glow).getLightEmission();
+            if (light != glow.light()) {
+                throw new IllegalStateException("a strip glowing " + glow + " gives off light " + light);
+            }
+        }
+        int states = Strips.block().getStateDefinition().getPossibleStates().size();
+        if (states != STATES) {
+            throw new IllegalStateException("a strip has " + states + " block states, not " + STATES);
+        }
     }
 
     /** A strip is walked over and through as rails are, nothing bumping into it, yet keeps its outline to aim at. */
