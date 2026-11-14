@@ -25,6 +25,11 @@ stonecutter parameters {
     rename("26.1", "fabric.api.itemgroup.v1.ItemGroupEvents", "fabric.api.creativetab.v1.CreativeModeTabEvents")
     rename("26.1", "ItemGroupEvents.modifyEntriesEvent", "CreativeModeTabEvents.modifyOutputEvent")
     rename("26.3", "PushReaction.DESTROY", "PushReaction.POPPED")
+    // A block entity renderer's camera state moved among the level's render states in 26.1.
+    rename("26.1", "renderer.state.CameraRenderState;", "renderer.state.level.CameraRenderState;")
+    // Full brightness, as a light level a vertex carries, moved from the light texture to a util of its own in 26.1.
+    rename("26.1", "net.minecraft.client.renderer.LightTexture;", "net.minecraft.util.LightCoordsUtil;")
+    rename("26.1", "LightTexture.FULL_BRIGHT", "LightCoordsUtil.FULL_BRIGHT")
     // Mojang mended the spelling of noCollission by 1.21.11.
     rename("1.21.11", ".noCollission()", ".noCollision()")
 }

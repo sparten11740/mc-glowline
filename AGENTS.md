@@ -40,7 +40,12 @@ plan and its milestones; `README.md` is for players and stays short.
   in its `client/` (the strip's tint). A feature's tables that the generator reads too sit in
   `glowline/src/main/resources/glowline/` (the strip's colours, `strip_colours.json`). `Glowline.FEATURES` lists the
   features; each registers what it brings through `Platform`, and its client half what it draws by through
-  `dev/glowline/client/ClientPlatform`, listed in `GlowlineClient.FEATURES`.
+  `dev/glowline/client/ClientPlatform`, listed in `GlowlineClient.FEATURES`. The features are the strip (`strip/`)
+  and the controller (`controller/`: the LED panel, `PanelControls` laying out its face, `PanelBlockEntity` lighting
+  its runs, `PanelRuns` keeping which controller lights which strip, and in `client/` the face's art drawn through
+  `Shapes`). A feature reaches another only through what it offers: the controller lights strips through
+  `strip/StripLights` and hears of strips changing through its watchers, so the strip knows nothing of controllers.
+  Server settings are in `config/GlowlineConfig`, a JSON file of Glowline's own read as the game starts.
 - `glowline/src/<range>` (1.20.1, 1.21.1, 1.21.11, the last serving up to 26.3): what differs between Minecraft
   versions, each tree serving the versions from its own up to the next. A feature's class that overrides Minecraft's
   (the strip's `LedStripBlock`) sits in that feature's package in every tree, keeping only its version's signatures and

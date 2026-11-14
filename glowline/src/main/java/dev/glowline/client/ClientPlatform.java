@@ -1,14 +1,32 @@
 package dev.glowline.client;
 
 import java.util.function.Supplier;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+//? if >=1.21.9
+/*import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;*/
 
 /**
  * What Glowline's client half asks of the loader it runs on, as {@link dev.glowline.Platform} is for the rest: giving
- * the game how its blocks are drawn. Each loader's client half (in {@code dev.glowline.platform}) is one and hands
- * itself to {@link GlowlineClient#init} on a client only, so no feature names a loader or a version's way of tinting.
+ * the game how its blocks and block entities are drawn. Each loader's client half (in {@code dev.glowline.platform}) is
+ * one and hands itself to {@link GlowlineClient#init} on a client only, so no feature names a loader or a version's way
+ * of tinting.
  */
 public interface ClientPlatform {
     /** Draws a block's tinted faces in the colour a tint gives, once the game takes block tints. */
     void tint(Supplier<? extends Block> block, BlockTint tint);
+
+    /**
+     * Draws a block entity type's block entities by the renderer a provider makes, once the game takes renderers: from
+     * 1.21.9, as the renderer's own state taken from the block entity each frame.
+     */
+    //? if >=1.21.9 {
+    /*<T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(
+        Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> provider);
+    *///?} else {
+    <T extends BlockEntity> void blockEntityRenderer(Supplier<BlockEntityType<T>> type,
+        BlockEntityRendererProvider<T> provider);
+    //?}
 }

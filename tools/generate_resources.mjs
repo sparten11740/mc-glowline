@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, relative } from "node:path";
 import { ROOT, TREE, treeProperties } from "./nodes.mjs";
 import { gameTestResources } from "./resources/gametest.mjs";
+import { panelResources } from "./resources/panel.mjs";
 import { stripResources } from "./resources/strip.mjs";
 
 const MOD_ID = treeProperties().mod_id;
@@ -38,7 +39,7 @@ const FORMATS = {
 };
 
 // Every feature's resources, each written for every format.
-const FEATURES = [gameTestResources, stripResources];
+const FEATURES = [gameTestResources, stripResources, panelResources];
 
 // Where each kind of output goes, by format below it: the mod's own resources, and those only its GameTests read.
 const OUTPUTS = {

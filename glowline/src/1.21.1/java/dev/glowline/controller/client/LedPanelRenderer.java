@@ -1,0 +1,43 @@
+package dev.glowline.controller.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.glowline.controller.LedPanelBlockEntity;
+import dev.glowline.controller.PanelFace;
+import dev.glowline.mc.Mc;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.Matrix4f;
+
+/**
+ * Draws a controller's face (see {@link PanelArt}) in Minecraft 1.21.1's terms: each frame, over the panel's casing, as
+ * flat quads on a white texture at full brightness, their normal up, which the entity shader lights fully, so tiles
+ * keep their colours on every face.
+ */
+public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlockEntity> {
+    private static final ResourceLocation WHITE = Mc.id("textures/misc/white.png");
+
+    public LedPanelRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+    @Override
+    public void render(LedPanelBlockEntity panel, float partialTick, PoseStack pose, MultiBufferSource buffers,
+        int light, int overlay) {
+        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutout(WHITE));
+        Matrix4f frame = new Matrix4f(pose.last().pose()).mul(PanelFace.of(panel.getBlockState()).frame());
+        int looked = PanelLook.lookedTile(panel.getBlockPos(), panel.getBlockState(), panel.page());
+        PanelArt.draw(new Shapes((x, y, z, argb) -> vertex(consumer, x, y, z, argb), frame), panel.page(),
+            panel.setting(), looked);
+    }
+
+    /** A corner of a quad, in one colour, at full brightness. */
+    private static void vertex(VertexConsumer consumer, float x, float y, float z, int argb) {
+        consumer.addVertex(x, y, z).setColor(argb).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+    }
+}

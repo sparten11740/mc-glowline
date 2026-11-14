@@ -5,7 +5,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** A strip's block entity, saving its colour in Minecraft 1.21.1's terms (see {@link StripBlockEntity}). */
+/**
+ * A strip's block entity, saving its colour, and sending clients the colour it shows, in Minecraft 1.21.1's terms
+ * (see {@link StripBlockEntity}).
+ */
 public final class LedStripBlockEntity extends StripBlockEntity {
     public LedStripBlockEntity(BlockPos pos, BlockState state) {
         super(Strips.blockEntityType(), pos, state);
@@ -14,7 +17,7 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        loadColour(tag.getString(COLOUR));
+        loadColours(tag.getString(COLOUR), tag.getString(SHOWN));
     }
 
     @Override
@@ -25,6 +28,8 @@ public final class LedStripBlockEntity extends StripBlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
+        CompoundTag tag = saveWithoutMetadata(registries);
+        tag.putString(SHOWN, shownName());
+        return tag;
     }
 }

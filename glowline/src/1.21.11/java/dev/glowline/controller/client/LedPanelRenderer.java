@@ -1,0 +1,76 @@
+package dev.glowline.controller.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.glowline.controller.LedPanelBlockEntity;
+import dev.glowline.controller.LightSetting;
+import dev.glowline.controller.PanelControls;
+import dev.glowline.controller.PanelFace;
+import dev.glowline.mc.Mc;
+import javax.annotation.Nullable;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+
+/**
+ * Draws a controller's face (see {@link PanelArt}) in the terms of Minecraft 1.21.11 to 26.x: what it shows taken from
+ * its block entity each frame into a render state, then drawn over the panel's casing as flat quads on a white texture
+ * at full brightness, their normal up, which the entity shader lights fully, so tiles keep their colours on every face.
+ */
+public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlockEntity, LedPanelRenderer.State> {
+    private static final Identifier WHITE = Mc.id("textures/misc/white.png");
+
+    /** What a frame draws of a controller: its block state, the page and setting it shows, and the tile looked at. */
+    public static final class State extends BlockEntityRenderState {
+        private BlockState panel;
+        private PanelControls.Page page = PanelControls.Page.COLOURS;
+        private LightSetting setting = LightSetting.PLACED;
+        private int looked = -1;
+    }
+
+    public LedPanelRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+    @Override
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(LedPanelBlockEntity panel, State state, float partialTick, Vec3 camera,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumbling) {
+        BlockEntityRenderer.super.extractRenderState(panel, state, partialTick, camera, crumbling);
+        state.panel = panel.getBlockState();
+        state.page = panel.page();
+        state.setting = panel.setting();
+        state.looked = PanelLook.lookedTile(panel.getBlockPos(), panel.getBlockState(), panel.page());
+    }
+
+    @Override
+    public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        collector.submitCustomGeometry(pose, RenderTypes.entityCutout(WHITE), (last, consumer) -> draw(state,
+            last.pose(), consumer));
+    }
+
+    private static void draw(State state, Matrix4f pose, VertexConsumer consumer) {
+        Matrix4f frame = new Matrix4f(pose).mul(PanelFace.of(state.panel).frame());
+        PanelArt.draw(new Shapes((x, y, z, argb) -> vertex(consumer, x, y, z, argb), frame), state.page,
+            state.setting, state.looked);
+    }
+
+    /** A corner of a quad, in one colour, at full brightness. */
+    private static void vertex(VertexConsumer consumer, float x, float y, float z, int argb) {
+        consumer.addVertex(x, y, z).setColor(argb).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+    }
+}

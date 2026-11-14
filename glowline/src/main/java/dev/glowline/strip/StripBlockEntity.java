@@ -10,15 +10,28 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * What a strip keeps beside its block state: its colour, the same on every Minecraft version. Each version's
- * {@link LedStripBlockEntity} only saves and loads it in that version's terms, under {@link #COLOUR} by the colour's
- * name. Clients are sent it with the chunk and whenever it changes, and draw the strip anew in it.
+ * What a strip keeps beside its block state, the same on every Minecraft version: its colour, the one it was laid in;
+ * and the colour it shows in its place while something lights it so, such as a controller (see {@link StripLights}),
+ * which is not saved, since that sets it again once it loads. Each version's {@link LedStripBlockEntity} only saves and
+ * loads them in that version's terms: the colour under {@link #COLOUR} by its name, and the colour shown, in what a
+ * client is sent alone, under {@link #SHOWN}. Clients are sent both with the chunk and whenever either changes, and
+ * draw the strip anew.
  */
 public abstract class StripBlockEntity extends BlockEntity {
     /** The key a strip's colour is saved under, by its name; saved worlds hold it, so it never changes. */
     protected static final String COLOUR = "colour";
+    /**
+     * How a client is told to draw a strip anew once its colours change though its block state did not: as a block
+     * changed, which marks its section to be built again in its turn, as asking that the blocks be redrawn would not
+     * where their state stays the same.
+     */
+    private static final int REDRAW = Block.UPDATE_CLIENTS;
+    /** The key the colour a strip shows in place of its own is sent to clients under, by its name; none for its own. */
+    protected static final String SHOWN = "shown";
 
     private StripColour colour = StripColours.WARM_WHITE;
+    @Nullable
+    private StripColour shown;
 
     protected StripBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -27,6 +40,16 @@ public abstract class StripBlockEntity extends BlockEntity {
     /** Its colour. */
     public StripColour colour() {
         return colour;
+    }
+
+    /** The colour it shows: the one something lights it in, else its own. */
+    public StripColour shownColour() {
+        return shown == null ? colour : shown;
+    }
+
+    /** The colour a strip's block entity shows; warm white for any other, or none. */
+    public static StripColour shownOf(@Nullable BlockEntity entity) {
+        return entity instanceof StripBlockEntity strip ? strip.shownColour() : StripColours.WARM_WHITE;
     }
 
     /** The colour of a strip's block entity; warm white for any other, or none. */
@@ -44,12 +67,35 @@ public abstract class StripBlockEntity extends BlockEntity {
         }
     }
 
-    /** Takes its colour from its saved name, as a save or an update from the server gives it, and draws it anew. */
-    protected void loadColour(String name) {
-        colour = StripColours.named(name);
+    /**
+     * Shows a colour in place of its own, or (nothing) its own again, as {@link StripLights#show} asks: sent to
+     * clients, which draw it anew, where it changes.
+     */
+    void show(@Nullable StripColour colour) {
+        if (!java.util.Objects.equals(shown, colour)) {
+            shown = colour;
+            Level level = getLevel();
+            if (level != null) {
+                level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+    }
+
+    /** The name of the colour it shows in place of its own, for a client; empty while it shows its own. */
+    protected String shownName() {
+        return shown == null ? "" : shown.name();
+    }
+
+    /**
+     * Takes its colour, and the colour it shows in place of it, from their names, as a save (which has no colour shown)
+     * or an update from the server gives them, and draws it anew.
+     */
+    protected void loadColours(String colourName, String shownName) {
+        colour = StripColours.named(colourName);
+        shown = shownName.isEmpty() ? null : StripColours.named(shownName);
         Level level = getLevel();
         if (level != null && level.isClientSide()) {
-            level.setBlocksDirty(getBlockPos(), getBlockState(), getBlockState());
+            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), REDRAW);
         }
     }
 

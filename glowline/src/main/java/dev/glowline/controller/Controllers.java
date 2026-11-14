@@ -1,0 +1,67 @@
+package dev.glowline.controller;
+
+import dev.glowline.Platform;
+import dev.glowline.strip.StripLights;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+
+/**
+ * The controller feature (docs/plan.md 4): the LED panel, its block entity and its item, registered through the
+ * loader's platform and listed beside the strips; and its watch on the strips, so a change to strips has the
+ * controllers whose runs it may touch walk them again.
+ */
+public final class Controllers {
+    /** How long a panel takes to break by hand, as a block's strength. */
+    private static final float STRENGTH = 0.5F;
+
+    private static Supplier<LedPanelBlock> block;
+    private static Supplier<BlockEntityType<LedPanelBlockEntity>> blockEntityType;
+
+    private Controllers() {
+    }
+
+    /** Registers the panel's block, block entity and item, lists the item, and watches the strips. */
+    public static void register(Platform platform) {
+        block = platform.block("led_panel", LedPanelBlock::new, Controllers::properties);
+        blockEntityType = platform.blockEntity("led_panel", LedPanelBlockEntity::new, block);
+        Supplier<Item> item = platform.item("led_panel", properties -> new BlockItem(block.get(), properties));
+        platform.list(CreativeModeTabs.COLORED_BLOCKS, item);
+        StripLights.watch(Controllers::stripsChanged);
+    }
+
+    /** The LED panel block. */
+    public static LedPanelBlock block() {
+        return block.get();
+    }
+
+    /** The panel's block entity type. */
+    public static BlockEntityType<LedPanelBlockEntity> blockEntityType() {
+        return blockEntityType.get();
+    }
+
+    /**
+     * Strips changed at a block: the controllers lighting strips beside it, and any beside it, walk their runs again.
+     */
+    private static void stripsChanged(ServerLevel level, BlockPos pos) {
+        Set<BlockPos> near = new HashSet<>(PanelRuns.of(level).near(pos));
+        for (Direction side : Direction.values()) {
+            near.add(pos.relative(side));
+        }
+        PanelBlockEntity.walkAgain(level, near);
+    }
+
+    /** A panel's properties: quick to break, glass to the ear, and letting light through round its edges. */
+    private static BlockBehaviour.Properties properties() {
+        return BlockBehaviour.Properties.of().strength(STRENGTH).sound(SoundType.GLASS).noOcclusion();
+    }
+}

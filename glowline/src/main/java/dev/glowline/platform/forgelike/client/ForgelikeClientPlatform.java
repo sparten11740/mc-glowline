@@ -4,28 +4,58 @@ import dev.glowline.client.BlockTint;
 import dev.glowline.client.ClientPlatform;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+//? if >=1.21.9
+/*import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;*/
 //? if >=26.1
 /*import dev.glowline.client.TintSource;*/
 //? if neoforge {
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 //?} else {
-/*import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+/*import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 *///?}
 
 /**
- * Glowline's client platform on NeoForge and Forge, made by the entry point only on a client. Tints are handed to the
+ * Glowline's client platform on NeoForge and Forge, made by the entry point only on a client. Renderers are handed to
+ * the game as it registers them. Tints are handed to the
  * game as it registers colour handlers: as a block colour up to 1.21.11, as a tint source from 26.1.
  */
 public final class ForgelikeClientPlatform implements ClientPlatform {
     /** Every tint asked for, with its block, to hand to the game as it registers colour handlers. */
     private final List<Tinted> tints = new ArrayList<>();
+    /** Every renderer asked for, each handing itself to the game as it registers renderers. */
+    private final List<Consumer<EntityRenderersEvent.RegisterRenderers>> renderers = new ArrayList<>();
 
     public ForgelikeClientPlatform(IEventBus modBus) {
         modBus.addListener(this::registerTints);
+        modBus.addListener(this::registerRenderers);
+    }
+
+    //? if >=1.21.9 {
+    /*@Override
+    public <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(
+        Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> provider) {
+        renderers.add(event -> event.registerBlockEntityRenderer(type.get(), provider));
+    }
+    *///?} else {
+    @Override
+    public <T extends BlockEntity> void blockEntityRenderer(Supplier<BlockEntityType<T>> type,
+        BlockEntityRendererProvider<T> provider) {
+        renderers.add(event -> event.registerBlockEntityRenderer(type.get(), provider));
+    }
+    //?}
+
+    private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        renderers.forEach(renderer -> renderer.accept(event));
     }
 
     @Override

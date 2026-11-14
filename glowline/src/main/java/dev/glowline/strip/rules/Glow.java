@@ -9,17 +9,27 @@ import net.minecraft.util.StringRepresentable;
  * before strips had it glows full, as every strip did.
  */
 public enum Glow implements StringRepresentable {
-    DARK("dark", 0),
-    LOW("low", 5),
-    MID("mid", 9),
-    FULL("full", 12);
+    DARK("dark", 0, 0.16F),
+    LOW("low", 5, 0.5F),
+    MID("mid", 9, 0.75F),
+    FULL("full", 12, 1);
 
     private final String name;
     private final int light;
+    private final float looks;
 
-    Glow(String name, int light) {
+    Glow(String name, int light, float looks) {
         this.name = name;
         this.light = light;
+        this.looks = looks;
+    }
+
+    /**
+     * How bright a strip glowing so looks, as a share of its colour at full: dark still shows its colour faintly, as an
+     * LED switched off does.
+     */
+    public float looks() {
+        return looks;
     }
 
     /** The light it gives off, as a block's light level. */

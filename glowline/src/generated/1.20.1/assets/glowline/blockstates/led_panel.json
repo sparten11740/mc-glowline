@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "face=wall,facing=north": {"model": "glowline:block/led_panel_wall"},
+    "face=wall,facing=east": {"model": "glowline:block/led_panel_wall", "y": 90},
+    "face=wall,facing=south": {"model": "glowline:block/led_panel_wall", "y": 180},
+    "face=wall,facing=west": {"model": "glowline:block/led_panel_wall", "y": 270},
+    "face=floor,facing=north": {"model": "glowline:block/led_panel_floor"},
+    "face=floor,facing=east": {"model": "glowline:block/led_panel_floor", "y": 90},
+    "face=floor,facing=south": {"model": "glowline:block/led_panel_floor", "y": 180},
+    "face=floor,facing=west": {"model": "glowline:block/led_panel_floor", "y": 270},
+    "face=ceiling,facing=north": {"model": "glowline:block/led_panel_ceiling"},
+    "face=ceiling,facing=east": {"model": "glowline:block/led_panel_ceiling", "y": 90},
+    "face=ceiling,facing=south": {"model": "glowline:block/led_panel_ceiling", "y": 180},
+    "face=ceiling,facing=west": {"model": "glowline:block/led_panel_ceiling", "y": 270}
+  }
+}

@@ -4,8 +4,8 @@ LED strips for Minecraft that lie on floors, walls and ceilings and join up like
 up a wall or along a cave path, in warm white or any dye colour.
 
 For Minecraft 1.20.1 (Fabric, Forge and NeoForge), and 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 (Fabric and NeoForge).
-Glowline is young: strips come from the creative menu for now, and crafting, a controller for a run's colour,
-brightness and moving patterns, and redstone come later.
+Glowline is young: strips and the LED Panel come from the creative menu for now, and crafting, moving patterns and
+redstone come later.
 
 ## Install
 
@@ -19,6 +19,8 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 - **Pick a colour**: each colour is a strip of its own, in the Coloured Blocks tab: warm white, cool white, amber, UV
   and every other dye colour.
 - **Cut a joint** with shears, so two runs meet end to end; shears on a cut end join it again.
+- **Light a run** with an LED Panel: hang it beside a strip and touch its face. A colour colours the whole run; the
+  striped swatch keeps each strip's own colour. The sun tab's suns dim the run, or switch it off, so its light goes too.
 - Strips lie under water as rails do, and come off, giving the strip back, when what holds them goes.
 - With **Create**, strips ride along on contraptions with the blocks they lie on, and schematics keep their colours.
 

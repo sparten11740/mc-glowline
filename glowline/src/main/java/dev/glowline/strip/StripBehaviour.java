@@ -72,6 +72,7 @@ final class StripBehaviour {
             Map<BlockPos, Strip> changed = StripLaying.meet(strips, pos, path, alone);
             set(level, changed);
             StripCues.laid(server, pos, StripLaying.joinedEnds(strips, pos, path), changed.keySet());
+            StripLights.changed(server, pos);
         }
     }
 
@@ -91,6 +92,7 @@ final class StripBehaviour {
             Map<BlockPos, Strip> changed = StripShears.shear(new LevelStrips(level), pos, x, y, z);
             set(level, changed);
             StripCues.sheared(server, pos, mended, changed.keySet());
+            StripLights.changed(server, pos);
         }
         return true;
     }
@@ -129,10 +131,14 @@ final class StripBehaviour {
         return survives(level, pos, state) ? state : Blocks.AIR.defaultBlockState();
     }
 
-    /** Gone, by whatever means, the strips round it look again at the corners they fill. */
+    /**
+     * Gone, by whatever means, the strips round it look again at the corners they fill, and whatever watches strips
+     * hears of it.
+     */
     static void removed(Level level, BlockPos pos) {
-        if (level instanceof ServerLevel) {
+        if (level instanceof ServerLevel server) {
             set(level, StripLaying.cornersAround(new LevelStrips(level), pos));
+            StripLights.changed(server, pos);
         }
     }
 

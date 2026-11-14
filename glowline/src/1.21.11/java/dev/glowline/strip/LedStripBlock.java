@@ -46,10 +46,13 @@ public final class LedStripBlock extends StripBlock {
         return StripBehaviour.updated(level, pos, state);
     }
 
+    /** Gone, by whatever means, but not merely changed, as a strip whose glow is set is (see {@link StripLights}). */
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
         super.affectNeighborsAfterRemoval(state, level, pos, moved);
-        StripBehaviour.removed(level, pos);
+        if (!(level.getBlockState(pos).getBlock() instanceof StripBlock)) {
+            StripBehaviour.removed(level, pos);
+        }
     }
 
     /** Shears used on it cut or mend a joint (see {@link StripBehaviour#usedOn}). */

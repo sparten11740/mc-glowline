@@ -25,12 +25,14 @@ import net.minecraft.world.level.block.state.BlockState;
 //? if neoforge {
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 //?} else {
 /*import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.DeferredRegister;
 *///?}
 
@@ -60,6 +62,11 @@ public final class ForgelikePlatform implements Platform {
     @Override
     public String name() {
         return name;
+    }
+
+    @Override
+    public java.nio.file.Path configDir() {
+        return FMLPaths.CONFIGDIR.get();
     }
 
     @Override

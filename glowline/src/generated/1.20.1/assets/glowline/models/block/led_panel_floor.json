@@ -1,0 +1,17 @@
+{
+  "textures": {"panel": "glowline:block/led_panel", "particle": "glowline:block/led_panel"},
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 1, 16],
+      "faces": {
+        "down": {"texture": "#panel"},
+        "up": {"texture": "#panel"},
+        "north": {"texture": "#panel"},
+        "south": {"texture": "#panel"},
+        "west": {"texture": "#panel"},
+        "east": {"texture": "#panel"}
+      }
+    }
+  ]
+}

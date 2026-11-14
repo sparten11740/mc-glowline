@@ -308,6 +308,41 @@ function checkColours(node) {
     `saved ${saved.join(", ")}, drawn ${rgb(pixels.red)} and ${rgb(pixels.blue)}`);
 }
 
+// Where touches land on a controller lying on the floor, facing north, as the block's own points, each a tile's middle
+// as PanelControls lays its face out: the red swatch, first of the paint drop's page; the sun's tab; and the dark sun,
+// first of the sun's page.
+const RED_SWATCH = "0.123,0.0625,0.172";
+const SUN_TAB = "0.726,0.0625,0.895";
+const DARK_SUN = "0.161,0.0625,0.42";
+
+// How far west of the player a controller check's run lies, in blocks: beyond the light of any other check's strips,
+// which reaches 12 blocks, so the run's own light is all there is beside it.
+const CONTROLLER_WEST = 24;
+
+// A controller beside a run lights it in the colour touched on its face, as a player sees it, and its dark sun turns
+// the run's light off, so no block light is left beside the strips.
+function checkController(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, panelAt] = [x - CONTROLLER_WEST, z - 6];
+  const run = [z - 3, z - 4, z - 5, z - 6];
+  must(node, `server fill ${column - 1} ${y - 1} ${run[3] - 1} ${column + 2} ${y - 1} ${run[0] + 1} `
+    + `minecraft:white_concrete; server give @p ${STRIP} 8; server give @p ${MOD_ID}:led_panel 1; wait 5t; select 0; `
+    + `server tp @p ${column + 0.5} ${y} ${run[0] + 1.5} 180 50; wait 5t; `
+    + [...run].reverse().map((at) => `place ${STRIP} ${column},${y},${at}`).join(`; wait ${USE_DELAY}; `)
+    + `; wait ${USE_DELAY}; select 1; server tp @p ${column + 1.5} ${y} ${panelAt + 2.5} 180 50; wait 5t; `
+    + `place ${MOD_ID}:led_panel ${column + 1},${y},${panelAt}; wait 10t; `
+    + `use ${column + 1},${y},${panelAt} at ${RED_SWATCH}; wait 20t`);
+  const strip = `@${column + 0.5},${y + 0.05},${run[1] + 0.5} r=0.04`;
+  const pixels = must(node, `camera at ${column + 0.5},${y + 1.5},${run[1] + 1.5} look ${column + 0.5},${y},`
+    + `${run[1] + 0.5}; wait 10t; pixels red=${strip}`);
+  must(node, `camera reset; use ${column + 1},${y},${panelAt} at ${SUN_TAB}; wait ${USE_DELAY}; `
+    + `use ${column + 1},${y},${panelAt} at ${DARK_SUN}; wait 20t`);
+  const dark = must(node, `block ${column},${y},${run[1]} light`);
+  expect(shows(pixels.red, "r") && dark.props?.glow === "dark" && dark.block_light === 0,
+    "a controller beside a run lights it red when its red swatch is touched, and dark when its dark sun is",
+    `drawn ${rgb(pixels.red)}, then glow ${dark.props?.glow}, block light ${dark.block_light}`);
+}
+
 // How long a creative motor's piston takes to push a block two blocks and set it down, in ticks, with time to spare.
 const PISTON_TICKS = 160;
 
@@ -377,6 +412,9 @@ const CHECKS = {
   colours: { run: checkColours, smoke: false, about: "coloured strips keep their colours and are drawn in them" },
   refused: { run: checkRefused, smoke: false, about: "a strip refused where nothing holds it thunks and puffs smoke" },
   scenarios: { run: checkScenarios, smoke: false, about: "every scenario plays in game as its file says, by a player" },
+  controller: {
+    run: checkController, smoke: false, about: "a controller lights its run in the colour and glow touched",
+  },
   create: {
     run: checkCreate, smoke: false, needs: "create",
     about: "a strip goes along with a block a Create contraption moves",

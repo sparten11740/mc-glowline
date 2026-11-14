@@ -3,7 +3,13 @@ package dev.glowline.platform.fabric.client;
 import dev.glowline.client.BlockTint;
 import dev.glowline.client.ClientPlatform;
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+//? if >=1.21.9
+/*import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;*/
 //? if >=26.1 {
 /*import dev.glowline.client.TintSource;
 import java.util.List;
@@ -12,8 +18,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 
 /**
- * Glowline's client platform on Fabric, which takes tints at once, as the client starts: as a block colour up to
- * 1.21.11, as a tint source from 26.1.
+ * Glowline's client platform on Fabric, which takes tints and renderers at once, as the client starts: tints as a block
+ * colour up to 1.21.11, as a tint source from 26.1; renderers through Fabric API's registry.
  */
 final class FabricClientPlatform implements ClientPlatform {
     @Override
@@ -23,4 +29,18 @@ final class FabricClientPlatform implements ClientPlatform {
         *///?} else
         ColorProviderRegistry.BLOCK.register((state, level, pos, index) -> tint.at(level, pos), block.get());
     }
+
+    //? if >=1.21.9 {
+    /*@Override
+    public <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(
+        Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> provider) {
+        BlockEntityRendererRegistry.register(type.get(), provider);
+    }
+    *///?} else {
+    @Override
+    public <T extends BlockEntity> void blockEntityRenderer(Supplier<BlockEntityType<T>> type,
+        BlockEntityRendererProvider<T> provider) {
+        BlockEntityRendererRegistry.register(type.get(), provider);
+    }
+    //?}
 }

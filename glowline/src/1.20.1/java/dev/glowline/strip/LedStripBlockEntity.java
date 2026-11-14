@@ -4,7 +4,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** A strip's block entity, saving its colour in Minecraft 1.20.1's terms (see {@link StripBlockEntity}). */
+/**
+ * A strip's block entity, saving its colour, and sending clients the colour it shows, in Minecraft 1.20.1's terms
+ * (see {@link StripBlockEntity}).
+ */
 public final class LedStripBlockEntity extends StripBlockEntity {
     public LedStripBlockEntity(BlockPos pos, BlockState state) {
         super(Strips.blockEntityType(), pos, state);
@@ -13,7 +16,7 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        loadColour(tag.getString(COLOUR));
+        loadColours(tag.getString(COLOUR), tag.getString(SHOWN));
     }
 
     @Override
@@ -24,6 +27,8 @@ public final class LedStripBlockEntity extends StripBlockEntity {
 
     @Override
     public CompoundTag getUpdateTag() {
-        return saveWithoutMetadata();
+        CompoundTag tag = saveWithoutMetadata();
+        tag.putString(SHOWN, shownName());
+        return tag;
     }
 }

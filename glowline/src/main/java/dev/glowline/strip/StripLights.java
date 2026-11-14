@@ -1,0 +1,100 @@
+package dev.glowline.strip;
+
+import dev.glowline.strip.rules.Glow;
+import dev.glowline.strip.rules.Strip;
+import dev.glowline.strip.rules.StripRuns;
+import dev.glowline.strip.rules.StripWorld;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * What the strip offers whatever lights it, such as a controller, without that reaching into how strips lie: the runs
+ * strips make, never walked into chunks not loaded; the colour a strip shows and how brightly it glows, each set apart
+ * from the colour it was laid in; and word whenever strips change (laid, gone, cut or mended), for whatever watches
+ * them, so the strip knows nothing of what lights it.
+ */
+public final class StripLights {
+    /** Something told whenever strips change, by the block where: a run through there may have changed. */
+    public interface Watcher {
+        void changed(ServerLevel level, BlockPos pos);
+    }
+
+    /** What watches strips change. */
+    private static final List<Watcher> WATCHERS = new CopyOnWriteArrayList<>();
+    /**
+     * How a glow is set: told to clients, and with the shape of the blocks round it known to stay, so no neighbour
+     * hears of it, no observer clicks and nothing walks a run again for it.
+     */
+    private static final int GLOW_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+
+    private StripLights() {
+    }
+
+    /** Tells a watcher, from now on, of every change to strips. */
+    public static void watch(Watcher watcher) {
+        WATCHERS.add(watcher);
+    }
+
+    /** Tells every watcher that strips changed at a block. */
+    static void changed(ServerLevel level, BlockPos pos) {
+        WATCHERS.forEach(watcher -> watcher.changed(level, pos));
+    }
+
+    /** Whether a strip lies in a block. */
+    public static boolean isStrip(BlockGetter level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof StripBlock;
+    }
+
+    /** The run of the strip in a block, walked both ways to at most so many strips, never into a chunk not loaded. */
+    public static StripRuns.Run runOf(Level level, BlockPos from, int bound) {
+        return StripRuns.walk(new LoadedStrips(level), from, bound);
+    }
+
+    /**
+     * Has the strip in a block show a colour in place of the one it was laid in, or (nothing) its own again: sent to
+     * clients, which draw it anew, but not saved, since whatever set it sets it again once it loads.
+     */
+    public static void show(Level level, BlockPos pos, @Nullable StripColour colour) {
+        if (level.getBlockEntity(pos) instanceof StripBlockEntity strip) {
+            strip.show(colour);
+        }
+    }
+
+    /** Has the strip in a block glow so brightly, lighting its surroundings so, where it does not already. */
+    public static void glow(Level level, BlockPos pos, Glow glow) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof StripBlock && state.getValue(StripStates.GLOW) != glow) {
+            level.setBlock(pos, state.setValue(StripStates.GLOW, glow), GLOW_FLAGS);
+        }
+    }
+
+    /** A level's strips as the run walker sees them, only in chunks loaded, so walking a run never loads one. */
+    private static final class LoadedStrips implements StripWorld {
+        private final Level level;
+        private final LevelStrips strips;
+
+        LoadedStrips(Level level) {
+            this.level = level;
+            this.strips = new LevelStrips(level);
+        }
+
+        @Nullable
+        @Override
+        public Strip stripAt(BlockPos pos) {
+            return level.isLoaded(pos) ? strips.stripAt(pos) : null;
+        }
+
+        @Override
+        public boolean holds(BlockPos pos, Direction face) {
+            return level.isLoaded(pos.relative(face)) && strips.holds(pos, face);
+        }
+    }
+}

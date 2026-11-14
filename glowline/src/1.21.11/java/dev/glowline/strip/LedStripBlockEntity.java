@@ -8,7 +8,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * A strip's block entity, saving its colour in the terms of Minecraft 1.21.11 to 26.x (see {@link StripBlockEntity}).
+ * A strip's block entity, saving its colour, and sending clients the colour it shows, in the terms of Minecraft
+ * 1.21.11 to 26.x (see {@link StripBlockEntity}).
  */
 public final class LedStripBlockEntity extends StripBlockEntity {
     public LedStripBlockEntity(BlockPos pos, BlockState state) {
@@ -18,7 +19,7 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        loadColour(input.getStringOr(COLOUR, ""));
+        loadColours(input.getStringOr(COLOUR, ""), input.getStringOr(SHOWN, ""));
     }
 
     @Override
@@ -29,6 +30,8 @@ public final class LedStripBlockEntity extends StripBlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
+        CompoundTag tag = saveWithoutMetadata(registries);
+        tag.putString(SHOWN, shownName());
+        return tag;
     }
 }

@@ -190,6 +190,12 @@ in the world, with no screen opening, every control a picture.
 - The panel's lamp, a corner of its face, says why a run is dark, by picture and sound: an unlit redstone torch (Switch
   with no signal), a strip with a gap (touching no run), a grey blink (another controller owns it).
 - The setting lives in the controller's block entity and reaches clients through its update packet.
+- Built so far (14 Nov 2026): the panel a block square on a wall, floor or ceiling; the paint drop's page (the
+  swatches round the colour wheel, then brown, the whites and greys, and own colours, ordered from the colour table)
+  and the sun's page (four suns setting the glow, the dark one with two eyes in its ring); its tiles lit under the
+  crosshair and set ones bordered; runs walked and kept by the first panel placed, as 4.1 says, but not yet linked,
+  copied or bounded per strip; a strip shows the panel's colour from its block entity, not saved. Still to come in M2:
+  the modes, the wave and chime, the lamp, the look preview, the wide panel, dyes on strips, calm lights.
 
 ### 4.4 Modes
 

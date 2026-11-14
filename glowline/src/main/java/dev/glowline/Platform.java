@@ -25,6 +25,9 @@ public interface Platform {
     /** The loader's name, as players know it. */
     String name();
 
+    /** The folder the game keeps its mods' settings in. */
+    java.nio.file.Path configDir();
+
     /** Whether a mod is loaded beside Glowline, by its id. */
     boolean isModLoaded(String modId);
 

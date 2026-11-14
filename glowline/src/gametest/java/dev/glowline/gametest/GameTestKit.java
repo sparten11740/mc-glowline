@@ -49,6 +49,16 @@ final class GameTestKit {
     }
 
     /** Uses an item on a block as a player clicking it does: the block's own use of the item, as shears on a strip. */
+    /** A player with nothing in hand using the block a hit lands on, as a click does. */
+    static void use(GameTestHelper helper, Player player, BlockHitResult hit) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        BlockState state = helper.getLevel().getBlockState(hit.getBlockPos());
+        //? if >=1.20.5 {
+        state.useWithoutItem(helper.getLevel(), player, hit);
+        //?} else
+        /*state.use(helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);*/
+    }
+
     static void useOn(GameTestHelper helper, Player player, ItemStack stack, BlockHitResult hit) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockState state = helper.getLevel().getBlockState(hit.getBlockPos());

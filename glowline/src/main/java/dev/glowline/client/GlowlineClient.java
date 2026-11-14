@@ -1,5 +1,6 @@
 package dev.glowline.client;
 
+import dev.glowline.controller.client.PanelClient;
 import dev.glowline.strip.client.StripTint;
 import java.util.List;
 import java.util.function.Consumer;
@@ -10,7 +11,8 @@ import java.util.function.Consumer;
  */
 public final class GlowlineClient {
     /** Every feature's client half, each handing the game what it draws by through the loader's client platform. */
-    private static final List<Consumer<ClientPlatform>> FEATURES = List.of(StripTint::register);
+    private static final List<Consumer<ClientPlatform>> FEATURES = List.of(StripTint::register,
+        PanelClient::register);
 
     private GlowlineClient() {
     }
