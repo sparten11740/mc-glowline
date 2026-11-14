@@ -1,7 +1,8 @@
-// The strip's resources: its blockstate and a model for each way it can lie (each path with each pair of end kinds),
-// an item for each of its colours, their textures, what it drops, its tags and its names. Its paths come from strip_paths.json, which Java
-// writes and freezes (StripPath), so nothing here works them out again; its bars are drawn by the rule StripShapes
-// makes them solid by. Its colours come from strip_colours.json, which the mod reads too (StripColours).
+// The strip's resources: its blockstate and a model for each way it can lie (each path with each pair of end kinds), an
+// item for each of its colours, their textures, what it drops, its tags and its names. Its paths come from
+// strip_paths.json, which Java writes and freezes (StripPath), so nothing here works them out again; its bars are drawn
+// by the rule StripShapes makes them solid by. Its colours come from strip_colours.json, which the mod reads too
+// (StripColours).
 import { png } from "./encoding.mjs";
 import { stripColours, stripPaths } from "../nodes.mjs";
 
