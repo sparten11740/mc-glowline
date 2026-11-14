@@ -35,6 +35,32 @@ for (mod in integrations) {
     }
 }
 
+// Luminel, whose coloured light a panel's runs cast (docs/plan.md 4.6, decision 15), has one API jar for every node it
+// serves, dev.luminel:luminel-api, in no public repository yet: a node whose gradle.properties says `luminel=true`
+// compiles compat/luminel against it from the local Maven repository, where
+// `./gradlew :luminel-api:publishToMavenLocal` in Luminel's repository puts it. Without it there, as on CI, the
+// integration is left out, and that node's panels keep their halo beside Luminel too; -Pglowline.requireLuminel
+// refuses such a build instead, for one meant to have it.
+val luminelVersion = parent!!.property("luminel_api_version").toString()
+val luminelApi = "dev.luminel:luminel-api:$luminelVersion"
+val mavenLocalRepository = System.getProperty("maven.repo.local") ?: "${System.getProperty("user.home")}/.m2/repository"
+val luminelApiHere = file("$mavenLocalRepository/dev/luminel/luminel-api/$luminelVersion").isDirectory
+val luminelNode = findProperty("luminel")?.toString() == "true"
+if (luminelNode && !luminelApiHere && providers.gradleProperty("glowline.requireLuminel").isPresent) {
+    throw GradleException("$luminelApi is not in the local Maven repository, $mavenLocalRepository: run ./gradlew " +
+        ":luminel-api:publishToMavenLocal in Luminel's repository, or build without -Pglowline.requireLuminel")
+}
+if (luminelNode && luminelApiHere) {
+    repositories {
+        mavenLocal {
+            content { includeGroup("dev.luminel") }
+        }
+    }
+    dependencies { add("compileOnly", luminelApi) }
+} else {
+    sourceSets.named("main") { java.exclude("dev/glowline/compat/luminel/**") }
+}
+
 // Other mods to run beside Glowline in a node's development runs for a while, with no integration of their own:
 // Embeddium and Oculus for a look under shaders, say. -Pglowline.runMods=<Modrinth project>:<version>,...
 // (tools/playtest.mjs --mods) names them; nothing names them otherwise, so they never reach a build. Taken this way, a

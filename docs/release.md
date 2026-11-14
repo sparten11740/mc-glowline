@@ -28,7 +28,12 @@ milestones is done first, then he gives the word.
    version, builds and checks everything again, refuses unless every node's play-test status is green, and makes the
    GitHub release, a prerelease for an alpha or beta, its notes the `feat` and `fix` subjects since the last tag.
 6. CurseForge uploads join at the first public alpha (one row per jar, the integrations as optional dependencies);
-   Modrinth later.
+   Modrinth later. Luminel is the exception (docs/plan.md decision 15): a required dependency on every row whose node
+   says `luminel=true` in its `gradle.properties`, so every row but 1.20.1's. CI builds without the Luminel
+   integration, as `dev.luminel:luminel-api` is only in the local Maven repository of a machine that built Luminel, so
+   until the API is published where CI can reach it, a release's jars cast no real light even beside Luminel: publish
+   it first, or the required dependency asks players for a mod those jars do not use. A local build meant to have the
+   integration takes `-Pglowline.requireLuminel`, which fails without the API.
 
 ## After
 

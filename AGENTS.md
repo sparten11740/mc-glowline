@@ -60,11 +60,14 @@ plan and its milestones; `README.md` is for players and stays short.
   and `forgelike/` for what NeoForge and Forge do alike (`ForgelikePlatform`), whose imports `//? if neoforge` switches;
   each with what only a client runs in its own `client/`, which the entry point starts only on a client.
   Nothing outside these names a loader. `dev/glowline/compat/<mod>/` holds the optional integrations (Create's
-  `CreateCompat`, CC:Tweaked's `PanelPeripheral`), each entered by name from `compat/Compat`'s table only when its mod
-  is loaded, or found by the mod itself where it looks for plugins (Jade's `JadePlugin`, by its annotation and the
-  `jade` entry point), and left out of a node whose `gradle.properties` names no build of it
-  (`deps.<mod>=<Modrinth project>:<version>`, which `integrations.gradle.kts` compiles against; `deps.<mod>.runs=true`
-  runs it beside Glowline in development too).
+  `CreateCompat`, CC:Tweaked's `PanelPeripheral`, and on a client only Luminel's `LuminelSink`), each entered by name
+  from `compat/Compat`'s tables only when its mod is loaded, or found by the mod itself where it looks for plugins
+  (Jade's `JadePlugin`, by its annotation and the `jade` entry point), and left out of a node whose `gradle.properties`
+  names no build of it (`deps.<mod>=<Modrinth project>:<version>`, which `integrations.gradle.kts` compiles against;
+  `deps.<mod>.runs=true` runs it beside Glowline in development too). Luminel's API is in no public repository yet:
+  a node saying `luminel=true` compiles against `dev.luminel:luminel-api` from the local Maven repository where it is
+  there (`./gradlew :luminel-api:publishToMavenLocal` in Luminel's repository), else leaves the integration out, as
+  CI does; `-Pglowline.requireLuminel` makes a missing API fail the build.
 - `glowline/src/gametest`: the GameTests, a source set every node runs in development and none puts in its jar. The
   tests are in `dev/glowline/gametest/`, the same on every node: `GlowlineTests.TESTS` lists them (the scenarios, played
   through the game, among them), and each loader's `GlowlineGameTests` hands the game one GameTest, `all`, that plays

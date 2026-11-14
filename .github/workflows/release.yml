@@ -6,7 +6,9 @@ name: release
 # fixtures frozen for every node; every Blockpilot node was played green on the tagged commit (node tools/playtest.mjs
 # --nodes all --status); and then a GitHub release takes the jars, a prerelease for an alpha or beta. Its notes are
 # the feat and fix subjects since the last tag (the last release's, for a release). CurseForge uploads join at the
-# first public alpha.
+# first public alpha, with Luminel a required dependency on every row whose node says luminel=true, not 1.20.1's
+# (docs/release.md): CI has no luminel-api to compile against, so its jars leave the Luminel integration out until the
+# API is published.
 on:
   push:
     tags: ['v*']

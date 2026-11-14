@@ -30,7 +30,8 @@ public final class GlowLights {
         }
     };
 
-    private static Sink sink = NONE;
+    /** The sink in use: set as the client starts, on whichever thread its loader starts mods on, read as it draws. */
+    private static volatile Sink sink = NONE;
 
     private GlowLights() {
     }

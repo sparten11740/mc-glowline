@@ -40,6 +40,15 @@ versionRange="[0,)"
 ordering="NONE"
 side="CLIENT"
 
+# Luminel, whose coloured light a panel's runs cast when it is there (docs/plan.md 4.6, decision 15): never required,
+# but only its 0.x API, from 0.1's alphas on, as Maven counts 0.1.0-alpha.0 before 0.1.
+[[dependencies.${mod_id}]]
+modId="luminel"
+type="optional"
+versionRange="[0.1.0-alpha,1)"
+ordering="NONE"
+side="CLIENT"
+
 # CC:Tweaked, whose computers can work an LED Panel when it is there (docs/plan.md 8): never required, and no version
 # of it refused.
 [[dependencies.${mod_id}]]

@@ -4,6 +4,7 @@ import dev.glowline.client.BlockTint;
 import dev.glowline.client.ClientPlatform;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,6 +23,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
  * colour up to 1.21.11, as a tint source from 26.1; renderers through Fabric API's registry.
  */
 final class FabricClientPlatform implements ClientPlatform {
+    @Override
+    public boolean isModLoaded(String modId) {
+        return FabricLoader.getInstance().isModLoaded(modId);
+    }
+
     @Override
     public void tint(Supplier<? extends Block> block, BlockTint tint) {
         //? if >=26.1 {

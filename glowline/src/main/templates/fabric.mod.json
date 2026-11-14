@@ -20,6 +20,10 @@
   "suggests": {
     "create": "*",
     "jade": "*",
-    "computercraft": "*"
+    "computercraft": "*",
+    "luminel": ">=0.1.0-"
+  },
+  "breaks": {
+    "luminel": ">=1.0.0-"
   }
 }

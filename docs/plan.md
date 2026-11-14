@@ -261,13 +261,13 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
 - A soft halo: the panel's renderer adds a faint wash of the run's colour on the face each strip lies on, either side
   of each bar, fading out three pixels off, in a translucent layer of its own, for most of the look of coloured light
   at almost no cost and on a Mac (decision 12).
-- Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decision 12):
-  each frame a panel is drawn, its renderer hands the sink the light its runs give and draws their halo only where the
-  sink cast none. That light is the straight pieces of the runs, worked out once a walk (`RunStretches`: each straight
-  stretch of bars on one face, cut into pieces of at most four strips where the runs are lit strip by strip, no more
-  than 32 a panel), each in the average of its bars' light this frame. Glowline's own sink casts none; a sink that
-  casts light is an optional integration with a renderer of coloured light (section 8). Glowline draws no light of
-  its own: an own renderer would cost weeks per version and break with every update.
+- Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12
+  and 15): each frame a panel is drawn, its renderer hands the sink the light its runs give and draws their halo only
+  where the sink cast none. That light is the straight pieces of the runs, worked out once a walk (`RunStretches`:
+  each straight stretch of bars on one face, cut into pieces of at most four strips where the runs are lit strip by
+  strip, no more than 32 a panel), each in the average of its bars' light this frame. Glowline's own sink casts none;
+  Luminel's, an optional integration (section 8), casts Luminel's segment lights. Glowline draws no light of its own:
+  Luminel, a library mod of its own, is that renderer, as one in Glowline would cost weeks per version.
 
 ## 5. Redstone (milestone M3)
 
@@ -336,7 +336,8 @@ Every integration is optional: compiled against an API jar where one exists (`mo
 obfuscated Fabric nodes, `compileOnly` elsewhere), excluded from a node whose `deps.<mod>` is blank, reached through one
 `Compat` table that names classes as strings and enters one only when `Platform.isModLoaded` and its version is in
 range, each init wrapped in `catch (LinkageError e)`. Client-only parts are never reachable from server code. Declared
-optional in the metadata (`type="optional"`, `mandatory=false`, `suggests`), never with a hard version range.
+optional in the metadata (`type="optional"`, `mandatory=false`, `suggests`), never with a hard version range, but for
+Luminel's, whose API is 0.x (decision 15).
 
 | Integration | What | Where it exists | Milestone |
 |---|---|---|---|
@@ -347,7 +348,7 @@ optional in the metadata (`type="optional"`, `mandatory=false`, `suggests`), nev
 | Create | Display Link target: Create's progress-bar sources send a bar of `█` and `▒` as long as the run, which lights that share; most gauges need no code at all (Threshold Switch, the analog Redstone Link, the Smart Observer feed Dimmer and Gauge) | 1.20.1 Forge and Fabric, 1.21.1 NeoForge; nothing official on 26.x | M6, done |
 | Create contraptions | Strips carried keep their colour first; animation aboard later; 1.21.1 NeoForge first | as Create | after 1.0 |
 | Energy | Server switch: the controller takes Forge Energy (three different APIs on Forge 1.20.1, NeoForge 1.21.1 and NeoForge 26.x) or Team Reborn Energy on Fabric, a set cost per lit strip a second; unpowered, its lamp blinks slow red. Redstone is never power | all, by loader | after 1.0, if asked |
-| Colored Light / Veil | Real coloured light, behind a client switch, off by default (section 4.6) | to check / 1.21.1 only | later |
+| Luminel | Real coloured light cast by a panel's runs, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from the local Maven repository, so CI's jars leave it out | 1.21.1, 1.21.11 and 26.x, Fabric and NeoForge (Luminel draws on 1.21.11 for now) | done |
 | Sable | One play test: a run aboard a ship, moved off, its chase drawn in place | 1.21.1 NeoForge | M6, done |
 
 Each integration starts on 1.21.1 NeoForge, the one node with Create, CC:Tweaked, Jade, Iris, Veil and Blockpilot
@@ -401,8 +402,9 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 - Release on a tag: checks the tag equals `mod_version`; builds every node with all tests; refuses unless all twelve
   jars exist and every Blockpilot node's status is green; uploads one row per jar (`fail-fast: false`) to CurseForge
   (environment both; the 1.20.1 Forge row tagged `forge,neoforge`; Fabric rows require Fabric API; integrations as
-  optional dependencies on their rows); creates the GitHub release last. Notes come from `feat` and `fix` subjects since
-  the last tag. Every `uses:` is pinned to a full commit SHA.
+  optional dependencies on their rows, but Luminel as a required one on every row it has a build for, not 1.20.1's,
+  decision 15); creates the GitHub release last. Notes come from `feat` and `fix` subjects since the last tag. Every
+  `uses:` is pinned to a full commit SHA.
 - Modrinth comes later: mod-publish-actions uploads only to CurseForge on its `main` branch, and Jan chose CurseForge
   only for now (13 Nov 2026). When Modrinth is added, its version numbers are the jars' names.
 - Versions: one `mod_version` for every node; 0.N.0 per milestone, 1.0.0 at M4, `-alpha.N` per build handed out; jars
@@ -433,7 +435,7 @@ release checklist and this plan. Commits are atomic Conventional Commits, each r
 | M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
 | M6 Mod interop | CC:Tweaked, Create Display Link, Sable play test | GameTests with each mod present |
 | M7 Forge after 1.20.1 | ForgeGradle 7 nodes, no integrations there | when players ask |
-| Later | Light reel, power, Create contraptions animated, coloured light | each its own milestone |
+| Later | Light reel, power, Create contraptions animated, coloured light on contraptions and ships | each its own milestone |
 
 Every milestone: docs updated, version bumped, save fixture recorded, released on both sites from M2. M0 stands but
 for its nightly tier, not set up yet; its trial prerelease was made and, at Jan's word, deleted again.
@@ -524,6 +526,26 @@ Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
     were repeated). Either half gone, the other goes, dropping the wide panel once; broken in creative mode, nothing
     drops, as a door's halves. Jade reads either half; computers and Display Links find the panel by its left half
     only, as their lookups go by block entity.
+
+Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what was chosen within them:
+
+15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
+    optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). NeoForge's
+    range is `[0.1.0-alpha,1)`, Jan's `[0.1,1)` started at an alpha, as Maven counts `0.1.0-alpha.0` before 0.1, and
+    as Luminel's plan asks of its consumers; Fabric `suggests` it from `0.1.0-` and `breaks` it from `1.0.0-`. Each panel keeps one Luminel group, leased and renewed each frame it
+    is drawn, so its light goes when it stops being drawn, and cleared once the panel leaves the client's level; one
+    segment light per straight piece of its runs, facing out of the face its strips lie on. Runs lit strip by strip are
+    cut into pieces of at most four strips: those in a mode whose light differs strip to strip (`Mode.stripByStrip`:
+    chase, rainbow, sparkle, flicker, fill and alternate), in their own colours where those differ, or showing a
+    gauge; so a comet moves in the light as well, which Luminel's plan's "multi-colour modes" would leave out. At most
+    32 lights a panel; beyond that, pieces lying near each other are joined in ever larger cells. Each piece's colour
+    is the average of its bars' light this frame, so the flashing limits and calm lights hold in the light it casts;
+    its intensity is that light's brightness, which carries the glow's looks (and a dimmer's signal), and its reach the
+    glow's light level; a light is set again only when its colour changes by more than 1/255 or its intensity by more
+    than 1%. A dark run casts none and keeps its faint halo, as do runs on a Create contraption, whose world is not the
+    player's. Glowline compiles the integration against `dev.luminel:luminel-api` from the local Maven repository
+    (`-Pglowline.requireLuminel` refuses a build without it); CI has no Luminel there, so CI's jars leave it out until
+    the API is published where CI can reach it.
 
 ## 14. Risks
 

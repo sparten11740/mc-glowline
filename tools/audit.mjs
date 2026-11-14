@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Audits the jars a build made, before anyone plays them (docs/plan.md 10): every node has its jar, and each jar holds
 // only what its own loader and game version should load. It carries its loader's metadata and no other's, that
-// metadata pins the node's Minecraft versions, and it holds none of the other loaders' classes, no GameTests and
-// nothing of Blockpilot's.
+// metadata pins the node's Minecraft versions, and it holds none of the other loaders' classes, no GameTests, nothing
+// of Blockpilot's and none of Luminel's API, which Glowline compiles against and never bundles.
 //
 //   node tools/audit.mjs
 //
@@ -33,8 +33,10 @@ const METADATA = {
 // The most output an unzip may give, in bytes: far more than a jar's listing or any one entry of it.
 const UNZIP_OUTPUT = 1 << 26;
 
-// What no jar may hold: the GameTests, which stay in development, and Blockpilot, which only plays them.
-const NEVER = [/^dev\/glowline\/gametest\//, /GlowlineGameTests/, /\/structures?\/empty\.nbt$/, /blockpilot/i];
+// What no jar may hold: the GameTests, which stay in development, Blockpilot, which only plays them, and Luminel's
+// classes, which Luminel's own jar brings.
+const NEVER = [/^dev\/glowline\/gametest\//, /GlowlineGameTests/, /\/structures?\/empty\.nbt$/, /blockpilot/i,
+  /^dev\/luminel\//];
 
 const failures = [];
 

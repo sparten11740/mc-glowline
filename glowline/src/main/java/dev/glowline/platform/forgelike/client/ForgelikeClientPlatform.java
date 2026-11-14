@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 /*import dev.glowline.client.TintSource;*/
 //? if neoforge {
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -24,6 +25,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
 *///?}
 
 /**
@@ -40,6 +42,11 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
     public ForgelikeClientPlatform(IEventBus modBus) {
         modBus.addListener(this::registerTints);
         modBus.addListener(this::registerRenderers);
+    }
+
+    @Override
+    public boolean isModLoaded(String modId) {
+        return ModList.get().isLoaded(modId);
     }
 
     //? if >=1.21.9 {
