@@ -10,17 +10,11 @@ import dev.glowline.mc.Mc;
 import dev.glowline.strip.StripBlockEntity;
 import dev.glowline.strip.StripLights;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
 import java.util.WeakHashMap;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -38,34 +32,34 @@ import snownee.jade.api.ui.IElementHelper;
 
 /**
  * What Jade's tooltip says of a strip or an LED Panel, worked out on the client from the blocks it already has, so a
- * server without Jade serves it as well: how many strips the run has (all a panel lights, for a panel), beside a
- * strip; and where a panel lights them, the colour shown as a swatch with the mode's name, beside the panel; what
- * redstone does to them, beside redstone dust; and the alarm, armed or ringing, beside a bell. The run is walked again
- * at most once a second, for the block looked at.
+ * server without Jade serves it as well: how many strips the run has (all a panel lights, for a panel, its linked runs
+ * too), beside a strip; and where a panel lights them, the one the server told each strip of, the colour shown as a
+ * swatch with the mode's name, beside the panel; what redstone does to them, beside redstone dust; and the alarm, armed
+ * or ringing, beside a bell. The run is walked again at most once a second, for the block looked at.
  */
 public enum LightsTooltip implements IBlockComponentProvider {
-    /** A strip: its own run, and the panel lighting it, if one does. */
+    /**
+     * A strip: its own run, walked as far as the panel lighting it walks it, else as this game's config says; and that
+     * panel, near or linked from afar, if one lights it.
+     */
     STRIP("strip") {
         @Override
         Lit look(Level level, BlockPos pos) {
-            Set<BlockPos> run = StripLights.runOf(level, pos, GlowlineConfig.get().runLength()).strips();
-            Optional<BlockPos> panel = run.stream().flatMap(LightsTooltip::beside).map(at -> controllerAt(level, at))
-                .filter(Objects::nonNull).findFirst();
-            return new Lit(run.size(), panel.orElse(null), StripBlockEntity.shownOf(level.getBlockEntity(pos)).rgb());
+            BlockPos litBy = StripLights.litBy(level, pos);
+            PanelBlockEntity panel = litBy == null ? null : PanelBlock.controllerAt(level, litBy);
+            int bound = panel != null ? panel.runLength() : GlowlineConfig.get().runLength();
+            int strips = StripLights.runOf(level, pos, bound).size();
+            return new Lit(strips, panel == null ? null : litBy, StripBlockEntity.shownOf(level.getBlockEntity(pos))
+                .rgb());
         }
     },
-    /** A panel, either half of a wide one: every strip of the runs it lights, from each side, and its setting. */
+    /** A panel, either half of a wide one: every strip it lights, near or linked from afar, and its setting. */
     PANEL("panel") {
         @Override
         Lit look(Level level, BlockPos pos) {
-            BlockPos controller = controllerAt(level, pos);
-            if (controller == null) {
-                return new Lit(0, null, OWN_COLOURS);
-            }
-            Set<BlockPos> lit = new HashSet<>();
-            PanelBlock.blocksOf(level.getBlockState(controller), controller).stream().flatMap(LightsTooltip::beside)
-                .forEach(side -> lit.addAll(StripLights.runOf(level, side, GlowlineConfig.get().runLength()).strips()));
-            return new Lit(lit.size(), controller, OWN_COLOURS);
+            PanelBlockEntity panel = PanelBlock.controllerAt(level, pos);
+            return panel == null ? new Lit(0, null, OWN_COLOURS)
+                : new Lit(panel.lit(level).size(), panel.getBlockPos(), OWN_COLOURS);
         }
     };
 
@@ -143,18 +137,6 @@ public enum LightsTooltip implements IBlockComponentProvider {
         Lit lit = look(level, pos);
         SEEN.put(level, new Seen(this, pos.immutable(), now, lit));
         return lit;
-    }
-
-    /** The six blocks beside one. */
-    private static Stream<BlockPos> beside(BlockPos pos) {
-        return Arrays.stream(Direction.values()).map(pos::relative);
-    }
-
-    /** Where the controller of a panel at a block is, either half of a wide panel's; nothing where no panel is. */
-    @Nullable
-    private static BlockPos controllerAt(Level level, BlockPos pos) {
-        PanelBlockEntity panel = PanelBlock.controllerAt(level, pos);
-        return panel == null ? null : panel.getBlockPos();
     }
 
     /** A swatch of a colour, or of a run's own colours. */

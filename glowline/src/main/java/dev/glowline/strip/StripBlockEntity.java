@@ -1,5 +1,6 @@
 package dev.glowline.strip;
 
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -12,10 +13,10 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * What a strip keeps beside its block state, the same on every Minecraft version: its colour, the one it was laid in;
  * and the colour it shows in its place while something lights it so, such as a controller (see {@link StripLights}),
- * which is not saved, since that sets it again once it loads. Each version's {@link LedStripBlockEntity} only saves and
- * loads them in that version's terms: the colour under {@link #COLOUR} by its name, and the colour shown, in what a
- * client is sent alone, under {@link #SHOWN}. Clients are sent both with the chunk and whenever either changes, and
- * draw the strip anew.
+ * with where that is, neither saved, since whatever lights it sets them again once it loads. Each version's
+ * {@link LedStripBlockEntity} only saves and loads them in that version's terms: the colour under {@link #COLOUR} by
+ * its name, and in what a client is sent alone, the colour shown under {@link #SHOWN} and what lights it under
+ * {@link #LIT_BY}. Clients are sent them with the chunk and whenever they change, and draw the strip anew.
  */
 public abstract class StripBlockEntity extends BlockEntity {
     /** The key a strip's colour is saved under, by its name; saved worlds hold it, so it never changes. */
@@ -30,10 +31,14 @@ public abstract class StripBlockEntity extends BlockEntity {
     protected static final String INDICATOR = "indicator";
     /** The key the colour a strip shows in place of its own is sent to clients under, by its name; none for its own. */
     protected static final String SHOWN = "shown";
+    /** The key the block lighting a strip is sent to clients under, as its packed position; empty for none. */
+    protected static final String LIT_BY = "lit_by";
 
     private StripColour colour = StripColours.WARM_WHITE;
     @Nullable
     private StripColour shown;
+    @Nullable
+    private BlockPos litBy;
     private boolean indicator;
 
     protected StripBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -93,13 +98,20 @@ public abstract class StripBlockEntity extends BlockEntity {
         }
     }
 
+    /** Where the block lighting it is, as {@link StripLights#show} was told; nothing while nothing lights it. */
+    @Nullable
+    public BlockPos litBy() {
+        return litBy;
+    }
+
     /**
-     * Shows a colour in place of its own, or (nothing) its own again, as {@link StripLights#show} asks: sent to
-     * clients, which draw it anew, where it changes.
+     * Shows a colour in place of its own, lit so by a block, or (nothing) its own again, as {@link StripLights#show}
+     * asks: sent to clients, which draw it anew, where either changes.
      */
-    void show(@Nullable StripColour colour) {
-        if (!java.util.Objects.equals(shown, colour)) {
+    void show(@Nullable StripColour colour, @Nullable BlockPos by) {
+        if (!Objects.equals(shown, colour) || !Objects.equals(litBy, by)) {
             shown = colour;
+            litBy = by == null ? null : by.immutable();
             Level level = getLevel();
             if (level != null) {
                 level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -112,16 +124,32 @@ public abstract class StripBlockEntity extends BlockEntity {
         return shown == null ? "" : shown.name();
     }
 
+    /** Where the block lighting it is, packed, for a client; empty while nothing lights it. */
+    protected String litByName() {
+        return litBy == null ? "" : Long.toString(litBy.asLong());
+    }
+
     /**
-     * Takes its colour, and the colour it shows in place of it, from their names, as a save (which has no colour shown)
-     * or an update from the server gives them, and draws it anew.
+     * Takes its colour, the colour it shows in place of it and where the block lighting it so is, as a save (which has
+     * neither of the last two) or an update from the server gives them, and draws it anew.
      */
-    protected void loadColours(String colourName, String shownName) {
+    protected void loadColours(String colourName, String shownName, String litByName) {
         colour = StripColours.named(colourName);
         shown = shownName.isEmpty() ? null : StripColours.named(shownName);
+        litBy = position(litByName);
         Level level = getLevel();
         if (level != null && level.isClientSide()) {
             level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), REDRAW);
+        }
+    }
+
+    /** A position as packed for a client, or nothing where not understood. */
+    @Nullable
+    private static BlockPos position(String packed) {
+        try {
+            return packed.isEmpty() ? null : BlockPos.of(Long.parseLong(packed));
+        } catch (NumberFormatException notOne) {
+            return null;
         }
     }
 

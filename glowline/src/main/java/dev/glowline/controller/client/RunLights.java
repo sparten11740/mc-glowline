@@ -1,27 +1,23 @@
 package dev.glowline.controller.client;
 
 import dev.glowline.client.CalmLights;
-import dev.glowline.config.GlowlineConfig;
 import dev.glowline.controller.LightSetting;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
+import dev.glowline.controller.PanelStatus;
 import dev.glowline.controller.RunPixels;
 import dev.glowline.controller.rules.Alarm;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripLights;
-import dev.glowline.strip.rules.StripRuns;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
@@ -74,10 +70,10 @@ public final class RunLights {
     }
 
     /**
-     * A controller's runs as last walked: its bars, how long the longest run is, when, by the drawing clock, and the
-     * runs' own colours a computer had set then.
+     * A controller's runs as last walked: its bars, the most joints any strip it lights lies from it, when, by the
+     * drawing clock, and the runs' own colours a computer had set and whether it lit a run then.
      */
-    private record Walked(List<Bar> bars, int length, double at, RunPixels pixels) {
+    private record Walked(List<Bar> bars, int length, double at, RunPixels pixels, PanelStatus status) {
     }
 
     /**
@@ -213,7 +209,7 @@ public final class RunLights {
     private static Walked walked(PanelBlockEntity panel, Level level, double ticks) {
         Walked walked = WALKED.get(panel);
         boolean stale = walked == null || ticks - walked.at() > WALK_TICKS || ticks < walked.at()
-            || !walked.pixels().equals(panel.pixels());
+            || !walked.pixels().equals(panel.pixels()) || walked.status() != panel.status();
         if (stale) {
             walked = walk(level, panel, ticks);
             WALKED.put(panel, walked);
@@ -222,22 +218,15 @@ public final class RunLights {
     }
 
     /**
-     * Walks a controller's runs on a client's level, those beside it and those linked to it from afar: every bar of
-     * each strip, from the controller's corner.
+     * Walks the strips a controller lights on a client's level, as its server told (see
+     * {@link PanelBlockEntity#lit}): every bar of each strip, from the controller's corner.
      */
     private static Walked walk(Level level, PanelBlockEntity panel, double ticks) {
-        Map<BlockPos, Integer> steps = new HashMap<>();
-        int length = 0;
-        List<BlockPos> from = new ArrayList<>(panel.links());
-        Arrays.stream(Direction.values()).forEach(side -> from.add(panel.getBlockPos().relative(side)));
-        for (BlockPos start : from) {
-            StripRuns.Run run = StripLights.runOf(level, start, GlowlineConfig.get().runLength());
-            length = Math.max(length, run.length());
-            run.steps().forEach((strip, step) -> steps.merge(strip, step, Math::min));
-        }
+        Map<BlockPos, Integer> steps = panel.lit(level);
+        int length = steps.values().stream().mapToInt(Integer::intValue).max().orElse(0);
         List<Bar> bars = new ArrayList<>();
         steps.forEach((strip, step) -> addBars(level, panel, strip, step, bars));
-        return new Walked(List.copyOf(bars), length, ticks, panel.pixels());
+        return new Walked(List.copyOf(bars), length, ticks, panel.pixels(), panel.status());
     }
 
     /**

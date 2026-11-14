@@ -130,13 +130,20 @@ public final class StripLights {
     }
 
     /**
-     * Has the strip in a block show a colour in place of the one it was laid in, or (nothing) its own again: sent to
-     * clients, which draw it anew, but not saved, since whatever set it sets it again once it loads.
+     * Has the strip in a block show a colour in place of the one it was laid in, lit so by the block at a position,
+     * such as a controller, or (nothing, nothing) its own again: sent to clients, which draw it anew and know it as
+     * that block's, but not saved, since whatever set it sets it again once it loads.
      */
-    public static void show(Level level, BlockPos pos, @Nullable StripColour colour) {
+    public static void show(Level level, BlockPos pos, @Nullable StripColour colour, @Nullable BlockPos by) {
         if (level.getBlockEntity(pos) instanceof StripBlockEntity strip) {
-            strip.show(colour);
+            strip.show(colour, by);
         }
+    }
+
+    /** Where the block lighting the strip in a block is, as the server told; nothing where nothing lights it. */
+    @Nullable
+    public static BlockPos litBy(BlockGetter level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof StripBlockEntity strip ? strip.litBy() : null;
     }
 
     /**

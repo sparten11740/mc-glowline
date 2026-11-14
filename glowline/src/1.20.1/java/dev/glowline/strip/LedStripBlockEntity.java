@@ -17,7 +17,7 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     public void load(CompoundTag tag) {
         super.load(tag);
         loadIndicator(tag.getBoolean(INDICATOR));
-        loadColours(tag.getString(COLOUR), tag.getString(SHOWN));
+        loadColours(tag.getString(COLOUR), tag.getString(SHOWN), tag.getString(LIT_BY));
     }
 
     @Override
@@ -31,6 +31,7 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     public CompoundTag getUpdateTag() {
         CompoundTag tag = saveWithoutMetadata();
         tag.putString(SHOWN, shownName());
+        tag.putString(LIT_BY, litByName());
         return tag;
     }
 }

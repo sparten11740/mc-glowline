@@ -20,7 +20,7 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         loadIndicator(input.getBooleanOr(INDICATOR, false));
-        loadColours(input.getStringOr(COLOUR, ""), input.getStringOr(SHOWN, ""));
+        loadColours(input.getStringOr(COLOUR, ""), input.getStringOr(SHOWN, ""), input.getStringOr(LIT_BY, ""));
     }
 
     @Override
@@ -34,6 +34,7 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = saveWithoutMetadata(registries);
         tag.putString(SHOWN, shownName());
+        tag.putString(LIT_BY, litByName());
         return tag;
     }
 }

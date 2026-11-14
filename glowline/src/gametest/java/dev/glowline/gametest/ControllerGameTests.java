@@ -19,6 +19,7 @@ import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
 import dev.glowline.strip.rules.Glow;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -98,8 +99,9 @@ final class ControllerGameTests {
     }
 
     /**
-     * Of two panels touching one run, the one that lit it first keeps it; gone, it hands the run back to its own
-     * colour, glowing full, and the other panel lights it.
+     * Of two panels touching one run, the one that lit it first keeps it, the run's strips telling clients it is the
+     * first's, so the second draws nothing over it; gone, it hands the run back to its own colour, glowing full, and
+     * the other panel lights it.
      */
     static void firstKeepsItsRun(GameTestHelper helper) {
         layRun(helper);
@@ -113,10 +115,25 @@ final class ControllerGameTests {
         expectRun(helper, StripColours.named("blue"), Glow.FULL, "a second panel touched the run");
         expectStatus(first, PanelStatus.LIT, "the first panel");
         expectStatus(second, PanelStatus.TAKEN, "a second panel on the same run");
+        expectLit(helper, first, RUN, "the first panel");
+        expectLit(helper, second, List.of(), "a second panel on the same run");
         helper.setBlock(SOUTH_PANEL, Blocks.AIR);
         expectRun(helper, StripColours.WARM_WHITE, Glow.FULL, "its panel gone");
         tick(helper, second);
         expectRun(helper, green, Glow.FULL, "the first panel gone, the second ticked");
+        expectLit(helper, second, RUN, "the first panel gone, the second");
+    }
+
+    /**
+     * Fails unless a panel lights exactly the strips at the blocks given, as a client finds them from what each strip
+     * was told lights it, saying when.
+     */
+    private static void expectLit(GameTestHelper helper, PanelBlockEntity panel, List<BlockPos> strips, String when) {
+        Set<BlockPos> lit = panel.lit(helper.getLevel()).keySet();
+        if (!lit.equals(strips.stream().map(helper::absolutePos).collect(Collectors.toSet()))) {
+            throw new IllegalStateException(when + " lights " + lit.size() + " strips, not the " + strips.size()
+                + " at " + strips);
+        }
     }
 
     /**
@@ -241,10 +258,10 @@ final class ControllerGameTests {
     }
 
     /**
-     * A wide panel placed from its item stands as two halves; the run beside its right half is its own, lit in the
-     * colour touched on its left half, in the mode touched on its right half; its right half's tabs turn that half's
-     * page alone; redstone beside its right half is heard; a panel's item used sneaking on its right half copies it;
-     * and its right half gone, its left half goes too, handing the run back.
+     * A wide panel placed from its item stands as two halves; the run beside its right half is its own, as clients
+     * find it too, lit in the colour touched on its left half, in the mode touched on its right half; its right half's
+     * tabs turn that half's page alone; redstone beside its right half is heard; a panel's item used sneaking on its
+     * right half copies it; and its right half gone, its left half goes too, handing the run back.
      */
     static void widePanelSharesItsPages(GameTestHelper helper) {
         layRun(helper);
@@ -254,6 +271,7 @@ final class ControllerGameTests {
         touch(helper, WIDE_LEFT, new PanelControls.Swatch(red));
         tick(helper, panel);
         expectRun(helper, red, Glow.FULL, "a wide panel's colours touched red");
+        expectLit(helper, panel, RUN, "a wide panel beside the run by its right half");
         touch(helper, WIDE_RIGHT, new PanelControls.ModeTile(Mode.CHASE));
         touch(helper, WIDE_RIGHT, new PanelControls.Tab(PanelControls.Page.REDSTONE));
         if (panel.setting().mode() != Mode.CHASE || panel.secondPage() != PanelControls.Page.REDSTONE

@@ -814,8 +814,8 @@ function checkLink(node) {
 const WIDE_SOUTH = 18;
 
 // A wide panel placed from its item stands as two halves, west of a run, so only its right half touches the run; the
-// run is its own all the same: the red touched on its left half's colours draws it red, as a player sees it, and the
-// chase touched on its right half's modes sets its mode; mined by its right half, both halves go.
+// run is its own all the same: the red touched on its left half's colours draws it red, and the chase touched on its
+// right half's modes sends light running along it, as a player sees; mined by its right half, both halves go.
 function checkWide(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x - CONTROLLER_WEST, z + WIDE_SOUTH];
@@ -827,14 +827,18 @@ function checkWide(node) {
   const strip = `@${column + 0.5},${y + 0.05},${run[1] + 0.5} r=0.04`;
   const pixels = must(node, `camera at ${column + 0.5},${y + 1.5},${run[1] + 1.5} look ${column + 0.5},${y},`
     + `${run[1] + 0.5}; wait 10t; pixels red=${strip}`);
-  must(node, `camera reset; use ${right} at ${CHASE}; wait 10t`);
-  const mode = must(node, `nbt ${panel} path=mode`).value;
-  must(node, `mine ${right}; wait 10t`);
+  const watch = Array.from({ length: CHASE_FRAMES }, () => `pixels frame=${strip}`)
+    .join(`; wait ${CHASE_FRAME_TICKS}t; `);
+  const frames = send(node, `use ${right} at ${CHASE}; wait 10t; ${watch}`).filter((reply) => reply.frame)
+    .map((reply) => reply.frame.r);
+  const changed = frames.length ? Math.max(...frames) - Math.min(...frames) : 0;
+  must(node, `camera reset; mine ${right}; wait 10t`);
   const left = must(node, `block ${panel}`).id;
-  expect(parts === "left and right" && shows(pixels.red, "r") && mode === "chase" && left === "air",
-    "a wide panel stands as two halves and lights the run beside its right half from either half's touch, and goes "
-      + "whole",
-    `halves ${parts}, the run drawn ${rgb(pixels.red)}, mode ${mode}, its left half after mining the right ${left}`);
+  expect(parts === "left and right" && shows(pixels.red, "r") && changed >= CHASING && left === "air",
+    "a wide panel stands as two halves, lights the run beside its right half red and chasing from either half's "
+      + "touch, and goes whole",
+    `halves ${parts}, the run drawn ${rgb(pixels.red)}, chasing red ${frames.join(" ")}, its left half after mining `
+      + `the right ${left}`);
 }
 
 // How much redder, 0-255 of red over green, the floor where a red strip would lie must be drawn while the player holds

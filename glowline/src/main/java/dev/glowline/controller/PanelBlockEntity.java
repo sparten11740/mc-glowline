@@ -56,6 +56,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private static final String PLACED = "placed";
     private static final String STATUS = "status";
     private static final String CALM = "calm";
+    private static final String RUN_LENGTH = "run_length";
     private static final String ALARM = "alarm";
     private static final String ALARMED = "alarmed";
     private static final String TOUCHES = "touches";
@@ -105,6 +106,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private PanelStatus status = PanelStatus.LIT;
     /** Whether its server makes every run move calmly, as a client hears from it. */
     private boolean calmWorld;
+    /** The most strips its server lights in one run, as a client hears from it, so it walks them as far. */
+    private int runLength = GlowlineConfig.get().runLength();
     private final PanelRedstone redstone = new PanelRedstone();
     private final PanelRemote<Asked> remote = new PanelRemote<>();
     /** How many times its face has been touched, or a dye taken, so a client sends a wave along the run for each. */
@@ -202,6 +205,33 @@ public abstract class PanelBlockEntity extends BlockEntity {
     /** Whether its server makes every run move calmly (see {@code CalmLights}). */
     public boolean calmWorld() {
         return calmWorld;
+    }
+
+    /** The most strips its server lights in one run. */
+    public int runLength() {
+        return runLength;
+    }
+
+    /**
+     * Where its runs are found from: beside either half of it, and each strip a run was linked to it by from afar. A
+     * run found from any of them it lights, unless a controller placed before it lights that run's strips.
+     */
+    public List<BlockPos> runStarts() {
+        List<BlockPos> starts = new ArrayList<>(links);
+        PanelBlock.blocksOf(getBlockState(), worldPosition)
+            .forEach(block -> Arrays.stream(Direction.values()).map(block::relative).forEach(starts::add));
+        return starts;
+    }
+
+    /**
+     * The strips it lights, each by its fewest joints from it, as a client finds them: its runs walked as far as its
+     * server walks them, keeping those strips its server told it lights.
+     */
+    public Map<BlockPos, Integer> lit(Level level) {
+        Map<BlockPos, Integer> lit = new HashMap<>();
+        runStarts().forEach(start -> addRun(level, start, runLength, lit));
+        lit.keySet().removeIf(strip -> !worldPosition.equals(StripLights.litBy(level, strip)));
+        return lit;
     }
 
     /** When it was placed, by the game's time; never, for one placed before Glowline kept it. */
@@ -542,15 +572,11 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private void walk(ServerLevel level) {
         PanelRuns runs = PanelRuns.of(level);
         Map<BlockPos, Integer> mine = new HashMap<>();
-        for (BlockPos block : PanelBlock.blocksOf(getBlockState(), worldPosition)) {
-            for (Direction side : Direction.values()) {
-                addRun(level, block.relative(side), mine);
-            }
-        }
         if (links.removeIf(link -> level.isLoaded(link) && !StripLights.isStrip(level, link))) {
             changed();
         }
-        links.forEach(link -> addRun(level, link, mine));
+        int bound = GlowlineConfig.get().runLength();
+        runStarts().forEach(start -> addRun(level, start, bound, mine));
         boolean touching = !mine.isEmpty();
         mine.keySet().removeIf(strip -> litByEarlier(level, runs, strip));
         PanelStatus now = PanelStatus.of(touching, !mine.isEmpty());
@@ -565,14 +591,16 @@ public abstract class PanelBlockEntity extends BlockEntity {
         }
         unglowed.clear();
         mine.forEach((strip, step) -> StripLights.show(level, strip, shownColour != null ? shownColour
-            : pixels.colour(step)));
+            : pixels.colour(step), worldPosition));
         unglowed.addAll(mine.keySet());
     }
 
-    /** Adds the run of a strip to those it finds, each strip by its fewest joints from where it is found. */
-    private static void addRun(Level level, BlockPos from, Map<BlockPos, Integer> mine) {
-        StripLights.runOf(level, from, GlowlineConfig.get().runLength()).steps()
-            .forEach((strip, step) -> mine.merge(strip, step, Math::min));
+    /**
+     * Adds the run of a strip, walked to at most so many strips, to those found, each strip by its fewest joints from
+     * where it is found.
+     */
+    private static void addRun(Level level, BlockPos from, int bound, Map<BlockPos, Integer> found) {
+        StripLights.runOf(level, from, bound).steps().forEach((strip, step) -> found.merge(strip, step, Math::min));
     }
 
     /**
@@ -611,7 +639,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
 
     /** Hands a strip back to its own colour, glowing full, as one no controller lights does. */
     private static void handBack(Level level, BlockPos strip) {
-        StripLights.show(level, strip, null);
+        StripLights.show(level, strip, null, null);
         StripLights.glow(level, strip, Glow.FULL);
     }
 
@@ -635,6 +663,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
         saved.put(PLACED, Long.toString(placed));
         saved.put(STATUS, status.name().toLowerCase(Locale.ROOT));
         saved.put(CALM, Boolean.toString(GlowlineConfig.get().calmWorld()));
+        saved.put(RUN_LENGTH, Integer.toString(GlowlineConfig.get().runLength()));
         saved.put(ALARM, Boolean.toString(setting.alarm()));
         saved.put(ALARMED, Boolean.toString(alarmed));
         saved.put(TOUCHES, Integer.toString(touches));
@@ -667,6 +696,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
         placed = placedTime(saved.apply(PLACED));
         status = PanelStatus.named(saved.apply(STATUS));
         calmWorld = Boolean.parseBoolean(saved.apply(CALM));
+        int told = count(saved.apply(RUN_LENGTH));
+        runLength = told > 0 ? told : GlowlineConfig.get().runLength();
         redstone.loadFrom(saved);
     }
 
