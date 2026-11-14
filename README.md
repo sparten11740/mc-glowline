@@ -44,6 +44,7 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   the wrench picks up strips and panels, sneaking.
 - With **Jade**, looking at a strip or a panel tells how many strips its run has and, where a panel lights it, the
   panel's colour, mode, redstone setting and alarm.
+- Aboard a **Sable** ship (Create Aeronautics), a run keeps its colours and modes wherever the ship goes.
 - With **CC:Tweaked**, a computer beside a panel, or on a wired modem, works it: `peripheral.find("led_panel")` gives
   `setColour`, `setBrightness`, `setMode`, `setRedstone`, `setAlarm` and `saveScene`, each with its getter,
   `setPixels`, which colours the run strip by strip from the panel out (`{"red", "lime", ...}`), and `getRunLength`,

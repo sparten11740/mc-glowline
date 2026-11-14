@@ -342,7 +342,7 @@ optional in the metadata (`type="optional"`, `mandatory=false`, `suggests`), nev
 | Create contraptions | Strips carried keep their colour first; animation aboard later; 1.21.1 NeoForge first | as Create | after 1.0 |
 | Energy | Server switch: the controller takes Forge Energy (three different APIs on Forge 1.20.1, NeoForge 1.21.1 and NeoForge 26.x) or Team Reborn Energy on Fabric, a set cost per lit strip a second; unpowered, its lamp blinks slow red. Redstone is never power | all, by loader | after 1.0, if asked |
 | Colored Light / Veil | Real coloured light, behind a client switch, off by default (section 4.6) | to check / 1.21.1 only | later |
-| Sable | One play test: a ring aboard a ship, flown, its chase drawn in place | 1.21.1 NeoForge | M6 |
+| Sable | One play test: a run aboard a ship, moved off, its chase drawn in place | 1.21.1 NeoForge | M6, done |
 
 Each integration starts on 1.21.1 NeoForge, the one node with Create, CC:Tweaked, Jade, Iris, Veil and Blockpilot
 together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until official Create reaches 26.x.

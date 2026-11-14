@@ -628,6 +628,33 @@ function checkComputer(node) {
       + `${rgb(breathing.second)}`);
 }
 
+// How far the ship is moved, east, up and south, in blocks, and how long it is given to come to rest again, in ticks.
+const SHIP_MOVE = [8, 3, 0];
+const SHIP_REST = 60;
+
+// A run aboard a Sable ship keeps its chase drawn in place: a run set chasing in red, its panel and the concrete under
+// them are assembled into a ship, which is moved off, and a strip aboard, where it is now, is drawn red and chasing.
+function checkSable(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, panelAt] = [x - CONTROLLER_WEST, z + 12];
+  const { run, panel } = layLitRun(node, column, y, panelAt);
+  must(node, `use ${panel} at ${RED_SWATCH}; wait ${USE_DELAY}; use ${panel} at ${SUN_TAB}; wait ${USE_DELAY}; `
+    + `use ${panel} at ${CHASE}; wait 10t; server tp @p ${column + 0.5} ${y} ${run[0] + 6.5} 180 30; wait 5t; `
+    + `server sable assemble area ${column - 1} ${y - 1} ${panelAt - 1} ${column + 3} ${y} ${run[0] + 1}; wait 20t`);
+  const ship = must(node, "sable:list 32").rows?.[0]?.id;
+  must(node, `server sable physics translation ${ship} add ${SHIP_MOVE.join(" ")} global; wait ${SHIP_REST}t`);
+  const [sx, sy, sz] = must(node, `sable:find ${ship} ${STRIP} 1`).rows[0].world;
+  const strip = `@${sx},${sy - 0.45},${sz} r=0.04`;
+  const frames = must(node, `camera at ${sx},${sy + 1},${sz + 1} look ${sx},${sy - 0.45},${sz}; wait 10t; `
+    + `sample pixels s=${strip} every ${CHASE_FRAME_TICKS}t x${CHASE_FRAMES}`).rows.map((row) => row.s);
+  must(node, "camera reset");
+  const reds = frames.map((frame) => frame.r);
+  expect(sx >= column + SHIP_MOVE[0] && frames.some((frame) => shows(frame, "r"))
+    && Math.max(...reds) - Math.min(...reds) >= CHASING,
+    "a run chasing in red aboard a Sable ship, moved off, is drawn chasing where the ship now is",
+    `a strip aboard at ${sx},${sy},${sz}, its red ${reds.join(" ")}`);
+}
+
 // Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next
 // that a player standing at arm's length from one is clear of the others; in blocks from the player's start.
 const SCENARIO_ROW = 4;
@@ -699,6 +726,9 @@ const CHECKS = {
   computer: {
     run: checkComputer, smoke: false, needs: "computercraft",
     about: "a CC:Tweaked computer sets a panel's colour, at most once a second",
+  },
+  sable: {
+    run: checkSable, smoke: false, needs: "sable", about: "a chasing run aboard a moved Sable ship is drawn in place",
   },
 };
 

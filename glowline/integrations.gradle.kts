@@ -7,7 +7,7 @@
 // A node naming none leaves the integration's sources out of its build, so nothing there names the mod's classes.
 // Applied by every loader's build after it sets extra["integrationCompile"] and extra["integrationRuntime"], the
 // configurations that remap a mod's jar to the development names where its loader needs it.
-val integrations = listOf("create", "jade", "computercraft")
+val integrations = listOf("create", "jade", "computercraft", "sable")
 
 repositories {
     exclusiveContent {
