@@ -21,6 +21,7 @@ import dev.glowline.strip.rules.Glow;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -55,6 +56,18 @@ final class ControllerGameTests {
     /** A wide panel's left half on the floor, and its right half, west of it beside the run's south end. */
     private static final BlockPos WIDE_LEFT = new BlockPos(4, 1, 3);
     private static final BlockPos WIDE_RIGHT = new BlockPos(3, 1, 3);
+    /**
+     * Where panels hang in the wall and ceiling test: a panel and a wide panel's left half on a wall of stone west of
+     * them, facing east (the wide one's right half north of it); and under a ceiling of stone, facing south (the wide
+     * one's right half west of it).
+     */
+    private static final BlockPos PANEL_ON_WALL = new BlockPos(1, 1, 1);
+    private static final BlockPos WIDE_ON_WALL = new BlockPos(1, 2, 4);
+    private static final BlockPos PANEL_ON_CEILING = new BlockPos(2, 3, 1);
+    private static final BlockPos WIDE_ON_CEILING = new BlockPos(5, 3, 3);
+    /** How a player hanging panels turns, in degrees: facing west, at a wall; looking straight up, at a ceiling. */
+    private static final float FACING_WEST = 90;
+    private static final float LOOKING_UP = -90;
     /** A block powering the wide panel's right half alone. */
     private static final BlockPos POWERING_RIGHT = new BlockPos(3, 1, 2);
     /**
@@ -334,6 +347,67 @@ final class ControllerGameTests {
         placeWide(helper, player, WIDE_LEFT, WIDE_RIGHT);
         helper.getLevel().destroyBlock(helper.absolutePos(WIDE_RIGHT), true);
         expectDropped(helper, WIDE_LEFT, 0, 1, "a wide panel broken by its right half");
+    }
+
+    /**
+     * A panel and a wide panel each hang on a wall and on a ceiling as on a floor, placed from their items as a player
+     * looking at the wall, or up at the ceiling, places them; and each half's face there takes a touch.
+     */
+    static void panelsHangOnWallsAndCeilings(GameTestHelper helper) {
+        BlockPos.betweenClosed(new BlockPos(0, 1, 1), new BlockPos(0, 2, 4))
+            .forEach(at -> helper.setBlock(at.immutable(), Blocks.STONE));
+        BlockPos.betweenClosed(new BlockPos(2, 4, 1), new BlockPos(5, 4, 4))
+            .forEach(at -> helper.setBlock(at.immutable(), Blocks.STONE));
+        Player player = GameTestKit.creativePlayer(helper);
+        player.setYRot(FACING_WEST);
+        player.setXRot(0);
+        expectHung(helper, hang(helper, player, PANEL_ON_WALL, Direction.EAST, false), AttachFace.WALL, null);
+        expectHung(helper, hang(helper, player, WIDE_ON_WALL, Direction.EAST, true), AttachFace.WALL,
+            WIDE_ON_WALL.north());
+        player.setYRot(FACING_SOUTH);
+        player.setXRot(LOOKING_UP);
+        expectHung(helper, hang(helper, player, PANEL_ON_CEILING, Direction.DOWN, false), AttachFace.CEILING, null);
+        expectHung(helper, hang(helper, player, WIDE_ON_CEILING, Direction.DOWN, true), AttachFace.CEILING,
+            WIDE_ON_CEILING.west());
+    }
+
+    /**
+     * Places a panel, or a wide panel, at a block from its item, used on the face of the block it hangs on that looks
+     * toward it; where it stands.
+     */
+    private static BlockPos hang(GameTestHelper helper, Player player, BlockPos at, Direction toward, boolean wide) {
+        BlockPos holder = helper.absolutePos(at.relative(toward.getOpposite()));
+        Vec3 face = Vec3.atCenterOf(holder).add(toward.getStepX() * 0.5, toward.getStepY() * 0.5,
+            toward.getStepZ() * 0.5);
+        ItemStack item = new ItemStack(wide ? Mc.item("glowline:led_panel_wide") : Controllers.block().asItem());
+        GameTestKit.itemUseOn(player, item, new BlockHitResult(face, toward, holder, false));
+        return at;
+    }
+
+    /**
+     * Fails unless a panel hangs at a block so, a wide one with its right half at the block given (or a single one, at
+     * none), and unless a touch on its colours, and on a wide one's right half its modes, sets it so.
+     */
+    private static void expectHung(GameTestHelper helper, BlockPos at, AttachFace face, @Nullable BlockPos right) {
+        BlockState state = helper.getBlockState(at);
+        PanelPart part = right == null ? PanelPart.SINGLE : PanelPart.LEFT;
+        if (!state.is(Controllers.block()) || state.getValue(FaceAttachedHorizontalDirectionalBlock.FACE) != face
+            || state.getValue(PanelBlock.PART) != part) {
+            throw new IllegalStateException("a panel hung on a " + face + ", " + at.toShortString() + " holds "
+                + state);
+        }
+        PanelBlockEntity panel = (PanelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at));
+        StripColour lime = StripColours.named("lime");
+        touch(helper, at, new PanelControls.Swatch(lime));
+        if (right != null) {
+            expectPart(helper, right, PanelPart.RIGHT);
+            touch(helper, right, new PanelControls.ModeTile(Mode.SPARKLE));
+        }
+        Mode mode = right == null ? Mode.STILL : Mode.SPARKLE;
+        if (panel.setting().colour() != lime || panel.setting().mode() != mode) {
+            throw new IllegalStateException("a panel hung on a " + face + " at " + at.toShortString()
+                + ", touched lime" + (right == null ? "" : " and sparkle") + ", is " + panel.setting());
+        }
     }
 
     /** A panel broken drops itself, and nothing more: never a wide panel as well. */
