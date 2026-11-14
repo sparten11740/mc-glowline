@@ -24,6 +24,7 @@ import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 //? if >=1.21.1
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -48,7 +49,6 @@ final class GameTestKit {
         /*return helper.makeMockPlayer();*/
     }
 
-    /** Uses an item on a block as a player clicking it does: the block's own use of the item, as shears on a strip. */
     /** A player with nothing in hand using the block a hit lands on, as a click does. */
     static void use(GameTestHelper helper, Player player, BlockHitResult hit) {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -59,6 +59,7 @@ final class GameTestKit {
         /*state.use(helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);*/
     }
 
+    /** Uses an item on a block as a player clicking it does: the block's own use of the item, as shears on a strip. */
     static void useOn(GameTestHelper helper, Player player, ItemStack stack, BlockHitResult hit) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockState state = helper.getLevel().getBlockState(hit.getBlockPos());
@@ -66,6 +67,15 @@ final class GameTestKit {
         state.useItemOn(stack, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
         //?} else
         /*state.use(helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);*/
+    }
+
+    /**
+     * Uses an item on a block as a player clicking it does when the block does not take it: the item's own use, as
+     * placing it or a panel's item sneaking.
+     */
+    static void itemUseOn(Player player, ItemStack stack, BlockHitResult hit) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
     }
 
     /** What picking a block of the site gives, as middle-clicking it in creative mode does. */

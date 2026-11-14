@@ -13,6 +13,7 @@ import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.StripRuns;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -216,13 +217,17 @@ public final class RunLights {
         return walked;
     }
 
-    /** Walks a controller's runs on a client's level: every bar of each strip, from the controller's corner. */
+    /**
+     * Walks a controller's runs on a client's level, those beside it and those linked to it from afar: every bar of
+     * each strip, from the controller's corner.
+     */
     private static Walked walk(Level level, PanelBlockEntity panel, double ticks) {
         Map<BlockPos, Integer> steps = new HashMap<>();
         int length = 0;
-        for (Direction side : Direction.values()) {
-            StripRuns.Run run = StripLights.runOf(level, panel.getBlockPos().relative(side),
-                GlowlineConfig.get().runLength());
+        List<BlockPos> from = new ArrayList<>(panel.links());
+        Arrays.stream(Direction.values()).forEach(side -> from.add(panel.getBlockPos().relative(side)));
+        for (BlockPos start : from) {
+            StripRuns.Run run = StripLights.runOf(level, start, GlowlineConfig.get().runLength());
             length = Math.max(length, run.length());
             run.steps().forEach((strip, step) -> steps.merge(strip, step, Math::min));
         }

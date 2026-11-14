@@ -57,4 +57,21 @@ public final class Mc {
         return stack.getItem() instanceof DyeItem dye ? java.util.Optional.of(dye.getDyeColor().getSerializedName())
             : java.util.Optional.empty();
     }
+
+    /** The strings an item keeps under Glowline's name, by key, as its tag holds them; none where it keeps none. */
+    public static java.util.Map<String, String> notes(ItemStack stack) {
+        net.minecraft.nbt.CompoundTag tag = stack.getTagElement(Glowline.MOD_ID);
+        java.util.Map<String, String> notes = new java.util.LinkedHashMap<>();
+        if (tag != null) {
+            tag.getAllKeys().forEach(key -> notes.put(key, tag.getString(key)));
+        }
+        return notes;
+    }
+
+    /** Has an item keep strings under Glowline's name, in its tag, in place of any it kept. */
+    public static void note(ItemStack stack, java.util.Map<String, String> notes) {
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        notes.forEach(tag::putString);
+        stack.getOrCreateTag().put(Glowline.MOD_ID, tag);
+    }
 }

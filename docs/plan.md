@@ -149,7 +149,7 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   back to their strips' own dyes. Strips past the bound keep their own dye, and the boundary strip blinks grey while a
   player looks at the controller.
 - Sneak-using a controller's item on strips links up to 8 runs within 32 blocks to it, so it can be hidden and drive a
-  whole facade. Sneak-using a controller with another controller item copies its settings.
+  whole facade. Sneak-using a controller with another controller item copies its settings (decision 13).
 
 ### 4.2 Colour
 
@@ -501,6 +501,13 @@ Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
     strip into the translucent layer, with its sorting and its own look under each shader pack, on twelve nodes, or
     draw every strip each frame. So a strip no panel lights casts none: the halo comes with a panel, as the modes do.
     `GlowLights` waits for real coloured light, its first sink, rather than being built now for the halo alone.
+13. Linking and copying share one gesture: sneak-using a placed panel with a panel's item takes that panel's
+    settings (its setting, its runs' own colours and its scenes) onto the item, which glints, and has the item
+    remember the panel. Placed, the item makes a panel with those settings; sneak-used on a strip, it links that
+    strip's run to the panel it remembers, or hands it back if linked, within 32 blocks and up to 8 runs, a refusal
+    thunking with a puff of smoke. Settings are not pasted onto a panel already placed: placing is the copy. A linked
+    run is lit and drawn as the panel's own, counted from the strip it was linked by, and its link is dropped once no
+    strip lies there.
 
 ## 14. Risks
 

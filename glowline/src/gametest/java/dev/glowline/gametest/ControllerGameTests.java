@@ -43,6 +43,8 @@ final class ControllerGameTests {
     /** A panel on the floor beside the run's south end, and one beside its north end. */
     static final BlockPos SOUTH_PANEL = new BlockPos(3, 1, 3);
     private static final BlockPos NORTH_PANEL = new BlockPos(3, 1, 1);
+    /** A panel on the floor that touches no strip. */
+    private static final BlockPos ALONE = new BlockPos(5, 1, 5);
     /** How many ticks a panel is ticked to light a run of this length and set its glow. */
     private static final int TICKS = 3;
 
@@ -163,6 +165,56 @@ final class ControllerGameTests {
         expectShown(helper, RUN.get(2), StripColours.WARM_WHITE, "the own colours touched after pixels");
     }
 
+    /**
+     * A run linked to a panel from afar, as its item links one sneaking, lights in the panel's colour though it touches
+     * none of its sides; linked again by another of its strips, it is handed back; a strip too far off is refused.
+     */
+    static void linksARunFromAfar(GameTestHelper helper) {
+        layRun(helper);
+        PanelBlockEntity panel = placePanel(helper, ALONE);
+        touch(helper, ALONE, new PanelControls.Swatch(StripColours.named("red")));
+        expectLinked(panel.link(helper.absolutePos(RUN.get(1))), PanelBlockEntity.Linked.LINKED, "a run linked");
+        tick(helper, panel);
+        expectRun(helper, StripColours.named("red"), Glow.FULL, "a run linked to a red panel from afar");
+        expectLinked(panel.link(helper.absolutePos(RUN.get(0))), PanelBlockEntity.Linked.UNLINKED, "linked again");
+        tick(helper, panel);
+        expectRun(helper, StripColours.WARM_WHITE, Glow.FULL, "a linked run handed back");
+        expectLinked(panel.link(helper.absolutePos(new BlockPos(40, 1, 0))), PanelBlockEntity.Linked.TOO_FAR,
+            "a strip 40 blocks off");
+    }
+
+    private static void expectLinked(PanelBlockEntity.Linked linked, PanelBlockEntity.Linked wanted, String when) {
+        if (linked != wanted) {
+            throw new IllegalStateException(when + ": " + linked + ", not " + wanted);
+        }
+    }
+
+    /**
+     * A panel's item used sneaking on a panel takes its settings, and glints; placed, the panel it makes shows them.
+     */
+    static void itemCopiesAPanel(GameTestHelper helper) {
+        layRun(helper);
+        PanelBlockEntity panel = placePanel(helper, SOUTH_PANEL);
+        touch(helper, SOUTH_PANEL, new PanelControls.Swatch(StripColours.named("lime")));
+        Player player = GameTestKit.creativePlayer(helper);
+        ItemStack item = new ItemStack(Controllers.block().asItem());
+        player.setShiftKeyDown(true);
+        BlockPos at = helper.absolutePos(SOUTH_PANEL);
+        GameTestKit.itemUseOn(player, item, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+        player.setShiftKeyDown(false);
+        if (!item.hasFoil()) {
+            throw new IllegalStateException("a panel's item used sneaking on a panel does not glint");
+        }
+        BlockPos floor = helper.absolutePos(ALONE.below());
+        GameTestKit.itemUseOn(player, item, new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP,
+            floor, false));
+        if (!(helper.getLevel().getBlockEntity(floor.above()) instanceof PanelBlockEntity copy)
+            || copy.setting().colour() != StripColours.named("lime")) {
+            throw new IllegalStateException("a panel placed from a copy of a lime one shows "
+                + helper.getLevel().getBlockEntity(floor.above()));
+        }
+    }
+
     /** Fails unless the strip at a block shows a colour, saying when. */
     private static void expectShown(GameTestHelper helper, BlockPos at, StripColour colour, String when) {
         StripColour shown = StripBlockEntity.shownOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
@@ -193,7 +245,7 @@ final class ControllerGameTests {
     /** A panel touching no strip says so: its lamp shows a strip with a gap. */
     static void saysWhenItTouchesNoRun(GameTestHelper helper) {
         layRun(helper);
-        PanelBlockEntity alone = placePanel(helper, new BlockPos(5, 1, 5));
+        PanelBlockEntity alone = placePanel(helper, ALONE);
         tick(helper, alone);
         expectStatus(alone, PanelStatus.NO_RUN, "a panel touching no strip");
     }

@@ -6,13 +6,16 @@ import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.Glow;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -58,6 +61,16 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private static final String PIXELS = "pixels";
     private static final String DISPLAYED = "displayed";
     private static final String GAUGE_BY_DISPLAY = "gauge_by_display";
+    private static final String LINKS = "links";
+    /** What a copy of it takes (decision 13): its setting, its runs' own colours and its scenes, by their keys. */
+    private static final List<String> COPIED = List.of(COLOUR, GLOW, MODE, REDSTONE, ALARM, PIXELS,
+        PanelRedstone.SCENE + 0, PanelRedstone.SCENE + 1, PanelRedstone.SCENE + 2, PanelRedstone.SCENE + 3);
+    /** How a link is saved: a strip's x, y and z between commas, one link from the next between semicolons. */
+    private static final String LINK_PARTS = ",";
+    private static final String LINK_LIST = ";";
+    /** The most runs linked to it from afar, and how far off a strip of one may lie when linked, in blocks. */
+    private static final int MOST_LINKS = 8;
+    private static final double LINK_REACH = 32;
     /** How often what clients are told of a display link's gauge may change, in ticks: four times a second at most. */
     private static final long DISPLAY_TELL_TICKS = 5;
     /** The most strips whose glow it sets in a tick. */
@@ -93,6 +106,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private final PanelRemote<Asked> remote = new PanelRemote<>();
     /** How many times its face has been touched, or a dye taken, so a client sends a wave along the run for each. */
     private int touches;
+    /** A strip of each run linked to it from afar, which it lights as it lights those beside it (decision 13). */
+    private final List<BlockPos> links = new ArrayList<>();
     /**
      * On the server: the colour and glow its strips were last given, the glow redstone asks for and since when, and
      * whether a touch or a change asked from afar wants its light at once.
@@ -297,6 +312,68 @@ public abstract class PanelBlockEntity extends BlockEntity {
         return gaugeByDisplay ? displayed : redstone.signal() / (double) RedstoneSetting.STRONGEST;
     }
 
+    /** What linking a run to it from afar did. */
+    public enum Linked {
+        /** The run is linked now, and lit as its own. */
+        LINKED,
+        /** It was linked already, and is handed back now. */
+        UNLINKED,
+        /** It lies farther off than a link reaches. */
+        TOO_FAR,
+        /** It has as many runs linked as it may. */
+        TOO_MANY
+    }
+
+    /**
+     * Links the run of the strip in a block to it, lit as the runs beside it are, a wave sent along it; or, linked
+     * already, hands it back. A strip farther off than 32 blocks, or a ninth run, is refused. What it did.
+     */
+    public Linked link(BlockPos strip) {
+        Optional<BlockPos> linked = links.stream().filter(link -> runHas(link, strip)).findFirst();
+        if (linked.isPresent()) {
+            links.remove(linked.get());
+        } else if (strip.distSqr(worldPosition) > LINK_REACH * LINK_REACH) {
+            return Linked.TOO_FAR;
+        } else if (links.size() >= MOST_LINKS) {
+            return Linked.TOO_MANY;
+        } else {
+            links.add(strip.immutable());
+            touches++;
+        }
+        changed();
+        walk = true;
+        return linked.isPresent() ? Linked.UNLINKED : Linked.LINKED;
+    }
+
+    /** The strip of each run linked to it from afar, as clients were told. */
+    public List<BlockPos> links() {
+        return List.copyOf(links);
+    }
+
+    /** Whether the run a link reaches holds a strip. */
+    private boolean runHas(BlockPos link, BlockPos strip) {
+        return level != null && StripLights.runOf(level, link, GlowlineConfig.get().runLength()).strips()
+            .contains(strip);
+    }
+
+    /** What a copy of it takes, as an item keeps it (decision 13): its setting, its runs' own colours, its scenes. */
+    public Map<String, String> copied() {
+        Map<String, String> saved = saved();
+        Map<String, String> copied = new LinkedHashMap<>();
+        COPIED.forEach(key -> copied.put(key, saved.getOrDefault(key, "")));
+        return copied;
+    }
+
+    /** Takes what a copy of another kept, as an item it was placed from keeps it, the rest of it left as it is. */
+    public void copyFrom(Map<String, String> copy) {
+        Map<String, String> merged = saved();
+        COPIED.stream().filter(copy::containsKey).forEach(key -> merged.put(key, copy.get(key)));
+        load(key -> merged.getOrDefault(key, ""));
+        lightAtOnce = true;
+        changed();
+        walk = true;
+    }
+
     /** How many strips it lights now, on the server. */
     public int stripsLit() {
         return level == null ? 0 : PanelRuns.of(level).litBy(worldPosition).size();
@@ -447,9 +524,12 @@ public abstract class PanelBlockEntity extends BlockEntity {
         PanelRuns runs = PanelRuns.of(level);
         Map<BlockPos, Integer> mine = new HashMap<>();
         for (Direction side : Direction.values()) {
-            StripLights.runOf(level, worldPosition.relative(side), GlowlineConfig.get().runLength()).steps()
-                .forEach((strip, step) -> mine.merge(strip, step, Math::min));
+            addRun(level, worldPosition.relative(side), mine);
         }
+        if (links.removeIf(link -> level.isLoaded(link) && !StripLights.isStrip(level, link))) {
+            changed();
+        }
+        links.forEach(link -> addRun(level, link, mine));
         boolean touching = !mine.isEmpty();
         mine.keySet().removeIf(strip -> litByEarlier(level, runs, strip));
         PanelStatus now = PanelStatus.of(touching, !mine.isEmpty());
@@ -466,6 +546,12 @@ public abstract class PanelBlockEntity extends BlockEntity {
         mine.forEach((strip, step) -> StripLights.show(level, strip, shownColour != null ? shownColour
             : pixels.colour(step)));
         unglowed.addAll(mine.keySet());
+    }
+
+    /** Adds the run of a strip to those it finds, each strip by its fewest joints from where it is found. */
+    private static void addRun(Level level, BlockPos from, Map<BlockPos, Integer> mine) {
+        StripLights.runOf(level, from, GlowlineConfig.get().runLength()).steps()
+            .forEach((strip, step) -> mine.merge(strip, step, Math::min));
     }
 
     /**
@@ -527,6 +613,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
         saved.put(PIXELS, pixels.saved());
         saved.put(DISPLAYED, Double.isNaN(displayed) ? "" : Double.toString(displayed));
         saved.put(GAUGE_BY_DISPLAY, Boolean.toString(gaugeByDisplay));
+        saved.put(LINKS, String.join(LINK_LIST, links.stream().map(link -> link.getX() + LINK_PARTS + link.getY()
+            + LINK_PARTS + link.getZ()).toList()));
         redstone.saveTo(saved);
         return saved;
     }
@@ -543,12 +631,27 @@ public abstract class PanelBlockEntity extends BlockEntity {
         pixels = RunPixels.read(saved.apply(PIXELS));
         displayed = share(saved.apply(DISPLAYED));
         gaugeByDisplay = Boolean.parseBoolean(saved.apply(GAUGE_BY_DISPLAY)) && !Double.isNaN(displayed);
+        links.clear();
+        Arrays.stream(saved.apply(LINKS).split(LINK_LIST)).map(PanelBlockEntity::link).filter(Objects::nonNull)
+            .limit(MOST_LINKS).forEach(links::add);
         page = Arrays.stream(PanelControls.Page.values()).filter(each -> each.name().equalsIgnoreCase(saved
             .apply(PAGE))).findFirst().orElse(PanelControls.Page.COLOURS);
         placed = placedTime(saved.apply(PLACED));
         status = PanelStatus.named(saved.apply(STATUS));
         calmWorld = Boolean.parseBoolean(saved.apply(CALM));
         redstone.loadFrom(saved);
+    }
+
+    /** A link as saved, its strip's x, y and z, or nothing where not understood. */
+    @Nullable
+    private static BlockPos link(String saved) {
+        String[] parts = saved.split(LINK_PARTS);
+        try {
+            return parts.length == 3 ? new BlockPos(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]),
+                Integer.parseInt(parts[2])) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     /** A share as saved, 0 to 1, or not a number where missing or not understood. */

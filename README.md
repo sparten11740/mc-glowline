@@ -29,6 +29,9 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   chasing, sparkling, flickering, filling, pulsing to a beat, in a rainbow, or alternating with a second colour. Rest
   your crosshair on a tile to see it on the run before you touch it. The little lamp in the corner says why a run stays
   dark: a strip with a gap means the panel touches no strip, a grey blink that another panel already lights it.
+- **Hide a panel, copy a panel**: sneak-use a panel with a panel's item to take its settings (the item glints). Then
+  sneak-use a strip of another run with it to link that run to the panel, so one panel lights up to 8 runs within 32
+  blocks (again to hand it back), or place it for a panel with the same settings.
 - **Redstone**: the panel's third tab (a pinch of redstone dust) sets what a signal beside the panel does: switch the
   run on (or off), toggle it at each pulse, dim it by the signal's strength, pick one of four saved scenes (touch a
   numbered tile to save the panel's look as that scene), light a share of the run like a gauge, or send a pulse along

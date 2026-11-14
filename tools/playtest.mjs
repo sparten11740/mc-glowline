@@ -778,6 +778,37 @@ function checkHalo(node) {
     `floor beside a strip drawn ${rgb(pixels.near)}, past the run's end ${rgb(pixels.far)}`);
 }
 
+// How far east of a panel's run the run linked to it lies, in blocks.
+const LINKED_EAST = 7;
+
+// A panel's item links a run from afar and copies the panel (docs/plan.md 4.1, decision 13): used sneaking on a red
+// panel, it takes its settings; used sneaking on a strip of a run seven blocks off, which no panel touches, it links
+// that run, which turns red; placed, the panel it makes is red too.
+function checkLink(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, panelAt] = [x + CONTROLLER_WEST, z + 12];
+  const { panel } = layLitRun(node, column, y, panelAt);
+  const far = column + LINKED_EAST;
+  const copyAt = `${column + 3},${y},${panelAt + 6}`;
+  must(node, `use ${panel} at ${RED_SWATCH}; wait 10t; `
+    + `server fill ${far - 1} ${y - 1} ${panelAt - 1} ${far + 1} ${y - 1} ${panelAt + 3} minecraft:white_concrete; `
+    + `server fill ${column} ${y - 1} ${panelAt + 5} ${column + 4} ${y - 1} ${panelAt + 7} minecraft:white_concrete; `
+    + `server fill ${far} ${y} ${panelAt} ${far} ${y} ${panelAt + 2} ${STRIP}[path=0]; wait 5t; select 1; `
+    + `use ${panel} at 0.5,0.0625,0.5 sneak; wait ${USE_DELAY}; `
+    + `server tp @p ${far + 0.5} ${y} ${panelAt + 3.5} 180 50; wait 5t; `
+    + `use ${far},${y},${panelAt + 1} at 0.5,0.03,0.5 sneak; wait 20t; `
+    + `server tp @p ${column + 3.5} ${y} ${panelAt + 8.5} 180 50; wait 5t; place ${MOD_ID}:led_panel ${copyAt}; `
+    + "wait 10t");
+  const strip = `@${far + 0.5},${y + 0.05},${panelAt + 1.5} r=0.04`;
+  const pixels = must(node, `camera at ${far + 0.5},${y + 1.5},${panelAt + 2.5} look ${far + 0.5},${y},`
+    + `${panelAt + 1.5}; wait 10t; pixels linked=${strip}`);
+  must(node, "camera reset");
+  const copied = must(node, `nbt ${copyAt} path=colour`).value;
+  expect(shows(pixels.linked, "r") && copied === "red",
+    "a panel's item links a run seven blocks off to a red panel, and a panel placed from it is red",
+    `the linked run drawn ${rgb(pixels.linked)}, the copy's colour ${copied}`);
+}
+
 // Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next
 // that a player standing at arm's length from one is clear of the others; in blocks from the player's start.
 const SCENARIO_ROW = 4;
@@ -839,6 +870,7 @@ const CHECKS = {
   },
   clock: { run: checkClock, smoke: false, about: "a fast clock on a panel's long run costs next to nothing" },
   halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
+  link: { run: checkLink, smoke: false, about: "a panel's item links a run from afar and copies the panel" },
   create: {
     run: checkCreate, smoke: false, needs: "create",
     about: "a strip goes along with a block a Create contraption moves",

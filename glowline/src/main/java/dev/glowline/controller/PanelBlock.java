@@ -1,5 +1,7 @@
 package dev.glowline.controller;
 
+import dev.glowline.mc.Mc;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -55,13 +57,18 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
     }
 
     /**
-     * Placed, it is the newest controller: any placed before it keeps the strips it already lights. It sounds a rising
-     * chime as the wave of its light runs out along its runs (see the client's {@code RunLights}).
+     * Placed, it is the newest controller: any placed before it keeps the strips it already lights. It takes the
+     * settings its item carries, as {@link PanelItem} took them from another, and sounds a rising chime as the wave of
+     * its light runs out along its runs (see the client's {@code RunLights}).
      */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer,
         ItemStack stack) {
         if (level.getBlockEntity(pos) instanceof PanelBlockEntity panel) {
+            Map<String, String> carried = Mc.notes(stack);
+            if (!level.isClientSide() && !carried.isEmpty()) {
+                panel.copyFrom(carried);
+            }
             panel.placedAt(level.getGameTime());
             PLACED_CHIME.play(level, pos);
         }
