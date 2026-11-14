@@ -36,6 +36,8 @@ public final class Controllers {
         blockEntityType = platform.blockEntity("led_panel", LedPanelBlockEntity::new, block);
         Supplier<Item> item = platform.item("led_panel", properties -> new PanelItem(block.get(), properties));
         platform.list(CreativeModeTabs.COLORED_BLOCKS, item);
+        Supplier<Item> wide = platform.item("led_panel_wide", properties -> new WidePanelItem(block.get(), properties));
+        platform.list(CreativeModeTabs.COLORED_BLOCKS, wide);
         StripLights.watch(Controllers::stripsChanged);
         StripLights.takeDyes(Controllers::dyed);
     }

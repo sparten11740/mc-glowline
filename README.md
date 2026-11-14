@@ -15,7 +15,8 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 
 - **Craft strips**: twelve from three glass panes over a copper ingot, redstone dust and something that glows (glow
   lichen, a glow ink sac or glowstone dust); eight strips round a dye make eight of its colour, other mods' dyes of
-  that colour too. An **LED Panel** is redstone, a comparator, a glass pane and a copper ingot.
+  that colour too. An **LED Panel** is redstone, a comparator, a glass pane and a copper ingot; two LED Panels make
+  a **Wide LED Panel**.
 
 - **Lay strips** on any face. A new strip joins the strips beside it, straight on, round a turn, round a block's
   corner or up a wall, with a snap and a spark. Sneak to lay one without turning the strips beside it. Holding a strip,
@@ -33,6 +34,8 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 - **Hide a panel, copy a panel**: sneak-use a panel with a panel's item to take its settings (the item glints). Then
   sneak-use a strip of another run with it to link that run to the panel, so one panel lights up to 8 runs within 32
   blocks (again to hand it back), or place it for a panel with the same settings.
+- **Wide panel**: a Wide LED Panel is two blocks across, with every control a touch away: its left half always shows
+  the colours, its right half the sun's and the redstone pages. Break either half and the whole panel comes off.
 - **Redstone**: the panel's third tab (a pinch of redstone dust) sets what a signal beside the panel does: switch the
   run on (or off), toggle it at each pulse, dim it by the signal's strength, pick one of four saved scenes (touch a
   numbered tile to save the panel's look as that scene), light a share of the run like a gauge, or send a pulse along

@@ -3,8 +3,37 @@
   "pools": [
     {
       "rolls": 1,
-      "entries": [{"type": "minecraft:item", "name": "glowline:led_panel"}],
-      "conditions": [{"condition": "minecraft:survives_explosion"}]
+      "conditions": [{"condition": "minecraft:survives_explosion"}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "glowline:led_panel",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "glowline:led_panel",
+              "properties": {"part": "single"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:survives_explosion"}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "glowline:led_panel_wide",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "glowline:led_panel",
+              "properties": {"part": "left"}
+            }
+          ]
+        }
+      ]
     }
   ]
 }

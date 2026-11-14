@@ -186,7 +186,8 @@ in the world, with no screen opening, every control a picture.
   commits it.
 - A wide panel, two blocks wide (as Skyliners' wide screens are, `WideScreenBlock`), its own item crafted from two
   panels, shows two pages side by side for those who want every control at hand; panels placed side by side stay
-  separate controllers.
+  separate controllers. Its left half always shows the paint drop's page, without tabs, and its right half the sun's
+  and redstone's pages, with a tab for each and the lamp, so no tab shows twice (decision 14).
 - A wave flows along each run the controller drives when it is placed and after every change, with a rising chime.
 - The panel's lamp, a corner of its face, says why a run is dark, by picture and sound: an unlit redstone torch (Switch
   with no signal), a strip with a gap (touching no run), a grey blink (another controller owns it).
@@ -208,8 +209,8 @@ in the world, with no screen opening, every control a picture.
   strip it lights (its wave flowing from the panel, not from the strip dyed). Calm lights: a client setting in
   config/glowline-client.json (auto, on, off), the server's calmWorld in config/glowline.json sent with each panel; each
   mode's calm form never swings one way and back within a second, which the unit test checks too. Fullbright strips
-  on Fabric 1.20.1 and 1.21.1 through the Fabric Rendering API's emissive material (4.6). Still to come in M2: the
-  wide panel.
+  on Fabric 1.20.1 and 1.21.1 through the Fabric Rendering API's emissive material (4.6). The wide panel (decision
+  14). M2 is done.
 
 ### 4.4 Modes
 
@@ -509,6 +510,16 @@ Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
     thunking with a puff of smoke. Settings are not pasted onto a panel already placed: placing is the copy. A linked
     run is lit and drawn as the panel's own, counted from the strip it was linked by, and its link is dropped once no
     strip lies there.
+
+14. The wide panel is one block, the panel's, with a `part` state (single, left, right), not a block of its own: the
+    left half is the controller and draws both halves, the right half has no block entity and hands its touches,
+    comparator readings and the panel item's copying to the left. Its runs are those beside either half. Each half
+    shows only its own pages: the left always the paint drop's, stretched down over the tabs' row it does without,
+    the right the sun's and redstone's with their two tabs and the lamp; two rows of the same three tabs side by side
+    (as first built) read as one row twice, and a child could not tell which changed which half (Jan asked why they
+    were repeated). Either half gone, the other goes, dropping the wide panel once; broken in creative mode, nothing
+    drops, as a door's halves. Jade reads either half; computers and Display Links find the panel by its left half
+    only, as their lookups go by block entity.
 
 ## 14. Risks
 

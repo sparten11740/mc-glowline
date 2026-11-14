@@ -17,7 +17,9 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.WeakHashMap;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -82,7 +84,8 @@ public final class RunLights {
      * What is watched of a controller: the touches on it and the pulses redstone had sent it as last seen, when the
      * last wave set out, the tile last looked at and since when, all by the drawing clock.
      */
-    private record Watch(int touches, int pulses, double waveFrom, int looked, double lookedSince) {
+    private record Watch(int touches, int pulses, double waveFrom, @Nullable PanelControls.Control looked,
+        double lookedSince) {
     }
 
     /** How far a lit box stands out from the bar it covers, in blocks, so it is drawn over the strip's own mesh. */
@@ -115,10 +118,10 @@ public final class RunLights {
 
     /**
      * What a controller draws of its runs now, at so many ticks of the drawing clock, the player's crosshair resting on
-     * one of its tiles (or none, -1): its bars lit, none while its run is still and settled, its own mesh showing it;
+     * one of its controls (or nothing): its bars lit, none while its run is still and settled, its own mesh showing it;
      * and the halo round each bar, always.
      */
-    public static Frame of(PanelBlockEntity panel, int looked, double ticks) {
+    public static Frame of(PanelBlockEntity panel, @Nullable PanelControls.Control looked, double ticks) {
         Level level = panel.getLevel();
         if (level == null) {
             return Frame.NONE;
@@ -164,7 +167,8 @@ public final class RunLights {
      * sent a pulse, never for a change asked from afar, so a computer cannot set waves running, or where it was placed
      * a moment ago and this client sees it for the first time; the tile looked at, and since when.
      */
-    private static Watch watch(PanelBlockEntity panel, Level level, int looked, double ticks) {
+    private static Watch watch(PanelBlockEntity panel, Level level, @Nullable PanelControls.Control looked,
+        double ticks) {
         Watch was = WATCHED.get(panel);
         double waveFrom;
         if (was == null) {
@@ -174,7 +178,7 @@ public final class RunLights {
             boolean same = was.touches() == panel.touches() && was.pulses() == panel.pulses();
             waveFrom = same ? was.waveFrom() : ticks;
         }
-        double since = was != null && was.looked() == looked ? was.lookedSince() : ticks;
+        double since = was != null && Objects.equals(was.looked(), looked) ? was.lookedSince() : ticks;
         Watch now = new Watch(panel.touches(), panel.pulses(), waveFrom, looked, since);
         WATCHED.put(panel, now);
         return now;
@@ -185,10 +189,10 @@ public final class RunLights {
      * would make it.
      */
     private static LightSetting previewed(PanelBlockEntity panel, Watch watch, double ticks) {
-        List<PanelControls.Control> controls = PanelControls.controls(panel.page());
-        boolean resting = watch.looked() >= 0 && watch.looked() < controls.size()
-            && ticks - watch.lookedSince() >= PREVIEW_TICKS && !controls.get(watch.looked()).locked(panel.setting());
-        return resting ? panel.shownWith(controls.get(watch.looked()).changed(panel.setting())) : panel.shown();
+        PanelControls.Control looked = watch.looked();
+        boolean resting = looked != null && ticks - watch.lookedSince() >= PREVIEW_TICKS
+            && !looked.locked(panel.setting());
+        return resting ? panel.shownWith(looked.changed(panel.setting())) : panel.shown();
     }
 
     /** How far a wave so many ticks out brightens a strip so many joints along a run so long: 0 to 1. */

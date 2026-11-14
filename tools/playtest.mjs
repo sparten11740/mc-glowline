@@ -382,18 +382,18 @@ const CHASE = "0.801,0.0625,0.389";
 const GAUGE = "0.613,0.0625,0.389";
 /**
  * Lays a run of four strips on white concrete, running north to a row, and an LED Panel lying on the floor east of its
- * far end, as a player lays and places them, the strips farthest first; the run's rows, nearest first, and where the
- * panel is.
+ * far end, as a player lays and places them, the strips farthest first, facing north; the run's rows, nearest first,
+ * and where the panel is. Another panel's item, or the panel in another column of that row, can be given instead.
  */
-function layLitRun(node, column, y, panelAt) {
+function layLitRun(node, column, y, panelAt, { item = `${MOD_ID}:led_panel`, panelColumn = column + 1 } = {}) {
   const run = [panelAt + 3, panelAt + 2, panelAt + 1, panelAt];
-  const panel = `${column + 1},${y},${panelAt}`;
-  must(node, `server fill ${column - 1} ${y - 1} ${panelAt - 1} ${column + 3} ${y - 1} ${run[0] + 1} `
-    + `minecraft:white_concrete; server give @p ${STRIP} 8; server give @p ${MOD_ID}:led_panel 1; wait 5t; select 0; `
+  const panel = `${panelColumn},${y},${panelAt}`;
+  must(node, `server fill ${Math.min(column, panelColumn) - 1} ${y - 1} ${panelAt - 1} ${column + 3} ${y - 1} `
+    + `${run[0] + 1} minecraft:white_concrete; server give @p ${STRIP} 8; server give @p ${item} 1; wait 5t; select 0; `
     + `server tp @p ${column + 0.5} ${y} ${run[0] + 1.5} 180 50; wait 5t; `
     + [...run].reverse().map((at) => `place ${STRIP} ${column},${y},${at}`).join(`; wait ${USE_DELAY}; `)
-    + `; wait ${USE_DELAY}; select 1; server tp @p ${column + 1.5} ${y} ${panelAt + 2.5} 180 50; wait 5t; `
-    + `place ${MOD_ID}:led_panel ${panel}; wait 10t`);
+    + `; wait ${USE_DELAY}; select 1; server tp @p ${panelColumn + 0.5} ${y} ${panelAt + 2.5} 180 50; wait 5t; `
+    + `place ${item} ${panel}; wait 10t`);
   return { run, panel };
 }
 
@@ -809,6 +809,34 @@ function checkLink(node) {
     `the linked run drawn ${rgb(pixels.linked)}, the copy's colour ${copied}`);
 }
 
+// How far south of the player the wide panel's run lies, in blocks: in the controller checks' column, far enough from
+// their runs and the ghost's site that none of their light reaches another.
+const WIDE_SOUTH = 18;
+
+// A wide panel placed from its item stands as two halves, west of a run, so only its right half touches the run; the
+// run is its own all the same: the red touched on its left half's colours draws it red, as a player sees it, and the
+// chase touched on its right half's modes sets its mode; mined by its right half, both halves go.
+function checkWide(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, panelAt] = [x - CONTROLLER_WEST, z + WIDE_SOUTH];
+  const { run, panel } = layLitRun(node, column, y, panelAt, { item: `${MOD_ID}:led_panel_wide`,
+    panelColumn: column - 2 });
+  const right = `${column - 1},${y},${panelAt}`;
+  const parts = [panel, right].map((at) => must(node, `block ${at}`).props?.part).join(" and ");
+  must(node, `use ${panel} at ${RED_SWATCH}; wait 20t`);
+  const strip = `@${column + 0.5},${y + 0.05},${run[1] + 0.5} r=0.04`;
+  const pixels = must(node, `camera at ${column + 0.5},${y + 1.5},${run[1] + 1.5} look ${column + 0.5},${y},`
+    + `${run[1] + 0.5}; wait 10t; pixels red=${strip}`);
+  must(node, `camera reset; use ${right} at ${CHASE}; wait 10t`);
+  const mode = must(node, `nbt ${panel} path=mode`).value;
+  must(node, `mine ${right}; wait 10t`);
+  const left = must(node, `block ${panel}`).id;
+  expect(parts === "left and right" && shows(pixels.red, "r") && mode === "chase" && left === "air",
+    "a wide panel stands as two halves and lights the run beside its right half from either half's touch, and goes "
+      + "whole",
+    `halves ${parts}, the run drawn ${rgb(pixels.red)}, mode ${mode}, its left half after mining the right ${left}`);
+}
+
 // How much redder, 0-255 of red over green, the floor where a red strip would lie must be drawn while the player holds
 // one and looks there than while they hold nothing, for its ghost to show.
 const GHOST_REDDER = 30;
@@ -894,6 +922,7 @@ const CHECKS = {
   halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
   link: { run: checkLink, smoke: false, about: "a panel's item links a run from afar and copies the panel" },
   ghost: { run: checkGhost, smoke: false, about: "a player holding a strip sees a ghost where it would lie" },
+  wide: { run: checkWide, smoke: false, about: "a wide panel's halves share its pages and its run, and go together" },
   create: {
     run: checkCreate, smoke: false, needs: "create",
     about: "a strip goes along with a block a Create contraption moves",

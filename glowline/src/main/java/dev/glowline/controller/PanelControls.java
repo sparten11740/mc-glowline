@@ -26,8 +26,8 @@ import net.minecraft.world.level.Level;
  * Every control is a picture or a colour, never a word. The face shows one page at a time, picked by the tabs along its
  * bottom, each a picture: the paint drop's page holds a swatch for each of the strip's colours, round the colour wheel
  * and then the whites and greys, and one for the run's own colours; the sun's page holds four suns, from a dark ring
- * struck through (dark) to blazing. Positions are in blocks on the face, from its bottom left corner as the viewer sees
- * it.
+ * struck through (dark) to blazing. A wide panel's halves share the pages between them (see {@link PanelPart}), each
+ * with tabs only for its own. Positions are in blocks on the face, from its bottom left corner as the viewer sees it.
  */
 public final class PanelControls {
     /** What touching a tile does: to the setting of the runs, and to the page the face shows; and how it sounds. */
@@ -295,22 +295,26 @@ public final class PanelControls {
      */
     public static final List<StripColour> SWATCHES = swatches();
 
-    /** Each page's controls, then the tabs, in the order of its tiles; and the tiles. */
-    private static final Map<Page, List<Control>> CONTROLS = new EnumMap<>(Page.class);
-    private static final Map<Page, PanelTiles.Layout> LAYOUTS = new EnumMap<>(Page.class);
+    /** Each part's pages' controls, then its tabs, in the order of their tiles; and the tiles. */
+    private static final Map<PanelPart, Map<Page, List<Control>>> CONTROLS = new EnumMap<>(PanelPart.class);
+    private static final Map<PanelPart, Map<Page, PanelTiles.Layout>> LAYOUTS = new EnumMap<>(PanelPart.class);
 
     static {
-        page(Page.COLOURS, List.of(new Section(SWATCHES.stream().<Control>map(Swatch::new).toList(), SWATCH_COLUMNS,
-            PAGE)));
+        Map<Page, List<Section>> pages = new EnumMap<>(Page.class);
+        pages.put(Page.COLOURS, List.of(new Section(SWATCHES.stream().<Control>map(Swatch::new).toList(),
+            SWATCH_COLUMNS, PAGE)));
         List<Control> suns = Arrays.stream(Glow.values()).<Control>map(Sun::new).toList();
         List<Control> modes = Arrays.stream(Mode.values()).<Control>map(ModeTile::new).toList();
-        page(Page.LIGHT, List.of(new Section(suns, suns.size(), SUNS), new Section(modes, MODE_COLUMNS, MODES)));
+        pages.put(Page.LIGHT, List.of(new Section(suns, suns.size(), SUNS), new Section(modes, MODE_COLUMNS, MODES)));
         List<Control> redstones = Arrays.stream(RedstoneSetting.values()).<Control>map(RedstoneTile::new).toList();
         List<Control> scenes = new ArrayList<>(java.util.stream.IntStream.range(0, RedstoneSetting.SCENES_KEPT)
             .<Control>mapToObj(SceneTile::new).toList());
         scenes.add(new AlarmTile());
-        page(Page.REDSTONE, List.of(new Section(redstones, REDSTONE_COLUMNS, REDSTONES),
+        pages.put(Page.REDSTONE, List.of(new Section(redstones, REDSTONE_COLUMNS, REDSTONES),
             new Section(scenes, scenes.size(), SCENES)));
+        for (PanelPart part : PanelPart.values()) {
+            part.pages().forEach(page -> lay(part, page, pages.get(page)));
+        }
     }
 
     /** Some of a page's controls, in rows of so many over an area of it. */
@@ -320,36 +324,52 @@ public final class PanelControls {
     private PanelControls() {
     }
 
-    /** A page's controls, then the tabs, in the order of its tiles. */
-    public static List<Control> controls(Page page) {
-        return CONTROLS.get(page);
+    /**
+     * The controls of a page on the face of a part of a panel, then its tabs, in the order of their tiles; of the page
+     * it shows in its place, for a page it cannot show.
+     */
+    public static List<Control> controls(Page page, PanelPart part) {
+        return CONTROLS.get(part).get(part.shown(page));
     }
 
-    /** A page's tiles: its controls', in rows from the top, then the tabs', along the bottom. */
-    public static PanelTiles.Layout layout(Page page) {
-        return LAYOUTS.get(page);
+    /** The tiles of a page on the face of a part of a panel: its controls', in rows from the top, then its tabs'. */
+    public static PanelTiles.Layout layout(Page page, PanelPart part) {
+        return LAYOUTS.get(part).get(part.shown(page));
     }
 
-    /** The control at a point on the face showing a page; nothing off every tile. */
+    /** The control at a point on the face of a part of a panel showing a page; nothing off every tile. */
     @Nullable
-    public static Control at(Page page, double across, double up) {
-        int tile = layout(page).at(across, up);
-        return tile < 0 ? null : controls(page).get(tile);
+    public static Control at(Page page, PanelPart part, double across, double up) {
+        int tile = layout(page, part).at(across, up);
+        return tile < 0 ? null : controls(page, part).get(tile);
     }
 
-    /** Lays out a page: each section's controls in rows over its area, then a tab for every page. */
-    private static void page(Page page, List<Section> sections) {
+    /**
+     * Lays out a page on the face of a part of a panel: each section's controls in rows over its area, then a tab for
+     * each page the part shows along the bottom; where it shows only the one, the page reaches down over that row.
+     */
+    private static void lay(PanelPart part, Page page, List<Section> sections) {
         List<Control> controls = new ArrayList<>();
         List<PanelTiles.Tile> tiles = new ArrayList<>();
         for (Section section : sections) {
             controls.addAll(section.controls());
-            tiles.addAll(PanelTiles.Layout.grid(section.controls().size(), section.columns(),
-                section.area().inset(-INSET)).tiles());
+            PanelTiles.Tile area = part.tabbed() ? section.area() : overTabs(section.area());
+            tiles.addAll(PanelTiles.Layout.grid(section.controls().size(), section.columns(), area.inset(-INSET))
+                .tiles());
         }
-        Arrays.stream(Page.values()).map(Tab::new).forEach(controls::add);
-        tiles.addAll(PanelTiles.Layout.row(Page.values().length, TABS.inset(-INSET)).tiles());
-        CONTROLS.put(page, List.copyOf(controls));
-        LAYOUTS.put(page, new PanelTiles.Layout(tiles));
+        if (part.tabbed()) {
+            part.pages().stream().map(Tab::new).forEach(controls::add);
+            tiles.addAll(PanelTiles.Layout.row(part.pages().size(), TABS.inset(-INSET)).tiles());
+        }
+        CONTROLS.computeIfAbsent(part, any -> new EnumMap<>(Page.class)).put(page, List.copyOf(controls));
+        LAYOUTS.computeIfAbsent(part, any -> new EnumMap<>(Page.class)).put(page, new PanelTiles.Layout(tiles));
+    }
+
+    /** An area of a page stretched upright so the page, from the tabs' row to its top, fills the face above none. */
+    private static PanelTiles.Tile overTabs(PanelTiles.Tile area) {
+        double scale = (PAGE.top() - TABS.bottom()) / PAGE.height();
+        return new PanelTiles.Tile(area.left(), TABS.bottom() + (area.bottom() - PAGE.bottom()) * scale, area.right(),
+            TABS.bottom() + (area.top() - PAGE.bottom()) * scale);
     }
 
     /**

@@ -1,6 +1,7 @@
 package dev.glowline.controller;
 
 import dev.glowline.mc.Mc;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -8,18 +9,22 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -29,21 +34,83 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * A controller as a block, the same on every Minecraft version (docs/plan.md 4.3): a slim panel of dark glass in a
  * black casing, a block square, hung on a wall, a floor or a ceiling as a button is, and gone with what holds it; solid
- * where it is drawn. Touched on its face, the control there changes its runs (see {@link PanelControls}). Each
- * version's {@link LedPanelBlock} adds the overrides whose signatures are that version's own, handing the work here.
+ * where it is drawn. Touched on its face, the control there changes its runs (see {@link PanelControls}). A wide
+ * panel is two of its blocks side by side ({@link PanelPart}): the left the controller, showing two pages, the right
+ * handing its touches to the left; either gone, the other goes too. Each version's {@link LedPanelBlock} adds the
+ * overrides whose signatures are that version's own, handing the work here.
  */
 public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock implements EntityBlock {
     /** The rising chime a panel placed sounds, as its light runs out along its runs: a beacon powering up, high. */
     private static final PanelControls.Note PLACED_CHIME = new PanelControls.Note(SoundEvents.BEACON_ACTIVATE, 1.6F);
+    /** Which part of a panel a block is: a single panel, or a wide panel's left or right half. */
+    public static final EnumProperty<PanelPart> PART = EnumProperty.create("part", PanelPart.class);
 
     protected PanelBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACE, AttachFace.WALL).setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACE, AttachFace.WALL).setValue(FACING, Direction.NORTH)
+            .setValue(PART, PanelPart.SINGLE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACE, FACING);
+        builder.add(FACE, FACING, PART);
+    }
+
+    /** Where the other half of a wide panel is, from one half: right of the left half, left of the right half. */
+    public static BlockPos partner(BlockState state, BlockPos pos) {
+        Direction right = PanelFace.of(state).right();
+        return pos.relative(state.getValue(PART) == PanelPart.RIGHT ? right.getOpposite() : right);
+    }
+
+    /**
+     * Whether a wide panel's half has lost its other half, told of a change beside it the way its other half lies: the
+     * block there no longer that half, hung the same way.
+     */
+    static boolean partnerGone(BlockState state, Direction toward, BlockState there) {
+        PanelPart part = state.getValue(PART);
+        if (part == PanelPart.SINGLE) {
+            return false;
+        }
+        Direction right = PanelFace.of(state).right();
+        if (toward != (part == PanelPart.LEFT ? right : right.getOpposite())) {
+            return false;
+        }
+        return !paired(state, there);
+    }
+
+    /** Whether a block is the other half of a wide panel's half: its other part, hung the same way. */
+    private static boolean paired(BlockState half, BlockState there) {
+        PanelPart wanted = half.getValue(PART) == PanelPart.LEFT ? PanelPart.RIGHT : PanelPart.LEFT;
+        return half.getValue(PART) != PanelPart.SINGLE && there.getBlock() instanceof PanelBlock
+            && there.getValue(PART) == wanted && there.getValue(FACE) == half.getValue(FACE)
+            && there.getValue(FACING) == half.getValue(FACING);
+    }
+
+    /**
+     * A wide panel's half about to be broken by a player in creative mode takes its other half with it, dropping
+     * nothing, as a door's top takes its bottom: else the other half, going because this one went, would drop the wide
+     * panel all the same.
+     */
+    static void breaking(Level level, BlockPos pos, BlockState state, Player player) {
+        BlockPos other = partner(state, pos);
+        BlockState there = level.getBlockState(other);
+        if (level.isClientSide() || !player.isCreative() || !paired(state, there)) {
+            return;
+        }
+        level.setBlock(other, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+        level.levelEvent(player, LevelEvent.PARTICLES_DESTROY_BLOCK, other, Block.getId(there));
+    }
+
+    /** The blocks a controller's panel covers: its own, and a wide panel's right half beside it. */
+    public static List<BlockPos> blocksOf(BlockState controller, BlockPos pos) {
+        return controller.getValue(PART) == PanelPart.LEFT ? List.of(pos, partner(controller, pos)) : List.of(pos);
+    }
+
+    /** The controller a block of a panel belongs to: its own, or for a wide panel's right half, its left half's. */
+    @Nullable
+    public static PanelBlockEntity controllerOf(Level level, BlockPos pos, BlockState state) {
+        BlockPos at = state.getValue(PART) == PanelPart.RIGHT ? partner(state, pos) : pos;
+        return level.getBlockEntity(at) instanceof PanelBlockEntity panel ? panel : null;
     }
 
     @Override
@@ -51,9 +118,11 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
         return Shapes.create(PanelFace.of(state).box());
     }
 
+    /** A wide panel's right half has none: its left half is the controller. */
+    @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new LedPanelBlockEntity(pos, state);
+        return state.getValue(PART) == PanelPart.RIGHT ? null : new LedPanelBlockEntity(pos, state);
     }
 
     /**
@@ -89,16 +158,20 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
     }
 
     /**
-     * A player's touch on it: the control under it, if any, changes its runs, with its sound, on the server. Whether it
-     * was touched on its face, so the hand swings.
+     * A player's touch on it: the control under it, if any, changes its runs, with its sound, on the server; on a wide
+     * panel's right half, a control of the page that half shows, changing its left half's runs. Whether it was touched
+     * on its face, so the hand swings.
      */
     static boolean touched(Level level, BlockPos pos, BlockState state, BlockHitResult hit) {
         double[] at = PanelFace.of(state).touched(hit.getLocation().subtract(Vec3.atLowerCornerOf(pos)),
             hit.getDirection());
-        if (at == null || !(level.getBlockEntity(pos) instanceof PanelBlockEntity panel)) {
+        PanelBlockEntity panel = controllerOf(level, pos, state);
+        if (at == null || panel == null) {
             return false;
         }
-        PanelControls.Control control = PanelControls.at(panel.page(), at[0], at[1]);
+        boolean second = state.getValue(PART) == PanelPart.RIGHT;
+        PanelControls.Control control = PanelControls.at(second ? panel.secondPage() : panel.page(),
+            state.getValue(PART), at[0], at[1]);
         if (control == null || level.isClientSide()) {
             return true;
         }
@@ -106,7 +179,7 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
             PanelControls.lockedClick().play(level, pos);
             return true;
         }
-        panel.touched(control);
+        panel.touched(control, second);
         control.note().play(level, pos);
         panel.status().dud().ifPresent(dud -> dud.play(level, pos));
         return true;
@@ -118,9 +191,11 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
         return true;
     }
 
-    /** What a comparator reading the controller at a block gives; nothing where none is. */
+    /** What a comparator reading the controller at a block gives, a wide panel's either half; nothing where none is. */
     static int comparatorSignal(Level level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof PanelBlockEntity panel ? panel.comparatorSignal() : 0;
+        BlockState state = level.getBlockState(pos);
+        PanelBlockEntity panel = state.getBlock() instanceof PanelBlock ? controllerOf(level, pos, state) : null;
+        return panel == null ? 0 : panel.comparatorSignal();
     }
 
     /** Gone from the world, not merely changed: it hands its strips back (see {@link PanelBlockEntity#gone}). */

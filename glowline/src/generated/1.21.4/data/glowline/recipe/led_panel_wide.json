@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["glowline:led_panel", "glowline:led_panel"],
+  "result": {"id": "glowline:led_panel_wide", "count": 1}
+}

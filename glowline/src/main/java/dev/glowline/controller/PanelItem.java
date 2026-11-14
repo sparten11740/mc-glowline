@@ -15,13 +15,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The LED Panel's item (docs/plan.md 4.1, decision 13). Placed, it is a panel, with the settings it carries. Used
- * sneaking on a placed panel, it takes that panel's settings, so the next placed is a copy, and remembers it; used
- * sneaking on a strip, it links that strip's run to the panel it remembers, or hands it back, so a panel hidden away
- * can light a whole facade, up to 8 runs within 32 blocks. It glints while it carries settings; each use chimes, a
- * higher note for taking and linking, a lower one for handing back, and a refusal thunks with a puff of smoke.
+ * sneaking on a placed panel, either half of a wide one, it takes that panel's settings, so the next placed is a copy,
+ * and remembers it; used sneaking on a strip, it links that strip's run to the panel it remembers, or hands it back, so
+ * a panel hidden away can light a whole facade, up to 8 runs within 32 blocks. It glints while it carries settings;
+ * each use chimes, a higher note for taking and linking, a lower one for handing back, and a refusal thunks with a
+ * puff of smoke.
  */
 public final class PanelItem extends BlockItem {
     /** The keys an item keeps the panel it remembers under: where it is, and the level it is in. */
@@ -45,11 +47,13 @@ public final class PanelItem extends BlockItem {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        boolean onPanel = level.getBlockEntity(pos) instanceof PanelBlockEntity;
-        if (!context.isSecondaryUseActive() || !onPanel && !StripLights.isStrip(level, pos)) {
+        BlockState state = level.getBlockState(pos);
+        PanelBlockEntity panel = state.getBlock() instanceof PanelBlock ? PanelBlock.controllerOf(level, pos, state)
+            : null;
+        if (!context.isSecondaryUseActive() || panel == null && !StripLights.isStrip(level, pos)) {
             return super.useOn(context);
         }
-        if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof PanelBlockEntity panel) {
+        if (level instanceof ServerLevel server && panel != null) {
             remember(context.getItemInHand(), server, panel);
         } else if (level instanceof ServerLevel server) {
             link(context.getItemInHand(), server, pos);

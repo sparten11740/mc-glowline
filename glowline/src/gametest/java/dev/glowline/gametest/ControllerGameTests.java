@@ -1,10 +1,12 @@
 package dev.glowline.gametest;
 
 import dev.glowline.controller.Controllers;
+import dev.glowline.controller.PanelBlock;
 import dev.glowline.mc.Mc;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.PanelFace;
+import dev.glowline.controller.PanelPart;
 import dev.glowline.controller.PanelStatus;
 import dev.glowline.controller.RunPixels;
 import dev.glowline.controller.rules.Mode;
@@ -45,6 +47,12 @@ final class ControllerGameTests {
     private static final BlockPos NORTH_PANEL = new BlockPos(3, 1, 1);
     /** A panel on the floor that touches no strip. */
     private static final BlockPos ALONE = new BlockPos(5, 1, 5);
+    /** A wide panel's left half on the floor, and its right half, west of it beside the run's south end. */
+    private static final BlockPos WIDE_LEFT = new BlockPos(4, 1, 3);
+    private static final BlockPos WIDE_RIGHT = new BlockPos(3, 1, 3);
+    /** How a player placing the wide panel turns, in degrees: facing south, its right half then west; looking down. */
+    private static final float FACING_SOUTH = 0;
+    private static final float LOOKING_DOWN = 90;
     /** How many ticks a panel is ticked to light a run of this length and set its glow. */
     private static final int TICKS = 3;
 
@@ -215,6 +223,56 @@ final class ControllerGameTests {
         }
     }
 
+    /**
+     * A wide panel placed from its item stands as two halves; the run beside its right half is its own, lit in the
+     * colour touched on its left half, in the mode touched on its right half; its right half's tabs turn that half's
+     * page alone; a panel's item used sneaking on its right half copies it; and its right half broken, its left half
+     * goes too, handing the run back.
+     */
+    static void widePanelSharesItsPages(GameTestHelper helper) {
+        layRun(helper);
+        Player player = GameTestKit.creativePlayer(helper);
+        player.setYRot(FACING_SOUTH);
+        player.setXRot(LOOKING_DOWN);
+        BlockPos floor = helper.absolutePos(WIDE_LEFT.below());
+        GameTestKit.itemUseOn(player, new ItemStack(Mc.item("glowline:led_panel_wide")), new BlockHitResult(
+            Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false));
+        expectPart(helper, WIDE_LEFT, PanelPart.LEFT);
+        expectPart(helper, WIDE_RIGHT, PanelPart.RIGHT);
+        PanelBlockEntity panel = (PanelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(WIDE_LEFT));
+        StripColour red = StripColours.named("red");
+        touch(helper, WIDE_LEFT, new PanelControls.Swatch(red));
+        tick(helper, panel);
+        expectRun(helper, red, Glow.FULL, "a wide panel's colours touched red");
+        touch(helper, WIDE_RIGHT, new PanelControls.ModeTile(Mode.CHASE));
+        touch(helper, WIDE_RIGHT, new PanelControls.Tab(PanelControls.Page.REDSTONE));
+        if (panel.setting().mode() != Mode.CHASE || panel.secondPage() != PanelControls.Page.REDSTONE
+            || panel.page() != PanelControls.Page.COLOURS) {
+            throw new IllegalStateException("touched the chase and the redstone tab on a wide panel's right half, it"
+                + " is " + panel.setting().mode() + " showing " + panel.page() + " and " + panel.secondPage());
+        }
+        ItemStack copy = new ItemStack(Controllers.block().asItem());
+        player.setShiftKeyDown(true);
+        BlockPos right = helper.absolutePos(WIDE_RIGHT);
+        GameTestKit.itemUseOn(player, copy, new BlockHitResult(Vec3.atCenterOf(right), Direction.UP, right, false));
+        player.setShiftKeyDown(false);
+        if (!copy.hasFoil()) {
+            throw new IllegalStateException("a panel's item used sneaking on a wide panel's right half copies nothing");
+        }
+        helper.setBlock(WIDE_RIGHT, Blocks.AIR);
+        if (!helper.getBlockState(WIDE_LEFT).isAir()) {
+            throw new IllegalStateException("a wide panel's right half broken, its left half stays");
+        }
+        expectRun(helper, StripColours.WARM_WHITE, Glow.FULL, "a wide panel broken");
+    }
+
+    private static void expectPart(GameTestHelper helper, BlockPos at, PanelPart part) {
+        BlockState state = helper.getBlockState(at);
+        if (!state.is(Controllers.block()) || state.getValue(PanelBlock.PART) != part) {
+            throw new IllegalStateException("a wide panel placed, " + at.toShortString() + " holds " + state);
+        }
+    }
+
     /** Fails unless the strip at a block shows a colour, saying when. */
     private static void expectShown(GameTestHelper helper, BlockPos at, StripColour colour, String when) {
         StripColour shown = StripBlockEntity.shownOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
@@ -279,12 +337,16 @@ final class ControllerGameTests {
     /** Touches the tile of a control on the face of the panel at a block, as a player with nothing in hand does. */
     static void touch(GameTestHelper helper, BlockPos at, PanelControls.Control control) {
         BlockState state = helper.getBlockState(at);
-        PanelControls.Page page = ((PanelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at))).page();
-        int tile = PanelControls.controls(page).indexOf(control);
+        PanelPart part = state.getValue(PanelBlock.PART);
+        BlockPos controller = part == PanelPart.RIGHT ? PanelBlock.partner(state, helper.absolutePos(at))
+            : helper.absolutePos(at);
+        PanelBlockEntity panel = (PanelBlockEntity) helper.getLevel().getBlockEntity(controller);
+        PanelControls.Page page = part == PanelPart.RIGHT ? panel.secondPage() : panel.page();
+        int tile = PanelControls.controls(page, part).indexOf(control);
         if (tile < 0) {
-            throw new IllegalStateException(control + " is not on the panel's page " + page);
+            throw new IllegalStateException(control + " is not on the " + part + " panel's page " + page);
         }
-        PanelTiles.Tile on = PanelControls.layout(page).get(tile);
+        PanelTiles.Tile on = PanelControls.layout(page, part).get(tile);
         PanelFace face = PanelFace.of(state);
         Vector3f point = face.frame().transformPosition((float) on.middleX(), (float) on.middleY(), 0, new Vector3f());
         BlockPos absolute = helper.absolutePos(at);

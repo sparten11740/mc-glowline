@@ -73,7 +73,8 @@ public final class PanelTiles {
 
         /**
          * So many tiles in rows of so many over an area of the face, the first row at its top, each row from the left;
-         * the tiles of a last row that is not full share its whole width.
+         * the tiles of a last row that is not full share its whole width. Tiles side by side share each edge exactly,
+         * worked out the same way for both, so none overlaps the next by a rounding.
          */
         public static Layout grid(int count, int columns, Tile area) {
             int rows = Math.max(1, (count + columns - 1) / columns);
@@ -83,8 +84,8 @@ public final class PanelTiles {
                 int row = tile / columns;
                 double width = area.width() / Math.min(columns, count - row * columns);
                 double left = area.left() + tile % columns * width;
-                double bottom = area.top() - (row + 1) * rowHeight;
-                tiles.add(new Tile(left, bottom, left + width, bottom + rowHeight));
+                double right = area.left() + (tile % columns + 1) * width;
+                tiles.add(new Tile(left, area.top() - (row + 1) * rowHeight, right, area.top() - row * rowHeight));
             }
             return new Layout(tiles);
         }

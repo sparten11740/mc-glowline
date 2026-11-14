@@ -4,9 +4,13 @@ package dev.glowline.controller;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -40,5 +44,20 @@ public final class LedPanelBlock extends PanelBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
         BlockHitResult hit) {
         return touched(level, pos, state, hit) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+    }
+
+    /** A wide panel's half goes, its drops and all, once its other half is gone; else it stays while held. */
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+        Direction direction, BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
+        return partnerGone(state, direction, neighbour) ? Blocks.AIR.defaultBlockState()
+            : super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighbour, random);
+    }
+
+    /** About to be broken by a player: a wide panel's half broken in creative mode takes its other half unmade. */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        breaking(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 }

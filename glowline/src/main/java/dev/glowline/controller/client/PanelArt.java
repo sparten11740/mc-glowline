@@ -2,6 +2,7 @@ package dev.glowline.controller.client;
 
 import dev.glowline.controller.LightSetting;
 import dev.glowline.controller.PanelControls;
+import dev.glowline.controller.PanelPart;
 import dev.glowline.controller.PanelStatus;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.RedstoneSetting;
@@ -113,13 +114,14 @@ public final class PanelArt {
     }
 
     /**
-     * A controller as a frame draws its face: the page it shows, what its runs are set to, the tile looked at (or none,
-     * -1), whether it lights a run, the time, by the drawing clock, whether the player sees lights calmly, its mode
-     * tiles then standing still, the signal redstone gives it, its scenes (each, or nothing where none is saved), and
-     * whether its alarm sees a monster, its lamp then showing a monster's face.
+     * A controller as a frame draws its face: the page it shows, on which part of a panel, what its runs are set to,
+     * the tile looked at (or none, -1), whether it lights a run, the time, by the drawing clock, whether the player
+     * sees lights calmly, its mode tiles then standing still, the signal redstone gives it, its scenes (each, or
+     * nothing where none is saved), and whether its alarm sees a monster, its lamp then showing a monster's face; the
+     * lamp only on a part with tabs.
      */
-    public record View(PanelControls.Page page, LightSetting setting, int looked, PanelStatus status, double ticks,
-        boolean calm, int signal, List<LightSetting> scenes, boolean alarmed) {
+    public record View(PanelControls.Page page, PanelPart part, LightSetting setting, int looked, PanelStatus status,
+        double ticks, boolean calm, int signal, List<LightSetting> scenes, boolean alarmed) {
     }
 
     /** How a tile stands: looked at under the crosshair, and set now. */
@@ -138,8 +140,8 @@ public final class PanelArt {
         shapes.rect(0, 0, 1, 1, LAYER, CASING);
         shapes.rect(CASING_WIDTH, CASING_WIDTH, 1 - CASING_WIDTH, 1 - CASING_WIDTH, 2 * LAYER, GLASS);
         Face face = new Face(page, setting, view.calm() ? 0 : ticks, view.signal(), view.scenes());
-        PanelTiles.Layout layout = PanelControls.layout(page);
-        List<PanelControls.Control> controls = PanelControls.controls(page);
+        PanelTiles.Layout layout = PanelControls.layout(page, view.part());
+        List<PanelControls.Control> controls = PanelControls.controls(page, view.part());
         for (int tile = 0; tile < layout.size(); tile++) {
             PanelControls.Control control = controls.get(tile);
             Look look = new Look(tile == looked, control.isSet(setting, page, view.signal()));
@@ -154,7 +156,9 @@ public final class PanelArt {
                 border(shapes, button);
             }
         }
-        lamp(shapes, PanelControls.LAMP.inset(PanelControls.INSET), view);
+        if (view.part().tabbed()) {
+            lamp(shapes, PanelControls.LAMP.inset(PanelControls.INSET), view);
+        }
     }
 
     /**

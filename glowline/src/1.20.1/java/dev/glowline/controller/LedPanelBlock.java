@@ -1,10 +1,13 @@
 package dev.glowline.controller;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -36,5 +39,20 @@ public final class LedPanelBlock extends PanelBlock {
             gone(level, pos);
         }
         super.onRemove(state, level, pos, now, moved);
+    }
+
+    /** A wide panel's half goes, its drops and all, once its other half is gone; else it stays while held. */
+    @Override
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighbour, LevelAccessor level,
+        BlockPos pos, BlockPos neighbourPos) {
+        return partnerGone(state, direction, neighbour) ? Blocks.AIR.defaultBlockState()
+            : super.updateShape(state, direction, neighbour, level, pos, neighbourPos);
+    }
+
+    /** About to be broken by a player: a wide panel's half broken in creative mode takes its other half unmade. */
+    @Override
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        breaking(level, pos, state, player);
+        super.playerWillDestroy(level, pos, state, player);
     }
 }

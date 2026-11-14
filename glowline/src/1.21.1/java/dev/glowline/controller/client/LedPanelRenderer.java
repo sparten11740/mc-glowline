@@ -3,7 +3,6 @@ package dev.glowline.controller.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.glowline.client.Boxes;
-import dev.glowline.client.CalmLights;
 import dev.glowline.client.DrawingClock;
 import dev.glowline.controller.LedPanelBlockEntity;
 import dev.glowline.controller.PanelFace;
@@ -36,12 +35,14 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         Shapes.Sink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
         Matrix4f at = pose.last().pose();
         Matrix4f frame = new Matrix4f(at).mul(PanelFace.of(panel.getBlockState()).frame());
-        int looked = PanelLook.lookedTile(panel.getBlockPos(), panel.getBlockState(), panel.page());
+        PanelLook.Look look = PanelLook.of(panel);
         double ticks = DrawingClock.ticks();
-        PanelArt.draw(new Shapes(sink, frame), new PanelArt.View(panel.page(), panel.setting(), looked,
-            panel.status(), ticks, CalmLights.on() || panel.calmWorld(), panel.signal(), PanelLook.scenes(panel),
-            panel.alarmed()));
-        RunLights.Frame lights = RunLights.of(panel, looked, ticks);
+        PanelArt.draw(new Shapes(sink, frame), PanelLook.first(panel, look, ticks));
+        PanelArt.View second = PanelLook.second(panel, look, ticks);
+        if (second != null) {
+            PanelArt.draw(new Shapes(sink, new Matrix4f(frame).translate(1, 0, 0)), second);
+        }
+        RunLights.Frame lights = RunLights.of(panel, look.control(), ticks);
         lights.lit().forEach(lit -> Boxes.draw(sink, at, lit.box(), lit.argb()));
         VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
         Shapes.Sink halo = (x, y, z, argb) -> vertex(glow, x, y, z, argb);

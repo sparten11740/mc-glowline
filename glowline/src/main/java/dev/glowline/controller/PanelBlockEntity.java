@@ -52,6 +52,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private static final String MODE = "mode";
     private static final String REDSTONE = "redstone";
     private static final String PAGE = "page";
+    private static final String SECOND_PAGE = "second_page";
     private static final String PLACED = "placed";
     private static final String STATUS = "status";
     private static final String CALM = "calm";
@@ -92,6 +93,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
     /** Its runs' own colours as a computer set them, shown where its setting shows the runs' own. */
     private RunPixels pixels = RunPixels.NONE;
     private PanelControls.Page page = PanelControls.Page.COLOURS;
+    /** The page a wide panel's right half shows: its suns at first, so its colours and its suns are both at hand. */
+    private PanelControls.Page secondPage = PanelControls.Page.LIGHT;
     /** When it was placed, by the game's time: of two touching a run, the first placed lights it. */
     private long placed = Long.MAX_VALUE;
     /** Whether its runs are to be walked again, as they are once it loads. */
@@ -148,8 +151,14 @@ public abstract class PanelBlockEntity extends BlockEntity {
         return setting;
     }
 
+    /** The page its own face shows: a wide panel's left half always the colours, whatever page it was given. */
     public PanelControls.Page page() {
-        return page;
+        return getBlockState().getValue(PanelBlock.PART).shown(page);
+    }
+
+    /** The page a wide panel's right half shows. */
+    public PanelControls.Page secondPage() {
+        return PanelPart.RIGHT.shown(secondPage);
     }
 
     /** What its runs show now: its setting as redstone has it (see {@link PanelRedstone#shown}). */
@@ -225,9 +234,18 @@ public abstract class PanelBlockEntity extends BlockEntity {
      * whatever was asked from afar dropped, as the player at the panel takes over, and a wave sent along the run.
      */
     void touched(PanelControls.Control control) {
+        touched(control, false);
+    }
+
+    /** A control touched on a wide panel's second page, its right half's, or (not) on its first, as above. */
+    void touched(PanelControls.Control control, boolean onSecond) {
         remote.drop();
         touches++;
-        page = control.pageAfter(page);
+        if (onSecond) {
+            secondPage = control.pageAfter(secondPage);
+        } else {
+            page = control.pageAfter(page);
+        }
         give(new Asked(control.changed(setting), control.pixelsAfter(pixels)));
         control.saveScene(this);
     }
@@ -414,7 +432,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
         int now = comparatorSignal();
         if (now != comparing) {
             comparing = now;
-            level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+            PanelBlock.blocksOf(getBlockState(), worldPosition)
+                .forEach(block -> level.updateNeighbourForOutputSignal(block, getBlockState().getBlock()));
         }
     }
 
@@ -523,8 +542,10 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private void walk(ServerLevel level) {
         PanelRuns runs = PanelRuns.of(level);
         Map<BlockPos, Integer> mine = new HashMap<>();
-        for (Direction side : Direction.values()) {
-            addRun(level, worldPosition.relative(side), mine);
+        for (BlockPos block : PanelBlock.blocksOf(getBlockState(), worldPosition)) {
+            for (Direction side : Direction.values()) {
+                addRun(level, block.relative(side), mine);
+            }
         }
         if (links.removeIf(link -> level.isLoaded(link) && !StripLights.isStrip(level, link))) {
             changed();
@@ -604,6 +625,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
         saved.put(MODE, setting.modeName());
         saved.put(REDSTONE, setting.redstoneName());
         saved.put(PAGE, page.name().toLowerCase(Locale.ROOT));
+        saved.put(SECOND_PAGE, secondPage.name().toLowerCase(Locale.ROOT));
         saved.put(PLACED, Long.toString(placed));
         saved.put(STATUS, status.name().toLowerCase(Locale.ROOT));
         saved.put(CALM, Boolean.toString(GlowlineConfig.get().calmWorld()));
@@ -634,12 +656,18 @@ public abstract class PanelBlockEntity extends BlockEntity {
         links.clear();
         Arrays.stream(saved.apply(LINKS).split(LINK_LIST)).map(PanelBlockEntity::link).filter(Objects::nonNull)
             .limit(MOST_LINKS).forEach(links::add);
-        page = Arrays.stream(PanelControls.Page.values()).filter(each -> each.name().equalsIgnoreCase(saved
-            .apply(PAGE))).findFirst().orElse(PanelControls.Page.COLOURS);
+        page = page(saved.apply(PAGE), PanelControls.Page.COLOURS);
+        secondPage = page(saved.apply(SECOND_PAGE), PanelControls.Page.LIGHT);
         placed = placedTime(saved.apply(PLACED));
         status = PanelStatus.named(saved.apply(STATUS));
         calmWorld = Boolean.parseBoolean(saved.apply(CALM));
         redstone.loadFrom(saved);
+    }
+
+    /** A page as saved, or the one given where not understood. */
+    private static PanelControls.Page page(String saved, PanelControls.Page otherwise) {
+        return Arrays.stream(PanelControls.Page.values()).filter(each -> each.name().equalsIgnoreCase(saved))
+            .findFirst().orElse(otherwise);
     }
 
     /** A link as saved, its strip's x, y and z, or nothing where not understood. */

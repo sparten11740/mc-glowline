@@ -3,7 +3,6 @@ package dev.glowline.controller.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.glowline.client.Boxes;
-import dev.glowline.client.CalmLights;
 import dev.glowline.client.DrawingClock;
 import dev.glowline.controller.LedPanelBlockEntity;
 import dev.glowline.controller.PanelFace;
@@ -38,6 +37,8 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     public static final class State extends BlockEntityRenderState {
         private BlockState panel;
         private PanelArt.View view;
+        @Nullable
+        private PanelArt.View second;
         private RunLights.Frame lights = new RunLights.Frame(List.of(), List.of());
     }
 
@@ -53,12 +54,12 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     public void extractRenderState(LedPanelBlockEntity panel, State state, float partialTick, Vec3 camera,
         @Nullable ModelFeatureRenderer.CrumblingOverlay crumbling) {
         BlockEntityRenderer.super.extractRenderState(panel, state, partialTick, camera, crumbling);
-        int looked = PanelLook.lookedTile(panel.getBlockPos(), panel.getBlockState(), panel.page());
+        PanelLook.Look look = PanelLook.of(panel);
         double ticks = DrawingClock.ticks();
         state.panel = panel.getBlockState();
-        state.view = new PanelArt.View(panel.page(), panel.setting(), looked, panel.status(), ticks,
-            CalmLights.on() || panel.calmWorld(), panel.signal(), PanelLook.scenes(panel), panel.alarmed());
-        state.lights = RunLights.of(panel, looked, ticks);
+        state.view = PanelLook.first(panel, look, ticks);
+        state.second = PanelLook.second(panel, look, ticks);
+        state.lights = RunLights.of(panel, look.control(), ticks);
     }
 
     /** Drawn wherever its runs may be seen, though the panel itself is not. */
@@ -79,6 +80,9 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         Shapes.Sink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
         Matrix4f frame = new Matrix4f(pose).mul(PanelFace.of(state.panel).frame());
         PanelArt.draw(new Shapes(sink, frame), state.view);
+        if (state.second != null) {
+            PanelArt.draw(new Shapes(sink, new Matrix4f(frame).translate(1, 0, 0)), state.second);
+        }
         state.lights.lit().forEach(lit -> Boxes.draw(sink, pose, lit.box(), lit.argb()));
     }
 
