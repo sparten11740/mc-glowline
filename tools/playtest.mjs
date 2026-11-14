@@ -372,6 +372,8 @@ const ALARM = "0.862,0.0625,0.66";
 const BLUE_SWATCH = "0.274,0.0625,0.42";
 const DARK_SUN = "0.161,0.0625,0.17";
 const CHASE = "0.801,0.0625,0.389";
+// The redstone page's gauge, third along its second row of settings.
+const GAUGE = "0.613,0.0625,0.389";
 /**
  * Lays a run of four strips on white concrete, running north to a row, and an LED Panel lying on the floor east of its
  * far end, as a player lays and places them, the strips farthest first; the run's rows, nearest first, and where the
@@ -661,6 +663,37 @@ function checkSable(node) {
     `a strip aboard at ${sx},${sy},${sz}, its red ${reds.join(" ")}`);
 }
 
+// How many stacks of stone the chest holds, of its 27, so a Stockpile Switch reads it a little less than half full;
+// and how long a Display Link is given to read it and send its bar, in ticks.
+const CHEST_STACKS = 13;
+const DISPLAY_TICKS = 120;
+
+// A Create Display Link sends a panel set to gauge how full a chest is, as a Stockpile Switch reads it, as a progress
+// bar as long as the run: a little less than half full, its bar a strip lit of four, so the strip beside the panel is
+// drawn bright red and the run's far end dim.
+function checkDisplay(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, panelAt] = [x + CONTROLLER_WEST, z - 22];
+  const { run, panel } = layLitRun(node, column, y, panelAt);
+  must(node, `use ${panel} at ${RED_SWATCH}; wait ${USE_DELAY}; use ${panel} at ${REDSTONE_TAB}; wait ${USE_DELAY}; `
+    + `use ${panel} at ${GAUGE}; wait 10t; `
+    + `server setblock ${column + 1} ${y} ${panelAt - 3} minecraft:chest[facing=south]; `
+    + `server setblock ${column + 1} ${y} ${panelAt - 2} create:stockpile_switch[facing=north]; `
+    + `server setblock ${column + 2} ${y} ${panelAt - 2} create:display_link[facing=east]{TargetOffset:[I\\;-1,0,2],`
+    + 'TargetLine:0,Source:{Id:"create:fill_level",Mode:1}}; '
+    + Array.from({ length: CHEST_STACKS }, (_, slot) => `server item replace block ${column + 1} ${y} ${panelAt - 3} `
+      + `container.${slot} with minecraft:stone 64`).join("; ")
+    + `; wait ${DISPLAY_TICKS}t`);
+  const read = Number(must(node, `nbt ${panel} path=displayed`).value);
+  const strip = (at) => `@${column + 0.5},${y + 0.05},${at + 0.5} r=0.04`;
+  const pixels = must(node, `camera at ${column + 0.5},${y + 2},${panelAt - 1} look ${column + 0.5},${y},${run[1]}; `
+    + `wait 10t; pixels near=${strip(run[3])} far=${strip(run[0])}`);
+  must(node, "camera reset");
+  expect(read > 0 && read < 1 && shows(pixels.near, "r") && pixels.far.r < pixels.near.r / 2,
+    "a Display Link's bar of how full a chest is lights that share of a gauge's run",
+    `the panel read ${read}; drawn ${rgb(pixels.near)} beside it, ${rgb(pixels.far)} at the far end`);
+}
+
 // Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next
 // that a player standing at arm's length from one is clear of the others; in blocks from the player's start.
 const SCENARIO_ROW = 4;
@@ -735,6 +768,9 @@ const CHECKS = {
   },
   sable: {
     run: checkSable, smoke: false, needs: "sable", about: "a chasing run aboard a moved Sable ship is drawn in place",
+  },
+  display: {
+    run: checkDisplay, smoke: false, needs: "create", about: "a Create Display Link's bar lights a gauge's run",
   },
 };
 

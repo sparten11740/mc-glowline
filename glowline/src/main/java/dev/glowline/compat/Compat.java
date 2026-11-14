@@ -3,6 +3,7 @@ package dev.glowline.compat;
 import dev.glowline.Glowline;
 import dev.glowline.Platform;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * The other mods Glowline works with (docs/plan.md 8), each optional: an integration, in {@code dev.glowline.compat}
@@ -12,7 +13,10 @@ import java.util.List;
  * classes would not, is skipped with a warning rather than stopping the game.
  */
 public final class Compat {
-    /** An integration: the mod's id, and the class that enters it, which has a constructor taking nothing. */
+    /**
+     * An integration: the mod's id, and the class that enters it, which has a constructor taking nothing and takes the
+     * platform, to register what it adds.
+     */
     private record Integration(String modId, String className) {
     }
 
@@ -24,14 +28,17 @@ public final class Compat {
     private Compat() {
     }
 
-    /** Enters every integration whose mod is loaded, through its {@link Runnable}. */
+    /** Enters every integration whose mod is loaded, as the {@link Consumer} of the platform it is. */
     public static void init(Platform platform) {
-        INTEGRATIONS.stream().filter(integration -> platform.isModLoaded(integration.modId())).forEach(Compat::enter);
+        INTEGRATIONS.stream().filter(integration -> platform.isModLoaded(integration.modId()))
+            .forEach(integration -> enter(integration, platform));
     }
 
-    private static void enter(Integration integration) {
+    @SuppressWarnings("unchecked")
+    private static void enter(Integration integration, Platform platform) {
         try {
-            Class.forName(integration.className()).asSubclass(Runnable.class).getConstructor().newInstance().run();
+            ((Consumer<Platform>) Class.forName(integration.className()).asSubclass(Consumer.class).getConstructor()
+                .newInstance()).accept(platform);
             Glowline.LOG.info("Glowline works with {}", integration.modId());
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Glowline.LOG.warn("Glowline could not work with {} as it is here", integration.modId(), e);

@@ -12,6 +12,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
@@ -49,10 +50,14 @@ public final class ForgelikePlatform implements Platform {
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Glowline.MOD_ID);
     /** The items to list in each creative menu tab, by the tab. */
     private final Map<ResourceKey<CreativeModeTab>, List<Supplier<? extends ItemLike>>> listed = new HashMap<>();
+    /** The mod's event bus, and the deferred registers for other mods' registries, made as each is first asked for. */
+    private final IEventBus modBus;
+    private final Map<ResourceKey<?>, DeferredRegister<?>> others = new HashMap<>();
 
     /** The platform of the loader named, registering through the mod's event bus. */
     public ForgelikePlatform(String name, IEventBus modBus) {
         this.name = name;
+        this.modBus = modBus;
         blocks.register(modBus);
         items.register(modBus);
         blockEntities.register(modBus);
@@ -93,6 +98,21 @@ public final class ForgelikePlatform implements Platform {
         /*return blockEntities.register(name, () -> new BlockEntityType<>(factory::apply, Set.of(block.get())));
         *///?} else
         return blockEntities.register(name, () -> new BlockEntityType<>(factory::apply, Set.of(block.get()), null));
+    }
+
+    @Override
+    public <T> Supplier<T> register(Registry<T> registry, String name, Supplier<T> factory) {
+        @SuppressWarnings("unchecked")
+        DeferredRegister<T> register = (DeferredRegister<T>) others.computeIfAbsent(registry.key(),
+            key -> registerOn(registry));
+        return register.register(name, factory);
+    }
+
+    /** A deferred register for a registry, filled through the mod's event bus. */
+    private <T> DeferredRegister<T> registerOn(Registry<T> registry) {
+        DeferredRegister<T> register = DeferredRegister.create(registry.key(), Glowline.MOD_ID);
+        register.register(modBus);
+        return register;
     }
 
     @Override

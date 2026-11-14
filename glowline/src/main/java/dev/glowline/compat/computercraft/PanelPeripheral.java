@@ -5,6 +5,7 @@ import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.peripheral.GenericPeripheral;
 import dan200.computercraft.api.peripheral.PeripheralType;
+import dev.glowline.Platform;
 import dev.glowline.config.GlowlineConfig;
 import dev.glowline.controller.LightSetting;
 import dev.glowline.controller.PanelBlockEntity;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.world.item.DyeColor;
@@ -37,14 +39,14 @@ import net.minecraft.world.item.DyeColor;
  * and the getters say what was last asked. The run's own colours can be set too, strip by strip ({@link #setPixels}).
  * A thin translation: the panel knows nothing of computers.
  */
-public final class PanelPeripheral implements Runnable, GenericPeripheral {
+public final class PanelPeripheral implements Consumer<Platform>, GenericPeripheral {
     /** The peripheral's type, as {@code peripheral.find} names it. */
     private static final String TYPE = "led_panel";
     /** How many of CC's colours there are, one a bit of its {@code colours} numbers, in the dyes' order. */
     private static final int CC_COLOURS = 16;
 
     @Override
-    public void run() {
+    public void accept(Platform platform) {
         ComputerCraftAPI.registerGenericSource(this);
     }
 

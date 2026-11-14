@@ -98,6 +98,7 @@ public final class GlowlineTests {
         tests.put("redstone_switch_follows_the_signal", RedstoneGameTests::switchFollowsTheSignal);
         tests.put("redstone_scenes_pick_by_signal", RedstoneGameTests::scenesPickBySignal);
         tests.put("redstone_comparator_reads_the_gauge", RedstoneGameTests::comparatorReadsTheGauge);
+        tests.put("redstone_gauge_reads_a_display_link", RedstoneGameTests::gaugeReadsADisplayLink);
         tests.put("alarm_sees_monsters", RedstoneGameTests::alarmSeesMonsters);
         tests.put("save_fixture_recorded", SaveFixtures::record);
         tests.put("saved_strips_load", SaveFixtures::loadAll);

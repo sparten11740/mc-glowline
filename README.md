@@ -40,8 +40,9 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   follows the game's "Hide Lightning Flashes" by default): every run moves slowly and softly, never flashing. A server
   can set `calmWorld` in `config/glowline.json` to make it so for everyone.
 - Strips lie under water as rails do, and come off, giving the strip back, when what holds them goes.
-- With **Create**, strips ride along on contraptions with the blocks they lie on, schematics keep their colours, and
-  the wrench picks up strips and panels, sneaking.
+- With **Create**, strips ride along on contraptions with the blocks they lie on, schematics keep their colours, the
+  wrench picks up strips and panels, sneaking, and a Display Link's progress bar (or percentage) sets how much of the
+  run a panel set to gauge lights.
 - With **Jade**, looking at a strip or a panel tells how many strips its run has and, where a panel lights it, the
   panel's colour, mode, redstone setting and alarm.
 - Aboard a **Sable** ship (Create Aeronautics), a run keeps its colours and modes wherever the ship goes.

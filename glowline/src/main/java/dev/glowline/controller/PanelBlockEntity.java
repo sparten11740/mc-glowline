@@ -56,6 +56,10 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private static final String ALARMED = "alarmed";
     private static final String TOUCHES = "touches";
     private static final String PIXELS = "pixels";
+    private static final String DISPLAYED = "displayed";
+    private static final String GAUGE_BY_DISPLAY = "gauge_by_display";
+    /** How often what clients are told of a display link's gauge may change, in ticks: four times a second at most. */
+    private static final long DISPLAY_TELL_TICKS = 5;
     /** The most strips whose glow it sets in a tick. */
     private static final int GLOWS_PER_TICK = 64;
     /** How long a glow redstone asks for must hold before the runs' light follows it, in ticks. */
@@ -107,6 +111,15 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private boolean alarmed;
     private long lookedAt = Long.MIN_VALUE / 2;
     private long rangAt = Long.MIN_VALUE / 2;
+    /**
+     * How full a display link last said its gauge is, 0 to 1, as clients were told, or not a number before one did;
+     * whether that, rather than redstone, came last, and so sets the gauge; what the link said since, still to tell;
+     * and when clients were told.
+     */
+    private double displayed = Double.NaN;
+    private boolean gaugeByDisplay;
+    private double displayAsked = Double.NaN;
+    private long displayToldAt = Long.MIN_VALUE / 2;
 
     /** What a controller shows, as asked of it whole: its setting, and its runs' own colours as a computer set them. */
     private record Asked(LightSetting setting, RunPixels pixels) {
@@ -181,7 +194,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
             return RedstoneSetting.STRONGEST;
         }
         if (setting.redstone() == RedstoneSetting.GAUGE) {
-            return redstone.signal();
+            return (int) Math.round(gaugeShare() * RedstoneSetting.STRONGEST);
         }
         return Math.round(litGlow.light() * (float) RedstoneSetting.STRONGEST / Glow.FULL.light());
     }
@@ -270,6 +283,20 @@ public abstract class PanelBlockEntity extends BlockEntity {
         redstone.save(index, asked());
     }
 
+    /**
+     * How full a display link says its gauge is, 0 to 1 ({@link dev.glowline.controller.rules.GaugeText}): it sets the
+     * gauge from now on, as redstone does when its signal changes, the latest of the two winning; clients are told at
+     * most four times a second.
+     */
+    public void display(double share) {
+        displayAsked = Math.max(0, Math.min(1, share));
+    }
+
+    /** How full its gauge reads, 0 to 1: as a display link last said, if it spoke after redstone, else the signal. */
+    public double gaugeShare() {
+        return gaugeByDisplay ? displayed : redstone.signal() / (double) RedstoneSetting.STRONGEST;
+    }
+
     /** How many strips it lights now, on the server. */
     public int stripsLit() {
         return level == null ? 0 : PanelRuns.of(level).litBy(worldPosition).size();
@@ -291,9 +318,12 @@ public abstract class PanelBlockEntity extends BlockEntity {
      * strips' glow set. Its block's ticker ticks it; the GameTests, which play in a single tick, tick it themselves.
      */
     public void serverTick(ServerLevel level) {
+        int signal = redstone.signal();
         if (redstone.hear(level.getBestNeighborSignal(worldPosition), setting.redstone(), level.getGameTime())) {
+            gaugeByDisplay &= redstone.signal() == signal;
             changed();
         }
+        tellDisplayed(level.getGameTime());
         remote.due(level.getGameTime()).ifPresent(this::give);
         follow(level.getGameTime());
         watchForMonsters(level, level.getGameTime());
@@ -308,6 +338,24 @@ public abstract class PanelBlockEntity extends BlockEntity {
         if (now != comparing) {
             comparing = now;
             level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+        }
+    }
+
+    /**
+     * Takes what a display link said, once a quarter second has passed since clients were told, telling them where it
+     * is news: a new reading, or one after redstone's signal changed.
+     */
+    private void tellDisplayed(long time) {
+        if (Double.isNaN(displayAsked) || time - displayToldAt < DISPLAY_TELL_TICKS) {
+            return;
+        }
+        boolean news = displayAsked != displayed || !gaugeByDisplay;
+        displayed = displayAsked;
+        displayAsked = Double.NaN;
+        if (news) {
+            gaugeByDisplay = true;
+            displayToldAt = time;
+            changed();
         }
     }
 
@@ -477,6 +525,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
         saved.put(ALARMED, Boolean.toString(alarmed));
         saved.put(TOUCHES, Integer.toString(touches));
         saved.put(PIXELS, pixels.saved());
+        saved.put(DISPLAYED, Double.isNaN(displayed) ? "" : Double.toString(displayed));
+        saved.put(GAUGE_BY_DISPLAY, Boolean.toString(gaugeByDisplay));
         redstone.saveTo(saved);
         return saved;
     }
@@ -491,12 +541,23 @@ public abstract class PanelBlockEntity extends BlockEntity {
         alarmed = Boolean.parseBoolean(saved.apply(ALARMED));
         touches = count(saved.apply(TOUCHES));
         pixels = RunPixels.read(saved.apply(PIXELS));
+        displayed = share(saved.apply(DISPLAYED));
+        gaugeByDisplay = Boolean.parseBoolean(saved.apply(GAUGE_BY_DISPLAY)) && !Double.isNaN(displayed);
         page = Arrays.stream(PanelControls.Page.values()).filter(each -> each.name().equalsIgnoreCase(saved
             .apply(PAGE))).findFirst().orElse(PanelControls.Page.COLOURS);
         placed = placedTime(saved.apply(PLACED));
         status = PanelStatus.named(saved.apply(STATUS));
         calmWorld = Boolean.parseBoolean(saved.apply(CALM));
         redstone.loadFrom(saved);
+    }
+
+    /** A share as saved, 0 to 1, or not a number where missing or not understood. */
+    private static double share(String saved) {
+        try {
+            return saved.isEmpty() ? Double.NaN : Math.max(0, Math.min(1, Double.parseDouble(saved)));
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+        }
     }
 
     /** A count as saved, or none where missing or not understood. */

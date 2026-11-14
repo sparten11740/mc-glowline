@@ -69,6 +69,12 @@ final class FabricPlatform implements Platform {
     }
 
     @Override
+    public <T> Supplier<T> register(Registry<T> registry, String name, Supplier<T> factory) {
+        T made = Registry.register(registry, Mc.id(name), factory.get());
+        return () -> made;
+    }
+
+    @Override
     public void list(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item) {
         ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> entries.accept(item.get()));
     }

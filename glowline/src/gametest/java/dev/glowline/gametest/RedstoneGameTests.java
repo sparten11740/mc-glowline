@@ -66,6 +66,22 @@ final class RedstoneGameTests {
         ControllerGameTests.expectRun(helper, StripColours.named("red"), Glow.FULL, "a full signal picking scene 4");
     }
 
+    /**
+     * A gauge reads what a display link last said, as its comparator gives it, until redstone's signal changes, and
+     * then the signal.
+     */
+    static void gaugeReadsADisplayLink(GameTestHelper helper) {
+        ControllerGameTests.layRun(helper);
+        PanelBlockEntity panel = ControllerGameTests.placePanel(helper, ControllerGameTests.SOUTH_PANEL);
+        redstone(helper, RedstoneSetting.GAUGE);
+        panel.display(0.5);
+        ControllerGameTests.tick(helper, panel);
+        expectComparator(panel, 8, "a gauge a display link says is half full");
+        helper.setBlock(POWER, Blocks.REDSTONE_BLOCK);
+        ControllerGameTests.tick(helper, panel);
+        expectComparator(panel, RedstoneSetting.STRONGEST, "the gauge powered after the display link spoke");
+    }
+
     /** A gauge's comparator gives the signal; any other setting's gives the run's brightness. */
     static void comparatorReadsTheGauge(GameTestHelper helper) {
         ControllerGameTests.layRun(helper);

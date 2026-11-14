@@ -109,8 +109,8 @@ public final class RunLights {
         int partner = PanelControls.partner(shown.colour()).rgb();
         float looks = shown.redstone() == RedstoneSetting.DIMMER
             ? panel.signal() / (float) RedstoneSetting.STRONGEST : shown.glow().looks();
-        double gauge = shown.redstone() == RedstoneSetting.GAUGE
-            ? panel.signal() / (double) RedstoneSetting.STRONGEST * (walked.length() + 1) : Double.MAX_VALUE;
+        double gauge = shown.redstone() == RedstoneSetting.GAUGE ? panel.gaugeShare() * (walked.length() + 1)
+            : Double.MAX_VALUE;
         List<Lit> lit = new ArrayList<>(walked.bars().size());
         for (Bar bar : walked.bars()) {
             int colour = shown.colour() == null ? bar.own() : shown.colour().rgb();
