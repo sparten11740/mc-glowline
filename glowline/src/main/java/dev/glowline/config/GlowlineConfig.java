@@ -2,6 +2,7 @@ package dev.glowline.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.glowline.Glowline;
@@ -10,6 +11,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.function.Function;
 
 /**
  * Glowline's settings for a server, the same on every loader: a small JSON file, config/glowline.json, written with
@@ -58,14 +60,35 @@ public record GlowlineConfig(int runLength, Glow brightestGlow, boolean calmWorl
         }
     }
 
-    /** Settings from the file's JSON, each falling back to its default. */
+    /** Settings from the file's JSON, each falling back to its default on its own. */
     static GlowlineConfig read(JsonObject json) {
-        int runLength = json.has("runLength") ? json.get("runLength").getAsInt() : DEFAULTS.runLength();
-        String brightest = json.has("brightestGlow") ? json.get("brightestGlow").getAsString() : "";
-        Glow glow = Arrays.stream(Glow.values()).filter(each -> each.getSerializedName().equals(brightest)).findFirst()
-            .orElse(DEFAULTS.brightestGlow());
-        boolean calm = json.has("calmWorld") ? json.get("calmWorld").getAsBoolean() : DEFAULTS.calmWorld();
+        int runLength = setting(json, "runLength", JsonElement::getAsInt, DEFAULTS.runLength());
+        Glow glow = setting(json, "brightestGlow", element -> glowNamed(element.getAsString()),
+            DEFAULTS.brightestGlow());
+        boolean calm = setting(json, "calmWorld", JsonElement::getAsBoolean, DEFAULTS.calmWorld());
         return new GlowlineConfig(Math.max(SHORTEST_RUN, Math.min(LONGEST_RUN, runLength)), glow, calm);
+    }
+
+    /**
+     * One setting from the file's JSON, read so; its default where it is missing or cannot be read, saying which, so a
+     * slip in one setting leaves the others as written.
+     */
+    private static <T> T setting(JsonObject json, String key, Function<JsonElement, T> read, T otherwise) {
+        if (!json.has(key)) {
+            return otherwise;
+        }
+        try {
+            return read.apply(json.get(key));
+        } catch (RuntimeException notUnderstood) {
+            Glowline.LOG.warn("Glowline could not read {} in glowline.json, so takes its default, {}", key, otherwise);
+            return otherwise;
+        }
+    }
+
+    /** A glow by its name, or the brightest allowed by default where none is so named. */
+    private static Glow glowNamed(String name) {
+        return Arrays.stream(Glow.values()).filter(each -> each.getSerializedName().equals(name)).findFirst()
+            .orElse(DEFAULTS.brightestGlow());
     }
 
     private static JsonObject json(GlowlineConfig config) {
