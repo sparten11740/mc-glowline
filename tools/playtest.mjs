@@ -3,13 +3,14 @@
 // script drive the game with real keys and clicks and read back what happened, and says what held.
 //
 //   node tools/playtest.mjs [--node <node> | --nodes all] [--smoke] [--keep] [--blockpilot-jar <jar>] [--status]
-//     [--list] [check...]
+//     [--mods <Modrinth project>:<version>,...] [--list] [check...]
 //
 // --node names the node to play (default the checked-in 1.21.1-neoforge); --nodes all plays every node Blockpilot has a
 // jar for, one after another. --smoke plays only the smoke checks, which say a node starts and the mod works at all;
 // naming checks plays only those. With no dev client of the node running, one is started (./gradlew
 // :glowline:<node>:runClient with Blockpilot's release, or with the jar --blockpilot-jar names, to try one built
-// locally) and closed again at the end, unless --keep. The checks play in a fresh flat world, made for them and deleted
+// locally), with the mods --mods names from Modrinth beside Glowline (Sodium and Iris for a look under shaders, say),
+// and closed again at the end, unless --keep. The checks play in a fresh flat world, made for them and deleted
 // again once every check held; a failed run leaves it to be looked at. The exit code is 0 when every check held, 1 when
 // one failed, and 2 when a game could not be started or reached. --status posts each node's outcome as the commit
 // status playtest/<node> on HEAD (through gh), which the release workflow needs green on every Blockpilot node: only a
@@ -60,8 +61,11 @@ function alive(pid) {
   return stdout === null || (stdout.trim() !== "" && !stdout.trim().startsWith("Z"));
 }
 
-/** Starts a node's dev client with Blockpilot (its release, or a jar given) unless one answers; whether it did. */
-function reachGame(node, blockpilotJar) {
+/**
+ * Starts a node's dev client with Blockpilot and whatever else the client's Gradle properties ask for, unless one
+ * answers; whether it did.
+ */
+function reachGame(node, clientProperties) {
   if (answers(node)) {
     return false;
   }
@@ -70,10 +74,7 @@ function reachGame(node, blockpilotJar) {
     // With the display asleep a window cannot open, so keep it awake while the client runs.
     spawn("caffeinate", ["-u", "-t", "3600"], { detached: true, stdio: "ignore" }).unref();
   }
-  const blockpilot = blockpilotJar
-    ? `-Pglowline.blockpilotJar=${blockpilotJar}`
-    : `-Pglowline.blockpilot=${BLOCKPILOT_VERSION}`;
-  const gradle = spawn("./gradlew", [`:glowline:${node}:runClient`, blockpilot, "--console=plain"],
+  const gradle = spawn("./gradlew", [`:glowline:${node}:runClient`, ...clientProperties, "--console=plain"],
     { cwd: ROOT, detached: true, stdio: "ignore" });
   gradle.unref();
   const deadline = Date.now() + START_SECONDS * 1000;
@@ -782,6 +783,9 @@ function statusRefusal(args, nodes) {
   if (args.includes("--smoke") || args.some((arg) => CHECKS[arg])) {
     return "only a run of every check posts statuses";
   }
+  if (args.includes("--mods")) {
+    return "a run with other mods beside Glowline says nothing of Glowline as players get it";
+  }
   const running = nodes.filter(answers);
   if (running.length) {
     return `a dev client of ${running.join(", ")} is running, from code that may not be HEAD's: close it first`;
@@ -813,14 +817,17 @@ function playsOn(name, node) {
   return !needs || nodeProperties(node)[`deps.${needs}.runs`] === "true";
 }
 
-/** Plays the checks chosen on one node, starting its client if need be and closing it again unless kept. */
-function playNode(node, chosen, blockpilotJar, keep) {
+/**
+ * Plays the checks chosen on one node, starting its client with so many Gradle properties if need be and closing it
+ * again unless kept.
+ */
+function playNode(node, chosen, clientProperties, keep) {
   console.log(`\n${node}`);
   let started = false;
   let reached = true;
   const failedBefore = failures.length;
   try {
-    started = reachGame(node, blockpilotJar);
+    started = reachGame(node, clientProperties);
     const start = freshWorld(node);
     chosen.filter((name) => playsOn(name, node)).forEach((name) => runCheck(name, node, start));
     leaveWorld(node, failures.length === failedBefore);
@@ -868,7 +875,7 @@ function main() {
     console.error(`--status cannot post: ${refusal}`);
     return 2;
   }
-  const takesValue = ["--node", "--nodes", "--blockpilot-jar"];
+  const takesValue = ["--node", "--nodes", "--blockpilot-jar", "--mods"];
   const named = args.filter((arg, i) => !arg.startsWith("--") && !takesValue.includes(args[i - 1]));
   const unknown = named.filter((name) => !CHECKS[name]);
   if (unknown.length) {
@@ -877,9 +884,14 @@ function main() {
   }
   const wanted = (name) => (named.length ? named.includes(name) : !args.includes("--smoke") || CHECKS[name].smoke);
   const chosen = Object.keys(CHECKS).filter(wanted);
+  const clientProperties = [blockpilotJar ? `-Pglowline.blockpilotJar=${blockpilotJar}`
+    : `-Pglowline.blockpilot=${BLOCKPILOT_VERSION}`];
+  if (valueOf("--mods")) {
+    clientProperties.push(`-Pglowline.runMods=${valueOf("--mods")}`);
+  }
   const unreached = [];
   for (const node of nodes) {
-    const { reached, held } = playNode(node, chosen, blockpilotJar, args.includes("--keep"));
+    const { reached, held } = playNode(node, chosen, clientProperties, args.includes("--keep"));
     if (!reached) {
       unreached.push(node);
     }

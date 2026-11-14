@@ -34,3 +34,15 @@ for (mod in integrations) {
         }
     }
 }
+
+// Other mods to run beside Glowline in a node's development runs for a while, with no integration of their own:
+// Embeddium and Oculus for a look under shaders, say. -Pglowline.runMods=<Modrinth project>:<version>,...
+// (tools/playtest.mjs --mods) names them; nothing names them otherwise, so they never reach a build. Taken this way, a
+// mod is remapped where the loader's development runs need it, as on 1.20.1 Forge and Fabric up to 1.21.11. On
+// NeoForge a mod that carries itself inside its own jar, as Sodium does, does not start from here: its jar goes in the
+// node's run/mods instead.
+val runMods = findProperty("glowline.runMods")?.toString().orEmpty().split(",").map { it.trim() }
+    .filter { it.isNotEmpty() }
+for (jar in runMods) {
+    dependencies { add(runtimeConfiguration, "maven.modrinth:$jar") { isTransitive = false } }
+}
