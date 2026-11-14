@@ -46,6 +46,9 @@ final class StripBehaviour {
         Map<BlockPos, Strip> laid = StripLaying.lay(new LevelStrips(context.getLevel()), pos, face,
             context.getHorizontalDirection(), pitch, alone);
         if (laid == null) {
+            if (context.getLevel() instanceof ServerLevel server) {
+                StripCues.refused(server, pos, face);
+            }
             return null;
         }
         boolean underWater = context.getLevel().getFluidState(pos).getType() == Fluids.WATER;

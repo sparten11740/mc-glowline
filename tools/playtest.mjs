@@ -258,6 +258,27 @@ function checkShears(node) {
     `middle ${middle.first_end}/${middle.second_end}, far ${far.first_end}/${far.second_end}, snip ${snipped}`);
 }
 
+// A strip laid against what cannot hold it, a fence's side, is not laid, and a dull thunk and a puff of grey smoke say
+// so: a player who cannot read hears and sees why nothing happened. Blockpilot may call the place failed, as nothing
+// was placed, so its reply is not taken for the check's.
+function checkRefused(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const strip = `${MOD_ID}:led_strip`;
+  const row = z - 20;
+  const spot = [x + 1, y + 1, row];
+  must(node, `server setblock ${x} ${y} ${row} minecraft:stone; `
+    + `server setblock ${x} ${y + 1} ${row} minecraft:oak_fence; server give @p ${strip} 1; wait 5t; `
+    + `server tp @p ${x + 2.5} ${y} ${row + 0.5} 90 20; wait 10t`);
+  const since = now(node);
+  send(node, `place ${strip} ${spot.join(",")}`);
+  const thunks = played(node, "minecraft:block.wood.hit", since).length;
+  const smoke = must(node, `particles since=${since}`).rows.filter((row) => row.type === "smoke").length;
+  const laid = stripAt(node, spot);
+  expect(laid === "none" && thunks > 0 && smoke > 0,
+    "a strip laid against a fence's side is refused with a thunk and grey smoke",
+    `laid ${laid}, ${thunks} thunks, smoke ${smoke > 0}`);
+}
+
 // How much more of its own colour than of either other a strip must show on screen to be seen in it, 0-255.
 const SEEN_IN_COLOUR = 60;
 
@@ -301,6 +322,7 @@ const CHECKS = {
   snaps: { run: checkSnaps, smoke: false, about: "a strip laid to join another snaps; one laid on its own does not" },
   shears: { run: checkShears, smoke: false, about: "shears near a joint cut both strips' ends there, with a snip" },
   colours: { run: checkColours, smoke: false, about: "coloured strips keep their colours and are drawn in them" },
+  refused: { run: checkRefused, smoke: false, about: "a strip refused where nothing holds it thunks and puffs smoke" },
 };
 
 /**

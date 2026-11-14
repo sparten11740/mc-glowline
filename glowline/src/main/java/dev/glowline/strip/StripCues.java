@@ -9,12 +9,14 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * What a player hears and sees as strips join, each cue both a sound and a picture, so that a player who cannot read
  * follows them too: a crisp snap where a strip laid joins another, a glint of sparks at each joint it makes, and a
  * glint on each strip it joins, which turned to meet it where it had to, so a player sees what laying it changed.
- * Shears cutting a joint snip, the cap they leave showing it; mending one snaps and glints as a joint laid does.
+ * Shears cutting a joint snip, the cap they leave showing it; mending one snaps and glints as a joint laid does. A
+ * strip laid where nothing can hold it gives a dull thunk and a puff of grey smoke, and is not laid.
  */
 final class StripCues {
     /** How loud the snap is, and how high, against a lever's click. */
@@ -23,8 +25,17 @@ final class StripCues {
     /** How many sparks a glint is, and how far they scatter from where it is, in blocks. */
     private static final int GLINT_SPARKS = 3;
     private static final double GLINT_SCATTER = 0.08;
-    /** How far a glint sits out from a block's middle toward the face a strip lies on, in blocks. */
+    /**
+     * How far a strip's middle sits out from its block's middle toward the face it lies on, in blocks; cues show there.
+     */
     private static final double ON_FACE = 0.45;
+    /** How loud the thunk of a strip refused is, and how low, against a wooden block knocked. */
+    private static final float THUNK_VOLUME = 0.8F;
+    private static final float THUNK_PITCH = 0.6F;
+    /** How many wisps the puff of smoke is, how far they scatter, in blocks, and how fast they drift. */
+    private static final int PUFF_WISPS = 6;
+    private static final double PUFF_SCATTER = 0.12;
+    private static final double PUFF_DRIFT = 0.01;
 
     private StripCues() {
     }
@@ -52,6 +63,14 @@ final class StripCues {
         }
     }
 
+    /** Cues a strip refused where nothing holds it on the face clicked: a dull thunk and a puff of grey smoke there. */
+    static void refused(ServerLevel level, BlockPos pos, Direction face) {
+        level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, THUNK_VOLUME, THUNK_PITCH);
+        Vec3 at = middleOf(pos, face);
+        level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, PUFF_WISPS, PUFF_SCATTER, PUFF_SCATTER,
+            PUFF_SCATTER, PUFF_DRIFT);
+    }
+
     /** A glint on the strip in a block, at the middle of the first face it lies on. */
     private static void glintOn(ServerLevel level, BlockPos at) {
         StripPath path = StripStates.path(level.getBlockState(at));
@@ -60,10 +79,13 @@ final class StripCues {
 
     /** A glint on a strip lying on a face, at its middle or toward one of its edges. */
     private static void glint(ServerLevel level, BlockPos pos, Direction face, Direction edge, double towardEdge) {
-        double x = pos.getX() + 0.5 + face.getStepX() * ON_FACE + edge.getStepX() * towardEdge;
-        double y = pos.getY() + 0.5 + face.getStepY() * ON_FACE + edge.getStepY() * towardEdge;
-        double z = pos.getZ() + 0.5 + face.getStepZ() * ON_FACE + edge.getStepZ() * towardEdge;
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, GLINT_SPARKS, GLINT_SCATTER, GLINT_SCATTER,
+        Vec3 at = middleOf(pos, face).relative(edge, towardEdge);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, GLINT_SPARKS, GLINT_SCATTER, GLINT_SCATTER,
             GLINT_SCATTER, 0);
+    }
+
+    /** The middle of a face of a block, as a strip lying on it is: a hair out from the face. */
+    private static Vec3 middleOf(BlockPos pos, Direction face) {
+        return Vec3.atCenterOf(pos).relative(face, ON_FACE);
     }
 }
