@@ -47,10 +47,10 @@ public final class RunLights {
     }
 
     /**
-     * What is watched of a controller: the setting last seen and the pulses redstone had sent it, when the last wave
-     * set out, the tile last looked at and since when, all by the drawing clock.
+     * What is watched of a controller: the touches on it and the pulses redstone had sent it as last seen, when the last
+     * wave set out, the tile last looked at and since when, all by the drawing clock.
      */
-    private record Watch(LightSetting seen, int pulses, double waveFrom, int looked, double lookedSince) {
+    private record Watch(int touches, int pulses, double waveFrom, int looked, double lookedSince) {
     }
 
     /** How far a lit box stands out from the bar it covers, in blocks, so it is drawn over the strip's own mesh. */
@@ -121,9 +121,9 @@ public final class RunLights {
     }
 
     /**
-     * What is watched of a controller, brought up to now: a new wave set out where its setting changed or redstone sent
-     * a pulse, or where it was placed a moment ago and this client sees it for the first time; the tile looked at, and
-     * since when.
+     * What is watched of a controller, brought up to now: a new wave set out where its face was touched or redstone
+     * sent a pulse, never for a change asked from afar, so a computer cannot set waves running, or where it was placed
+     * a moment ago and this client sees it for the first time; the tile looked at, and since when.
      */
     private static Watch watch(PanelBlockEntity panel, Level level, int looked, double ticks) {
         Watch was = WATCHED.get(panel);
@@ -132,11 +132,11 @@ public final class RunLights {
             boolean fresh = level.getGameTime() - panel.placedTime() <= WAVE_FRESH;
             waveFrom = fresh ? ticks : Double.NEGATIVE_INFINITY;
         } else {
-            boolean same = was.seen().equals(panel.setting()) && was.pulses() == panel.pulses();
+            boolean same = was.touches() == panel.touches() && was.pulses() == panel.pulses();
             waveFrom = same ? was.waveFrom() : ticks;
         }
         double since = was != null && was.looked() == looked ? was.lookedSince() : ticks;
-        Watch now = new Watch(panel.setting(), panel.pulses(), waveFrom, looked, since);
+        Watch now = new Watch(panel.touches(), panel.pulses(), waveFrom, looked, since);
         WATCHED.put(panel, now);
         return now;
     }

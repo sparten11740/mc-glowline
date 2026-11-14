@@ -479,6 +479,20 @@ Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
     them on every version, so the mode's own picture from the panel's face gives way to the panel's item beside a
     swatch of the colour and the mode's name.
 
+A panel of three agents (players, architecture, risk), 14 Nov 2026, for Jan to confirm or overturn:
+
+11. CC:Tweaked: one peripheral, type `led_panel`, a thin adapter over what the controller offers any cause (a touch,
+    a dye, a computer). Anything a touch on the face can do, a method can do, with names as strings (or CC's own
+    `colours` numbers, which are the dyes), scenes counted 1 to 4, and an error naming the valid names for a wrong
+    one; a setter for what redstone drives now returns false, as the face's locked click. A computer's changes are
+    paced per panel, the latest winning, and come at most once a second, so no program can flash a run, nor change
+    its colour from red faster than plan 4.5 allows; getters say what was last asked. They play no chime and send no
+    wave. `setPixels` is in, as the run's own colours: a palette colour for each strip by its joints from the panel,
+    saved with the panel, which the modes move as they do a hand-dyed run; a touch on a swatch clears them, the
+    player at the panel always winning. Left for later: events sent to computers, and a picture on the lamp while a
+    computer drives it. The panel also found that scenes could switch the run's colour four times a second (now once
+    a second) and that a dye changed the colour of a panel in scenes (now refused).
+
 ## 14. Risks
 
 - Twelve nodes multiply every change: logic stays in `src/main`, version trees stay small, every node builds in CI.

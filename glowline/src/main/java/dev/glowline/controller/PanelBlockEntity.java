@@ -54,6 +54,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private static final String CALM = "calm";
     private static final String ALARM = "alarm";
     private static final String ALARMED = "alarmed";
+    private static final String TOUCHES = "touches";
     /** The most strips whose glow it sets in a tick. */
     private static final int GLOWS_PER_TICK = 64;
     /** How long a glow redstone asks for must hold before the runs' light follows it, in ticks. */
@@ -82,16 +83,19 @@ public abstract class PanelBlockEntity extends BlockEntity {
     /** Whether its server makes every run move calmly, as a client hears from it. */
     private boolean calmWorld;
     private final PanelRedstone redstone = new PanelRedstone();
+    private final PanelRemote remote = new PanelRemote();
+    /** How many times its face has been touched, or a dye taken, so a client sends a wave along the run for each. */
+    private int touches;
     /**
      * On the server: the colour and glow its strips were last given, the glow redstone asks for and since when, and
-     * whether a touch asked for a change, which comes at once.
+     * whether a touch or a change asked from afar wants its light at once.
      */
     @Nullable
     private StripColour shownColour;
     private Glow litGlow = Glow.FULL;
     private Glow askedGlow = Glow.FULL;
     private long askedSince;
-    private boolean touchedNow = true;
+    private boolean lightAtOnce = true;
     /** What a comparator reading it gave last, so it is told only of a change. */
     private int comparing;
     /**
@@ -182,22 +186,61 @@ public abstract class PanelBlockEntity extends BlockEntity {
     }
 
     /**
-     * A control on its face touched: its setting and its page as the control has them, sent to clients and saved; the
-     * runs' light and the alarm's look follow at once.
+     * A control on its face touched, or a dye taken as its swatch: its setting and its page as the control has them,
+     * whatever was asked from afar dropped, as the player at the panel takes over, and a wave sent along the run.
      */
     void touched(PanelControls.Control control) {
-        setting = control.changed(setting);
+        remote.drop();
+        touches++;
         page = control.pageAfter(page);
+        give(control.changed(setting));
         control.saveScene(this);
-        touchedNow = true;
+    }
+
+    /**
+     * Takes a setting, from a touch or asked from afar: sent to clients and saved, the runs' light and the alarm's look
+     * following at once.
+     */
+    private void give(LightSetting next) {
+        setting = next;
+        lightAtOnce = true;
         lookedAt = Long.MIN_VALUE / 2;
         changed();
         walk = true;
     }
 
-    /** Saves its setting now as a scene. */
-    void saveScene(int index) {
-        redstone.save(index, setting);
+    /** What it was last asked to show, by a touch or from afar, though what was asked from afar may yet be to come. */
+    public LightSetting asked() {
+        return remote.asked(setting);
+    }
+
+    /**
+     * Asks it from afar, as a computer does, for what a control would make of what it was last asked: given within a
+     * second, the latest ask winning ({@link PanelRemote}), with no chime and no wave; refused where redstone sets what
+     * the control would, as a touch on the face is. Whether it was taken.
+     */
+    public boolean ask(PanelControls.Control control) {
+        LightSetting last = asked();
+        if (control.locked(last)) {
+            return false;
+        }
+        remote.ask(control.changed(last));
+        return true;
+    }
+
+    /** Saves what it was last asked to show as a scene, as a scene's tile does. */
+    public void saveScene(int index) {
+        redstone.save(index, asked());
+    }
+
+    /** How many strips it lights now, on the server. */
+    public int stripsLit() {
+        return level == null ? 0 : PanelRuns.of(level).litBy(worldPosition).size();
+    }
+
+    /** How many times its face has been touched, or a dye taken, as clients were told. */
+    public int touches() {
+        return touches;
     }
 
     /** Has it walk its runs again on its next tick, as strips near them changed. */
@@ -206,14 +249,15 @@ public abstract class PanelBlockEntity extends BlockEntity {
     }
 
     /**
-     * Its tick on the server: redstone heard; what its runs show followed, the light they give off once redstone's ask
-     * has held; its runs walked again where they may have changed; and some strips' glow set. Its block's ticker ticks
-     * it; the GameTests, which play in a single tick, tick it themselves.
+     * Its tick on the server: redstone heard; a change asked from afar given, once due; what its runs show followed,
+     * the light they give off once redstone's ask has held; its runs walked again where they may have changed; and some
+     * strips' glow set. Its block's ticker ticks it; the GameTests, which play in a single tick, tick it themselves.
      */
     public void serverTick(ServerLevel level) {
         if (redstone.hear(level.getBestNeighborSignal(worldPosition), setting.redstone(), level.getGameTime())) {
             changed();
         }
+        remote.due(level.getGameTime()).ifPresent(this::give);
         follow(level.getGameTime());
         watchForMonsters(level, level.getGameTime());
         if (walk) {
@@ -241,7 +285,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
             askedGlow = asked;
             askedSince = time;
         }
-        boolean glowDue = askedGlow != litGlow && (touchedNow || time - askedSince >= GLOW_HOLD_TICKS);
+        boolean glowDue = askedGlow != litGlow && (lightAtOnce || time - askedSince >= GLOW_HOLD_TICKS);
         if (glowDue) {
             litGlow = askedGlow;
         }
@@ -249,7 +293,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
             shownColour = shown.colour();
             walk = true;
         }
-        touchedNow = false;
+        lightAtOnce = false;
     }
 
     /**
@@ -394,6 +438,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
         saved.put(CALM, Boolean.toString(GlowlineConfig.get().calmWorld()));
         saved.put(ALARM, Boolean.toString(setting.alarm()));
         saved.put(ALARMED, Boolean.toString(alarmed));
+        saved.put(TOUCHES, Integer.toString(touches));
         redstone.saveTo(saved);
         return saved;
     }
@@ -406,12 +451,22 @@ public abstract class PanelBlockEntity extends BlockEntity {
         setting = LightSetting.read(saved.apply(COLOUR), saved.apply(GLOW), saved.apply(MODE), saved.apply(REDSTONE),
             Boolean.parseBoolean(saved.apply(ALARM)));
         alarmed = Boolean.parseBoolean(saved.apply(ALARMED));
+        touches = count(saved.apply(TOUCHES));
         page = Arrays.stream(PanelControls.Page.values()).filter(each -> each.name().equalsIgnoreCase(saved
             .apply(PAGE))).findFirst().orElse(PanelControls.Page.COLOURS);
         placed = placedTime(saved.apply(PLACED));
         status = PanelStatus.named(saved.apply(STATUS));
         calmWorld = Boolean.parseBoolean(saved.apply(CALM));
         redstone.loadFrom(saved);
+    }
+
+    /** A count as saved, or none where missing or not understood. */
+    private static int count(String saved) {
+        try {
+            return saved.isEmpty() ? 0 : Integer.parseInt(saved);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private static long placedTime(String saved) {

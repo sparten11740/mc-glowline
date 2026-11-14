@@ -44,6 +44,10 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   the wrench picks up strips and panels, sneaking.
 - With **Jade**, looking at a strip or a panel tells how many strips its run has and, where a panel lights it, the
   panel's colour, mode, redstone setting and alarm.
+- With **CC:Tweaked**, a computer beside a panel, or on a wired modem, works it: `peripheral.find("led_panel")` gives
+  `setColour`, `setBrightness`, `setMode`, `setRedstone`, `setAlarm` and `saveScene`, each with its getter, and
+  `getRunLength`, `getRedstoneInput` and `isAlarmRinging`. A program's changes show at most once a second, so none
+  can make a run flash.
 
 ## Licence
 

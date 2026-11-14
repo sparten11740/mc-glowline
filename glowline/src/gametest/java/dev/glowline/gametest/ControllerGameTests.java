@@ -120,6 +120,27 @@ final class ControllerGameTests {
         expectOwn(helper, RUN.subList(1, RUN.size()), StripColours.named("red"), "strips of a panel in scenes, dyed");
     }
 
+    /**
+     * A change asked from afar, as a computer asks one, is seen at once by what asks and lights the run on the panel's
+     * next tick; one for what redstone sets is refused, as a touch on the face is.
+     */
+    static void takesAChangeAskedFromAfar(GameTestHelper helper) {
+        layRun(helper);
+        PanelBlockEntity panel = placePanel(helper, SOUTH_PANEL);
+        tick(helper, panel);
+        StripColour red = StripColours.named("red");
+        if (!panel.ask(new PanelControls.Swatch(red)) || panel.asked().colour() != red) {
+            throw new IllegalStateException("a panel asked for red from afar is asked " + panel.asked());
+        }
+        tick(helper, panel);
+        expectRun(helper, red, Glow.FULL, "red asked from afar, the panel ticked");
+        touch(helper, SOUTH_PANEL, new PanelControls.Tab(PanelControls.Page.REDSTONE));
+        touch(helper, SOUTH_PANEL, new PanelControls.RedstoneTile(RedstoneSetting.DIMMER));
+        if (panel.ask(new PanelControls.Sun(Glow.LOW))) {
+            throw new IllegalStateException("a dimmer's brightness asked from afar was taken");
+        }
+    }
+
     /** Uses a dye on the strip at a block, as a player does, sneaking or not. */
     private static void dye(GameTestHelper helper, Player player, BlockPos at, Item dye, boolean sneaking) {
         player.setShiftKeyDown(sneaking);

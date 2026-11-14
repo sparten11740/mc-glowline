@@ -581,6 +581,41 @@ function checkWrench(node) {
     `blocks gone ${gone.join(", ")}; inventory ${rows.map((held) => held.item).join(", ")}`);
 }
 
+// How much nearer than a second, in ticks, two changes of a run's colour may come while a computer flips it every
+// tick, for the frames' spacing; how many frames are watched, and how many ticks apart.
+const COMPUTER_PACE = 18;
+const COMPUTER_FRAMES = 50;
+const COMPUTER_FRAME_TICKS = 2;
+
+// A computer beside a panel works it through CC:Tweaked as a player types Lua into it: the run turns blue when the
+// program asks; and a program asking every other tick for red or blue by turns every 7 ticks, which unpaced would
+// switch the run's colour three times a second, changes it, but never twice in a second, as the flashing limits ask.
+// Its turns fall out of step with the panel's once a second, so the run does change.
+function checkComputer(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, panelAt] = [x - CONTROLLER_WEST, z - 22];
+  const { run } = layLitRun(node, column, y, panelAt);
+  const computer = `${column + 2},${y},${panelAt}`;
+  const strip = `@${column + 0.5},${y + 0.05},${run[1] + 0.5} r=0.04`;
+  const camera = `camera at ${column + 0.5},${y + 1.5},${run[1] + 1.5} look ${column + 0.5},${y},${run[1] + 0.5}`;
+  must(node, `server setblock ${computer.replaceAll(",", " ")} computercraft:computer_normal[facing=south]; `
+    + `wait 5t; use ${computer}; wait 20t; type lua; key enter; wait 5t; type p = peripheral.find("led_panel"); `
+    + `key enter; type p.setColour("blue"); key enter; wait 30t; key escape; ${camera}; wait 5t`);
+  const blue = must(node, `pixels blue=${strip}`).blue;
+  must(node, `camera reset; use ${computer}; wait 10t; `
+    + "type for i = 1, 60 do p.setColour(math.floor(os.clock() / 0.35) % 2 == 0 and \"red\" or \"blue\") "
+    + "sleep(0) end; key enter; "
+    + `key escape; wait 2t; ${camera}; wait 3t`);
+  const colours = must(node, `sample pixels s=${strip} every ${COMPUTER_FRAME_TICKS}t x${COMPUTER_FRAMES}`).rows
+    .map((row) => (shows(row.s, "r") ? "r" : "b"));
+  must(node, "camera reset");
+  const changes = colours.flatMap((colour, frame) => (frame > 0 && colour !== colours[frame - 1] ? [frame] : []));
+  const nearest = Math.min(...changes.slice(1).map((frame, i) => (frame - changes[i]) * COMPUTER_FRAME_TICKS));
+  expect(shows(blue, "b") && changes.length > 0 && nearest >= COMPUTER_PACE,
+    "a computer turns a panel's run blue, and flipping it thrice a second changes its colour at most once a second",
+    `drawn ${rgb(blue)}; colours ${colours.join("")}, changes at least ${nearest} ticks apart`);
+}
+
 // Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next
 // that a player standing at arm's length from one is clear of the others; in blocks from the player's start.
 const SCENARIO_ROW = 4;
@@ -648,6 +683,10 @@ const CHECKS = {
   },
   jade: {
     run: checkJade, smoke: false, needs: "jade", about: "Jade's tooltip on a lit strip shows its panel's colour",
+  },
+  computer: {
+    run: checkComputer, smoke: false, needs: "computercraft",
+    about: "a CC:Tweaked computer sets a panel's colour, at most once a second",
   },
 };
 

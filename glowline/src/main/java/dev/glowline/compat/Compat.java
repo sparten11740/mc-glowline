@@ -18,7 +18,8 @@ public final class Compat {
 
     /** Every integration. */
     private static final List<Integration> INTEGRATIONS = List.of(
-        new Integration("create", "dev.glowline.compat.create.CreateCompat"));
+        new Integration("create", "dev.glowline.compat.create.CreateCompat"),
+        new Integration("computercraft", "dev.glowline.compat.computercraft.PanelPeripheral"));
 
     private Compat() {
     }

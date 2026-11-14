@@ -19,6 +19,7 @@
   },
   "suggests": {
     "create": "*",
-    "jade": "*"
+    "jade": "*",
+    "computercraft": "*"
   }
 }
