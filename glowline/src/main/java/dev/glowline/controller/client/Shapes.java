@@ -1,5 +1,6 @@
 package dev.glowline.controller.client;
 
+import dev.glowline.client.VertexSink;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -11,8 +12,7 @@ import org.joml.Vector3f;
  */
 public final class Shapes {
     /** What takes the corners of a shape's quads, four at a time, each already where it is drawn. */
-    public interface Sink {
-        void vertex(float x, float y, float z, int argb);
+    public interface Sink extends VertexSink {
     }
 
     private final Sink sink;

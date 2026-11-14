@@ -2,6 +2,7 @@ package dev.glowline.controller.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.glowline.client.Boxes;
 import dev.glowline.client.CalmLights;
 import dev.glowline.client.DrawingClock;
 import dev.glowline.controller.LedPanelBlockEntity;

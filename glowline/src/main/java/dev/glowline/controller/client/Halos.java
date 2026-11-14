@@ -1,5 +1,6 @@
 package dev.glowline.controller.client;
 
+import dev.glowline.client.VertexSink;
 import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
@@ -61,7 +62,7 @@ public final class Halos {
      * Draws a halo's quad, in blocks from the pose's origin: its two corners at the bar's side in a colour, the two
      * away from it in the same colour faded out.
      */
-    public static void draw(Shapes.Sink sink, Matrix4f pose, float[] quad, int argb) {
+    public static void draw(VertexSink sink, Matrix4f pose, float[] quad, int argb) {
         Vector3f at = new Vector3f();
         for (int corner = 0; corner < CORNERS; corner++) {
             int i = corner * COORDINATES;

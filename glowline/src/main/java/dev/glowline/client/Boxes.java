@@ -1,4 +1,4 @@
-package dev.glowline.controller.client;
+package dev.glowline.client;
 
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
@@ -7,14 +7,14 @@ import org.joml.Vector3f;
 /**
  * Boxes drawn in one colour at full brightness, the same on every Minecraft version: each of a box's six faces as a
  * quad, its corners counterclockwise as seen from outside, moved to where they are drawn by a pose, into a version's
- * way of writing vertices (see {@link Shapes.Sink}).
+ * way of writing vertices (see {@link VertexSink}).
  */
 public final class Boxes {
     private Boxes() {
     }
 
     /** Draws a box, in blocks from the pose's origin, in a colour. */
-    public static void draw(Shapes.Sink sink, Matrix4f pose, AABB box, int argb) {
+    public static void draw(VertexSink sink, Matrix4f pose, AABB box, int argb) {
         float x0 = (float) box.minX;
         float y0 = (float) box.minY;
         float z0 = (float) box.minZ;
