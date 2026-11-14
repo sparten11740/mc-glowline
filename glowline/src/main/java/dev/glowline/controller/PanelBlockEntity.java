@@ -89,6 +89,13 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private static final int ALARM_UP_DOWN = 3;
     private static final long BELL_TICKS = 100;
     private static final float BELL_VOLUME = 1;
+    /**
+     * The box round what a client draws for it: how long it is kept before its runs are walked for it again, in ticks;
+     * and how far past its blocks and its strips' it reaches, in blocks, as a halo reaches three pixels out from a
+     * bar's side (see the client's {@code Halos}) and a bar's light a hair past the bar.
+     */
+    private static final long DRAWN_TICKS = 20;
+    private static final double DRAWN_MARGIN = 0.25;
 
     private LightSetting setting = LightSetting.PLACED;
     /** Its runs' own colours as a computer set them, shown where its setting shows the runs' own. */
@@ -141,6 +148,10 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private boolean gaugeByDisplay;
     private double displayAsked = Double.NaN;
     private long displayToldAt = Long.MIN_VALUE / 2;
+    /** On a client: the box round everything drawn for it, as last worked out, and when, by the game's time. */
+    @Nullable
+    private AABB drawn;
+    private long drawnAt;
 
     /** What a controller shows, as asked of it whole: its setting, and its runs' own colours as a computer set them. */
     private record Asked(LightSetting setting, RunPixels pixels) {
@@ -232,6 +243,30 @@ public abstract class PanelBlockEntity extends BlockEntity {
         runStarts().forEach(start -> addRun(level, start, runLength, lit));
         lit.keySet().removeIf(strip -> !worldPosition.equals(StripLights.litBy(level, strip)));
         return lit;
+    }
+
+    /**
+     * The box round everything a client draws for it: both halves of a wide panel and every strip it lights, with room
+     * for their halos, worked out again about once a second, so a strip laid or broken moves it. The game culls its
+     * renderer by this box and measures how far off it is to it, so its runs' moving light shows wherever any of them
+     * may be seen, though the panel itself is behind the player.
+     */
+    public AABB drawnBounds() {
+        long now = level == null ? 0 : level.getGameTime();
+        if (drawn == null || now - drawnAt > DRAWN_TICKS || now < drawnAt) {
+            drawn = drawnNow();
+            drawnAt = now;
+        }
+        return drawn;
+    }
+
+    /** The box round its blocks and every strip it lights now, each as its whole block, with room for their halos. */
+    private AABB drawnNow() {
+        List<BlockPos> blocks = new ArrayList<>(PanelBlock.blocksOf(getBlockState(), worldPosition));
+        if (level != null) {
+            blocks.addAll(lit(level).keySet());
+        }
+        return blocks.stream().map(AABB::new).reduce(AABB::minmax).orElseThrow().inflate(DRAWN_MARGIN);
     }
 
     /** When it was placed, by the game's time; never, for one placed before Glowline kept it. */
@@ -704,6 +739,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
         int told = count(saved.apply(RUN_LENGTH));
         runLength = told > 0 ? told : GlowlineConfig.get().runLength();
         redstone.loadFrom(saved);
+        drawn = null;
     }
 
     /** A page as saved, or the one given where not understood. */

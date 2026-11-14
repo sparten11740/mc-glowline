@@ -250,8 +250,10 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
   colours set each frame. The client walks the run itself on the renderer's own level, which on a contraption is
   Create's virtual world, again whenever the controller's run stamp changes.
 - The renderer draws over the whole run: its render bounds are the run's box, `shouldRenderOffScreen` is true, its
-  distance is measured to the run's box, its view distance is the client's render distance; it culls the run in
-  segments of about 16 strips itself and skips quads with nothing to add.
+  distance is measured to the run's box, its view distance is the client's render distance (`PanelSight`); Forge 1.20.1
+  takes the box from the block entity, NeoForge from the renderer, and Fabric culls global block entities by distance
+  alone. It skips quads with nothing to add; culling the run in segments itself waits until a measurement asks for it
+  (vanilla's own global renderers, beacons and end gateways, do not).
 - Timing goes by a smoothed client clock of Glowline's own (the server corrects the client's game time about once a
   second, and a mode drawn from it would snap back), never the level's time, which on a contraption is the virtual one.
 - Each version range's tree writes the vertices (`vertex().endVertex()` on 1.20.1, `addVertex` on 1.21.1, render

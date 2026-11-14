@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
@@ -53,6 +54,18 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     @Override
     public boolean shouldRenderOffScreen(LedPanelBlockEntity panel) {
         return true;
+    }
+
+    /** As far as the client's render distance reaches, in blocks, so a long run is drawn the whole way out. */
+    @Override
+    public int getViewDistance() {
+        return PanelSight.viewDistance();
+    }
+
+    /** Drawn while any of what it draws is within that distance of the camera, not only the panel. */
+    @Override
+    public boolean shouldRender(LedPanelBlockEntity panel, Vec3 camera) {
+        return PanelSight.inView(panel, camera);
     }
 
     /** A corner of a quad, in one colour, at full brightness. */

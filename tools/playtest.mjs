@@ -832,6 +832,36 @@ function checkLink(node) {
     `the linked run drawn ${rgb(pixels.linked)}, the copy's colour ${copied}`);
 }
 
+// How long a run the far-off check lays, in strips: past the 64 blocks the game draws a block entity's renderer to by
+// itself; and how far east of the player it lies, in blocks, beyond the light of every other check's strips.
+const FAR_RUN = 80;
+const FAR_EAST = 48;
+
+// A panel's moving light shows wherever any of its runs may be seen (docs/plan.md 4.6): at the far end of a straight
+// run 80 strips long, looking away from its panel, so the panel is out of view and farther off than the game draws a
+// block entity's renderer by itself, a strip still chases, as a player there sees.
+function checkFarOff(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x + FAR_EAST, z];
+  const panel = `${column + 1},${y},${row}`;
+  const far = row + FAR_RUN - 1;
+  must(node, `server fill ${column - 1} ${y - 1} ${row - 1} ${column + 2} ${y - 1} ${far + 1} `
+    + `minecraft:white_concrete; server fill ${column} ${y} ${row} ${column} ${y} ${far} ${STRIP}[path=0]; `
+    + `server setblock ${column + 1} ${y} ${row} ${MOD_ID}:led_panel[face=floor,facing=north]; `
+    + `server tp @p ${column + 1.5} ${y} ${row + 2.5} 180 50; wait 10t; use ${panel} at ${RED_SWATCH}; `
+    + `wait ${USE_DELAY}; use ${panel} at ${SUN_TAB}; wait ${USE_DELAY}; use ${panel} at ${CHASE}; wait 20t`);
+  const strip = `@${column + 0.5},${y + 0.05},${far - 1.5} r=0.04`;
+  const watch = Array.from({ length: CHASE_FRAMES }, () => `pixels frame=${strip}`)
+    .join(`; wait ${CHASE_FRAME_TICKS}t; `);
+  const frames = send(node, `camera at ${column + 0.5},${y + 1.5},${far - 3} look ${column + 0.5},${y},${far - 1.5}; `
+    + `wait 20t; ${watch}`).filter((reply) => reply.frame).map((reply) => reply.frame.r);
+  must(node, "camera reset");
+  const changed = frames.length ? Math.max(...frames) - Math.min(...frames) : 0;
+  expect(changed >= CHASING,
+    `a strip ${FAR_RUN - 3} strips along a chasing run chases, seen looking away from the panel`,
+    `chasing red ${frames.join(" ")}`);
+}
+
 // How far south of the player the wide panel's run lies, in blocks: in the controller checks' column, far enough from
 // their runs and the ghost's site that none of their light reaches another.
 const WIDE_SOUTH = 18;
@@ -949,6 +979,7 @@ const CHECKS = {
   halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
   link: { run: checkLink, smoke: false, about: "a panel's item links a run from afar and copies the panel" },
   ghost: { run: checkGhost, smoke: false, about: "a player holding a strip sees a ghost where it would lie" },
+  far: { run: checkFarOff, smoke: false, about: "a run's moving light shows far from its panel, out of its view" },
   wide: { run: checkWide, smoke: false, about: "a wide panel's halves share its pages and its run, and go together" },
   create: {
     run: checkCreate, smoke: false, needs: "create",

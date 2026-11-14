@@ -3,6 +3,7 @@ package dev.glowline.controller;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 /**
  * A controller's block entity, saving it in Minecraft 1.20.1's terms: every part a string under its key (see
@@ -28,5 +29,13 @@ public final class LedPanelBlockEntity extends PanelBlockEntity {
     @Override
     public CompoundTag getUpdateTag() {
         return saveWithoutMetadata();
+    }
+
+    /**
+     * The box the game culls its renderer by, where the loader asks the block entity for one, as Forge 1.20.1 does (its
+     * default is the block's collision box; the game's own loop never asks): round everything its renderer draws.
+     */
+    public AABB getRenderBoundingBox() {
+        return drawnBounds();
     }
 }

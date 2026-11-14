@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
@@ -66,6 +67,26 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     @Override
     public boolean shouldRenderOffScreen() {
         return true;
+    }
+
+    /**
+     * The box the game culls it by, where the loader asks the renderer for one (its default is the panel's block,
+     * which the game's own loop never asks for): round everything it draws.
+     */
+    public AABB getRenderBoundingBox(LedPanelBlockEntity panel) {
+        return panel.drawnBounds();
+    }
+
+    /** As far as the client's render distance reaches, in blocks, so a long run is drawn the whole way out. */
+    @Override
+    public int getViewDistance() {
+        return PanelSight.viewDistance();
+    }
+
+    /** Drawn while any of what it draws is within that distance of the camera, not only the panel. */
+    @Override
+    public boolean shouldRender(LedPanelBlockEntity panel, Vec3 camera) {
+        return PanelSight.inView(panel, camera);
     }
 
     @Override
