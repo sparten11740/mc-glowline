@@ -12,6 +12,7 @@ import { ROOT, TREE, treeProperties } from "./nodes.mjs";
 import { createResources } from "./resources/create.mjs";
 import { gameTestResources } from "./resources/gametest.mjs";
 import { jadeResources } from "./resources/jade.mjs";
+import { modResources } from "./resources/mod.mjs";
 import { panelResources } from "./resources/panel.mjs";
 import { stripResources } from "./resources/strip.mjs";
 
@@ -93,7 +94,7 @@ function ingredientObject(ref) {
 }
 
 // Every feature's resources, each written for every format.
-const FEATURES = [gameTestResources, stripResources, panelResources, createResources, jadeResources];
+const FEATURES = [modResources, gameTestResources, stripResources, panelResources, createResources, jadeResources];
 
 // Where each kind of output goes, by format below it: the mod's own resources, and those only its GameTests read.
 const OUTPUTS = {

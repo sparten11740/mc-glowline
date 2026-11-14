@@ -21,9 +21,9 @@ stonecutter parameters {
     rename("1.21.11", "resources.ResourceLocation;", "resources.Identifier;")
     rename("1.21.11", "ResourceLocation ", "Identifier ")
     rename("1.21.11", "ResourceLocation.", "Identifier.")
-    // Fabric API names its creative menu events after Mojang's names from 26.1.
-    rename("26.1", "fabric.api.itemgroup.v1.ItemGroupEvents", "fabric.api.creativetab.v1.CreativeModeTabEvents")
-    rename("26.1", "ItemGroupEvents.modifyEntriesEvent", "CreativeModeTabEvents.modifyOutputEvent")
+    // Fabric API names its creative menu tab builder after Mojang's names from 26.1.
+    rename("26.1", "fabric.api.itemgroup.v1.FabricItemGroup", "fabric.api.creativetab.v1.FabricCreativeModeTab")
+    rename("26.1", "FabricItemGroup.builder()", "FabricCreativeModeTab.builder()")
     rename("26.3", "PushReaction.DESTROY", "PushReaction.POPPED")
     // A block entity renderer's camera state moved among the level's render states in 26.1.
     rename("26.1", "renderer.state.CameraRenderState;", "renderer.state.level.CameraRenderState;")

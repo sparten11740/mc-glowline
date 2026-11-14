@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -47,7 +46,7 @@ public final class Strips {
         dyedFirst.add(StripColours.WARM_WHITE);
         dyedFirst.forEach(colour -> ITEMS.put(colour, platform.item(colour.item(),
             properties -> new LedStripItem(block.get(), properties))));
-        StripColours.ALL.forEach(colour -> platform.list(CreativeModeTabs.COLORED_BLOCKS, ITEMS.get(colour)));
+        StripColours.ALL.forEach(colour -> platform.list(ITEMS.get(colour)));
         platform.usedOnBlock(StripBehaviour::usedSneaking);
     }
 

@@ -1,5 +1,6 @@
 package dev.glowline.platform.fabric;
 
+import dev.glowline.GlowlineTab;
 import dev.glowline.Platform;
 import dev.glowline.mc.Mc;
 import net.fabricmc.loader.api.FabricLoader;
@@ -7,14 +8,12 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -28,6 +27,14 @@ import net.minecraft.world.level.block.state.BlockState;
  * through Fabric API's item group events.
  */
 final class FabricPlatform implements Platform {
+    /** Glowline's own creative menu tab, and the items listed in it. */
+    private final GlowlineTab tab = new GlowlineTab();
+
+    /** The platform on Fabric, registering Glowline's own creative menu tab at once, as Fabric registers. */
+    FabricPlatform() {
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Mc.id(GlowlineTab.NAME),
+            tab.build(FabricItemGroup.builder()));
+    }
     @Override
     public String name() {
         return "Fabric";
@@ -77,8 +84,8 @@ final class FabricPlatform implements Platform {
     }
 
     @Override
-    public void list(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item) {
-        ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> entries.accept(item.get()));
+    public void list(Supplier<? extends ItemLike> item) {
+        tab.list(item);
     }
 
     @Override

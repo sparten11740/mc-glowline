@@ -9,7 +9,6 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -35,9 +34,9 @@ public final class Controllers {
         block = platform.block("led_panel", LedPanelBlock::new, Controllers::properties);
         blockEntityType = platform.blockEntity("led_panel", LedPanelBlockEntity::new, block);
         Supplier<Item> item = platform.item("led_panel", properties -> new PanelItem(block.get(), properties));
-        platform.list(CreativeModeTabs.COLORED_BLOCKS, item);
+        platform.list(item);
         Supplier<Item> wide = platform.item("led_panel_wide", properties -> new WidePanelItem(block.get(), properties));
-        platform.list(CreativeModeTabs.COLORED_BLOCKS, wide);
+        platform.list(wide);
         StripLights.watch(Controllers::stripsChanged);
         StripLights.takeDyes(Controllers::dyed);
     }

@@ -40,5 +40,6 @@
   "item.glowline.red_led_strip": "Red LED Strip",
   "item.glowline.uv_led_strip": "UV LED Strip",
   "item.glowline.white_led_strip": "Cool White LED Strip",
-  "item.glowline.yellow_led_strip": "Yellow LED Strip"
+  "item.glowline.yellow_led_strip": "Yellow LED Strip",
+  "itemGroup.glowline": "Glowline"
 }

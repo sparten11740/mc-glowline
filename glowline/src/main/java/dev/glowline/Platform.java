@@ -5,10 +5,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
@@ -21,7 +19,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * What Glowline asks of the loader it runs on: registering its blocks, block entities and items under its id, and what
- * it adds to another mod's registries, and listing the items in the creative menu. Each loader's half of the mod (in
+ * it adds to another mod's registries, and listing the items in its own creative menu tab. Each loader's half of the mod (in
  * {@code dev.glowline.platform}) is one and hands itself to {@link Glowline#init} as the loader starts the mod, so
  * nothing else in the mod names a loader. Registration may come later than asked, as NeoForge and Forge register when
  * the game is ready, so each answer is a supplier of what is registered.
@@ -56,8 +54,11 @@ public interface Platform {
      */
     <T> Supplier<T> register(Registry<T> registry, String name, Supplier<T> factory);
 
-    /** Lists an item in one of the game's creative menu tabs. */
-    void list(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item);
+    /**
+     * Lists an item in Glowline's own creative menu tab, after those listed before it; the first listed is the tab's
+     * icon.
+     */
+    void list(Supplier<? extends ItemLike> item);
 
     /**
      * Hears a player using an item on a block before the game handles it, on the client and on the server, even

@@ -1,11 +1,10 @@
 package dev.glowline.platform.forgelike;
 
 import dev.glowline.Glowline;
+import dev.glowline.GlowlineTab;
 import dev.glowline.Platform;
 import dev.glowline.mc.Mc;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
@@ -30,11 +29,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 //?} else {
 /*import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
@@ -44,7 +41,7 @@ import net.minecraftforge.registries.DeferredRegister;
 
 /**
  * Glowline's platform on NeoForge and on Forge, which register alike: through deferred registers the mod's event bus
- * fills when the game is ready, and listing items as each creative menu tab is built. Only their package names differ,
+ * fills when the game is ready, Glowline's own creative menu tab among them. Only their package names differ,
  * which the imports above switch between.
  */
 public final class ForgelikePlatform implements Platform {
@@ -53,8 +50,10 @@ public final class ForgelikePlatform implements Platform {
     private final DeferredRegister<Item> items = DeferredRegister.create(Registries.ITEM, Glowline.MOD_ID);
     private final DeferredRegister<BlockEntityType<?>> blockEntities =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Glowline.MOD_ID);
-    /** The items to list in each creative menu tab, by the tab. */
-    private final Map<ResourceKey<CreativeModeTab>, List<Supplier<? extends ItemLike>>> listed = new HashMap<>();
+    private final DeferredRegister<CreativeModeTab> tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB,
+        Glowline.MOD_ID);
+    /** Glowline's own creative menu tab, and the items listed in it. */
+    private final GlowlineTab tab = new GlowlineTab();
     /** The mod's event bus, and the deferred registers for other mods' registries, made as each is first asked for. */
     private final IEventBus modBus;
     private final Map<ResourceKey<?>, DeferredRegister<?>> others = new HashMap<>();
@@ -66,7 +65,8 @@ public final class ForgelikePlatform implements Platform {
         blocks.register(modBus);
         items.register(modBus);
         blockEntities.register(modBus);
-        modBus.addListener(this::fillTab);
+        tabs.register(GlowlineTab.NAME, () -> tab.build(CreativeModeTab.builder()));
+        tabs.register(modBus);
     }
 
     @Override
@@ -121,13 +121,8 @@ public final class ForgelikePlatform implements Platform {
     }
 
     @Override
-    public void list(ResourceKey<CreativeModeTab> tab, Supplier<? extends ItemLike> item) {
-        listed.computeIfAbsent(tab, key -> new ArrayList<>()).add(item);
-    }
-
-    /** Lists the items asked for in a creative menu tab, as the game builds it. */
-    private void fillTab(BuildCreativeModeTabContentsEvent event) {
-        listed.getOrDefault(event.getTabKey(), List.of()).forEach(item -> event.accept(item.get()));
+    public void list(Supplier<? extends ItemLike> item) {
+        tab.list(item);
     }
 
     @Override
