@@ -588,6 +588,8 @@ const COMPUTER_FRAMES = 50;
 const COMPUTER_FRAME_TICKS = 2;
 // How long after the frames the flipping program may still run, in ticks: what is typed meanwhile is lost to it.
 const COMPUTER_LOOP_END = 80;
+// How many frames of a breathing run are watched, as many ticks apart as a chase's, so its brightest is among them.
+const BREATH_FRAMES = 12;
 
 // A computer beside a panel works it through CC:Tweaked as a player types Lua into it: the run turns blue when the
 // program asks; and a program asking every other tick for red or blue by turns every 7 ticks, which unpaced would
@@ -615,8 +617,12 @@ function checkComputer(node) {
   const pixels = must(node, `camera reset; wait ${COMPUTER_LOOP_END}t; use ${computer}; wait 10t; `
     + `type p.setPixels({"red", "lime"}); key enter; `
     + `wait 50t; key escape; ${camera}; wait 5t; pixels first=${near(0)} second=${near(1)}`);
-  const breathing = must(node, `camera reset; use ${computer}; wait 10t; type p.setMode("breathe"); key enter; `
-    + `wait 50t; key escape; ${camera}; wait 5t; pixels first=${near(0)} second=${near(1)}`);
+  const breaths = must(node, `camera reset; use ${computer}; wait 10t; type p.setMode("breathe"); key enter; `
+    + `wait 50t; key escape; ${camera}; wait 5t; sample pixels first=${near(0)} second=${near(1)} `
+    + `every ${CHASE_FRAME_TICKS}t x${BREATH_FRAMES}`).rows;
+  const brightest = (name) => breaths.map((row) => row[name]).reduce((most, frame) => (frame.luma > most.luma ? frame
+    : most));
+  const breathing = { first: brightest("first"), second: brightest("second") };
   must(node, "camera reset");
   const changes = colours.flatMap((colour, frame) => (frame > 0 && colour !== colours[frame - 1] ? [frame] : []));
   const nearest = Math.min(...changes.slice(1).map((frame, i) => (frame - changes[i]) * COMPUTER_FRAME_TICKS));
