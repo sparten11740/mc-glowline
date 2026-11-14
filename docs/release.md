@@ -1,0 +1,35 @@
+# Releasing
+
+What a release takes, in order (docs/plan.md 10 and 12). Nothing is released until Jan says so: the list of
+milestones is done first, then he gives the word.
+
+## Before
+
+1. **The version.** Set `mod_version` in `glowline/gradle.properties`: `0.N.0` for milestone N, `1.0.0` once M4 is
+   done, `-alpha.N` for a build handed out to try before it, each in its own `chore(release)` commit. Every node takes
+   the one version; jars are `glowline-<version>+<minecraft>-<loader>.jar`.
+2. **Docs.** `README.md` says what players find; `docs/plan.md` is up to date, its decisions confirmed or overturned by
+   Jan; `docs/checks.md` has been redone where what it looks at changed: shaders (Sodium and Iris, Embeddium and
+   Oculus) and Jade.
+3. **Locally, on the commit to release, pushed.**
+   - `./gradlew build` (every node, its unit tests and GameTests), `node tools/audit.mjs`, `node tools/boot.mjs`.
+   - `node tools/generate_resources.mjs` leaves `git status` clean.
+   - `node tools/playtest.mjs --nodes all --status` with no dev client running: every check on every Blockpilot
+     node, which posts a `playtest/<node>` commit status each; the release workflow refuses without all of them green.
+   - For a release (not an alpha or beta): `node tools/fixtures.mjs`, straight after `./gradlew build`, freezes every
+     node's save fixture into `glowline/src/test/resources/fixtures/<mod_version>/`, committed before tagging, so later
+     versions are checked to load its saves.
+4. **CI.** The build workflow is green on the commit.
+
+## Release
+
+5. Tag the commit `v<mod_version>` and push the tag. `.github/workflows/release.yml` checks the tag matches the
+   version, builds and checks everything again, refuses unless every node's play-test status is green, and makes the
+   GitHub release, a prerelease for an alpha or beta, its notes the `feat` and `fix` subjects since the last tag.
+6. CurseForge uploads join at the first public alpha (one row per jar, the integrations as optional dependencies);
+   Modrinth later.
+
+## After
+
+7. Copy the jars where players get them, and try one in a world of its own: strips laid, a panel touched, a run lit.
+8. The next build handed out takes the next `-alpha.N`.
