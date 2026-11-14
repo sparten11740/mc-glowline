@@ -9,17 +9,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A strip's outline, as it is drawn: a bar out from the middle of each face it lies on to each of its ends, as
- * tools/generate_resources.mjs draws it, for aiming at the strip and breaking it. Nothing bumps into it, as nothing
+ * tools/resources/strip.mjs draws it, for aiming at the strip and breaking it. Nothing bumps into it, as nothing
  * bumps into rails (its block has no collision). The bit past its block that fills a corner round the outside of a
  * block is left out, a pixel outside its block.
  */
 final class StripShapes {
     /** How thick a bar is, out from the face it lies on, in pixels. */
-    static final int THICKNESS = 1;
+    private static final int THICKNESS = 1;
     /** How wide a bar is, in pixels. */
-    static final int WIDTH = 2;
-    /** The pixels across a block. */
+    private static final int WIDTH = 2;
+    /** The pixels across a block, and to its middle. */
     private static final double PIXELS = 16;
+    private static final double MIDDLE = PIXELS / 2;
     /** Each path's bars, by its number, worked out once. */
     private static final List<VoxelShape> BARS = StripPath.ALL.stream().map(StripShapes::bars).toList();
 
@@ -59,12 +60,12 @@ final class StripShapes {
     private static double[] span(Direction.Axis axis, Direction face, Direction edge) {
         if (axis == face.getAxis()) {
             boolean far = face.getAxisDirection() == Direction.AxisDirection.POSITIVE;
-            return far ? new double[] {16 - THICKNESS, 16} : new double[] {0, THICKNESS};
+            return far ? new double[] {PIXELS - THICKNESS, PIXELS} : new double[] {0, THICKNESS};
         }
         if (axis == edge.getAxis()) {
             boolean far = edge.getAxisDirection() == Direction.AxisDirection.POSITIVE;
-            return far ? new double[] {8 - WIDTH / 2.0, 16} : new double[] {0, 8 + WIDTH / 2.0};
+            return far ? new double[] {MIDDLE - WIDTH / 2.0, PIXELS} : new double[] {0, MIDDLE + WIDTH / 2.0};
         }
-        return new double[] {8 - WIDTH / 2.0, 8 + WIDTH / 2.0};
+        return new double[] {MIDDLE - WIDTH / 2.0, MIDDLE + WIDTH / 2.0};
     }
 }

@@ -84,10 +84,12 @@ final class StripBehaviour {
             return false;
         }
         if (level instanceof ServerLevel server) {
-            Map<BlockPos, Strip> changed = StripShears.shear(new LevelStrips(level), pos, hit.x - pos.getX(),
-                hit.y - pos.getY(), hit.z - pos.getZ());
+            double x = hit.x - pos.getX();
+            double y = hit.y - pos.getY();
+            double z = hit.z - pos.getZ();
+            boolean mended = StripShears.mends(StripStates.strip(state), x, y, z);
+            Map<BlockPos, Strip> changed = StripShears.shear(new LevelStrips(level), pos, x, y, z);
             set(level, changed);
-            boolean mended = changed.get(pos).cuts().size() < StripStates.strip(state).cuts().size();
             StripCues.sheared(server, pos, mended, changed.keySet());
         }
         return true;

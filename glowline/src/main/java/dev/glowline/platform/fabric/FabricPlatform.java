@@ -45,7 +45,10 @@ final class FabricPlatform implements Platform {
         return () -> item;
     }
 
-    /** Registers a block entity type through Fabric API's builder, as vanilla's own is closed to mods on Fabric. */
+    /**
+     * Registers a block entity type through Fabric API's builder: on Fabric, vanilla's constructor, or the factory type
+     * it takes, is closed to mods.
+     */
     @Override
     public <T extends BlockEntity> Supplier<BlockEntityType<T>> blockEntity(String name,
         BiFunction<BlockPos, BlockState, T> factory, Supplier<? extends Block> block) {

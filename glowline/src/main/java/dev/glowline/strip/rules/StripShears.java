@@ -16,8 +16,8 @@ public final class StripShears {
     }
 
     /**
-     * What shears used on the strip in a block change: the strip and the strip at the joint they cut or mend, each as it
-     * lies afterwards; nothing where no strip lies.
+     * What shears used on the strip in a block change: the strip and the strip at the joint they cut or mend, each as
+     * it lies afterwards; nothing where no strip lies.
      *
      * @param x where on the block the shears touched, from its corner, in blocks; likewise {@code y} and {@code z}
      */
@@ -27,8 +27,7 @@ public final class StripShears {
         if (strip == null) {
             return changed;
         }
-        StripPath.End end = strip.path().ends().stream()
-            .min(Comparator.comparingDouble(each -> distance(each, x, y, z))).orElseThrow();
+        StripPath.End end = nearestEnd(strip, x, y, z);
         boolean mend = strip.cutAt(end);
         changed.put(pos, with(strip, end, mend));
         for (StripPath.Joint joint : end.joints(pos)) {
@@ -39,6 +38,21 @@ public final class StripShears {
             }
         }
         return mended(world, changed);
+    }
+
+    /**
+     * Whether shears touching a strip at a point on its block mend it: the end nearest is cut. Else they cut it.
+     *
+     * @param x where on the block the shears touched, from its corner, in blocks; likewise {@code y} and {@code z}
+     */
+    public static boolean mends(Strip strip, double x, double y, double z) {
+        return strip.cutAt(nearestEnd(strip, x, y, z));
+    }
+
+    /** The end of a strip nearest a point on its block, where shears touching it there work. */
+    private static StripPath.End nearestEnd(Strip strip, double x, double y, double z) {
+        return strip.path().ends().stream().min(Comparator.comparingDouble(end -> squaredDistance(end, x, y, z)))
+            .orElseThrow();
     }
 
     /** A strip cut at an end, or mended there. */
@@ -66,8 +80,11 @@ public final class StripShears {
         return settled;
     }
 
-    /** How far an end lies from a point on its block, in blocks: the end sits at the middle of its face's edge. */
-    private static double distance(StripPath.End end, double x, double y, double z) {
+    /**
+     * How far an end lies from a point on its block, squared, in square blocks: the end sits at the middle of its face's
+     * edge.
+     */
+    private static double squaredDistance(StripPath.End end, double x, double y, double z) {
         double endX = 0.5 + (end.face().getStepX() + end.edge().getStepX()) * 0.5;
         double endY = 0.5 + (end.face().getStepY() + end.edge().getStepY()) * 0.5;
         double endZ = 0.5 + (end.face().getStepZ() + end.edge().getStepZ()) * 0.5;

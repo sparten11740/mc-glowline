@@ -25,7 +25,7 @@ public final class StripLaying {
      * How steeply whoever lays a strip on a wall with nothing to join must look up or down for it to run up the wall,
      * in degrees.
      */
-    public static final float STEEP = 45;
+    private static final float STEEP = 45;
 
     private StripLaying() {
     }
