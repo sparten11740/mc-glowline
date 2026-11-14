@@ -1,8 +1,9 @@
 package dev.glowline.platform.neoforge;
 
 import dev.glowline.Glowline;
+import dev.glowline.client.GlowlineClient;
 import dev.glowline.platform.forgelike.ForgelikePlatform;
-import dev.glowline.platform.forgelike.client.ForgelikeClient;
+import dev.glowline.platform.forgelike.client.ForgelikeClientPlatform;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -16,7 +17,7 @@ public final class NeoForgeEntrypoint {
     public NeoForgeEntrypoint(IEventBus modBus, Dist dist) {
         Glowline.init(new ForgelikePlatform("NeoForge", modBus));
         if (dist.isClient()) {
-            ForgelikeClient.start(modBus);
+            GlowlineClient.init(new ForgelikeClientPlatform(modBus));
         }
     }
 }

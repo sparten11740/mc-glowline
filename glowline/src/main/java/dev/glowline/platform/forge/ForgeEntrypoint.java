@@ -1,8 +1,9 @@
 package dev.glowline.platform.forge;
 
 import dev.glowline.Glowline;
+import dev.glowline.client.GlowlineClient;
 import dev.glowline.platform.forgelike.ForgelikePlatform;
-import dev.glowline.platform.forgelike.client.ForgelikeClient;
+import dev.glowline.platform.forgelike.client.ForgelikeClientPlatform;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -20,7 +21,7 @@ public final class ForgeEntrypoint {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         Glowline.init(new ForgelikePlatform("Forge", modBus));
         if (FMLEnvironment.dist.isClient()) {
-            ForgelikeClient.start(modBus);
+            GlowlineClient.init(new ForgelikeClientPlatform(modBus));
         }
     }
 }

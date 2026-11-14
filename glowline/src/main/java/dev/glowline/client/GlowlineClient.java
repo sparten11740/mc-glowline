@@ -1,0 +1,22 @@
+package dev.glowline.client;
+
+import dev.glowline.strip.client.StripTint;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Glowline's client half, the same on every loader: each loader's client entry point starts it on a client, never on
+ * a dedicated server, and each feature's client half hands the game what it draws by.
+ */
+public final class GlowlineClient {
+    /** Every feature's client half, each handing the game what it draws by through the loader's client platform. */
+    private static final List<Consumer<ClientPlatform>> FEATURES = List.of(StripTint::register);
+
+    private GlowlineClient() {
+    }
+
+    /** Starts the client half on the loader whose client platform is given. */
+    public static void init(ClientPlatform platform) {
+        FEATURES.forEach(feature -> feature.accept(platform));
+    }
+}
