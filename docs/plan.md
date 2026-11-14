@@ -379,8 +379,9 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   game starts with Glowline loaded, a world is joined, strips are laid and read back) and the
   play tests of what only a client shows: laying by where the player looks, the ghost, the panel's tiles and sounds, the
   renderer by `tick freeze` and `pixels @pos` per mode, no packets while a mode runs (`perf`), no section rebuilds while
-  animating. A check that needs another mod plays only on the nodes whose client runs with it, and the summary names
-  each check skipped and why. Strips are read with `block`, so no extra Blockpilot command is needed.
+  animating. A check that needs another mod plays only on the nodes whose client runs with it, or that `--mods` brings
+  it to (from Modrinth, or a jar built locally, as Luminel's for `luminel`), and the summary names each check skipped
+  and why. Strips are read with `block`, so no extra Blockpilot command is needed.
 - **The release checklist**, `docs/release.md`, with `docs/checks.md` for what no
   play test reaches: a Create contraption on 1.20.1 (Create runs in development on 1.21.1 NeoForge only), shader
   packs, screenshots attached to each release.

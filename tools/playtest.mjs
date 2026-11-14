@@ -3,24 +3,26 @@
 // script drive the game with real keys and clicks and read back what happened, and says what held.
 //
 //   node tools/playtest.mjs [--node <node> | --nodes all] [--smoke] [--keep] [--blockpilot-jar <jar>] [--status]
-//     [--mods <Modrinth project>:<version>,...] [--list] [check...]
+//     [--mods <Modrinth project>:<version> or <jar>,...] [--list] [check...]
 //
 // --node names the node to play (default the checked-in 1.21.1-neoforge); --nodes all plays every node Blockpilot has a
 // jar for, one after another. --smoke plays only the smoke checks, which say a node starts and the mod works at all;
 // naming checks plays only those. With no dev client of the node running, one is started (./gradlew
 // :glowline:<node>:runClient with Blockpilot's release, or with the jar --blockpilot-jar names, to try one built
-// locally), with the mods --mods names from Modrinth beside Glowline (Sodium and Iris for a look under shaders, say),
-// and closed again at the end, unless --keep. The checks play in a fresh flat world, made for them and deleted
-// again once every check held; a failed run leaves it to be looked at. The exit code is 0 when every check held, 1 when
-// one failed, and 2 when a game could not be started or reached. --status posts each node's outcome as the commit
-// status playtest/<node> on HEAD (through gh), which the release workflow needs green on every Blockpilot node: only a
-// run of every check, of a working tree that is HEAD as pushed, on clients the run starts itself, posts.
+// locally), with the mods --mods names beside Glowline, from Modrinth (Sodium and Iris for a look under shaders, say)
+// or as jars built locally (Luminel's for the node, say), and closed again at the end, unless --keep. A check needing a
+// mod plays where the node's client runs with it, or where --mods brings it. The checks play in a fresh flat world,
+// made for them and deleted again once every check held; a failed run leaves it to be looked at. The exit code is 0
+// when every check held, 1 when one failed, and 2 when a game could not be started or reached. --status posts each
+// node's outcome as the commit status playtest/<node> on HEAD (through gh), which the release workflow needs green on
+// every Blockpilot node: only a run of every check, of a working tree that is HEAD as pushed, on clients the run starts
+// itself, posts.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { answers, GameGone, launcher, must, mustAll, REPLY_SECONDS, send, USE_DELAY } from "./blockpilot.mjs";
 import {
-  checkedIn, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, STRIP, treeProperties,
+  checkedIn, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, STRIP, stripPaths, treeProperties,
 } from "./nodes.mjs";
 import { playScenario, readyPlayer, scenarios, stripIn } from "./scenarios.mjs";
 
@@ -811,6 +813,41 @@ function checkHalo(node) {
     `floor beside a strip drawn ${rgb(pixels.near)}, past the run's end ${rgb(pixels.far)}`);
 }
 
+// How far west of the player the Luminel check's room lies, in blocks: beyond every other check's light, which reaches
+// 12 blocks; how high its stone ceiling is over its floor, so the run lying under it is three blocks above the floor;
+// and the path of a strip lying on a ceiling, running north and south, by its number in the frozen path table.
+const LUMINEL_WEST = 64;
+const CEILING_HEIGHT = 3;
+const CEILING_PATH = stripPaths().indexOf("up:north up:south");
+// How much redder, 0-255 of red over green, the floor under a run must be drawn while the run is red than while it is
+// white, for its real light to show there: its halo reaches three pixels from a strip, so it alone draws them alike.
+const LIT_REDDER = 40;
+
+// With Luminel installed, a run casts real coloured light on its surroundings, far beyond its halo (docs/plan.md 4.6,
+// decision 15): at midnight, under a stone ceiling, a run of strips lying on the ceiling, lit red by its panel, lights
+// the white concrete floor three blocks below it red, as a player sees it there, and lit white, white.
+function checkLuminel(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - LUMINEL_WEST, z - 8];
+  const ceiling = y + CEILING_HEIGHT;
+  const panel = `${column + 1} ${ceiling - 1} ${row}`;
+  const [west, east, north, south] = [column - 4, column + 4, row - 4, row + 7];
+  must(node, `server fill ${west} ${y - 1} ${north} ${east} ${y - 1} ${south} minecraft:white_concrete; `
+    + `server fill ${west} ${ceiling} ${north} ${east} ${ceiling} ${south} minecraft:stone; `
+    + `server fill ${column} ${ceiling - 1} ${row} ${column} ${ceiling - 1} ${row + 3} ${STRIP}[path=${CEILING_PATH}]; `
+    + `server setblock ${panel} ${MOD_ID}:led_panel[face=ceiling,facing=north]{colour:"red"}; `
+    + `server tp @p ${column + 2.5} ${y} ${row + 5.5} 180 30; server time set 18000; wait 40t`);
+  const floor = `@${column + 0.5},${y},${row + 2} r=0.1`;
+  const red = must(node, `camera at ${column + 2.5},${y + 1.5},${row + 4.5} look ${column + 0.5},${y},${row + 2}; `
+    + `wait 20t; pixels floor=${floor}`).floor;
+  const white = must(node, `server data merge block ${panel} {colour:"white"}; wait 40t; pixels floor=${floor}`).floor;
+  must(node, "camera reset; server time set 1000");
+  const redness = (region) => region.r - region.g;
+  expect(redness(red) >= redness(white) + LIT_REDDER,
+    "a red run on a ceiling lights the floor three blocks below it red, where the run lit white does not",
+    `floor drawn ${rgb(red)} under the red run, ${rgb(white)} under the white one`);
+}
+
 // How far east of a panel's run the run linked to it lies, in blocks.
 const LINKED_EAST = 7;
 
@@ -1011,6 +1048,10 @@ const CHECKS = {
   display: {
     run: checkDisplay, smoke: false, needs: "create", about: "a Create Display Link's bar lights a gauge's run",
   },
+  luminel: {
+    run: checkLuminel, smoke: false, needs: "luminel",
+    about: "with Luminel, a red run on a ceiling lights the floor three blocks below it red",
+  },
 };
 
 /**
@@ -1049,17 +1090,25 @@ function postStatus(node, held) {
     : `  could not post playtest/${node}: ${posted.stderr.trim()}`);
 }
 
-/** Whether a check plays on a node: when the node's client runs with the mod it needs, where it needs one. */
-function playsOn(name, node) {
+/**
+ * Whether a check plays on a node: when the node's client runs with the mod it needs, where it needs one, or the mods
+ * brought beside Glowline, by their ids, hold it.
+ */
+function playsOn(name, node, brought) {
   const needs = CHECKS[name].needs;
-  return !needs || nodeProperties(node)[`deps.${needs}.runs`] === "true";
+  return !needs || nodeProperties(node)[`deps.${needs}.runs`] === "true" || brought.includes(needs);
+}
+
+/** The ids of the mods --mods brings: a Modrinth project's name, or a jar's up to its version (luminel-0.1.0.jar). */
+function broughtIds(mods) {
+  return mods.map((mod) => (mod.endsWith(".jar") ? basename(mod).split("-")[0] : mod.split(":")[0]));
 }
 
 /**
  * Plays the checks chosen on one node, starting its client with so many Gradle properties if need be and closing it
- * again unless kept.
+ * again unless kept; those needing a mod only where the node runs it or it is brought, by its id.
  */
-function playNode(node, chosen, clientProperties, keep) {
+function playNode(node, chosen, clientProperties, keep, brought) {
   console.log(`\n${node}`);
   let started = false;
   let reached = true;
@@ -1067,7 +1116,7 @@ function playNode(node, chosen, clientProperties, keep) {
   try {
     started = reachGame(node, clientProperties);
     const start = freshWorld(node);
-    chosen.filter((name) => playsOn(name, node)).forEach((name) => runCheck(name, node, start));
+    chosen.filter((name) => playsOn(name, node, brought)).forEach((name) => runCheck(name, node, start));
     leaveWorld(node, failures.length === failedBefore);
   } catch (error) {
     if (!(error instanceof GameGone)) {
@@ -1124,12 +1173,15 @@ function main() {
   const chosen = Object.keys(CHECKS).filter(wanted);
   const clientProperties = [blockpilotJar ? `-Pglowline.blockpilotJar=${blockpilotJar}`
     : `-Pglowline.blockpilot=${BLOCKPILOT_VERSION}`];
-  if (valueOf("--mods")) {
-    clientProperties.push(`-Pglowline.runMods=${valueOf("--mods")}`);
+  // A jar is named by its whole path, as Gradle would read a relative one from the node's folder.
+  const mods = (valueOf("--mods") ?? "").split(",").filter(Boolean)
+    .map((mod) => (mod.endsWith(".jar") ? resolve(mod) : mod));
+  if (mods.length) {
+    clientProperties.push(`-Pglowline.runMods=${mods.join(",")}`);
   }
   const unreached = [];
   for (const node of nodes) {
-    const { reached, held } = playNode(node, chosen, clientProperties, args.includes("--keep"));
+    const { reached, held } = playNode(node, chosen, clientProperties, args.includes("--keep"), broughtIds(mods));
     if (!reached) {
       unreached.push(node);
     }

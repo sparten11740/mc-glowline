@@ -61,14 +61,31 @@ if (luminelNode && luminelApiHere) {
     sourceSets.named("main") { java.exclude("dev/glowline/compat/luminel/**") }
 }
 
-// Other mods to run beside Glowline in a node's development runs for a while, with no integration of their own:
-// Embeddium and Oculus for a look under shaders, say. -Pglowline.runMods=<Modrinth project>:<version>,...
-// (tools/playtest.mjs --mods) names them; nothing names them otherwise, so they never reach a build. Taken this way, a
-// mod is remapped where the loader's development runs need it, as on 1.20.1 Forge and Fabric up to 1.21.11. On
-// NeoForge a mod that carries itself inside its own jar, as Sodium does, does not start from here: its jar goes in the
-// node's run/mods instead.
+// Other mods to run beside Glowline in a node's development runs for a while: Embeddium and Oculus for a look under
+// shaders, say, or Luminel's jar for the node, built locally, for its integration's play test.
+// -Pglowline.runMods=<Modrinth project>:<version> or <a jar's whole path>,... (tools/playtest.mjs --mods) names them;
+// nothing names them otherwise, so they never reach a build. Taken this way, a mod is remapped where the loader's
+// development runs need it, as on 1.20.1 Forge and Fabric up to 1.21.11, a local jar served from its own folder as a
+// module, since legacyforge's remapping takes modules, not files. On NeoForge a mod that carries itself inside its own
+// jar, as Sodium does, does not start from here: its jar goes in the node's run/mods instead.
 val runMods = findProperty("glowline.runMods")?.toString().orEmpty().split(",").map { it.trim() }
     .filter { it.isNotEmpty() }
-for (jar in runMods) {
-    dependencies { add(runtimeConfiguration, "maven.modrinth:$jar") { isTransitive = false } }
+val localMods = runMods.filter { it.endsWith(".jar") }.map { file(it) }
+if (localMods.isNotEmpty()) {
+    repositories {
+        exclusiveContent {
+            forRepository {
+                flatDir {
+                    name = "Local mods"
+                    dirs(localMods.map { it.parentFile })
+                }
+            }
+            filter { includeGroup("glowline.local") }
+        }
+    }
+}
+for (mod in runMods) {
+    val notation = if (mod.endsWith(".jar")) "glowline.local:${file(mod).nameWithoutExtension}:local"
+        else "maven.modrinth:$mod"
+    dependencies { add(runtimeConfiguration, notation) { isTransitive = false } }
 }
