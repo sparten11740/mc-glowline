@@ -31,3 +31,11 @@ type="optional"
 versionRange="[0,)"
 ordering="NONE"
 side="BOTH"
+
+# Jade, whose tooltip Glowline adds to when it is there (docs/plan.md 8): never required, and no version of it refused.
+[[dependencies.${mod_id}]]
+modId="jade"
+type="optional"
+versionRange="[0,)"
+ordering="NONE"
+side="CLIENT"

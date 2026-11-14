@@ -8,7 +8,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["dev.glowline.platform.fabric.FabricEntrypoint"],
-    "client": ["dev.glowline.platform.fabric.client.FabricClientEntrypoint"]
+    "client": ["dev.glowline.platform.fabric.client.FabricClientEntrypoint"],
+    "jade": ["dev.glowline.compat.jade.JadePlugin"]
   },
   "depends": {
     "fabricloader": ">=${fabric_loader_min_version}",
@@ -17,6 +18,7 @@
     "java": ">=${java_version}"
   },
   "suggests": {
-    "create": "*"
+    "create": "*",
+    "jade": "*"
   }
 }

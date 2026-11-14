@@ -59,6 +59,22 @@ function blockstate(modId) {
   return { variants: Object.fromEntries(variants) };
 }
 
+// The English names of the modes (rules/Mode) and redstone settings (rules/RedstoneSetting), by each one's name in
+// lower case, for what tells players of a panel in words beside its picture, such as Jade's tooltip.
+const MODE_NAMES = {
+  still: "Still", breathe: "Breathe", chase: "Chase", rainbow: "Rainbow", sparkle: "Sparkle", club: "Club",
+  flicker: "Candle", fill: "Fill", alternate: "Alternate",
+};
+const REDSTONE_NAMES = {
+  switch: "Switch", inverted: "Inverted switch", toggle: "Toggle", dimmer: "Dimmer", scenes: "Scenes",
+  gauge: "Gauge", pulse: "Pulse",
+};
+
+/** Lang entries under a prefix, from names by their keys. */
+function names(prefix, byKey) {
+  return Object.fromEntries(Object.entries(byKey).map(([key, name]) => [`${prefix}.${key}`, name]));
+}
+
 /** Writes the panel's resources for a data format. */
 export function panelResources(out) {
   const { modId, format } = out;
@@ -79,6 +95,8 @@ export function panelResources(out) {
   out.json("main", `data/${modId}/${format.lootTables}/blocks/led_panel.json`,
     { type: "minecraft:block", pools: [{ rolls: 1, entries, conditions }] });
   out.lang({ [`block.${modId}.led_panel`]: "LED Panel", [`item.${modId}.led_panel`]: "LED Panel" });
+  out.lang(names(`${modId}.mode`, MODE_NAMES));
+  out.lang(names(`${modId}.redstone`, REDSTONE_NAMES));
   // Made of redstone, a comparator, a pane of glass and a copper ingot (docs/plan.md 6).
   out.shapeless("led_panel", ["minecraft:redstone", "minecraft:comparator", "minecraft:glass_pane",
     "minecraft:copper_ingot"], `${modId}:led_panel`, 1);

@@ -58,8 +58,9 @@ plan and its milestones; `README.md` is for players and stays short.
   and `forgelike/` for what NeoForge and Forge do alike (`ForgelikePlatform`), whose imports `//? if neoforge` switches;
   each with what only a client runs in its own `client/`, which the entry point starts only on a client.
   Nothing outside these names a loader. `dev/glowline/compat/<mod>/` holds the optional integrations (Create's
-  `CreateCompat`), each entered by name from `compat/Compat`'s table only when its mod is loaded, and left out of a node
-  whose `gradle.properties` names no build of it (`deps.<mod>=<Modrinth project>:<version>`, which
+  `CreateCompat`), each entered by name from `compat/Compat`'s table only when its mod is loaded, or found by the mod
+  itself where it looks for plugins (Jade's `JadePlugin`, by its annotation and the `jade` entry point), and left out
+  of a node whose `gradle.properties` names no build of it (`deps.<mod>=<Modrinth project>:<version>`, which
   `integrations.gradle.kts` compiles against; `deps.<mod>.runs=true` runs it beside Glowline in development too).
 - `glowline/src/gametest`: the GameTests, a source set every node runs in development and none puts in its jar. The
   tests are in `dev/glowline/gametest/`, the same on every node: `GlowlineTests.TESTS` lists them (the scenarios, played

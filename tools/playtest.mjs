@@ -488,6 +488,54 @@ function checkAlarm(node) {
     `${rang} bells, the run drawn ${rgb(pixels.alarm)}`);
 }
 
+// Where Jade's tooltip is looked for, as frame fractions from the top left (left, top, right, bottom): its lines at the
+// top of the screen, however long their words; how many cells across and down it is measured in, each about half as
+// wide and high as the swatch, so a few lie wholly in it; and how many more cells of a colour its swatch must make.
+const JADE_AREA = [0.38, 0, 0.62, 0.2];
+const JADE_CELLS = [40, 16];
+const JADE_SWATCH_CELLS = 2;
+
+/** Jade's tooltip, cut into cells, as pixels regions named c0, c1, ... */
+function jadeGrid() {
+  const [across, down] = JADE_CELLS;
+  return Array.from({ length: across * down }, (_, cell) => jadeCell(cell)).join(" ");
+}
+
+/** One cell of Jade's tooltip, as a pixels region named c<number>, counted along each row from the top left. */
+function jadeCell(cell) {
+  const [left, top, right, bottom] = JADE_AREA;
+  const [across, down] = JADE_CELLS;
+  const [width, height] = [(right - left) / across, (bottom - top) / down];
+  const [x0, y0] = [left + (cell % across) * width, top + Math.floor(cell / across) * height];
+  return `c${cell}=${[x0, y0, x0 + width, y0 + height].map((at) => at.toFixed(4)).join(",")}`;
+}
+
+/** How many of Jade's tooltip's cells measured are clearly red, and how many clearly blue. */
+function jadeColours(pixels) {
+  const cells = Object.entries(pixels).filter(([name]) => /^c\d+$/.test(name)).map(([, cell]) => cell);
+  return { r: cells.filter((cell) => shows(cell, "r")).length, b: cells.filter((cell) => shows(cell, "b")).length };
+}
+
+// Looking at a strip of a run a panel lights, Jade's tooltip shows the panel's colour as a swatch beside its mode: more
+// of the tooltip's cells are clearly red while the panel is red than once it is blue, and more are clearly blue then.
+// Counted against each other, the rest of the tooltip, the panel's many-coloured picture and the blue name of the mod
+// among it, counts alike both times. The player looks down at the run's far strip from close by, so the run and the
+// panel stay below the tooltip on screen and only the ground, never the blue sky, lies behind it.
+function checkJade(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, panelAt] = [x + CONTROLLER_WEST, z - 14];
+  const { run, panel } = layLitRun(node, column, y, panelAt);
+  const look = `server tp @p ${column + 0.5} ${y} ${panelAt + 2.1} 180 45; wait 5t; `
+    + `face ${column},${y},${run[3]} at 0.5,0.03,0.5; wait 20t; pixels ${jadeGrid()}`;
+  const red = jadeColours(must(node, `use ${panel} at ${RED_SWATCH}; wait 10t; ${look}`));
+  must(node, `server tp @p ${column + 1.5} ${y} ${panelAt + 2.5} 180 50; wait 5t; use ${panel} at ${BLUE_SWATCH}; `
+    + "wait 10t");
+  const blue = jadeColours(must(node, look));
+  expect(red.r - blue.r >= JADE_SWATCH_CELLS && blue.b - red.b >= JADE_SWATCH_CELLS,
+    "Jade's tooltip on a strip a panel lights shows the panel's colour, red and then blue",
+    `panel red: ${red.r} red cells, ${red.b} blue; panel blue: ${blue.r} red, ${blue.b} blue`);
+}
+
 // How long a creative motor's piston takes to push a block two blocks and set it down, in ticks, with time to spare.
 const PISTON_TICKS = 160;
 
@@ -597,6 +645,9 @@ const CHECKS = {
   },
   wrench: {
     run: checkWrench, smoke: false, needs: "create", about: "Create's wrench picks up a strip and a panel, sneaking",
+  },
+  jade: {
+    run: checkJade, smoke: false, needs: "jade", about: "Jade's tooltip on a lit strip shows its panel's colour",
   },
 };
 

@@ -42,6 +42,8 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 - Strips lie under water as rails do, and come off, giving the strip back, when what holds them goes.
 - With **Create**, strips ride along on contraptions with the blocks they lie on, schematics keep their colours, and
   the wrench picks up strips and panels, sneaking.
+- With **Jade**, looking at a strip or a panel tells how many strips its run has and, where a panel lights it, the
+  panel's colour, mode, redstone setting and alarm.
 
 ## Licence
 

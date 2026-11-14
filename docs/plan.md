@@ -335,7 +335,7 @@ optional in the metadata (`type="optional"`, `mandatory=false`, `suggests`), nev
 | Integration | What | Where it exists | Milestone |
 |---|---|---|---|
 | Tags (no code) | `#create:wrench_pickup`, for strips and panels (`#create:safe_nbt`, so the schematicannon keeps colours and settings, and `#create:brittle`, so contraptions set strips down after their blocks, came in M1); convention dye tags, so modded dyes work (`forge:dyes/*` and `c:*_dyes` beside vanilla's dye on 1.20.1, whose one recipe both loaders read; `c:dyes/*` beside it on 1.21.1; `c:dyes/*` alone from 1.21.2, whose lists name only items) | all nodes | M5, done |
-| Jade | Looking at a strip: its run's length, a colour swatch and the mode's icon | all twelve nodes | M5 |
+| Jade | Looking at a strip or a panel: how many strips its run has, beside a strip; the colour as a swatch and the mode's name, beside the panel; the redstone setting, beside redstone dust; the alarm, beside a bell (decision 10) | all twelve nodes | M5, done |
 | Sodium, Embeddium, Iris, Oculus | Tested, not compiled against: every Fabric node with Sodium and Iris, NeoForge with Sodium (Embeddium and Oculus on 1.20.1 Forge), with Complementary, BSL and one more pack | all | from M1 |
 | CC:Tweaked | One `GenericPeripheral` from common code: colour, mode, brightness, scenes, and a bulk `setPixels` for the run; changes reach clients at most four times a second and keep the flash limits | 1.20.1, 1.21.1, 1.21.11; 26.x alpha and beta builds | M6 |
 | Create | Display Link target: Create's progress-bar sources send a bar of `█` and `▒` as long as the run, which lights that share; most gauges need no code at all (Threshold Switch, the analog Redstone Link, the Smart Observer feed Dimmer and Gauge) | 1.20.1 Forge and Fabric, 1.21.1 NeoForge; nothing official on 26.x | M6 |
@@ -469,6 +469,15 @@ A panel of three agents (architecture, players, risk), 14 Nov 2026, for Jan to c
    multipart blockstate cost about 385 MB, every state baking its own copy of 1,080 conditioned parts, so the strip is
    now drawn from one model per path and pair of end kinds; with the glow it costs about 300 MB less than before.
    The strip's state is now full: anything more it keeps goes in its block entity.
+
+Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
+
+10. Jade's lines are worked out on the client from the blocks it already has, not sent by Jade's server data, which
+    would need Jade on the server too and differs between Jade's versions. The run is walked from the block looked at,
+    at most once a second, and the panel lighting it is one beside any of its strips: where two panels touch one run,
+    the tooltip may name the one that does not light it. Each line has a picture beside it, an item's, as Jade draws
+    them on every version, so the mode's own picture from the panel's face gives way to the panel's item beside a
+    swatch of the colour and the mode's name.
 
 ## 14. Risks
 
