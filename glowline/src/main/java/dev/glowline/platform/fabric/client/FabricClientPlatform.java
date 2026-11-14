@@ -66,4 +66,11 @@ final class FabricClientPlatform implements ClientPlatform {
             .register(context -> drawing.accept(context.matrixStack()));
     }
     //?}
+
+    /** Before 1.21.4 through the Fabric Rendering API's emissive material ({@link TintGlow}); after, the models say. */
+    @Override
+    public void glowing(Supplier<? extends Block> block) {
+        //? if <1.21.4
+        TintGlow.register(block);
+    }
 }

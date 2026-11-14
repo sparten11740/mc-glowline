@@ -24,9 +24,10 @@ public final class StripTint {
     private StripTint() {
     }
 
-    /** Hands the strip's tint to the game, through the loader's client platform. */
+    /** Hands the strip's tint to the game, and has its tinted faces glow, through the loader's client platform. */
     public static void register(ClientPlatform platform) {
         platform.tint(Strips::block, StripTint::at);
+        platform.glowing(Strips::block);
     }
 
     /** The colour, as opaque red, green and blue, of the strip in a block; warm white where nothing says otherwise. */

@@ -19,6 +19,13 @@ public interface ClientPlatform {
     void tint(Supplier<? extends Block> block, BlockTint tint);
 
     /**
+     * Draws a block's tinted faces at full brightness whatever the light round them, where the loader must be told:
+     * Fabric before 1.21.4, whose block models cannot say so; elsewhere the models the generator writes say it
+     * themselves (Forge's and NeoForge's model data, vanilla's light emission from 1.21.4).
+     */
+    void glowing(Supplier<? extends Block> block);
+
+    /**
      * Draws a block entity type's block entities by the renderer a provider makes, once the game takes renderers: from
      * 1.21.9, as the renderer's own state taken from the block entity each frame.
      */

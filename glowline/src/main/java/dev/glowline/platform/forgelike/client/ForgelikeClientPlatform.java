@@ -117,4 +117,9 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
     /** A tint asked for, and the block it draws. */
     private record Tinted(Supplier<? extends Block> block, BlockTint tint) {
     }
+
+    /** Nothing to ask: Forge's and NeoForge's own model data, which the generator writes, have the faces glow. */
+    @Override
+    public void glowing(Supplier<? extends Block> block) {
+    }
 }
