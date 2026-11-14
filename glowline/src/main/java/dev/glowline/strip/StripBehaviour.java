@@ -18,6 +18,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -119,11 +120,11 @@ final class StripBehaviour {
     }
 
     /**
-     * What a strip leaves behind when what held it goes: the water it lay under, or nothing, so a strip coming away in
-     * a pool leaves the pool as it was.
+     * What a strip is once a block beside it changes: itself while every face it lies on is held, else air, which the
+     * game takes for the strip broken, so it gives one strip back, and any water it lay under stays.
      */
-    static BlockState leftBehind(BlockState state) {
-        return fluid(state).createLegacyBlock();
+    static BlockState updated(BlockGetter level, BlockPos pos, BlockState state) {
+        return survives(level, pos, state) ? state : Blocks.AIR.defaultBlockState();
     }
 
     /** Gone, by whatever means, the strips round it look again at the corners they fill. */

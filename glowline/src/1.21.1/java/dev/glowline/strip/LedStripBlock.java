@@ -77,7 +77,7 @@ public final class LedStripBlock extends Block implements SimpleWaterloggedBlock
         if (state.getValue(StripStates.WATERLOGGED)) {
             level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
-        return StripBehaviour.survives(level, pos, state) ? state : StripBehaviour.leftBehind(state);
+        return StripBehaviour.updated(level, pos, state);
     }
 
     @Override

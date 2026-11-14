@@ -9,13 +9,10 @@ import dev.glowline.strip.Strips;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 
 /** The strip's GameTests beside its scenarios: what a strip is as a block, whatever way it was laid. */
 final class StripGameTests {
@@ -40,9 +37,22 @@ final class StripGameTests {
         }
     }
 
+    /** When the floor holding a strip goes, the strip goes too and gives one strip back. */
+    static void goesWithItsHolder(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(1, 0, 1);
+        helper.setBlock(floor, Blocks.STONE);
+        ScenarioGameTest.lay(helper, GameTestKit.creativePlayer(helper),
+            new Scenario.Lay(floor, Direction.UP, TOP, 180, 40, false));
+        helper.setBlock(floor, Blocks.AIR);
+        if (!helper.getBlockState(floor.above()).isAir()) {
+            throw new IllegalStateException("a strip, its floor gone, left " + helper.getBlockState(floor.above()));
+        }
+        helper.assertItemEntityCountIs(Strips.item(), floor.above(), 2, 1);
+    }
+
     /**
-     * Laid in water a strip lies under it, as a rail does; and when the floor holding it goes, the water stays where
-     * the strip was.
+     * Laid in water a strip lies under it, as a rail does; and when the floor holding it goes, it gives one strip back
+     * and the water stays where it was.
      */
     static void liesUnderWater(GameTestHelper helper) {
         BlockPos floor = new BlockPos(1, 0, 1);
@@ -59,6 +69,7 @@ final class StripGameTests {
         if (!helper.getBlockState(pool).is(Blocks.WATER)) {
             throw new IllegalStateException("a strip in water, its floor gone, left " + helper.getBlockState(pool));
         }
+        helper.assertItemEntityCountIs(Strips.item(), pool, 2, 1);
     }
 
     /**
@@ -97,9 +108,7 @@ final class StripGameTests {
             throw new IllegalStateException("a red strip picked gives " + GameTestKit.picked(helper, laid));
         }
         helper.getLevel().destroyBlock(helper.absolutePos(laid), true);
-        helper.assertItemEntityPresent(redStrip, laid, 1);
-        AABB site = new AABB(helper.absolutePos(laid)).inflate(2);
-        helper.getLevel().getEntitiesOfClass(ItemEntity.class, site).forEach(Entity::discard);
+        helper.assertItemEntityCountIs(redStrip, laid, 1, 1);
     }
 
     /** The colour of the strip in a block of the site, by its block entity. */

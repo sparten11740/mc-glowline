@@ -9,8 +9,12 @@ import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Glowline's GameTests, the same on every node. Each loader's glue ({@code GlowlineGameTests} in
@@ -45,6 +49,7 @@ public final class GlowlineTests {
         tests.put("scenarios", ScenarioGameTest::playAll);
         tests.put("strip_walked_through", StripGameTests::walkedThrough);
         tests.put("strip_refused_where_nothing_holds", StripGameTests::refusedWhereNothingHolds);
+        tests.put("strip_goes_with_its_holder", StripGameTests::goesWithItsHolder);
         tests.put("strip_lies_under_water", StripGameTests::liesUnderWater);
         tests.put("strip_keeps_its_colour", StripGameTests::keepsItsColour);
         tests.put("strip_drops_its_colour", StripGameTests::dropsItsColour);
@@ -76,11 +81,17 @@ public final class GlowlineTests {
         }
     }
 
-    /** Clears the site: its strips first, so none drops as what holds it goes, then every other block. */
+    /**
+     * Clears the site: its strips first, so none drops as what holds it goes, then every other block, then the items
+     * lying on it, such as strips a test before dropped.
+     */
     static void clearSite(GameTestHelper helper) {
         BlockState air = Blocks.AIR.defaultBlockState();
         BlockPos.betweenClosed(BlockPos.ZERO, SITE_FAR_CORNER).forEach(at -> clearStrip(helper, at.immutable()));
         BlockPos.betweenClosed(BlockPos.ZERO, SITE_FAR_CORNER).forEach(at -> helper.setBlock(at.immutable(), air));
+        AABB site = new AABB(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO)),
+            Vec3.atLowerCornerOf(helper.absolutePos(SITE_FAR_CORNER.offset(1, 1, 1))));
+        helper.getLevel().getEntitiesOfClass(ItemEntity.class, site).forEach(Entity::discard);
     }
 
     private static void clearStrip(GameTestHelper helper, BlockPos at) {
