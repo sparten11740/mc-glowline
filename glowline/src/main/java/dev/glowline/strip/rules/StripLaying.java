@@ -78,7 +78,7 @@ public final class StripLaying {
     }
 
     /** The strips a strip's ends go on into, uncut: those whose corners it fills or empties. */
-    private static List<BlockPos> joinedTo(StripWorld world, BlockPos at) {
+    static List<BlockPos> joinedTo(StripWorld world, BlockPos at) {
         Strip strip = world.stripAt(at);
         return strip.path().ends().stream().filter(end -> !strip.cutAt(end)).flatMap(end -> end.joints(at).stream())
             .filter(joint -> joinsAt(world, joint)).map(StripPath.Joint::at).toList();
