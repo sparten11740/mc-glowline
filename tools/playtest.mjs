@@ -17,6 +17,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { answers, GameGone, launcher, must, REPLY_SECONDS, send, USE_DELAY } from "./blockpilot.mjs";
 import {
   checkedIn, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, stripPaths, treeProperties,
 } from "./nodes.mjs";
@@ -31,18 +32,11 @@ const STRIP_PATHS = stripPaths();
 // The sound a strip makes when it joins another, a lever's click pitched up, and the sparks of the glint it shows.
 const SNAP = "minecraft:block.lever.click";
 const GLINT = "electric_spark";
-// How long to wait between two clicks, longer than the game's own delay between uses of the use key (4 ticks), which
-// swallows a click that comes sooner.
-const USE_DELAY = "5t";
 // The test world the checks play in, made afresh for each run.
 const WORLD = "glowline-test";
-// How long a client may take to start, a world to be made or left, and any other reply, in seconds.
+// How long a client may take to start, and a world to be made or left, in seconds.
 const START_SECONDS = 600;
 const WORLD_SECONDS = 120;
-const REPLY_SECONDS = 60;
-
-/** The game could not be started or reached: a node fails as a whole, not check by check. */
-class GameGone extends Error {}
 
 const failures = [];
 
@@ -54,40 +48,9 @@ function expect(held, what, seen = "") {
   }
 }
 
-/** The launcher a node's client writes as it starts. */
-function launcher(node) {
-  return join(nodeDir(node), "run", "blockpilot", "blockpilot");
-}
-
 /** The nodes Blockpilot has a jar for: those marked `blockpilot=true` in their gradle.properties. */
 function blockpilotNodes() {
   return nodes().filter((node) => nodeProperties(node).blockpilot === "true");
-}
-
-/** Runs a script of Blockpilot commands on a node's client; its replies, one per command. */
-function send(node, script, seconds = REPLY_SECONDS) {
-  const done = spawnSync(launcher(node), ["--json", "--timeout", String(seconds), script],
-    { encoding: "utf8", maxBuffer: 1 << 28 });
-  if (done.status === 2 || done.error || !done.stdout.trim()) {
-    throw new GameGone(`could not reach the game: ${done.stderr || done.error}`);
-  }
-  return JSON.parse(done.stdout).results;
-}
-
-/** Runs a script that must answer ok throughout; the last reply. */
-function must(node, script, seconds) {
-  const replies = send(node, script, seconds);
-  const failed = replies.find((reply) => reply.ok === false);
-  if (failed) {
-    throw new Error(`${script}: ${failed.err} ${failed.arg ?? ""}`);
-  }
-  return replies.at(-1);
-}
-
-/** Whether a node's client answers now. */
-function answers(node) {
-  return existsSync(launcher(node))
-    && spawnSync(launcher(node), ["--json", "status"], { encoding: "utf8" }).status !== 2;
 }
 
 /**
