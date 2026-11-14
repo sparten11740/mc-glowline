@@ -17,6 +17,9 @@ plan and its milestones; `README.md` is for players and stays short.
   of a build before handing it out; servers are kept in `build/boot/`.
 - `node tools/audit.mjs` audits the jars in `build/libs`: one for every node, each with only its own loader's metadata
   and classes, that metadata pinning its node's Minecraft versions, and no GameTests or Blockpilot in it.
+- `node tools/fixtures.mjs` freezes the save fixtures every node's GameTests record (its strips as the build saves
+  them, in `glowline/versions/<node>/build/fixture/`) into `glowline/src/test/resources/fixtures/<version>/<node>/`,
+  once per version, for every later build's GameTests to load.
 - `./gradlew :glowline:<node>:runClient` starts a dev client of that node. The active node, the one the sources are
   checked in for, is `1.21.1-neoforge`; switch it with the "Set active project to ..." tasks and switch back before
   committing.
@@ -62,7 +65,9 @@ plan and its milestones; `README.md` is for players and stays short.
   server code.
 - **Saves.** What the last release saved still loads: a missing key gets a sensible default, enums go by name with a
   fallback, a block state property is never removed or renamed, and the strip path table (`strip_paths.json`) is
-  frozen, a number never changing its ends.
+  frozen, a number never changing its ends. Each release's save fixture
+  (`src/test/resources/fixtures/<version>/<node>/`, never recorded over) loads as it was saved on its node and on every
+  newer Minecraft version's, as the GameTest `SaveFixtures` checks.
 - **Network.** No custom packets: the controller is a touch panel worked in the world, as Skyliners' LED panel is (a
   touch is a block's use, its hit point a tile by the layout the client draws, checked on the server), and the world
   learns of changes through block entities' update packets.
@@ -112,4 +117,5 @@ plan and its milestones; `README.md` is for players and stays short.
 - **Releases.** Pushing the tag `v<mod_version>` releases that build (`.github/workflows/release.yml`) as a GitHub
   release, a prerelease for an alpha or beta, with the `feat` and `fix` subjects since the last tag as its notes, so
   those subjects are written for players. It refuses unless every Blockpilot node was played green on the tagged
-  commit: run `node tools/playtest.mjs --nodes all --status` on it first, once it is pushed.
+  commit: run `node tools/playtest.mjs --nodes all --status` on it first, once it is pushed. Before tagging a release,
+  freeze its save fixtures: `node tools/fixtures.mjs` straight after `./gradlew build` on its commit, committed with it.

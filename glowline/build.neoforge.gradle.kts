@@ -71,7 +71,8 @@ neoForge {
             type = "gameTestServer"
             sourceSet = gametest
             systemProperty("neoforge.enabledGameTestNamespaces", modId)
-            systemProperty("glowline.scenarios", extra["scenarios"].toString())
+            @Suppress("UNCHECKED_CAST")
+            (extra["gameTestProperties"] as Map<String, String>).forEach(::systemProperty)
         }
     }
 

@@ -125,7 +125,8 @@ val generateGameTestMetadata = tasks.register<ProcessResources>("generateGameTes
 }
 
 loom.runs.named("gameTest") {
-    property("glowline.scenarios", extra["scenarios"].toString())
+    @Suppress("UNCHECKED_CAST")
+    (extra["gameTestProperties"] as Map<String, String>).forEach(::property)
 }
 
 sourceSets.named("gametest") {

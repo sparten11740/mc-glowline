@@ -23,8 +23,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class GlowlineTests {
     /** The empty site the GameTest stands in, in Glowline's namespace: tools/generate_resources.mjs writes it. */
     public static final String SITE = "empty";
-    /** The site's far corner, from its near one, in blocks. */
-    private static final BlockPos SITE_FAR_CORNER = new BlockPos(7, 5, 7);
+    /** The site's far corner, from its near one, in blocks: room for the save fixtures (see {@link SaveFixtures}). */
+    private static final BlockPos SITE_FAR_CORNER = new BlockPos(25, 5, 25);
     /** How long the GameTest may run before it fails, in ticks. */
     public static final int MAX_TICKS = 100;
     /**
@@ -48,6 +48,8 @@ public final class GlowlineTests {
         tests.put("strip_lies_under_water", StripGameTests::liesUnderWater);
         tests.put("strip_keeps_its_colour", StripGameTests::keepsItsColour);
         tests.put("strip_drops_its_colour", StripGameTests::dropsItsColour);
+        tests.put("save_fixture_recorded", SaveFixtures::record);
+        tests.put("saved_strips_load", SaveFixtures::loadAll);
         return tests;
     }
 

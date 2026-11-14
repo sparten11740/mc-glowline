@@ -31,7 +31,13 @@ dependencies {
 // The scenarios of src/test/resources/scenarios, which the unit tests and the GameTests both play (docs/plan.md 9),
 // through the reader in the gametest source set, which every loader's build makes.
 val scenarios = parent!!.projectDir.resolve("src/test/resources/scenarios").path
-extra["scenarios"] = scenarios
+// What every loader's build tells its GameTest run: the scenarios, the save fixtures frozen at releases, and where this
+// node's GameTests record its own (docs/plan.md 10; tools/fixtures.mjs freezes them).
+extra["gameTestProperties"] = mapOf(
+    "glowline.scenarios" to scenarios,
+    "glowline.fixtures" to parent!!.projectDir.resolve("src/test/resources/fixtures").path,
+    "glowline.fixtureRecord" to layout.buildDirectory.dir("fixture").get().asFile.path,
+)
 val sourceSets = the<SourceSetContainer>()
 sourceSets.matching { it.name == "gametest" }.all {
     val gametest = this

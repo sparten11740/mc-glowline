@@ -368,8 +368,10 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   `glowline-<version>+<minecraft>-<loader>.jar`.
 - Saves: block and item ids frozen from the first upload; enums saved by name with a fallback; block entity keys
   stable; the path table frozen. Each release records a structure per node (every path, colour, mode and controller
-  setting); a GameTest loads it on the same node and on the next Minecraft version's, through vanilla's data upgrade.
-  Downgrading a world is not supported.
+  setting); a GameTest (`SaveFixtures`) loads it on the same node and on every newer Minecraft version's, through
+  vanilla's data upgrade. Every GameTest run records its node's; `node tools/fixtures.mjs` freezes a version's into
+  `glowline/src/test/resources/fixtures/<version>/<node>/`, the first at 0.1.0-alpha.0 (14 Nov 2026). Downgrading a
+  world is not supported.
 - Network: no custom packets (section 2.3); a protocol version would come with the first one.
 - Licence: Apache-2.0 OR MIT.
 
