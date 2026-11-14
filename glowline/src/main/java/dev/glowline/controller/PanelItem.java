@@ -15,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The LED Panel's item (docs/plan.md 4.1, decision 13). Placed, it is a panel, with the settings it carries. Used
@@ -47,9 +46,7 @@ public final class PanelItem extends BlockItem {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        BlockState state = level.getBlockState(pos);
-        PanelBlockEntity panel = state.getBlock() instanceof PanelBlock ? PanelBlock.controllerOf(level, pos, state)
-            : null;
+        PanelBlockEntity panel = PanelBlock.controllerAt(level, pos);
         if (!context.isSecondaryUseActive() || panel == null && !StripLights.isStrip(level, pos)) {
             return super.useOn(context);
         }

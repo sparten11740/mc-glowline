@@ -26,7 +26,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -154,9 +153,7 @@ public enum LightsTooltip implements IBlockComponentProvider {
     /** Where the controller of a panel at a block is, either half of a wide panel's; nothing where no panel is. */
     @Nullable
     private static BlockPos controllerAt(Level level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        PanelBlockEntity panel = state.getBlock() instanceof PanelBlock ? PanelBlock.controllerOf(level, pos, state)
-            : null;
+        PanelBlockEntity panel = PanelBlock.controllerAt(level, pos);
         return panel == null ? null : panel.getBlockPos();
     }
 

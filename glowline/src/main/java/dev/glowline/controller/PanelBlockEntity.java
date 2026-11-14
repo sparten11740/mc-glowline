@@ -414,7 +414,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
      */
     public void serverTick(ServerLevel level) {
         int signal = redstone.signal();
-        if (redstone.hear(level.getBestNeighborSignal(worldPosition), setting.redstone(), level.getGameTime())) {
+        if (redstone.hear(heard(level), setting.redstone(), level.getGameTime())) {
             gaugeByDisplay &= redstone.signal() == signal;
             changed();
         }
@@ -597,10 +597,16 @@ public abstract class PanelBlockEntity extends BlockEntity {
         walkAgain(level, PanelRuns.of(level).controllers());
     }
 
-    /** Has each controller of those at the blocks given walk its runs again. */
-    static void walkAgain(Level level, Set<BlockPos> controllers) {
-        controllers.stream().map(level::getBlockEntity).filter(PanelBlockEntity.class::isInstance)
-            .map(PanelBlockEntity.class::cast).forEach(PanelBlockEntity::walkAgain);
+    /** The strongest signal redstone gives it, beside either half of a wide panel. */
+    private int heard(ServerLevel level) {
+        return PanelBlock.blocksOf(getBlockState(), worldPosition).stream().mapToInt(level::getBestNeighborSignal).max()
+            .orElse(0);
+    }
+
+    /** Has the controller of each panel at the blocks given, either half of a wide one, walk its runs again. */
+    static void walkAgain(Level level, Set<BlockPos> panels) {
+        panels.stream().map(at -> PanelBlock.controllerAt(level, at)).filter(Objects::nonNull)
+            .forEach(PanelBlockEntity::walkAgain);
     }
 
     /** Hands a strip back to its own colour, glowing full, as one no controller lights does. */

@@ -87,14 +87,15 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
     }
 
     /**
-     * A wide panel's half about to be broken by a player in creative mode takes its other half with it, dropping
-     * nothing, as a door's top takes its bottom: else the other half, going because this one went, would drop the wide
-     * panel all the same.
+     * A wide panel's right half about to be broken by a player in creative mode takes its left half with it, dropping
+     * nothing, as a door's top takes its bottom: else the left half, going because the right went, would drop the wide
+     * panel all the same. Its left half broken so needs nothing: the right half it takes drops nothing.
      */
     static void breaking(Level level, BlockPos pos, BlockState state, Player player) {
         BlockPos other = partner(state, pos);
         BlockState there = level.getBlockState(other);
-        if (level.isClientSide() || !player.isCreative() || !paired(state, there)) {
+        if (level.isClientSide() || !player.isCreative() || state.getValue(PART) != PanelPart.RIGHT
+            || !paired(state, there)) {
             return;
         }
         level.setBlock(other, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
@@ -106,9 +107,16 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
         return controller.getValue(PART) == PanelPart.LEFT ? List.of(pos, partner(controller, pos)) : List.of(pos);
     }
 
+    /** The controller of the panel at a block, either half of a wide one; nothing where no panel is. */
+    @Nullable
+    public static PanelBlockEntity controllerAt(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof PanelBlock ? controllerOf(level, pos, state) : null;
+    }
+
     /** The controller a block of a panel belongs to: its own, or for a wide panel's right half, its left half's. */
     @Nullable
-    public static PanelBlockEntity controllerOf(Level level, BlockPos pos, BlockState state) {
+    private static PanelBlockEntity controllerOf(Level level, BlockPos pos, BlockState state) {
         BlockPos at = state.getValue(PART) == PanelPart.RIGHT ? partner(state, pos) : pos;
         return level.getBlockEntity(at) instanceof PanelBlockEntity panel ? panel : null;
     }
@@ -193,8 +201,7 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
 
     /** What a comparator reading the controller at a block gives, a wide panel's either half; nothing where none is. */
     static int comparatorSignal(Level level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        PanelBlockEntity panel = state.getBlock() instanceof PanelBlock ? controllerOf(level, pos, state) : null;
+        PanelBlockEntity panel = controllerAt(level, pos);
         return panel == null ? 0 : panel.comparatorSignal();
     }
 

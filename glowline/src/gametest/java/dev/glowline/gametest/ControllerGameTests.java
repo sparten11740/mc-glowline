@@ -54,11 +54,22 @@ final class ControllerGameTests {
     /** A wide panel's left half on the floor, and its right half, west of it beside the run's south end. */
     private static final BlockPos WIDE_LEFT = new BlockPos(4, 1, 3);
     private static final BlockPos WIDE_RIGHT = new BlockPos(3, 1, 3);
+    /** A block powering the wide panel's right half alone. */
+    private static final BlockPos POWERING_RIGHT = new BlockPos(3, 1, 2);
+    /**
+     * A wide panel's left half and right half touching no strip, and where a strip is laid later beside its right half
+     * alone, more than a block from the run.
+     */
+    private static final BlockPos LONE_LEFT = new BlockPos(5, 1, 5);
+    private static final BlockPos LONE_RIGHT = new BlockPos(4, 1, 5);
+    private static final BlockPos BESIDE_LONE_RIGHT = new BlockPos(4, 1, 4);
+    /** A block of redstone's signal, the strongest. */
+    private static final int FULL_SIGNAL = 15;
+    /** How far round a broken panel its drops are looked for, in blocks across. */
+    private static final double DROP_REACH = 6;
     /** How a player placing the wide panel turns, in degrees: facing south, its right half then west; looking down. */
     private static final float FACING_SOUTH = 0;
     private static final float LOOKING_DOWN = 90;
-    /** How far round a broken panel its drops are looked for, in blocks across. */
-    private static final double DROP_REACH = 6;
     /** How many ticks a panel is ticked to light a run of this length and set its glow. */
     private static final int TICKS = 3;
 
@@ -232,20 +243,13 @@ final class ControllerGameTests {
     /**
      * A wide panel placed from its item stands as two halves; the run beside its right half is its own, lit in the
      * colour touched on its left half, in the mode touched on its right half; its right half's tabs turn that half's
-     * page alone; a panel's item used sneaking on its right half copies it; and its right half broken, its left half
-     * goes too, handing the run back.
+     * page alone; redstone beside its right half is heard; a panel's item used sneaking on its right half copies it;
+     * and its right half gone, its left half goes too, handing the run back.
      */
     static void widePanelSharesItsPages(GameTestHelper helper) {
         layRun(helper);
         Player player = GameTestKit.creativePlayer(helper);
-        player.setYRot(FACING_SOUTH);
-        player.setXRot(LOOKING_DOWN);
-        BlockPos floor = helper.absolutePos(WIDE_LEFT.below());
-        GameTestKit.itemUseOn(player, new ItemStack(Mc.item("glowline:led_panel_wide")), new BlockHitResult(
-            Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false));
-        expectPart(helper, WIDE_LEFT, PanelPart.LEFT);
-        expectPart(helper, WIDE_RIGHT, PanelPart.RIGHT);
-        PanelBlockEntity panel = (PanelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(WIDE_LEFT));
+        PanelBlockEntity panel = placeWide(helper, player, WIDE_LEFT, WIDE_RIGHT);
         StripColour red = StripColours.named("red");
         touch(helper, WIDE_LEFT, new PanelControls.Swatch(red));
         tick(helper, panel);
@@ -256,6 +260,13 @@ final class ControllerGameTests {
             || panel.page() != PanelControls.Page.COLOURS) {
             throw new IllegalStateException("touched the chase and the redstone tab on a wide panel's right half, it"
                 + " is " + panel.setting().mode() + " showing " + panel.page() + " and " + panel.secondPage());
+        }
+        touch(helper, WIDE_RIGHT, new PanelControls.RedstoneTile(RedstoneSetting.SWITCH));
+        helper.setBlock(POWERING_RIGHT, Blocks.REDSTONE_BLOCK);
+        tick(helper, panel);
+        if (panel.signal() != FULL_SIGNAL) {
+            throw new IllegalStateException("a block of redstone beside a wide panel's right half, it hears "
+                + panel.signal());
         }
         ItemStack copy = new ItemStack(Controllers.block().asItem());
         player.setShiftKeyDown(true);
@@ -272,12 +283,74 @@ final class ControllerGameTests {
         expectRun(helper, StripColours.WARM_WHITE, Glow.FULL, "a wide panel broken");
     }
 
+    /**
+     * A strip laid beside a lone wide panel's right half alone, far from any lit strip, is the panel's to light.
+     */
+    static void widePanelFindsAStripLaidLater(GameTestHelper helper) {
+        layRun(helper);
+        Player player = GameTestKit.creativePlayer(helper);
+        PanelBlockEntity panel = placeWide(helper, player, LONE_LEFT, LONE_RIGHT);
+        StripColour red = StripColours.named("red");
+        touch(helper, LONE_LEFT, new PanelControls.Swatch(red));
+        tick(helper, panel);
+        BlockPos floor = helper.absolutePos(BESIDE_LONE_RIGHT.below());
+        GameTestKit.itemUseOn(player, new ItemStack(Strips.block().asItem()), new BlockHitResult(
+            Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false));
+        tick(helper, panel);
+        expectShown(helper, BESIDE_LONE_RIGHT, red, "a strip laid beside a red wide panel's right half alone");
+    }
+
+    /**
+     * A wide panel broken by a player in creative mode, by either half, goes whole and drops nothing; broken by its
+     * right half otherwise, as by a survival player, it goes whole and drops one wide panel.
+     */
+    static void widePanelGoesWhole(GameTestHelper helper) {
+        layRun(helper);
+        Player player = GameTestKit.creativePlayer(helper);
+        for (BlockPos half : List.of(WIDE_LEFT, WIDE_RIGHT)) {
+            placeWide(helper, player, WIDE_LEFT, WIDE_RIGHT);
+            breakInCreative(helper, player, half);
+            expectDropped(helper, WIDE_LEFT, 0, 0, "a wide panel broken in creative mode by its "
+                + half.toShortString());
+        }
+        placeWide(helper, player, WIDE_LEFT, WIDE_RIGHT);
+        helper.getLevel().destroyBlock(helper.absolutePos(WIDE_RIGHT), true);
+        expectDropped(helper, WIDE_LEFT, 0, 1, "a wide panel broken by its right half");
+    }
+
     /** A panel broken drops itself, and nothing more: never a wide panel as well. */
     static void panelDropsItself(GameTestHelper helper) {
         layRun(helper);
         placePanel(helper, ALONE);
         helper.getLevel().destroyBlock(helper.absolutePos(ALONE), true);
         expectDropped(helper, ALONE, 1, 0, "a panel broken");
+    }
+
+    /**
+     * Places a wide panel from its item, its left half at a block, as a player facing south and looking down does, its
+     * right half then the block west of it; its left half's panel.
+     */
+    private static PanelBlockEntity placeWide(GameTestHelper helper, Player player, BlockPos left, BlockPos right) {
+        player.setYRot(FACING_SOUTH);
+        player.setXRot(LOOKING_DOWN);
+        BlockPos floor = helper.absolutePos(left.below());
+        GameTestKit.itemUseOn(player, new ItemStack(Mc.item("glowline:led_panel_wide")), new BlockHitResult(
+            Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false));
+        expectPart(helper, left, PanelPart.LEFT);
+        expectPart(helper, right, PanelPart.RIGHT);
+        return (PanelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(left));
+    }
+
+    /** Breaks a wide panel's half as a player in creative mode does: told it is about to break, then removed. */
+    private static void breakInCreative(GameTestHelper helper, Player player, BlockPos half) {
+        BlockPos at = helper.absolutePos(half);
+        BlockState state = helper.getLevel().getBlockState(at);
+        state.getBlock().playerWillDestroy(helper.getLevel(), at, state, player);
+        helper.getLevel().removeBlock(at, false);
+        if (!helper.getBlockState(WIDE_LEFT).isAir() || !helper.getBlockState(WIDE_RIGHT).isAir()) {
+            throw new IllegalStateException("a wide panel broken in creative mode by " + half.toShortString()
+                + " leaves a half behind");
+        }
     }
 
     /**
