@@ -32,7 +32,8 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 - **Redstone**: the panel's third tab (a pinch of redstone dust) sets what a signal beside the panel does: switch the
   run on (or off), toggle it at each pulse, dim it by the signal's strength, pick one of four saved scenes (touch a
   numbered tile to save the panel's look as that scene), light a share of the run like a gauge, or send a pulse along
-  it. A comparator reads the gauge, or else how brightly the run glows.
+  it. A comparator reads the gauge, or else how brightly the run glows. Redstone dust used on a single strip makes it
+  an indicator that lights only while the block it lies on is powered (dust it again to undo).
 - **Calm lights**: if moving light is hard for you, set `calmLights` to `on` in `config/glowline-client.json` (it
   follows the game's "Hide Lightning Flashes" by default): every run moves slowly and softly, never flashing. A server
   can set `calmWorld` in `config/glowline.json` to make it so for everyone.

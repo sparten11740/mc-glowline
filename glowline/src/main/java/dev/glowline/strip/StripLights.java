@@ -106,8 +106,18 @@ public final class StripLights {
         }
     }
 
-    /** Has the strip in a block glow so brightly, lighting its surroundings so, where it does not already. */
+    /**
+     * Has the strip in a block glow so brightly, lighting its surroundings so, where it does not already; a strip that
+     * is its own indicator keeps the glow its holder's power gives it.
+     */
     public static void glow(Level level, BlockPos pos, Glow glow) {
+        if (!(level.getBlockEntity(pos) instanceof StripBlockEntity strip && strip.indicator())) {
+            setGlow(level, pos, glow);
+        }
+    }
+
+    /** Sets the glow of the strip in a block, where it is not already so. */
+    static void setGlow(Level level, BlockPos pos, Glow glow) {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof StripBlock && state.getValue(StripStates.GLOW) != glow) {
             level.setBlock(pos, state.setValue(StripStates.GLOW, glow), GLOW_FLAGS);

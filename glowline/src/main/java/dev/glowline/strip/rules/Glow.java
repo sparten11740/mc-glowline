@@ -37,6 +37,24 @@ public enum Glow implements StringRepresentable {
         return light;
     }
 
+    /** The weakest redstone signal each lit glow takes: low from 1, mid from 6, full from 11. */
+    private static final int SIGNAL_MID = 6;
+    private static final int SIGNAL_FULL = 11;
+
+    /**
+     * How brightly a redstone signal makes a strip glow: dark at none, so its light goes; else one of the three lit
+     * glows, brighter as the signal is stronger, so any signal keeps monsters away.
+     */
+    public static Glow forSignal(int signal) {
+        if (signal <= 0) {
+            return DARK;
+        }
+        if (signal < SIGNAL_MID) {
+            return LOW;
+        }
+        return signal < SIGNAL_FULL ? MID : FULL;
+    }
+
     /** It, or the brightest glow allowed where it is brighter than that. */
     public Glow capped(Glow brightest) {
         return compareTo(brightest) > 0 ? brightest : this;

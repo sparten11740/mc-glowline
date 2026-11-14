@@ -428,6 +428,25 @@ function checkRedstone(node) {
     `off ${off}, lever on ${on.props?.glow} with light ${on.block_light}, lever off ${back}`);
 }
 
+// Redstone dust used on a strip makes it its own indicator: dark until a lever on the block it lies on is pulled, then
+// glowing full, as a player sees by its light.
+function checkIndicator(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x + 12, z - 3];
+  const strip = `${column},${y + 1},${row}`;
+  const lever = `${column + 1},${y},${row}`;
+  must(node, `server setblock ${column} ${y} ${row} minecraft:stone; server give @p ${STRIP} 1; `
+    + `server give @p minecraft:redstone 1; wait 5t; select 0; server tp @p ${column + 0.5} ${y + 1} ${row + 2.5} `
+    + `180 45; wait 5t; place ${STRIP} ${strip}; wait ${USE_DELAY}; select 1; use ${strip} at 0.5,0.03,0.5; `
+    + `wait ${USE_DELAY}; server setblock ${column + 1} ${y} ${row} minecraft:lever[face=wall,facing=east]; wait 5t`);
+  const unpowered = must(node, `block ${strip} light`);
+  const powered = must(node, `use ${lever}; wait 10t; block ${strip} light`);
+  expect(unpowered.props?.glow === "dark" && unpowered.block_light === 0 && powered.props?.glow === "full"
+    && powered.block_light === 12, "a strip dusted with redstone lights only while the block it lies on is powered",
+    `unpowered ${unpowered.props?.glow} light ${unpowered.block_light}, lever pulled ${powered.props?.glow} light `
+      + `${powered.block_light}`);
+}
+
 // How long a creative motor's piston takes to push a block two blocks and set it down, in ticks, with time to spare.
 const PISTON_TICKS = 160;
 
@@ -499,6 +518,9 @@ const CHECKS = {
   scenarios: { run: checkScenarios, smoke: false, about: "every scenario plays in game as its file says, by a player" },
   dyes: { run: checkDyes, smoke: false, about: "a dye used on a strip lays its whole run in that colour" },
   redstone: { run: checkRedstone, smoke: false, about: "a panel set to switch follows a lever beside it" },
+  indicator: {
+    run: checkIndicator, smoke: false, about: "a strip dusted with redstone lights while its block is powered",
+  },
   crafting: { run: checkCrafting, smoke: false, about: "strips, dyed strips and a panel are crafted from recipes" },
   controller: {
     run: checkController, smoke: false, about: "a controller lights its run in the colour and glow touched",

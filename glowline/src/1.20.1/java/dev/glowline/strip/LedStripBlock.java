@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
@@ -31,6 +32,14 @@ public final class LedStripBlock extends StripBlock {
             level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
         return StripBehaviour.updated(level, pos, state);
+    }
+
+    /** A neighbour changed: an indicator glows anew by its holder's power (see {@link StripBehaviour}). */
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from,
+        boolean moving) {
+        super.neighborChanged(state, level, pos, block, from, moving);
+        StripBehaviour.neighbourChanged(level, pos);
     }
 
     @Override

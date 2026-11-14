@@ -19,6 +19,7 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        loadIndicator(input.getBooleanOr(INDICATOR, false));
         loadColours(input.getStringOr(COLOUR, ""), input.getStringOr(SHOWN, ""));
     }
 
@@ -26,6 +27,7 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putString(COLOUR, colour().name());
+        output.putBoolean(INDICATOR, indicator());
     }
 
     @Override

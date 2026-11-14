@@ -1,5 +1,6 @@
 package dev.glowline.strip;
 
+import dev.glowline.strip.rules.Glow;
 import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripLaying;
 import dev.glowline.strip.rules.StripPath;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -38,6 +40,9 @@ import net.minecraft.world.phys.Vec3;
  * strips round it look again at the corners they fill. Laid in water it lies under it, as a rail does.
  */
 final class StripBehaviour {
+    /** How loud the click of a strip made or unmade its own indicator is. */
+    private static final float INDICATOR_VOLUME = 0.6F;
+
     private StripBehaviour() {
     }
 
@@ -83,10 +88,14 @@ final class StripBehaviour {
 
     /**
      * Something used on a strip: shears cut the joint at the end nearest where they touched, or mend it where it was
-     * cut, with a snip or a snap; a dye colours it (see {@link #dyed}); anything else does nothing. Whether either was
-     * used, so the hand swings.
+     * cut, with a snip or a snap; a dye colours it (see {@link #dyed}); redstone dust makes it its own indicator, or
+     * not (see {@link #dusted}); anything else does nothing. Whether any was used, so the hand swings.
      */
     static boolean usedOn(Level level, BlockPos pos, BlockState state, Player player, ItemStack stack, Vec3 hit) {
+        if (stack.is(Items.REDSTONE)) {
+            dusted(level, pos, player, stack);
+            return true;
+        }
         java.util.Optional<String> dye = Mc.dyeColour(stack);
         if (dye.isPresent()) {
             dyed(level, pos, player, stack, StripColours.named(dye.get()));
@@ -125,6 +134,39 @@ final class StripBehaviour {
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
         }
+    }
+
+    /**
+     * Redstone dust used on a strip makes it its own indicator, glowing as its holder's power says, with a click; one
+     * dust used, but in creative. Used on an indicator, it makes it an ordinary strip again, glowing full, and whatever
+     * lights it hears it changed.
+     */
+    private static void dusted(Level level, BlockPos pos, Player player, ItemStack stack) {
+        if (!(level instanceof ServerLevel server) || !(level.getBlockEntity(pos) instanceof StripBlockEntity strip)) {
+            return;
+        }
+        boolean on = !strip.indicator();
+        strip.setIndicator(on);
+        StripLights.setGlow(level, pos, on ? Glow.forSignal(holderSignal(level, pos)) : Glow.FULL);
+        level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, INDICATOR_VOLUME, on ? 1.2F : 0.8F);
+        if (on && !player.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
+        StripLights.changed(server, pos);
+    }
+
+    /** Something beside a strip changed: an indicator glows anew by its holder's power. */
+    static void neighbourChanged(Level level, BlockPos pos) {
+        if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof StripBlockEntity strip
+            && strip.indicator()) {
+            StripLights.setGlow(level, pos, Glow.forSignal(holderSignal(level, pos)));
+        }
+    }
+
+    /** The strongest power reaching any block a strip lies on, 0 to 15. */
+    private static int holderSignal(Level level, BlockPos pos) {
+        return StripStates.path(level.getBlockState(pos)).faces().stream()
+            .mapToInt(face -> level.getBestNeighborSignal(pos.relative(face))).max().orElse(0);
     }
 
     /** Lays the strip in a block in a colour from now on, its own. */

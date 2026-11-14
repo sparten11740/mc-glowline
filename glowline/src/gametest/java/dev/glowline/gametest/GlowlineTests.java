@@ -84,6 +84,7 @@ public final class GlowlineTests {
         tests.put("strip_drops_its_colour", StripGameTests::dropsItsColour);
         tests.put("strip_keeps_its_ends_when_turned", StripGameTests::keepsItsEndsWhenTurned);
         tests.put("strip_glows_as_its_state_says", StripGameTests::glowsAsItsStateSays);
+        tests.put("strip_indicator_follows_its_holder", StripGameTests::indicatorFollowsItsHolder);
         tests.put("controller_lights_its_run", ControllerGameTests::lightsItsRun);
         tests.put("controller_first_keeps_its_run", ControllerGameTests::firstKeepsItsRun);
         tests.put("controller_says_when_it_touches_no_run", ControllerGameTests::saysWhenItTouchesNoRun);

@@ -26,12 +26,15 @@ public abstract class StripBlockEntity extends BlockEntity {
      * where their state stays the same.
      */
     private static final int REDRAW = Block.UPDATE_CLIENTS;
+    /** The key whether a strip is its own indicator is saved under (see {@link #indicator}); saved worlds hold it. */
+    protected static final String INDICATOR = "indicator";
     /** The key the colour a strip shows in place of its own is sent to clients under, by its name; none for its own. */
     protected static final String SHOWN = "shown";
 
     private StripColour colour = StripColours.WARM_WHITE;
     @Nullable
     private StripColour shown;
+    private boolean indicator;
 
     protected StripBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -40,6 +43,29 @@ public abstract class StripBlockEntity extends BlockEntity {
     /** Its colour. */
     public StripColour colour() {
         return colour;
+    }
+
+    /**
+     * Whether it is its own indicator (docs/plan.md 5): redstone dust used on it makes it glow only while the block it
+     * lies on is powered, as bright as the signal, whatever lights it.
+     */
+    public boolean indicator() {
+        return indicator;
+    }
+
+    /** Makes it its own indicator, or not: saved, and sent to clients. */
+    void setIndicator(boolean on) {
+        indicator = on;
+        setChanged();
+        Level level = getLevel();
+        if (level != null) {
+            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Takes whether it is its own indicator from a save or an update. */
+    protected void loadIndicator(boolean on) {
+        indicator = on;
     }
 
     /** The colour it shows: the one something lights it in, else its own. */

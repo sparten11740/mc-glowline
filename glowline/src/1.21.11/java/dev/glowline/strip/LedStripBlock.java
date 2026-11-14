@@ -2,6 +2,7 @@ package dev.glowline.strip;
 
 //? if <26.3
 import com.mojang.serialization.MapCodec;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -13,8 +14,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -44,6 +47,14 @@ public final class LedStripBlock extends StripBlock {
             ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
         return StripBehaviour.updated(level, pos, state);
+    }
+
+    /** A neighbour changed: an indicator glows anew by its holder's power (see {@link StripBehaviour}). */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
+        @Nullable Orientation orientation, boolean moving) {
+        super.neighborChanged(state, level, pos, block, orientation, moving);
+        StripBehaviour.neighbourChanged(level, pos);
     }
 
     /** Gone, by whatever means, but not merely changed, as a strip whose glow is set is (see {@link StripLights}). */

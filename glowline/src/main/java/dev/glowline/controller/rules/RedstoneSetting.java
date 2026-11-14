@@ -25,9 +25,6 @@ public enum RedstoneSetting {
     public static final int STRONGEST = 15;
     /** How many signal strengths each scene's band spans, from 1 up; the last band takes what is left. */
     private static final int SCENE_BAND = 4;
-    /** The weakest signal each lit sun of a dimmer takes: low from 1, mid from 6, full from 11. */
-    private static final int DIMMER_MID = 6;
-    private static final int DIMMER_FULL = 11;
 
     /** The scene a signal picks: bands 1 to 4, 5 to 8, 9 to 12 and 13 to 15 for scenes 0 to 3; none without one. */
     public static int sceneOf(int signal) {
@@ -39,12 +36,6 @@ public enum RedstoneSetting {
      * three lit suns, so any signal keeps monsters away along it.
      */
     public static Glow dimmed(int signal) {
-        if (signal <= 0) {
-            return Glow.DARK;
-        }
-        if (signal < DIMMER_MID) {
-            return Glow.LOW;
-        }
-        return signal < DIMMER_FULL ? Glow.MID : Glow.FULL;
+        return Glow.forSignal(signal);
     }
 }

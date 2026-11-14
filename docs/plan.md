@@ -271,7 +271,8 @@ Built (14 Nov 2026): the redstone page and its eight settings with their picture
 tile saves the panel's colour, glow and mode as it), the redstone-wire overlay and locked click on driven tiles, the
 comparator (the gauge's signal, else the brightness), the cost rules (the signal heard each tick, clients told at most
 four times a second, the light following only a setting held two seconds, 64 strips a tick); the play test `redstone`
-pulls a lever. Still to come: per-strip indicators, the alarm (M4) and the clock-on-a-long-run perf test.
+pulls a lever. Per-strip indicators, which a controller colours but leaves the glow of, with the play test
+`indicator`. Still to come: the alarm (M4) and the clock-on-a-long-run perf test.
 
 The controller's redstone page, each setting a picture:
 

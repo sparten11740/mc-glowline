@@ -17,6 +17,7 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        loadIndicator(tag.getBoolean(INDICATOR));
         loadColours(tag.getString(COLOUR), tag.getString(SHOWN));
     }
 
@@ -24,6 +25,7 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString(COLOUR, colour().name());
+        tag.putBoolean(INDICATOR, indicator());
     }
 
     @Override

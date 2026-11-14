@@ -22,12 +22,16 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** The strip's GameTests beside its scenarios: what a strip is as a block, whatever way it was laid. */
 final class StripGameTests {
@@ -44,8 +48,9 @@ final class StripGameTests {
     }
 
     /**
-     * How many block states a strip has: its frozen paths, each end's kind, under water or not, and its glow. More would
-     * cost memory on 1.20.1 and 1.21.1 without FerriteCore (see {@link StripStates}), so one added fails here first.
+     * How many block states a strip has: its frozen paths, each end's kind, under water or not, and its glow. More
+     * would cost memory on 1.20.1 and 1.21.1 without FerriteCore (see {@link StripStates}), so one added fails here
+     * first.
      */
     private static final int STATES = StripPath.ALL.size() * 3 * 3 * 2 * Glow.values().length;
 
@@ -71,6 +76,44 @@ final class StripGameTests {
         int states = Strips.block().getStateDefinition().getPossibleStates().size();
         if (states != STATES) {
             throw new IllegalStateException("a strip has " + states + " block states, not " + STATES);
+        }
+    }
+
+    /**
+     * Redstone dust used on a strip makes it its own indicator: dark while the block it lies on is unpowered, glowing
+     * full while powered and its neighbours hear of it (as a lever on that block tells them); dust used again makes it
+     * an ordinary strip, glowing full.
+     */
+    static void indicatorFollowsItsHolder(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(1, 0, 1);
+        BlockPos power = new BlockPos(2, 0, 1);
+        helper.setBlock(floor, Blocks.STONE);
+        Player player = GameTestKit.creativePlayer(helper);
+        ScenarioGameTest.lay(helper, player, new Scenario.Lay(floor, Direction.UP, TOP, 180, 40, false));
+        BlockPos strip = floor.above();
+        dust(helper, player, strip);
+        expectGlow(helper, strip, Glow.DARK, "an indicator on an unpowered block");
+        helper.setBlock(power, Blocks.REDSTONE_BLOCK);
+        helper.getLevel().updateNeighborsAt(helper.absolutePos(floor), Blocks.STONE);
+        expectGlow(helper, strip, Glow.FULL, "an indicator on a powered block");
+        helper.setBlock(power, Blocks.AIR);
+        helper.getLevel().updateNeighborsAt(helper.absolutePos(floor), Blocks.STONE);
+        expectGlow(helper, strip, Glow.DARK, "an indicator whose block lost its power");
+        dust(helper, player, strip);
+        expectGlow(helper, strip, Glow.FULL, "a strip dusted again");
+    }
+
+    /** Uses redstone dust on the strip at a block, as a player does. */
+    private static void dust(GameTestHelper helper, Player player, BlockPos at) {
+        BlockPos absolute = helper.absolutePos(at);
+        GameTestKit.useOn(helper, player, new ItemStack(Items.REDSTONE), new BlockHitResult(Vec3.atCenterOf(absolute),
+            Direction.UP, absolute, false));
+    }
+
+    private static void expectGlow(GameTestHelper helper, BlockPos at, Glow glow, String when) {
+        Glow now = helper.getBlockState(at).getValue(StripStates.GLOW);
+        if (now != glow) {
+            throw new IllegalStateException(when + ", the strip glows " + now + ", not " + glow);
         }
     }
 
