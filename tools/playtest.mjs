@@ -372,6 +372,23 @@ const ALARM = "0.862,0.0625,0.66";
 const BLUE_SWATCH = "0.274,0.0625,0.42";
 const DARK_SUN = "0.161,0.0625,0.17";
 const CHASE = "0.801,0.0625,0.389";
+/**
+ * Lays a run of four strips on white concrete, running north to a row, and an LED Panel lying on the floor east of its
+ * far end, as a player lays and places them, the strips farthest first; the run's rows, nearest first, and where the
+ * panel is.
+ */
+function layLitRun(node, column, y, panelAt) {
+  const run = [panelAt + 3, panelAt + 2, panelAt + 1, panelAt];
+  const panel = `${column + 1},${y},${panelAt}`;
+  must(node, `server fill ${column - 1} ${y - 1} ${panelAt - 1} ${column + 3} ${y - 1} ${run[0] + 1} `
+    + `minecraft:white_concrete; server give @p ${STRIP} 8; server give @p ${MOD_ID}:led_panel 1; wait 5t; select 0; `
+    + `server tp @p ${column + 0.5} ${y} ${run[0] + 1.5} 180 50; wait 5t; `
+    + [...run].reverse().map((at) => `place ${STRIP} ${column},${y},${at}`).join(`; wait ${USE_DELAY}; `)
+    + `; wait ${USE_DELAY}; select 1; server tp @p ${column + 1.5} ${y} ${panelAt + 2.5} 180 50; wait 5t; `
+    + `place ${MOD_ID}:led_panel ${panel}; wait 10t`);
+  return { run, panel };
+}
+
 // How much a strip's red must change over the frames watched while it chases, 0-255; how many frames are watched, and
 // how many ticks apart: longer than a chasing strip stays dim between comets (20 ticks).
 const CHASING = 30;
@@ -389,14 +406,8 @@ const CONTROLLER_WEST = 24;
 function checkController(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x - CONTROLLER_WEST, z - 6];
-  const run = [z - 3, z - 4, z - 5, z - 6];
-  must(node, `server fill ${column - 1} ${y - 1} ${run[3] - 1} ${column + 2} ${y - 1} ${run[0] + 1} `
-    + `minecraft:white_concrete; server give @p ${STRIP} 8; server give @p ${MOD_ID}:led_panel 1; wait 5t; select 0; `
-    + `server tp @p ${column + 0.5} ${y} ${run[0] + 1.5} 180 50; wait 5t; `
-    + [...run].reverse().map((at) => `place ${STRIP} ${column},${y},${at}`).join(`; wait ${USE_DELAY}; `)
-    + `; wait ${USE_DELAY}; select 1; server tp @p ${column + 1.5} ${y} ${panelAt + 2.5} 180 50; wait 5t; `
-    + `place ${MOD_ID}:led_panel ${column + 1},${y},${panelAt}; wait 10t; `
-    + `use ${column + 1},${y},${panelAt} at ${RED_SWATCH}; wait 20t`);
+  const { run } = layLitRun(node, column, y, panelAt);
+  must(node, `use ${column + 1},${y},${panelAt} at ${RED_SWATCH}; wait 20t`);
   const strip = `@${column + 0.5},${y + 0.05},${run[1] + 0.5} r=0.04`;
   const pixels = must(node, `camera at ${column + 0.5},${y + 1.5},${run[1] + 1.5} look ${column + 0.5},${y},`
     + `${run[1] + 0.5}; wait 10t; pixels red=${strip}`);
@@ -424,16 +435,9 @@ const SIGNAL_HELD = 50;
 function checkRedstone(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x - CONTROLLER_WEST, z - 14];
-  const run = [z - 11, z - 12, z - 13, z - 14];
-  const panel = `${column + 1},${y},${panelAt}`;
+  const { run, panel } = layLitRun(node, column, y, panelAt);
   const lever = `${column + 2},${y},${panelAt}`;
-  must(node, `server fill ${column - 1} ${y - 1} ${run[3] - 1} ${column + 3} ${y - 1} ${run[0] + 1} `
-    + `minecraft:white_concrete; server give @p ${STRIP} 8; server give @p ${MOD_ID}:led_panel 1; wait 5t; select 0; `
-    + `server tp @p ${column + 0.5} ${y} ${run[0] + 1.5} 180 50; wait 5t; `
-    + [...run].reverse().map((at) => `place ${STRIP} ${column},${y},${at}`).join(`; wait ${USE_DELAY}; `)
-    + `; wait ${USE_DELAY}; select 1; server tp @p ${column + 1.5} ${y} ${panelAt + 2.5} 180 50; wait 5t; `
-    + `place ${MOD_ID}:led_panel ${panel}; wait 10t; use ${panel} at ${REDSTONE_TAB}; wait ${USE_DELAY}; `
-    + `use ${panel} at ${SWITCH}; wait 10t; `
+  must(node, `use ${panel} at ${REDSTONE_TAB}; wait ${USE_DELAY}; use ${panel} at ${SWITCH}; wait 10t; `
     + `server setblock ${column + 2} ${y} ${panelAt} minecraft:lever[face=floor,facing=north]; wait 5t`);
   const strip = `${column},${y},${run[1]}`;
   const off = must(node, `block ${strip}`).props?.glow;
@@ -469,15 +473,9 @@ function checkIndicator(node) {
 function checkAlarm(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x + CONTROLLER_WEST, z - 6];
-  const run = [z - 3, z - 4, z - 5, z - 6];
-  const panel = `${column + 1},${y},${panelAt}`;
-  must(node, `server fill ${column - 1} ${y - 1} ${run[3] - 1} ${column + 3} ${y - 1} ${run[0] + 1} `
-    + `minecraft:white_concrete; server give @p ${STRIP} 8; server give @p ${MOD_ID}:led_panel 1; wait 5t; select 0; `
-    + `server tp @p ${column + 0.5} ${y} ${run[0] + 1.5} 180 50; wait 5t; `
-    + [...run].reverse().map((at) => `place ${STRIP} ${column},${y},${at}`).join(`; wait ${USE_DELAY}; `)
-    + `; wait ${USE_DELAY}; select 1; server tp @p ${column + 1.5} ${y} ${panelAt + 2.5} 180 50; wait 5t; `
-    + `place ${MOD_ID}:led_panel ${panel}; wait 10t; use ${panel} at ${REDSTONE_TAB}; wait ${USE_DELAY}; `
-    + `use ${panel} at ${ALARM}; wait 10t; server difficulty easy`);
+  const { run, panel } = layLitRun(node, column, y, panelAt);
+  must(node, `use ${panel} at ${REDSTONE_TAB}; wait ${USE_DELAY}; use ${panel} at ${ALARM}; wait 10t; `
+    + "server difficulty easy");
   const since = now(node);
   must(node, `server summon minecraft:zombie ${column - 2} ${y} ${run[1]} {NoAI:1b,PersistenceRequired:1b}; wait 30t`);
   const rang = played(node, "minecraft:block.bell.use", since).length;
