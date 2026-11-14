@@ -1,11 +1,18 @@
 package dev.glowline.gametest;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonParser;
 import dev.glowline.Glowline;
 import dev.glowline.mc.Mc;
 import dev.glowline.strip.LedStripBlock;
 import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripColours;
 import dev.glowline.strip.Strips;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,8 +39,11 @@ import net.minecraft.world.phys.Vec3;
 public final class GlowlineTests {
     /** The empty site the GameTest stands in, in Glowline's namespace: tools/generate_resources.mjs writes it. */
     public static final String SITE = "empty";
-    /** The site's far corner, from its near one, in blocks: room for the save fixtures (see {@link SaveFixtures}). */
-    private static final BlockPos SITE_FAR_CORNER = new BlockPos(25, 5, 25);
+    /**
+     * The site's far corner, from its near one, in blocks, from the size tools/resources/gametest.mjs makes it (room
+     * for the save fixtures, see {@link SaveFixtures}), which it writes beside it.
+     */
+    private static final BlockPos SITE_FAR_CORNER = siteFarCorner();
     /** How long the GameTest may run before it fails, in ticks. */
     public static final int MAX_TICKS = 100;
     /**
@@ -46,6 +56,20 @@ public final class GlowlineTests {
     private static final Map<String, Consumer<GameTestHelper>> TESTS = tests();
 
     private GlowlineTests() {
+    }
+
+    private static BlockPos siteFarCorner() {
+        String file = "/" + Glowline.MOD_ID + "/gametest_site.json";
+        try (InputStream site = GlowlineTests.class.getResourceAsStream(file)) {
+            if (site == null) {
+                throw new IllegalStateException("the GameTests' resources have no " + file);
+            }
+            JsonArray size = JsonParser.parseReader(new InputStreamReader(site, StandardCharsets.UTF_8))
+                .getAsJsonObject().getAsJsonArray("size");
+            return new BlockPos(size.get(0).getAsInt() - 1, size.get(1).getAsInt() - 1, size.get(2).getAsInt() - 1);
+        } catch (IOException e) {
+            throw new UncheckedIOException("could not read " + file, e);
+        }
     }
 
     private static Map<String, Consumer<GameTestHelper>> tests() {

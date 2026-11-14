@@ -1,4 +1,5 @@
-// The GameTests' resources: the empty site each test stands in, glowline:empty, which never reaches the jar.
+// The GameTests' resources: the empty site each test stands in, glowline:empty, and its size for the GameTests to
+// clear it by (GlowlineTests), which never reach the jar.
 import { nbtCompound, nbtFile, nbtInt, nbtList } from "./encoding.mjs";
 
 // The empty site, in blocks across, up and along: room for the save fixture, a strip of every path each walled in
@@ -15,4 +16,5 @@ export function gameTestResources(out) {
     entities: nbtList([]),
   }));
   out.write("gametest", `data/${out.modId}/${out.format.structures}/empty.nbt`, site);
+  out.json("gametest", `${out.modId}/gametest_site.json`, { size: SITE_SIZE });
 }
