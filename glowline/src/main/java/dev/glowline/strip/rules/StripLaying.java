@@ -51,9 +51,9 @@ public final class StripLaying {
     }
 
     /**
-     * What a strip with a path in a block changes round it: the strip itself first, then each strip it joins that turns
-     * to meet it or fills a corner round to it, each as it lies afterwards. The world may already hold the strip, as it
-     * does once the game has placed it, or not yet.
+     * What a strip with a path in a block changes round it: the strip itself first, then each strip it joins, turned to
+     * meet it where it had to, then each strip beyond them that now fills a corner round to one of them, each as it
+     * lies afterwards. The world may already hold the strip, as it does once the game has placed it, or not yet.
      *
      * @param alone laid sneaking: turning nothing
      */
@@ -65,8 +65,25 @@ public final class StripLaying {
         }
         Map<BlockPos, Strip> changed = new LinkedHashMap<>();
         after.laid.forEach((at, laid) -> changed.put(at, withEnds(after, at, laid)));
+        List<BlockPos> beyond = after.laid.keySet().stream().flatMap(at -> joinedTo(after, at).stream())
+            .filter(joined -> !after.laid.containsKey(joined)).distinct().toList();
+        for (BlockPos joined : beyond) {
+            Strip was = after.stripAt(joined);
+            Strip now = withEnds(after, joined, was);
+            if (!now.equals(was)) {
+                changed.put(joined, now);
+            }
+        }
         return changed;
     }
+
+    /** The strips a strip's ends go on into, uncut: those whose corners it fills or empties. */
+    private static List<BlockPos> joinedTo(StripWorld world, BlockPos at) {
+        Strip strip = world.stripAt(at);
+        return strip.path().ends().stream().filter(end -> !strip.cutAt(end)).flatMap(end -> end.joints(at).stream())
+            .filter(joint -> joinsAt(world, joint)).map(StripPath.Joint::at).toList();
+    }
+
 
     /**
      * Every strip within a block of one that is gone, each with the corners it fills by the strips beside it now: a

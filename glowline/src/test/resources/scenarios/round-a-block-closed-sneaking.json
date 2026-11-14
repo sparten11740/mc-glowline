@@ -1,0 +1,16 @@
+{
+  "about": "Round a block hung in the air, the ring closed by its last strip laid sneaking: the strips either side of each corner it goes round both fill that corner, as when it is laid plainly.",
+  "steps": [
+    {"fill": [[3, 2, 3], [3, 2, 3]], "block": "minecraft:stone"},
+    {"lay": {"click": [3, 2, 3], "face": "west", "hit": [0, 0.5, 0.5], "yaw": -90, "pitch": 0}},
+    {"lay": {"click": [3, 2, 3], "face": "north", "hit": [0.5, 0.5, 0], "yaw": 0, "pitch": 0}},
+    {"lay": {"click": [3, 2, 3], "face": "east", "hit": [1, 0.5, 0.5], "yaw": 90, "pitch": 0}},
+    {"lay": {"click": [3, 2, 3], "face": "south", "hit": [0.5, 0.5, 1], "yaw": 180, "pitch": 0, "sneak": true}}
+  ],
+  "expect": [
+    {"at": [2, 2, 3], "path": "east:north east:south", "wraps": ["east:north", "east:south"]},
+    {"at": [3, 2, 2], "path": "south:west south:east", "wraps": ["south:west", "south:east"]},
+    {"at": [4, 2, 3], "path": "west:north west:south", "wraps": ["west:north", "west:south"]},
+    {"at": [3, 2, 4], "path": "north:west north:east", "wraps": ["north:west", "north:east"]}
+  ]
+}
