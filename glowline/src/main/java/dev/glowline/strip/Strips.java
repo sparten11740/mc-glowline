@@ -46,7 +46,7 @@ public final class Strips {
         dyedFirst.add(StripColours.WARM_WHITE);
         dyedFirst.forEach(colour -> ITEMS.put(colour, platform.item(colour.item(),
             properties -> new LedStripItem(block.get(), properties))));
-        StripColours.ALL.forEach(colour -> platform.list(ITEMS.get(colour)));
+        ColourWheel.inOrder().forEach(colour -> platform.list(ITEMS.get(colour)));
         platform.usedOnBlock(StripBehaviour::usedSneaking);
     }
 
