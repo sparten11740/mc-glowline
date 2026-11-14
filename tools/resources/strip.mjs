@@ -188,10 +188,9 @@ function itemTexture(hex) {
 }
 
 /** One strip back when it breaks, unless an explosion destroys it; the block gives it the strip's colour. */
-function lootTable(modId) {
+function lootTable({ modId, format }) {
   const entries = [{ type: "minecraft:item", name: `${modId}:led_strip` }];
-  const conditions = [{ condition: "minecraft:survives_explosion" }];
-  return { type: "minecraft:block", pools: [{ rolls: 1, entries, conditions }] };
+  return { type: "minecraft:block", pools: [{ rolls: 1, entries, ...format.when([["survivesExplosion"]]) }] };
 }
 
 /** Writes the strip's resources for a data format. */
@@ -203,7 +202,7 @@ export function stripResources(out) {
     stripModel(modId, ends, kinds, format.glow))));
   stripColours().forEach((colour) => colourItem(out, colour));
   out.write("main", `assets/${modId}/textures/block/led_strip.png`, blockTexture());
-  out.json("main", `data/${modId}/${format.lootTables}/blocks/led_strip.json`, lootTable(modId));
+  out.json("main", `data/${modId}/${format.lootTables}/blocks/led_strip.json`, lootTable(out));
   // Blocks that hold a strip on any face though none is sturdy: none of its own, for packs to add to.
   out.json("main", `data/${modId}/${format.blockTags}/holds_strips.json`, { values: [] });
   out.lang({ [`block.${modId}.led_strip`]: "LED Strip" });

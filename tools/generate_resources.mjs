@@ -21,7 +21,8 @@ const MOD_ID = treeProperties().mod_id;
 // written at (newer versions upgrade it as they load it), the folders structures, loot tables, recipes and block and
 // item tags sit in, whether items need a definition beside their model, what a model element says to glow at full
 // brightness whatever the light round it (Forge's and NeoForge's own data before 1.21.4, which Fabric does not read;
-// vanilla's from 1.21.4), how a recipe names an ingredient, an item or a tag (#), and its result, and a dye of a
+// vanilla's from 1.21.4), how a recipe names an ingredient, an item or a tag (#), and its result, how a loot table
+// says when a pool or entry applies (see lootWhen), and a dye of a
 // colour as an ingredient, other mods' dyes in the convention tags taken too: Forge's and Fabric's own tags beside
 // vanilla's dye on 1.20.1, whose one format both read; the common c:dyes/<colour> from 1.21 on every loader, alone
 // from 1.21.2, when a list may name only items (both loaders put vanilla's dye in it).
@@ -31,7 +32,7 @@ const FORMATS = {
     dataVersion: 3465, structures: "structures", lootTables: "loot_tables", blockTags: "tags/blocks",
     itemDefinitions: false, glow: { forge_data: { block_light: 15, sky_light: 15 } },
     recipes: "recipes", itemTags: "tags/items", ingredient: ingredientObject,
-    result: (id, count) => ({ item: id, count }),
+    result: (id, count) => ({ item: id, count }), when: listedWhen,
     dye: (colour) => [`minecraft:${colour}_dye`, `#forge:dyes/${colour}`, `#c:${colour}_dyes`],
   },
   // 1.21.1: singular folders.
@@ -39,16 +40,47 @@ const FORMATS = {
     dataVersion: 3955, structures: "structure", lootTables: "loot_table", blockTags: "tags/block",
     itemDefinitions: false, glow: { neoforge_data: { block_light: 15, sky_light: 15 } },
     recipes: "recipe", itemTags: "tags/item", ingredient: ingredientObject, result: (id, count) => ({ id, count }),
-    dye: (colour) => [`minecraft:${colour}_dye`, `#c:dyes/${colour}`],
+    when: listedWhen, dye: (colour) => [`minecraft:${colour}_dye`, `#c:dyes/${colour}`],
   },
-  // 1.21.4 and later (1.21.11 and 26.x): item model definitions in assets/<id>/items.
+  // 1.21.4 and later (1.21.11 and 26.x): item model definitions in assets/<id>/items; loot conditions in both the
+  // old spelling and 26.3's.
   "1.21.4": {
     dataVersion: 4189, structures: "structure", lootTables: "loot_table", blockTags: "tags/block",
     itemDefinitions: true, glow: { light_emission: 15 },
     recipes: "recipe", itemTags: "tags/item", ingredient: (ref) => ref, result: (id, count) => ({ id, count }),
-    dye: (colour) => `#c:dyes/${colour}`,
+    when: bothWhens, dye: (colour) => `#c:dyes/${colour}`,
   },
 };
+
+// Each loot condition a feature names, as [kind, ...its values], in the spelling up to 26.2, a list under
+// "conditions" each named by "condition", and in 26.3's, one under "condition" named by "type", whose match_block
+// took the place of block_state_property. A version reads the spelling it knows and ignores the other: 26.3 drops
+// the old list without a word, so a table the old way there loses every condition.
+const LISTED_CONDITIONS = {
+  survivesExplosion: () => ({ condition: "minecraft:survives_explosion" }),
+  blockState: (block, state) => ({ condition: "minecraft:block_state_property", block, properties: state }),
+};
+const TYPED_CONDITIONS = {
+  survivesExplosion: () => ({ type: "minecraft:survives_explosion" }),
+  blockState: (block, state) => ({ type: "minecraft:match_block", blocks: block, state }),
+};
+
+/** When a loot pool or entry applies, as versions up to 26.2 read it: each condition in a list. */
+function listedWhen(conditions) {
+  return { conditions: conditions.map(([kind, ...values]) => LISTED_CONDITIONS[kind](...values)) };
+}
+
+/**
+ * When a loot pool or entry applies, for a format serving both sides of 26.3's change: the list beside 26.3's one
+ * condition, which takes only one here.
+ */
+function bothWhens(conditions) {
+  if (conditions.length !== 1) {
+    throw new Error(`26.3's spelling is written for one loot condition, not ${conditions.length}`);
+  }
+  const [kind, ...values] = conditions[0];
+  return { ...listedWhen(conditions), condition: TYPED_CONDITIONS[kind](...values) };
+}
 
 /**
  * An ingredient as recipes named one up to 1.21.1: an item's id, or a tag's after its #; or, for a list, any of them.

@@ -19,9 +19,12 @@ import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
 import dev.glowline.strip.rules.Glow;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +32,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -53,6 +57,8 @@ final class ControllerGameTests {
     /** How a player placing the wide panel turns, in degrees: facing south, its right half then west; looking down. */
     private static final float FACING_SOUTH = 0;
     private static final float LOOKING_DOWN = 90;
+    /** How far round a broken panel its drops are looked for, in blocks across. */
+    private static final double DROP_REACH = 6;
     /** How many ticks a panel is ticked to light a run of this length and set its glow. */
     private static final int TICKS = 3;
 
@@ -264,6 +270,39 @@ final class ControllerGameTests {
             throw new IllegalStateException("a wide panel's right half broken, its left half stays");
         }
         expectRun(helper, StripColours.WARM_WHITE, Glow.FULL, "a wide panel broken");
+    }
+
+    /** A panel broken drops itself, and nothing more: never a wide panel as well. */
+    static void panelDropsItself(GameTestHelper helper) {
+        layRun(helper);
+        placePanel(helper, ALONE);
+        helper.getLevel().destroyBlock(helper.absolutePos(ALONE), true);
+        expectDropped(helper, ALONE, 1, 0, "a panel broken");
+    }
+
+    /**
+     * Fails unless so many panels and so many wide panels lie dropped round a block, saying when, and where any lies;
+     * then clears them away.
+     */
+    private static void expectDropped(GameTestHelper helper, BlockPos around, int panels, int widePanels,
+        String when) {
+        List<ItemEntity> dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, AABB.ofSize(
+            Vec3.atCenterOf(helper.absolutePos(around)), DROP_REACH, DROP_REACH, DROP_REACH));
+        int single = count(dropped, Controllers.block().asItem());
+        int wide = count(dropped, Mc.item("glowline:led_panel_wide"));
+        String where = dropped.stream().map(item -> item.getItem() + " at "
+            + helper.relativePos(item.blockPosition()).toShortString()).collect(Collectors.joining("; "));
+        dropped.forEach(Entity::discard);
+        if (single != panels || wide != widePanels) {
+            throw new IllegalStateException(when + ", dropped " + where + ": not " + panels + " panels and "
+                + widePanels + " wide panels");
+        }
+    }
+
+    /** How many of an item lie among those dropped. */
+    private static int count(List<ItemEntity> dropped, Item item) {
+        return dropped.stream().filter(entity -> entity.getItem().is(item))
+            .mapToInt(entity -> entity.getItem().getCount()).sum();
     }
 
     private static void expectPart(GameTestHelper helper, BlockPos at, PanelPart part) {

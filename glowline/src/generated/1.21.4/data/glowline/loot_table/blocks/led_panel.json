@@ -4,6 +4,7 @@
     {
       "rolls": 1,
       "conditions": [{"condition": "minecraft:survives_explosion"}],
+      "condition": {"type": "minecraft:survives_explosion"},
       "entries": [
         {
           "type": "minecraft:item",
@@ -14,13 +15,15 @@
               "block": "glowline:led_panel",
               "properties": {"part": "single"}
             }
-          ]
+          ],
+          "condition": {"type": "minecraft:match_block", "blocks": "glowline:led_panel", "state": {"part": "single"}}
         }
       ]
     },
     {
       "rolls": 1,
       "conditions": [{"condition": "minecraft:survives_explosion"}],
+      "condition": {"type": "minecraft:survives_explosion"},
       "entries": [
         {
           "type": "minecraft:item",
@@ -31,7 +34,8 @@
               "block": "glowline:led_panel",
               "properties": {"part": "left"}
             }
-          ]
+          ],
+          "condition": {"type": "minecraft:match_block", "blocks": "glowline:led_panel", "state": {"part": "left"}}
         }
       ]
     }

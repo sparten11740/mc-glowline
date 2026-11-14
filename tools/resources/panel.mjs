@@ -96,12 +96,11 @@ function panelItem(out, name, texture) {
  * What a panel drops, unless an explosion took it: a single panel its own item, a wide panel's left half the wide
  * panel's item, its right half nothing, so a wide panel drops once.
  */
-function lootTable(modId) {
+function lootTable({ modId, format }) {
   const pool = (part, item) => ({
-    rolls: 1, conditions: [{ condition: "minecraft:survives_explosion" }],
-    entries: [{ type: "minecraft:item", name: `${modId}:${item}`, conditions: [{
-      condition: "minecraft:block_state_property", block: `${modId}:led_panel`, properties: { part },
-    }] }],
+    rolls: 1, ...format.when([["survivesExplosion"]]),
+    entries: [{ type: "minecraft:item", name: `${modId}:${item}`,
+      ...format.when([["blockState", `${modId}:led_panel`, { part }]]) }],
   });
   return { type: "minecraft:block", pools: [pool("single", "led_panel"), pool("left", "led_panel_wide")] };
 }
@@ -132,7 +131,7 @@ export function panelResources(out) {
   panelItem(out, "led_panel", itemTexture());
   panelItem(out, "led_panel_wide", wideItemTexture());
   out.write("main", `assets/${modId}/textures/misc/white.png`, png(16, 16, () => WHITE));
-  out.json("main", `data/${modId}/${format.lootTables}/blocks/led_panel.json`, lootTable(modId));
+  out.json("main", `data/${modId}/${format.lootTables}/blocks/led_panel.json`, lootTable(out));
   out.lang({ [`block.${modId}.led_panel`]: "LED Panel", [`item.${modId}.led_panel`]: "LED Panel",
     [`item.${modId}.led_panel_wide`]: "Wide LED Panel" });
   out.lang(names(`${modId}.mode`, MODE_NAMES));
