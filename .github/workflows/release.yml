@@ -1,10 +1,12 @@
 name: release
 
-# A tag v<mod_version> releases that build (docs/plan.md 10): the tag must match mod_version, every node builds with
-# its GameTests and every jar passes the audit, every Blockpilot node was played green on the tagged commit
-# (node tools/playtest.mjs --nodes all --status), and then a GitHub release takes the jars, a prerelease for an alpha
-# or beta. Its notes are the feat and fix subjects since the last tag (the last release's, for a release). CurseForge
-# uploads join at the first public alpha.
+# A tag v<mod_version> releases that build (docs/plan.md 10): the tag must match mod_version; the tagged commit passes
+# everything a push to main does (build.yml: the generator rerun, every node built with its GameTests, the jars
+# audited, every jar booted), and its jars are the ones released; a release, not an alpha or beta, has its save
+# fixtures frozen for every node; every Blockpilot node was played green on the tagged commit (node tools/playtest.mjs
+# --nodes all --status); and then a GitHub release takes the jars, a prerelease for an alpha or beta. Its notes are
+# the feat and fix subjects since the last tag (the last release's, for a release). CurseForge uploads join at the
+# first public alpha.
 on:
   push:
     tags: ['v*']
@@ -17,7 +19,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  # Everything a push to main checks, on the tagged commit; its jars are the ones released.
+  checks:
+    uses: ./.github/workflows/build.yml
+
+  notes:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -27,19 +33,6 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
-        with:
-          distribution: temurin
-          java-version: |
-            17
-            21
-            25
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          cache-read-only: true
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
       - name: The tag matches the mod version
         id: version
         run: |
@@ -56,33 +49,46 @@ jobs:
           esac
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "release-type=$type" >> "$GITHUB_OUTPUT"
-      - name: Build every node and run its GameTests
-        run: ./gradlew build -Porg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64
-      - name: Audit the jars, one for every node
-        run: node tools/audit.mjs
-      - name: Collect the jars and the notes
+      # A release's saves must load in every later build, so its save fixtures are frozen with it (tools/fixtures.mjs).
+      - name: A release's save fixtures are frozen for every node
+        if: steps.version.outputs.release-type == 'release'
         env:
           VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          missing=0
+          for properties in glowline/versions/*/gradle.properties; do
+            fixture="glowline/src/test/resources/fixtures/$VERSION/$(basename "$(dirname "$properties")")"
+            if [ ! -f "$fixture/strips.nbt" ] || [ ! -f "$fixture/strips.json" ]; then
+              echo "::error::$fixture is not frozen: run node tools/fixtures.mjs after ./gradlew build and commit it"
+              missing=1
+            fi
+          done
+          exit "$missing"
+      - name: Write the notes
+        env:
           RELEASE_TYPE: ${{ steps.version.outputs.release-type }}
         run: |
-          mkdir dist
-          cp build/libs/glowline-"$VERSION"+*.jar dist/
-          # The tag before this one, or the last release's for a release.
+          mkdir notes
+          # The tag before this one, or the last release's for a release; an alpha or beta sorts before its release.
+          tags() {
+            git -c versionsort.suffix=-alpha -c versionsort.suffix=-beta \
+              tag --list 'v*' --merged "$GITHUB_REF_NAME^" --sort=-v:refname
+          }
           if [ "$RELEASE_TYPE" = release ]; then
-            previous="$(git tag --list 'v*' --merged "$GITHUB_REF_NAME^" --sort=-v:refname | grep -vE -- '-(alpha|beta)' | head -1)"
+            previous="$(tags | grep -vE -- '-(alpha|beta)' | head -1)"
           else
-            previous="$(git tag --list 'v*' --merged "$GITHUB_REF_NAME^" --sort=-v:refname | head -1)"
+            previous="$(tags | head -1)"
           fi
           range="${previous:+$previous..}$GITHUB_REF_NAME"
-          git log --format='- %s' "$range" | grep -E '^- (feat|fix)(\(.+\))?!?: ' > dist/release-notes.md || true
-          if [ ! -s dist/release-notes.md ]; then
-            echo "Nothing new for players since ${previous:-the start}." > dist/release-notes.md
+          git log --format='- %s' "$range" | grep -E '^- (feat|fix)(\(.+\))?!?: ' > notes/release-notes.md || true
+          if [ ! -s notes/release-notes.md ]; then
+            echo "Nothing new for players since ${previous:-the start}." > notes/release-notes.md
           fi
-          cat dist/release-notes.md
+          cat notes/release-notes.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release
-          path: dist/
+          name: notes
+          path: notes/
           if-no-files-found: error
 
   # Blockpilot cannot play on GitHub's runners, so each of its nodes was played on a desktop and posted its outcome as
@@ -114,24 +120,28 @@ jobs:
 
   # Published last, once everything before it held.
   github-release:
-    needs: [build, played]
+    needs: [checks, notes, played]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release
+          name: jars
           path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notes
+          path: notes
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.build.outputs.version }}
-          RELEASE_TYPE: ${{ needs.build.outputs.release-type }}
+          VERSION: ${{ needs.notes.outputs.version }}
+          RELEASE_TYPE: ${{ needs.notes.outputs.release-type }}
         run: |
           prerelease=()
           if [ "$RELEASE_TYPE" != release ]; then
             prerelease=(--prerelease)
           fi
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag "${prerelease[@]}" \
-            --title "Glowline $VERSION" --notes-file dist/release-notes.md dist/*.jar
+            --title "Glowline $VERSION" --notes-file notes/release-notes.md dist/glowline-"$VERSION"+*.jar

@@ -1,12 +1,13 @@
 name: build
 
-# Every push to main and every pull request (docs/plan.md 10): the generated resources are what the generator writes,
-# every node builds and passes its GameTests, every jar holds only its own loader's and game version's, and every jar
-# boots a real dedicated server of its loader.
+# Every push to main and every pull request (docs/plan.md 10), and every release tag through release.yml: the
+# generated resources are what the generator writes, every node builds and passes its GameTests, every jar holds only
+# its own loader's and game version's, and every jar boots a real dedicated server of its loader.
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
