@@ -32,12 +32,17 @@ export function send(node, script, seconds = REPLY_SECONDS) {
 
 /** Runs a script that must answer ok throughout; the last reply. */
 export function must(node, script, seconds) {
+  return mustAll(node, script, seconds).at(-1);
+}
+
+/** Runs a script that must answer ok throughout; every reply, a step each. */
+export function mustAll(node, script, seconds) {
   const replies = send(node, script, seconds);
   const failed = replies.find((reply) => reply.ok === false);
   if (failed) {
     throw new Error(`${script}: ${failed.err} ${failed.arg ?? ""}`);
   }
-  return replies.at(-1);
+  return replies;
 }
 
 /** Whether a node's client answers now. */

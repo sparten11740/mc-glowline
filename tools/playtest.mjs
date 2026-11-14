@@ -18,7 +18,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { answers, GameGone, launcher, must, REPLY_SECONDS, send, USE_DELAY } from "./blockpilot.mjs";
+import { answers, GameGone, launcher, must, mustAll, REPLY_SECONDS, send, USE_DELAY } from "./blockpilot.mjs";
 import {
   checkedIn, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, STRIP, treeProperties,
 } from "./nodes.mjs";
@@ -30,6 +30,8 @@ const BLOCKPILOT_VERSION = "1.3.0";
 const MOD_ID = treeProperties().mod_id;
 // The sound a strip makes when it joins another, a lever's click pitched up, and the sparks of the glint it shows.
 const SNAP = "minecraft:block.lever.click";
+// The dull thunk a strip refused where nothing holds it gives.
+const REFUSED_SOUND = "minecraft:block.wood.hit";
 const GLINT = "electric_spark";
 // The test world the checks play in, made afresh for each run.
 const WORLD = "glowline-test";
@@ -182,15 +184,18 @@ function stripAt(node, [x, y, z]) {
 function checkLays(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const lone = [x + 4, y, z - 3];
-  must(node, `server give @p ${STRIP} 8; wait 5t; select 0; `
+  const since = now(node);
+  const replies = mustAll(node, `server give @p ${STRIP} 8; wait 5t; select 0; `
     + `server tp @p ${lone[0] - 1.5} ${y} ${lone[2] + 0.5} -90 40; wait 5t; place ${STRIP} ${lone.join(",")}; `
     + `server tp @p ${x + 0.5} ${y} ${z + 2.5} 180 40; wait 5t; `
     + `place ${STRIP} ${x},${y},${z - 1}; wait ${USE_DELAY}; place ${STRIP} ${x},${y},${z}; `
     + `server tp @p ${x + 3.5} ${y} ${z - 0.5} 90 40; wait 5t; place ${STRIP} ${x + 1},${y},${z - 1}; wait 5t`);
   const laid = [lone, [x, y, z], [x, y, z - 1], [x + 1, y, z - 1]].map((at) => stripAt(node, at));
   const wanted = ["down:west down:east", "down:north down:south", "down:south down:east", "down:west down:east"];
-  expect(laid.every((path, i) => path === wanted[i]),
-    "strips laid by a player lie the way they look and the run's end turns to a strip laid beside it", laid.join(", "));
+  const held = laid.every((path, i) => path === wanted[i]);
+  expect(held, "strips laid by a player lie the way they look and the run's end turns to a strip laid beside it",
+    laid.join(", ") + (held ? "" : `; the places answered ${JSON.stringify(replies.filter((reply) => reply.block))}, `
+      + `refusals heard ${played(node, REFUSED_SOUND, since).length}`));
 }
 
 /** The game's tick now, as Blockpilot counts the sounds and messages it hears. */
@@ -282,7 +287,7 @@ function checkRefused(node) {
     + `server tp @p ${x + 2.5} ${y} ${row + 0.5} 90 20; wait 10t`);
   const since = now(node);
   send(node, `place ${STRIP} ${spot.join(",")}`);
-  const thunks = played(node, "minecraft:block.wood.hit", since).length;
+  const thunks = played(node, REFUSED_SOUND, since).length;
   const smoke = drawn(node, "smoke", since);
   const laid = stripAt(node, spot);
   expect(laid === "none" && thunks > 0 && smoke > 0,
