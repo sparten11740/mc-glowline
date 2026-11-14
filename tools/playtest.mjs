@@ -131,12 +131,15 @@ function reachGame(node, blockpilotJar) {
   throw new GameGone(`${node}'s dev client did not come up within ${START_SECONDS} s`);
 }
 
-/** A fresh flat world, the player standing in it; a world already open is saved and left first. */
+/**
+ * A fresh flat world, the player standing in it, with the chunks in view arrived and drawn, so the first check finds
+ * the ground where it clicks; a world already open is saved and left first.
+ */
 function freshWorld(node) {
   send(node, "?leave", WORLD_SECONDS);
   send(node, `?delete world ${WORLD}`);
   must(node, `create world ${WORLD} flat peaceful rule:doDaylightCycle=false rule:doMobSpawning=false`, WORLD_SECONDS);
-  must(node, "wait 40t");
+  must(node, `wait 40t; settle timeout=${WORLD_SECONDS}s`, WORLD_SECONDS + REPLY_SECONDS);
 }
 
 /** Leaves the test world, and deletes it when every check on the node held. */
