@@ -13,7 +13,7 @@
 // again once every check held; a failed run leaves it to be looked at. The exit code is 0 when every check held, 1 when
 // one failed, and 2 when a game could not be started or reached. --status posts each node's outcome as the commit
 // status playtest/<node> on HEAD (through gh), which the release workflow needs green on every Blockpilot node: only a
-// run of every check, of a working tree that is HEAD as pushed, posts.
+// run of every check, of a working tree that is HEAD as pushed, on clients the run starts itself, posts.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
@@ -327,11 +327,15 @@ const CHECKS = {
 
 /**
  * Why the play tests cannot post their outcome as commit statuses now, or nothing: a status names a commit, so only a
- * full run of a working tree that is that commit as pushed says anything about it.
+ * full run of a working tree that is that commit as pushed, on clients started from it, says anything about it.
  */
-function statusRefusal(args) {
+function statusRefusal(args, nodes) {
   if (args.includes("--smoke") || args.some((arg) => CHECKS[arg])) {
     return "only a run of every check posts statuses";
+  }
+  const running = nodes.filter(answers);
+  if (running.length) {
+    return `a dev client of ${running.join(", ")} is running, from code that may not be HEAD's: close it first`;
   }
   if (spawnSync("git", ["status", "--porcelain"], { cwd: ROOT, encoding: "utf8" }).stdout.trim()) {
     return "the working tree has changes not committed";
@@ -389,6 +393,10 @@ function main() {
     return 0;
   }
   const valueOf = (option) => (args.includes(option) ? args[args.indexOf(option) + 1] : undefined);
+  if (args.includes("--nodes") && valueOf("--nodes") !== "all") {
+    console.error(`--nodes takes only all, to play every Blockpilot node; --node <node> plays one`);
+    return 2;
+  }
   const nodes = args.includes("--nodes") ? blockpilotNodes() : [valueOf("--node") ?? CHECKED_IN];
   // A jar is built for one Minecraft version and loader, named for it (blockpilot-<version>+<node>.jar), so it plays
   // that one node; Gradle would read a relative path from the node's folder, so it goes on whole.
@@ -399,7 +407,7 @@ function main() {
       + blockpilotJar);
     return 2;
   }
-  const refusal = args.includes("--status") && statusRefusal(args);
+  const refusal = args.includes("--status") && statusRefusal(args, nodes);
   if (refusal) {
     console.error(`--status cannot post: ${refusal}`);
     return 2;
