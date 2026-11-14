@@ -17,7 +17,7 @@ tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
 }
 
-// Both licenses, named so they can't clash with another jar's.
+// Both licences, named so they can't clash with another jar's.
 tasks.named<Jar>("jar") {
     from(rootProject.files("LICENSE-APACHE", "LICENSE-MIT")) { rename { "${it}_$modId" } }
 }
@@ -38,14 +38,47 @@ extra["gameTestProperties"] = mapOf(
     "glowline.fixtures" to parent!!.projectDir.resolve("src/test/resources/fixtures").path,
     "glowline.fixtureRecord" to layout.buildDirectory.dir("fixture").get().asFile.path,
 )
+// The halves of dev/glowline/platform each loader's build takes: its own, and forgelike/ for NeoForge and Forge alike.
+// The other loaders' halves (their entry points, event wiring and GameTest glue) are left out of the node's build.
+val platformHalves = mapOf(
+    "fabric" to setOf("fabric"),
+    "neoforge" to setOf("neoforge", "forgelike"),
+    "forge" to setOf("forge", "forgelike"),
+)
+val otherLoaders = (platformHalves.values.flatten().toSet() - platformHalves.getValue(loader))
+    .map { "dev/glowline/platform/$it/**" }
+val treeDir = parent!!.projectDir
+// What tools/generate_resources.mjs writes for this node's data format, for the mod and for its GameTests.
+val dataFormat = property("data_format").toString()
 val sourceSets = the<SourceSetContainer>()
+sourceSets.named("main") {
+    java.exclude(otherLoaders)
+    resources.srcDir(treeDir.resolve("src/generated/$dataFormat"))
+}
+// The GameTests, whichever way the loader's build makes their source set; the unit tests read its scenario reader.
 sourceSets.matching { it.name == "gametest" }.all {
     val gametest = this
+    java.exclude(otherLoaders)
+    resources.srcDir(treeDir.resolve("src/gametest/generated/$dataFormat"))
     sourceSets.named("test") {
         compileClasspath += gametest.output
         runtimeClasspath += gametest.output
     }
 }
+// The classes that override Minecraft's for this node's range of versions: one tree per range.
+apply(from = treeDir.resolve("version-sources.gradle.kts"))
+
+repositories {
+    mavenCentral()
+}
+
+// The mod's own properties, which every loader's metadata template takes beside its loader's own.
+extra["modMetadata"] = mapOf(
+    "mod_id" to modId,
+    "mod_name" to parent!!.property("mod_name").toString(),
+    "mod_version" to modVersion,
+    "mod_license" to rootProject.property("mod_license").toString(),
+)
 
 tasks.named<Test>("test") {
     useJUnitPlatform()

@@ -6,34 +6,23 @@ plugins {
     id("dev.kikugie.loom-back-compat")
 }
 
-// Each property is read from the gradle.properties that declares it: this build's own (Minecraft and loader versions),
-// the tree's (the mod's id, name and version) or the repository's (the licence). Gradle 10 drops looking them up
-// through parent projects implicitly.
+// This build's own properties (Minecraft and loader versions); the tree's and the repository's are read in
+// common.gradle.kts. Gradle 10 drops looking them up through parent projects implicitly.
 fun prop(name: String) = property(name).toString()
-fun treeProp(name: String) = parent!!.property(name).toString()
-fun repoProp(name: String) = rootProject.property(name).toString()
 
-val modId = treeProp("mod_id")
+val modId = parent!!.property("mod_id").toString()
 val minecraft = prop("minecraft_version")
 val treeDir = parent!!.projectDir
 
 apply(from = treeDir.resolve("common.gradle.kts"))
+// The mod's own metadata properties, which common.gradle.kts reads.
+@Suppress("UNCHECKED_CAST")
+val modMetadata = extra["modMetadata"] as Map<String, String>
 
 // Every jar lands in the root build/libs.
 loomx.modJar {
     destinationDirectory = rootProject.layout.buildDirectory.dir("libs")
 }
-
-// The other loaders' halves of the mod (their entry points, event wiring and GameTest glue), left out of this build.
-val otherLoaders = arrayOf("dev/glowline/platform/neoforge/**", "dev/glowline/platform/forge/**",
-    "dev/glowline/platform/forgelike/**")
-sourceSets.main {
-    java.exclude(*otherLoaders)
-    // What tools/generate_resources.mjs writes for this node's data format.
-    resources.srcDir(treeDir.resolve("src/generated/${prop("data_format")}"))
-}
-// The classes that override Minecraft's for this node's range of versions: one tree per range.
-apply(from = treeDir.resolve("version-sources.gradle.kts"))
 
 // The GameTests (src/gametest), in a source set of their own that never reaches the jar, loaded in development as a
 // mod of their own, glowline-gametest: ./gradlew runGameTest runs them headless on Fabric API's GameTest server, and
@@ -50,7 +39,6 @@ repositories {
     maven("https://maven.parchmentmc.org") {
         content { includeGroup("org.parchmentmc.data") }
     }
-    mavenCentral()
 }
 
 dependencies {
@@ -86,11 +74,7 @@ loom {
 }
 
 val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
-    val properties = mapOf(
-        "mod_id" to modId,
-        "mod_name" to treeProp("mod_name"),
-        "mod_version" to treeProp("mod_version"),
-        "mod_license" to repoProp("mod_license"),
+    val properties = modMetadata + mapOf(
         "fabric_loader_min_version" to prop("fabric_loader_min_version"),
         "fabric_api_version" to prop("fabric_api_version").substringBefore('+'),
         "minecraft_version_range" to prop("minecraft_version_range"),
@@ -110,12 +94,7 @@ sourceSets.main {
 
 // The GameTest mod's fabric.mod.json.
 val generateGameTestMetadata = tasks.register<ProcessResources>("generateGameTestMetadata") {
-    val properties = mapOf(
-        "mod_id" to modId,
-        "mod_name" to treeProp("mod_name"),
-        "mod_version" to treeProp("mod_version"),
-        "mod_license" to repoProp("mod_license"),
-    )
+    val properties = modMetadata
     inputs.properties(properties)
     expand(properties)
     from(treeDir.resolve("src/gametest/templates")) {
@@ -130,7 +109,5 @@ loom.runs.named("gameTest") {
 }
 
 sourceSets.named("gametest") {
-    java.exclude(*otherLoaders)
     resources.srcDir(generateGameTestMetadata)
-    resources.srcDir(treeDir.resolve("src/gametest/generated/${prop("data_format")}"))
 }
