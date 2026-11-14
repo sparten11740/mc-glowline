@@ -438,8 +438,14 @@ function checkController(node) {
 // How long a run's light takes to follow a signal: the two seconds it must hold, and a little more, in ticks.
 const SIGNAL_HELD = 50;
 
+// How bright the lamp's middle must be drawn, its brightest channel 0-255, to show a lit dot, and how dim at most to
+// show the unlit torch, a thin stick over dark glass.
+const LAMP_LIT = 150;
+const LAMP_UNLIT = 110;
+
 // A panel set to switch darkens its run until a lever beside it is pulled, then lights it, its light coming back once
-// the signal has held; pulled back, the run goes dark again.
+// the signal has held; pulled back, the run goes dark again. Its lamp says so: an unlit torch, dim, while redstone
+// keeps the run dark; a bright dot in the run's colour while the run is lit.
 function checkRedstone(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x - CONTROLLER_WEST, z - 14];
@@ -449,11 +455,28 @@ function checkRedstone(node) {
     + `server setblock ${column + 2} ${y} ${panelAt} minecraft:lever[face=floor,facing=north]; wait 5t`);
   const strip = `${column},${y},${run[1]}`;
   const off = must(node, `block ${strip}`).props?.glow;
+  const torch = lampOf(node, column, y, panelAt);
   const on = must(node, `use ${lever}; wait ${SIGNAL_HELD}t; block ${strip} light`);
+  const dot = lampOf(node, column, y, panelAt);
   const back = must(node, `use ${lever}; wait ${SIGNAL_HELD}t; block ${strip}`).props?.glow;
-  expect(off === "dark" && on.props?.glow === "full" && on.block_light === 12 && back === "dark",
-    "a panel set to switch lights its run while a lever beside it is on, and darkens it while off",
-    `off ${off}, lever on ${on.props?.glow} with light ${on.block_light}, lever off ${back}`);
+  const brightest = (region) => Math.max(region.r, region.g, region.b);
+  expect(off === "dark" && on.props?.glow === "full" && on.block_light === 12 && back === "dark"
+    && brightest(torch) <= LAMP_UNLIT && brightest(dot) >= LAMP_LIT,
+    "a panel set to switch lights its run while a lever beside it is on, and darkens it while off, its lamp an unlit "
+      + "torch while dark and a bright dot while lit",
+    `off ${off} with the lamp drawn ${rgb(torch)}, lever on ${on.props?.glow} with light ${on.block_light} and the `
+      + `lamp ${rgb(dot)}, lever off ${back}`);
+}
+
+/**
+ * The middle of the lamp of a panel lying on the floor facing north at a block, as drawn seen from just above, its mean
+ * red, green and blue.
+ */
+function lampOf(node, column, y, panelAt) {
+  const middle = `${column + 1.875},${y + 0.07},${panelAt + 0.895}`;
+  const replies = mustAll(node, `camera at ${column + 1.875},${y + 0.9},${panelAt + 1.1} look ${middle}; wait 10t; `
+    + `pixels lamp=@${middle} r=0.02; camera reset`);
+  return replies.find((reply) => reply.lamp).lamp;
 }
 
 // Redstone dust used on a strip makes it its own indicator: dark until a lever on the block it lies on is pulled, then

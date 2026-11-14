@@ -74,7 +74,7 @@ public final class PanelLook {
 
     private static PanelArt.View view(PanelBlockEntity panel, PanelControls.Page page, PanelPart part, int looked,
         double ticks) {
-        return new PanelArt.View(page, part, panel.setting(), looked, panel.status(), ticks,
+        return new PanelArt.View(page, part, panel.setting(), panel.shown(), looked, panel.status(), ticks,
             CalmLights.on() || panel.calmWorld(), panel.signal(), scenes(panel), panel.alarmed());
     }
 

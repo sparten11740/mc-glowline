@@ -35,6 +35,8 @@ public final class PanelArt {
     private static final int WIRE = 0xFFD8251E;
     private static final int LAMP_LIT = 0xFFFFD34D;
     private static final int WOOD = 0xFF8A6A3D;
+    /** A redstone torch's head with no signal: a dull, dark red. */
+    private static final int UNLIT_RED = 0xFF5E1712;
     private static final int COPPER = 0xFFC46A3C;
     /** A zombie's skin and the dark of its eyes and mouth, and a bell's gold; how much of the lamp its face fills. */
     private static final int ZOMBIE = 0xFF4F8A3B;
@@ -69,6 +71,9 @@ public final class PanelArt {
     /** The lamp: its dot, as a share of its size; how dim a blink goes, as a share; and how long a blink takes. */
     private static final double LAMP_SIZE = 0.28;
     private static final double LAMP_DIM = 0.25;
+    /** Half the width of the unlit torch's stick and of its head, as shares of the lamp's side. */
+    private static final double TORCH_STICK = 0.06;
+    private static final double TORCH_HEAD = 0.1;
     private static final double LAMP_BLINK_TICKS = 40;
     /** How many pieces a round shape is drawn of. */
     private static final int ROUND = 16;
@@ -114,14 +119,14 @@ public final class PanelArt {
     }
 
     /**
-     * A controller as a frame draws its face: the page it shows, on which part of a panel, what its runs are set to,
-     * the tile looked at (or none, -1), whether it lights a run, the time, by the drawing clock, whether the player
-     * sees lights calmly, its mode tiles then standing still, the signal redstone gives it, its scenes (each, or
-     * nothing where none is saved), and whether its alarm sees a monster, its lamp then showing a monster's face; the
-     * lamp only on a part with tabs.
+     * A controller as a frame draws its face: the page it shows, on which part of a panel, what its runs are set to and
+     * what they show now, redstone having its say, the tile looked at (or none, -1), whether it lights a run, the time,
+     * by the drawing clock, whether the player sees lights calmly, its mode tiles then standing still, the signal
+     * redstone gives it, its scenes (each, or nothing where none is saved), and whether its alarm sees a monster, its
+     * lamp then showing a monster's face; the lamp only on a part with tabs.
      */
-    public record View(PanelControls.Page page, PanelPart part, LightSetting setting, int looked, PanelStatus status,
-        double ticks, boolean calm, int signal, List<LightSetting> scenes, boolean alarmed) {
+    public record View(PanelControls.Page page, PanelPart part, LightSetting setting, LightSetting shown, int looked,
+        PanelStatus status, double ticks, boolean calm, int signal, List<LightSetting> scenes, boolean alarmed) {
     }
 
     /** How a tile stands: looked at under the crosshair, and set now. */
@@ -162,8 +167,10 @@ public final class PanelArt {
     }
 
     /**
-     * The lamp at the end of the bottom row, saying whether the panel lights a run: a dot in the run's colour while it
-     * does; a strip broken by a gap while it touches none; a grey dot slowly blinking while another panel lights it.
+     * The lamp at the end of the bottom row, saying whether the panel lights a run, and if not, why not: a dot in the
+     * colour the run shows, as bright, while it does; an unlit redstone torch while redstone keeps the run dark; a
+     * strip broken by a gap while it touches none; a grey dot slowly blinking while another panel lights it; a
+     * monster's face while its alarm rings.
      */
     private static void lamp(Shapes shapes, PanelTiles.Tile lamp, View view) {
         double x = lamp.middleX();
@@ -178,9 +185,26 @@ public final class PanelArt {
             shapes.rect(x + 0.12 * size, y - 0.08 * size, lamp.right(), y + 0.08 * size, 3 * LAYER, DARK_ICON);
             return;
         }
-        int colour = view.status() == PanelStatus.LIT ? scaled(shownColour(view.setting()), view.setting().glow()
+        if (view.status() == PanelStatus.LIT && darkByRedstone(view)) {
+            unlitTorch(shapes, x, y, size);
+            return;
+        }
+        int colour = view.status() == PanelStatus.LIT ? scaled(shownColour(view.shown()), view.shown().glow()
             .looks()) : scaled(WHITE, (float) (LAMP_DIM + (1 - LAMP_DIM) * blink(view.ticks())));
         shapes.disc(x, y, LAMP_SIZE * size, ROUND, 3 * LAYER, colour);
+    }
+
+    /** Whether redstone keeps the runs dark though the panel is set to light them (plan 4.3). */
+    private static boolean darkByRedstone(View view) {
+        return view.shown().glow() == Glow.DARK && view.setting().glow() != Glow.DARK;
+    }
+
+    /** A redstone torch, unlit: a wooden stick under a dull red head, as one with no signal stands. */
+    private static void unlitTorch(Shapes shapes, double x, double y, double size) {
+        shapes.rect(x - TORCH_STICK * size, y - 0.34 * size, x + TORCH_STICK * size, y + 0.12 * size, 3 * LAYER,
+            WOOD);
+        shapes.rect(x - TORCH_HEAD * size, y + 0.08 * size, x + TORCH_HEAD * size, y + 0.3 * size, 4 * LAYER,
+            UNLIT_RED);
     }
 
     /** A slow blink, from 0 to 1 and back, once in {@link #LAMP_BLINK_TICKS}, smooth so it never flashes. */
