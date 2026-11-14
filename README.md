@@ -18,7 +18,8 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   that colour too. An **LED Panel** is redstone, a comparator, a glass pane and a copper ingot.
 
 - **Lay strips** on any face. A new strip joins the strips beside it, straight on, round a turn, round a block's
-  corner or up a wall, with a snap and a spark. Sneak to lay one without turning the strips beside it.
+  corner or up a wall, with a snap and a spark. Sneak to lay one without turning the strips beside it. Holding a strip,
+  a faint ghost shows how it would lie and which strips beside it would turn.
 - **Pick a colour**: each colour is a strip of its own, in the Coloured Blocks tab: warm white, cool white, amber, UV
   and every other dye colour. A dye used on a strip colours its whole run, or, sneaking, just that strip; on a run an
   LED Panel lights, it sets the panel's colour.

@@ -29,4 +29,14 @@ public interface ClientPlatform {
     <T extends BlockEntity> void blockEntityRenderer(Supplier<BlockEntityType<T>> type,
         BlockEntityRendererProvider<T> provider);
     //?}
+
+    /**
+     * Has something drawn into the level each frame, after its translucent blocks, by the pose the level is drawn in:
+     * from 26.1 submitted to the frame's collector, which is the only way to draw there.
+     */
+    //? if >=26.1 {
+    /*void worldDrawing(java.util.function.BiConsumer<com.mojang.blaze3d.vertex.PoseStack,
+        net.minecraft.client.renderer.SubmitNodeCollector> drawing);
+    *///?} else
+    void worldDrawing(java.util.function.Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing);
 }

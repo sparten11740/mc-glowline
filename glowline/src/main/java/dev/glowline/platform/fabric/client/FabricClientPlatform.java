@@ -43,4 +43,27 @@ final class FabricClientPlatform implements ClientPlatform {
         BlockEntityRendererRegistry.register(type.get(), provider);
     }
     //?}
+
+    //? if >=26.1 {
+    /*@Override
+    public void worldDrawing(java.util.function.BiConsumer<com.mojang.blaze3d.vertex.PoseStack,
+        net.minecraft.client.renderer.SubmitNodeCollector> drawing) {
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS
+            .register(context -> drawing.accept(context.poseStack(), context.submitNodeCollector()));
+    }
+    *///?}
+    //? if >=1.21.11 && <26.1 {
+    /*@Override
+    public void worldDrawing(java.util.function.Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
+        net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.END_MAIN
+            .register(context -> drawing.accept(context.matrices()));
+    }
+    *///?}
+    //? if <1.21.11 {
+    @Override
+    public void worldDrawing(java.util.function.Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_TRANSLUCENT
+            .register(context -> drawing.accept(context.matrixStack()));
+    }
+    //?}
 }

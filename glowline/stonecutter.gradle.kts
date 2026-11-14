@@ -30,6 +30,8 @@ stonecutter parameters {
     // Full brightness, as a light level a vertex carries, moved from the light texture to a util of its own in 26.1.
     rename("26.1", "net.minecraft.client.renderer.LightTexture;", "net.minecraft.util.LightCoordsUtil;")
     rename("26.1", "LightTexture.FULL_BRIGHT", "LightCoordsUtil.FULL_BRIGHT")
+    // The game renderer's camera lost its getter's "get" in 26.2.
+    rename("26.2", ".getMainCamera()", ".mainCamera()")
     // Mojang mended the spelling of noCollission by 1.21.11.
     rename("1.21.11", ".noCollission()", ".noCollision()")
 }

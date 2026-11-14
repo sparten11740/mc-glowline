@@ -809,6 +809,28 @@ function checkLink(node) {
     `the linked run drawn ${rgb(pixels.linked)}, the copy's colour ${copied}`);
 }
 
+// How much redder, 0-255 of red over green, the floor where a red strip would lie must be drawn while the player holds
+// one and looks there than while they hold nothing, for its ghost to show.
+const GHOST_REDDER = 30;
+
+// The laying ghost shows where a strip would lie (docs/plan.md 3): a player holding a red strip and looking at white
+// concrete beside a laid strip sees a faint red strip where theirs would lie, gone once they hold nothing.
+function checkGhost(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - 16, z + 30];
+  const spot = `@${column + 0.5},${y + 0.05},${row + 1.5} r=0.03`;
+  must(node, `server fill ${column - 1} ${y - 1} ${row - 1} ${column + 1} ${y - 1} ${row + 3} `
+    + `minecraft:white_concrete; server give @p ${STRIP} 2; server give @p ${MOD_ID}:red_led_strip 2; wait 5t; `
+    + `select 0; server tp @p ${column + 0.5} ${y} ${row + 4.5} 180 45; wait 5t; place ${STRIP} ${column},${y},${row}; `
+    + `wait ${USE_DELAY}; select 1; face ${column},${y - 1},${row + 1} at 0.5,1,0.5; wait 10t`);
+  const held = must(node, `pixels spot=${spot}`).spot;
+  const empty = must(node, `select 8; wait 10t; pixels spot=${spot}`).spot;
+  const redness = (region) => region.r - region.g;
+  expect(redness(held) >= redness(empty) + GHOST_REDDER,
+    "holding a red strip, a player sees a faint red ghost where it would lie, gone holding nothing",
+    `the spot drawn ${rgb(held)} holding the strip, ${rgb(empty)} holding nothing`);
+}
+
 // Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next
 // that a player standing at arm's length from one is clear of the others; in blocks from the player's start.
 const SCENARIO_ROW = 4;
@@ -871,6 +893,7 @@ const CHECKS = {
   clock: { run: checkClock, smoke: false, about: "a fast clock on a panel's long run costs next to nothing" },
   halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
   link: { run: checkLink, smoke: false, about: "a panel's item links a run from afar and copies the panel" },
+  ghost: { run: checkGhost, smoke: false, about: "a player holding a strip sees a ghost where it would lie" },
   create: {
     run: checkCreate, smoke: false, needs: "create",
     about: "a strip goes along with a block a Create contraption moves",

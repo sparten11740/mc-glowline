@@ -2,9 +2,11 @@ package dev.glowline.strip;
 
 import dev.glowline.strip.rules.Glow;
 import dev.glowline.strip.rules.Strip;
+import dev.glowline.strip.rules.StripLaying;
 import dev.glowline.strip.rules.StripRuns;
 import dev.glowline.strip.rules.StripWorld;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -99,6 +101,22 @@ public final class StripLights {
         }
         return StripStates.path(state).arms().stream()
             .map(arm -> new Bar(StripShapes.arm(arm.face(), arm.edge()).bounds(), arm.face(), arm.edge())).toList();
+    }
+
+    /** The bars of a strip as it would lie, as its outline would have them, from its block's corner. */
+    public static List<Bar> bars(Strip strip) {
+        return strip.path().arms().stream()
+            .map(arm -> new Bar(StripShapes.arm(arm.face(), arm.edge()).bounds(), arm.face(), arm.edge())).toList();
+    }
+
+    /**
+     * What laying a strip in a block against one of its faces would change, by the rule laying keeps (see {@link
+     * StripLaying#lay}), as the laying ghost shows it before the strip is laid; nothing where nothing holds one there.
+     */
+    @Nullable
+    public static Map<BlockPos, Strip> laying(Level level, BlockPos pos, Direction face, Direction facing, float pitch,
+        boolean alone) {
+        return StripLaying.lay(new LevelStrips(level), pos, face, facing, pitch, alone);
     }
 
     /** The colour the strip in a block was laid in; warm white where none lies. */

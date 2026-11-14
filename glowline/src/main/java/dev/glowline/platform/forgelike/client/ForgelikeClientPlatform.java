@@ -18,9 +18,11 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 //?} else {
 /*import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 *///?}
 
@@ -71,6 +73,44 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
     private void registerTints(RegisterColorHandlersEvent.Block event) {
         tints.forEach(tinted -> event.register((state, level, pos, index) -> tinted.tint().at(level, pos),
             tinted.block().get()));
+    }
+    //?}
+
+    //? if neoforge && >=26.1 {
+    /*@Override
+    public void worldDrawing(java.util.function.BiConsumer<com.mojang.blaze3d.vertex.PoseStack,
+        net.minecraft.client.renderer.SubmitNodeCollector> drawing) {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+            (net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent event) -> drawing.accept(
+                event.getPoseStack(), event.getSubmitNodeCollector()));
+    }
+    *///?}
+    //? if neoforge && >=1.21.11 && <26.1 {
+    /*@Override
+    public void worldDrawing(Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+            (net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterTranslucentBlocks event) -> drawing.accept(
+                event.getPoseStack()));
+    }
+    *///?}
+    //? if <1.21.11 {
+    @Override
+    public void worldDrawing(Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
+        //? if neoforge {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+            (RenderLevelStageEvent event) -> afterTranslucent(event, drawing));
+        //?} else {
+        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+            (RenderLevelStageEvent event) -> afterTranslucent(event, drawing));
+        *///?}
+    }
+
+    /** Hands the level's pose to what draws into it, once its translucent blocks are drawn. */
+    private static void afterTranslucent(RenderLevelStageEvent event,
+        Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            drawing.accept(event.getPoseStack());
+        }
     }
     //?}
 

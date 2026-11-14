@@ -120,8 +120,9 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   no collision (Jan, 14 Nov 2026).
 - Laid by hand it joins as track does: strips already running toward it first, then those with an end free to turn;
   with none, the way the player looks, up a wall when they look steeply. A joint forming plays a snap and a brief
-  glint, and each strip it joins glints too, so a player sees what turned. A translucent ghost showing how it will lie
-  and which neighbours will turn comes in M2, drawn from the renderer's quads (panel, 14 Nov 2026).
+  glint, and each strip it joins glints too, so a player sees what turned. A translucent ghost shows how it will lie
+  and which neighbours will turn (M2): the strip in the colour held, the strips it turns in faint white, worked out on
+  the client by the rule laying keeps and drawn after the level's translucent blocks, through each loader's own hook.
 - Sneaking while laying gives a strip that joins and turns nothing. Shears on a strip's end cut that joint, saved in its
   block state (so structures, contraptions and schematics turn it with the strip) and drawn as an end cap, so two runs
   can meet end to end in different colours; shears on a cut end mend it, with a snap.
@@ -208,7 +209,7 @@ in the world, with no screen opening, every control a picture.
   config/glowline-client.json (auto, on, off), the server's calmWorld in config/glowline.json sent with each panel; each
   mode's calm form never swings one way and back within a second, which the unit test checks too. Fullbright strips
   on Fabric 1.20.1 and 1.21.1 through the Fabric Rendering API's emissive material (4.6). Still to come in M2: the
-  wide panel, linking runs and copying settings, the halo and the ghost.
+  wide panel.
 
 ### 4.4 Modes
 

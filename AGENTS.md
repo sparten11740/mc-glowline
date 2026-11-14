@@ -37,7 +37,7 @@ plan and its milestones; `README.md` is for players and stays short.
   same on every version, touching only `BlockPos`, `Direction`, `BlockState` and its own small world interface (the
   strip's `StripWorld`), and unit-tested; and beside them, in `glowline/src/main`, its game-facing code that is the same
   on every version (the strip's states, shapes, behaviour and registration in `Strips`), with what only a client runs
-  in its `client/` (the strip's tint). A feature's tables that the generator reads too sit in
+  in its `client/` (the strip's tint, its laying ghost). A feature's tables that the generator reads too sit in
   `glowline/src/main/resources/glowline/` (the strip's colours, `strip_colours.json`). `Glowline.FEATURES` lists the
   features; each registers what it brings through `Platform`, and its client half what it draws by through
   `dev/glowline/client/ClientPlatform`, listed in `GlowlineClient.FEATURES`. The features are the strip (`strip/`)
@@ -60,8 +60,9 @@ plan and its milestones; `README.md` is for players and stays short.
   Nothing outside these names a loader. `dev/glowline/compat/<mod>/` holds the optional integrations (Create's
   `CreateCompat`, CC:Tweaked's `PanelPeripheral`), each entered by name from `compat/Compat`'s table only when its mod
   is loaded, or found by the mod itself where it looks for plugins (Jade's `JadePlugin`, by its annotation and the
-  `jade` entry point), and left out of a node whose `gradle.properties` names no build of it (`deps.<mod>=<Modrinth project>:<version>`, which
-  `integrations.gradle.kts` compiles against; `deps.<mod>.runs=true` runs it beside Glowline in development too).
+  `jade` entry point), and left out of a node whose `gradle.properties` names no build of it
+  (`deps.<mod>=<Modrinth project>:<version>`, which `integrations.gradle.kts` compiles against; `deps.<mod>.runs=true`
+  runs it beside Glowline in development too).
 - `glowline/src/gametest`: the GameTests, a source set every node runs in development and none puts in its jar. The
   tests are in `dev/glowline/gametest/`, the same on every node: `GlowlineTests.TESTS` lists them (the scenarios, played
   through the game, among them), and each loader's `GlowlineGameTests` hands the game one GameTest, `all`, that plays
