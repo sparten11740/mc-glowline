@@ -19,6 +19,7 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   and every other dye colour.
 - **Cut a joint** with shears, so two runs meet end to end; shears on a cut end join it again.
 - Strips lie under water as rails do, and come off, giving the strip back, when what holds them goes.
+- With **Create**, strips ride along on contraptions with the blocks they lie on, and schematics keep their colours.
 
 ## Licence
 

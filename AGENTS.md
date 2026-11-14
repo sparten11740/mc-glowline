@@ -49,8 +49,10 @@ plan and its milestones; `README.md` is for players and stays short.
 - `dev/glowline/platform/`: one loader each in `fabric/`, `neoforge/` and `forge/` (entry points and GameTest glue),
   and `forgelike/` for what NeoForge and Forge do alike (`ForgelikePlatform`), whose imports `//? if neoforge` switches;
   each with what only a client runs in its own `client/`, which the entry point starts only on a client.
-  Nothing outside these names a loader. `dev/glowline/compat/<mod>/` will hold the optional integrations (none yet),
-  each left out of a node with no build of that mod.
+  Nothing outside these names a loader. `dev/glowline/compat/<mod>/` holds the optional integrations (Create's
+  `CreateCompat`), each entered by name from `compat/Compat`'s table only when its mod is loaded, and left out of a node
+  whose `gradle.properties` names no build of it (`deps.<mod>=<Modrinth project>:<version>`, which
+  `integrations.gradle.kts` compiles against; `deps.<mod>.runs=true` runs it beside Glowline in development too).
 - `glowline/src/gametest`: the GameTests, a source set every node runs in development and none puts in its jar. The
   tests are in `dev/glowline/gametest/`, the same on every node: `GlowlineTests.TESTS` lists them (the scenarios, played
   through the game, among them), and each loader's `GlowlineGameTests` hands the game one GameTest, `all`, that plays
@@ -74,7 +76,8 @@ plan and its milestones; `README.md` is for players and stays short.
   touch is a block's use, its hit point a tile by the layout the client draws, checked on the server), and the world
   learns of changes through block entities' update packets.
 - **Other mods.** Every integration is optional: compiled against, loaded only behind a mod-list check, and left out
-  of a node where the other mod has no build.
+  of a node where the other mod has no build. A play test that needs one names it (`needs`) and plays only where the
+  node's client runs with it.
 - **Cost.** Nothing scans the world every tick without a bound; runs are walked when they change, not every tick; a
   setting is sent when it changes, not every tick; animated modes never remesh or relight.
 - **Players.** Some players are young children who cannot read yet: every control and cue also has a picture, a colour

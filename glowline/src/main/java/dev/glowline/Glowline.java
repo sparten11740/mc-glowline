@@ -1,5 +1,6 @@
 package dev.glowline;
 
+import dev.glowline.compat.Compat;
 import dev.glowline.strip.Strips;
 import java.util.List;
 import java.util.function.Consumer;
@@ -28,6 +29,7 @@ public final class Glowline {
      */
     public static void init(Platform platform) {
         FEATURES.forEach(feature -> feature.accept(platform));
+        Compat.init(platform);
         LOG.info("Glowline loaded on {}", platform.name());
     }
 }

@@ -24,3 +24,11 @@ mandatory=true
 versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
+
+# Create, which Glowline works with when it is there (docs/plan.md 8): never required, and no version of it refused.
+[[dependencies.${mod_id}]]
+modId="create"
+mandatory=false
+versionRange="[0,)"
+ordering="NONE"
+side="BOTH"

@@ -2,6 +2,7 @@ package dev.glowline.platform.fabric;
 
 import dev.glowline.Platform;
 import dev.glowline.mc.Mc;
+import net.fabricmc.loader.api.FabricLoader;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -28,6 +29,11 @@ final class FabricPlatform implements Platform {
     @Override
     public String name() {
         return "Fabric";
+    }
+
+    @Override
+    public boolean isModLoaded(String modId) {
+        return FabricLoader.getInstance().isModLoaded(modId);
     }
 
     @Override

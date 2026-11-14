@@ -308,6 +308,29 @@ function checkColours(node) {
     `saved ${saved.join(", ")}, drawn ${rgb(pixels.red)} and ${rgb(pixels.blue)}`);
 }
 
+// How long a creative motor's piston takes to push a block two blocks and set it down, in ticks, with time to spare.
+const PISTON_TICKS = 160;
+
+// A strip on a block that a Create contraption moves goes along with it, its colour and all, and is set down on the
+// block again where the contraption stops: a mechanical piston, turned by a creative motor, pushes a stone with a red
+// strip on it two blocks on.
+function checkCreate(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const row = z - 24;
+  const [piston, stone] = [x + 2, x + 3];
+  must(node, `server setblock ${x} ${y} ${row} create:piston_extension_pole[facing=east]; `
+    + `server setblock ${x + 1} ${y} ${row} create:piston_extension_pole[facing=east]; `
+    + `server setblock ${stone} ${y} ${row} minecraft:stone; `
+    + `server setblock ${stone} ${y + 1} ${row} ${STRIP}[path=0]{colour:"red"}; `
+    + `server setblock ${piston} ${y} ${row} create:mechanical_piston[facing=east]; `
+    + `server setblock ${piston} ${y + 1} ${row} create:creative_motor[facing=down]; wait ${PISTON_TICKS}t`);
+  const [left, carried] = [stripAt(node, [stone, y + 1, row]), stripAt(node, [stone + 2, y + 1, row])];
+  const colour = carried === "none" ? "none" : must(node, `nbt ${stone + 2},${y + 1},${row} path=colour`).value;
+  expect(left === "none" && carried !== "none" && colour === "red",
+    "a strip on a block a Create piston pushes goes along with it and keeps its colour",
+    `left behind ${left}, carried ${carried} in ${colour}`);
+}
+
 // Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next
 // that a player standing at arm's length from one is clear of the others; in blocks from the player's start.
 const SCENARIO_ROW = 4;
@@ -341,8 +364,9 @@ function scenarioCorner([x, y, z], number) {
   return [x + SCENARIO_SPACING * column, y, z - SCENARIOS_NORTH - SCENARIO_SPACING * row];
 }
 
-// Each check: what it plays, whether it is a smoke check (one that says a node starts and the mod works at all), and
-// what it says held.
+// Each check: what it plays, whether it is a smoke check (one that says a node starts and the mod works at all), the
+// mod it needs beside Glowline, where it needs one (it plays on the nodes whose development clients run with that mod,
+// those marked deps.<mod>.runs=true: see integrations.gradle.kts), and what it says held.
 const CHECKS = {
   loads: { run: checkLoads, smoke: true, about: "the game starts with Glowline loaded on the node's loader" },
   "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
@@ -353,6 +377,10 @@ const CHECKS = {
   colours: { run: checkColours, smoke: false, about: "coloured strips keep their colours and are drawn in them" },
   refused: { run: checkRefused, smoke: false, about: "a strip refused where nothing holds it thunks and puffs smoke" },
   scenarios: { run: checkScenarios, smoke: false, about: "every scenario plays in game as its file says, by a player" },
+  create: {
+    run: checkCreate, smoke: false, needs: "create",
+    about: "a strip goes along with a block a Create contraption moves",
+  },
 };
 
 /**
@@ -388,6 +416,12 @@ function postStatus(node, held) {
     : `  could not post playtest/${node}: ${posted.stderr.trim()}`);
 }
 
+/** Whether a check plays on a node: when the node's client runs with the mod it needs, where it needs one. */
+function playsOn(name, node) {
+  const needs = CHECKS[name].needs;
+  return !needs || nodeProperties(node)[`deps.${needs}.runs`] === "true";
+}
+
 /** Plays the checks chosen on one node, starting its client if need be and closing it again unless kept. */
 function playNode(node, chosen, blockpilotJar, keep) {
   console.log(`\n${node}`);
@@ -397,7 +431,7 @@ function playNode(node, chosen, blockpilotJar, keep) {
   try {
     started = reachGame(node, blockpilotJar);
     freshWorld(node);
-    chosen.forEach((name) => runCheck(name, node));
+    chosen.filter((name) => playsOn(name, node)).forEach((name) => runCheck(name, node));
     leaveWorld(node, failures.length === failedBefore);
   } catch (error) {
     if (!(error instanceof GameGone)) {
@@ -418,7 +452,8 @@ function playNode(node, chosen, blockpilotJar, keep) {
 function main() {
   const args = process.argv.slice(2);
   if (args.includes("--list")) {
-    const row = ([name, check]) => `${name.padEnd(20)}${check.smoke ? "smoke " : "      "}${check.about}`;
+    const row = ([name, check]) => `${name.padEnd(20)}${check.smoke ? "smoke " : "      "}${check.about}`
+      + (check.needs ? ` (with ${check.needs})` : "");
     Object.entries(CHECKS).forEach((check) => console.log(row(check)));
     return 0;
   }

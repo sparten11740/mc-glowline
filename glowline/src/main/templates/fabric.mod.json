@@ -15,5 +15,8 @@
     "fabric-api": ">=${fabric_api_version}",
     "minecraft": "${minecraft_version_range}",
     "java": ">=${java_version}"
+  },
+  "suggests": {
+    "create": "*"
   }
 }

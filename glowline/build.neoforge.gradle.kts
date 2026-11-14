@@ -33,6 +33,15 @@ val gametest = sourceSets.create("gametest") {
 extra["blockpilotConfiguration"] = "runtimeClasspath"
 apply(from = treeDir.resolve("blockpilot.gradle.kts"))
 
+// Other mods' integrations, compiled against their jars and run beside Glowline in the client and the GameTests, from
+// a configuration of their own so the jars stay out of the published dependencies (integrations.gradle.kts).
+val integrationJars = configurations.create("integrationJars") { isTransitive = false }
+configurations.named("runtimeClasspath") { extendsFrom(integrationJars) }
+configurations.named("gametestRuntimeClasspath") { extendsFrom(integrationJars) }
+extra["integrationCompile"] = "compileOnly"
+extra["integrationRuntime"] = "integrationJars"
+apply(from = treeDir.resolve("integrations.gradle.kts"))
+
 neoForge {
     version = prop("neo_version")
 

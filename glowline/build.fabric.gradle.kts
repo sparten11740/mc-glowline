@@ -62,6 +62,12 @@ dependencies {
 extra["blockpilotConfiguration"] = if (loomx.isUnobfuscated) "localRuntime" else "modLocalRuntime"
 apply(from = treeDir.resolve("blockpilot.gradle.kts"))
 
+// Other mods' integrations, compiled against their jars and run beside Glowline in development, remapped to the
+// development names up to 1.21.x (integrations.gradle.kts).
+extra["integrationCompile"] = if (loomx.isUnobfuscated) "compileOnly" else "modCompileOnly"
+extra["integrationRuntime"] = if (loomx.isUnobfuscated) "localRuntime" else "modLocalRuntime"
+apply(from = treeDir.resolve("integrations.gradle.kts"))
+
 loom {
     runs {
         named("client") {

@@ -25,6 +25,9 @@ public interface Platform {
     /** The loader's name, as players know it. */
     String name();
 
+    /** Whether a mod is loaded beside Glowline, by its id. */
+    boolean isModLoaded(String modId);
+
     /** Registers a block by its name, made from fresh properties when the game registers blocks. */
     <T extends Block> Supplier<T> block(String name, Function<BlockBehaviour.Properties, T> factory,
         Supplier<BlockBehaviour.Properties> properties);

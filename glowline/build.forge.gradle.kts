@@ -38,6 +38,12 @@ val gametest = sourceSets.create("gametest") {
 extra["blockpilotConfiguration"] = "modRuntimeOnly"
 apply(from = treeDir.resolve("blockpilot.gradle.kts"))
 
+// Other mods' integrations, compiled against their jars and run beside Glowline in development, remapped from their
+// SRG names (integrations.gradle.kts).
+extra["integrationCompile"] = "modCompileOnly"
+extra["integrationRuntime"] = "modRuntimeOnly"
+apply(from = treeDir.resolve("integrations.gradle.kts"))
+
 legacyForge {
     version = "$minecraft-${prop("forge_version")}"
 

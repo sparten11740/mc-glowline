@@ -127,8 +127,9 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   can meet end to end in different colours; shears on a cut end mend it, with a snap.
 - Held by any face with a sturdy centre (glass, slabs, copycats and framed blocks included), and by
   `#glowline:holds_strips` for pack makers. Refused: no item used, a dull thunk and a puff of grey smoke.
-- Goes when what holds it goes, and gives one strip back; registered with Create as attached to each face it lies on.
-  `PushReaction.DESTROY`, so pistons are not blocked.
+- Goes when what holds it goes, and gives one strip back; registered with Create as attached to each face it lies on
+  (`compat/create/CreateCompat`, Create 6 on its three nodes) and tagged `#create:brittle`, so a contraption carries it
+  with its block and sets it down after it. `PushReaction.DESTROY`, so pistons are not blocked.
 - Light level 12, which keeps mobs from spawning along a path. The level is picked on the controller, in M2 (Jan, 14
   Nov 2026).
 - 17 items, one per colour: undyed warm white and the 16 dyes (white dye cool white, black dye UV violet). One item per
@@ -304,7 +305,7 @@ optional in the metadata (`type="optional"`, `mandatory=false`, `suggests`), nev
 
 | Integration | What | Where it exists | Milestone |
 |---|---|---|---|
-| Tags (no code) | `#create:wrench_pickup`, `#create:brittle` (`#create:safe_nbt`, so the schematicannon keeps colours and settings, came in M1); convention dye tags, so modded dyes work (`forge:dyes/*` on Forge 1.20.1, `c:*_dyes` on Fabric 1.20.1, `c:dyes/*` from 1.21) | all nodes | M5 |
+| Tags (no code) | `#create:wrench_pickup` (`#create:safe_nbt`, so the schematicannon keeps colours and settings, and `#create:brittle`, so contraptions set strips down after their blocks, came in M1); convention dye tags, so modded dyes work (`forge:dyes/*` on Forge 1.20.1, `c:*_dyes` on Fabric 1.20.1, `c:dyes/*` from 1.21) | all nodes | M5 |
 | Jade | Looking at a strip: its run's length, a colour swatch and the mode's icon | all twelve nodes | M5 |
 | Sodium, Embeddium, Iris, Oculus | Tested, not compiled against: every Fabric node with Sodium and Iris, NeoForge with Sodium (Embeddium and Oculus on 1.20.1 Forge), with Complementary, BSL and one more pack | all | from M1 |
 | CC:Tweaked | One `GenericPeripheral` from common code: colour, mode, brightness, scenes, and a bulk `setPixels` for the run; changes reach clients at most four times a second and keep the flash limits | 1.20.1, 1.21.1, 1.21.11; 26.x alpha and beta builds | M6 |
