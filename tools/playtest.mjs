@@ -21,12 +21,16 @@ import { LOADER_NAMES, loaderOf, nodeProperties, nodes, ROOT, stripPaths, TREE, 
 
 // The Blockpilot release the dev clients run, from its GitHub releases (see glowline/blockpilot.gradle.kts).
 const BLOCKPILOT_VERSION = "1.2.0";
-// The mod's id, for its blocks and items.
+// The mod's id, for its blocks and items, and the undyed strip's, block and item alike.
 const MOD_ID = treeProperties().mod_id;
+const STRIP = `${MOD_ID}:led_strip`;
 // The strip's paths by their numbers, as its block state keeps them and strip_paths.json records them.
 const STRIP_PATHS = stripPaths();
 // The sound a strip makes when it joins another: a lever's click, pitched up.
 const SNAP = "minecraft:block.lever.click";
+// How long to wait between two clicks, longer than the game's own delay between uses of the use key (4 ticks), which
+// swallows a click that comes sooner.
+const USE_DELAY = "5t";
 // The test world the checks play in, made afresh for each run.
 const WORLD = "glowline-test";
 // The node the sources are checked in for, played when no node is named.
@@ -199,17 +203,20 @@ function stripAt(node, [x, y, z]) {
   return block.id === `${MOD_ID}:led_strip` ? STRIP_PATHS[Number(block.props.path)] : "none";
 }
 
-// Laid by a player, a strip lies the way they look and joins the strips beside it as track does: two laid in a row
-// facing north run straight on, and one laid beside the run's end facing east turns that end round to it. Each row is
-// laid farthest first, so no strip laid stands between the player's eye and the next spot's floor.
+// Laid by a player, a strip lies the way they look and joins the strips beside it as track does: one laid with nothing
+// to join facing east runs east and west, not the way a strip starts out; two laid in a row facing north run straight
+// on; and one laid beside the run's end facing west turns that end round to it. Each row is laid farthest first, so no
+// strip laid stands between the player's eye and the next spot's floor.
 function checkLays(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const strip = `${MOD_ID}:led_strip`;
-  must(node, `server give @p ${strip} 8; wait 5t; select 0; server tp @p ${x + 0.5} ${y} ${z + 2.5} 180 40; wait 5t; `
-    + `place ${strip} ${x},${y},${z - 1}; place ${strip} ${x},${y},${z}; `
-    + `server tp @p ${x + 3.5} ${y} ${z - 0.5} 90 40; wait 5t; place ${strip} ${x + 1},${y},${z - 1}; wait 5t`);
-  const laid = [stripAt(node, [x, y, z]), stripAt(node, [x, y, z - 1]), stripAt(node, [x + 1, y, z - 1])];
-  const wanted = ["down:north down:south", "down:south down:east", "down:west down:east"];
+  const lone = [x + 4, y, z - 3];
+  must(node, `server give @p ${STRIP} 8; wait 5t; select 0; `
+    + `server tp @p ${lone[0] - 1.5} ${y} ${lone[2] + 0.5} -90 40; wait 5t; place ${STRIP} ${lone.join(",")}; `
+    + `server tp @p ${x + 0.5} ${y} ${z + 2.5} 180 40; wait 5t; `
+    + `place ${STRIP} ${x},${y},${z - 1}; wait ${USE_DELAY}; place ${STRIP} ${x},${y},${z}; `
+    + `server tp @p ${x + 3.5} ${y} ${z - 0.5} 90 40; wait 5t; place ${STRIP} ${x + 1},${y},${z - 1}; wait 5t`);
+  const laid = [lone, [x, y, z], [x, y, z - 1], [x + 1, y, z - 1]].map((at) => stripAt(node, at));
+  const wanted = ["down:west down:east", "down:north down:south", "down:south down:east", "down:west down:east"];
   expect(laid.every((path, i) => path === wanted[i]),
     "strips laid by a player lie the way they look and the run's end turns to a strip laid beside it", laid.join(", "));
 }
@@ -228,26 +235,25 @@ function played(node, match, since) {
 // A strip laid on its own makes no snap; one laid to join it snaps, so a player hears it join as well as sees it.
 function checkSnaps(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const strip = `${MOD_ID}:led_strip`;
-  must(node, `server give @p ${strip} 8; wait 5t; select 0; server tp @p ${x + 0.5} ${y} ${z - 3.5} 180 40; wait 5t`);
+  must(node, `server give @p ${STRIP} 8; wait 5t; select 0; server tp @p ${x + 0.5} ${y} ${z - 3.5} 180 40; wait 5t`);
   const lone = now(node);
-  must(node, `place ${strip} ${x},${y},${z - 7}`);
+  must(node, `place ${STRIP} ${x},${y},${z - 7}`);
   const snapsLone = played(node, SNAP, lone).length;
   const joining = now(node);
-  must(node, `place ${strip} ${x},${y},${z - 6}`);
+  must(node, `place ${STRIP} ${x},${y},${z - 6}`);
   const snapsJoining = played(node, SNAP, joining).length;
   expect(snapsLone === 0 && snapsJoining > 0, "a strip laid on its own makes no snap, and one laid to join it snaps",
     `${snapsLone} with nothing to join, ${snapsJoining} joining`);
 }
 
-// Shears used near a joint cut it: both strips' ends there are cut, each capped, with a snip.
+// Shears used near a joint cut it: both strips' ends there are cut (which their block states keep, and their caps are
+// drawn from), with a snip.
 function checkShears(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const strip = `${MOD_ID}:led_strip`;
   const run = [z - 10, z - 11, z - 12];
-  must(node, `server give @p ${strip} 8; server give @p minecraft:shears 1; wait 5t; select 0; `
+  must(node, `server give @p ${STRIP} 8; server give @p minecraft:shears 1; wait 5t; select 0; `
     + `server tp @p ${x + 0.5} ${y} ${z - 8.5} 180 50; wait 5t; `
-    + [...run].reverse().map((at) => `place ${strip} ${x},${y},${at}`).join("; "));
+    + [...run].reverse().map((at) => `place ${STRIP} ${x},${y},${at}`).join(`; wait ${USE_DELAY}; `));
   const since = now(node);
   must(node, `select 1; use ${x},${y},${run[1]} at 0.5,0.03,0.08; wait 5t`);
   const props = (at) => must(node, `block ${x},${y},${at}`).props ?? {};
@@ -263,14 +269,13 @@ function checkShears(node) {
 // was placed, so its reply is not taken for the check's.
 function checkRefused(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const strip = `${MOD_ID}:led_strip`;
   const row = z - 20;
   const spot = [x + 1, y + 1, row];
   must(node, `server setblock ${x} ${y} ${row} minecraft:stone; `
-    + `server setblock ${x} ${y + 1} ${row} minecraft:oak_fence; server give @p ${strip} 1; wait 5t; `
+    + `server setblock ${x} ${y + 1} ${row} minecraft:oak_fence; server give @p ${STRIP} 1; wait 5t; `
     + `server tp @p ${x + 2.5} ${y} ${row + 0.5} 90 20; wait 10t`);
   const since = now(node);
-  send(node, `place ${strip} ${spot.join(",")}`);
+  send(node, `place ${STRIP} ${spot.join(",")}`);
   const thunks = played(node, "minecraft:block.wood.hit", since).length;
   const smoke = must(node, `particles since=${since}`).rows.filter((row) => row.type === "smoke").length;
   const laid = stripAt(node, spot);
@@ -301,7 +306,7 @@ function checkColours(node) {
   const row = z - 16;
   must(node, `server fill ${x} ${y - 1} ${row} ${x + 2} ${y - 1} ${row} minecraft:white_concrete; `
     + `server give @p ${red} 1; server give @p ${blue} 1; wait 5t; server tp @p ${x + 1.5} ${y} ${row + 2.5} 180 50; `
-    + `wait 5t; place ${red} ${x},${y},${row}; place ${blue} ${x + 2},${y},${row}; wait 10t`);
+    + `wait 5t; place ${red} ${x},${y},${row}; wait ${USE_DELAY}; place ${blue} ${x + 2},${y},${row}; wait 10t`);
   const saved = [x, x + 2].map((at) => must(node, `nbt ${at},${y},${row} path=colour`).value);
   const centre = (at) => `@${at + 0.5},${y + 0.05},${row + 0.5} r=0.04`;
   const pixels = must(node, `camera at ${x + 1.5},${y + 1.5},${row + 1.5} look ${x + 1.5},${y},${row + 0.5}; wait 10t; `

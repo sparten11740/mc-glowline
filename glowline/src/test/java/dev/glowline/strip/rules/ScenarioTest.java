@@ -85,7 +85,8 @@ class ScenarioTest {
             } else if (WHOLE_BLOCKS.contains(block)) {
                 blocks.add(at);
             } else {
-                throw new IllegalArgumentException("the make-believe world cannot judge " + block + " as the game does");
+                throw new IllegalArgumentException("the make-believe world cannot judge " + block
+                    + " as the game does");
             }
         }
 
