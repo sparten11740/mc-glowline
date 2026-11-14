@@ -6,18 +6,38 @@ import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripColours;
 import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
+import dev.glowline.strip.rules.EndKind;
+import dev.glowline.strip.rules.Strip;
+import dev.glowline.strip.rules.StripPath;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /** The strip's GameTests beside its scenarios: what a strip is as a block, whatever way it was laid. */
 final class StripGameTests {
     /** Where on a floor block's top a strip is laid from: its middle, in the block's fractions. */
     private static final double[] TOP = {0.5, 1, 0.5};
+    /**
+     * Where the cube of stone a strip is turned in stands on the site, with room on every side for it turned or
+     * mirrored, and the strip's place in it: its middle, which turning goes round.
+     */
+    private static final BlockPos TURNED_AT = new BlockPos(4, 1, 4);
+    private static final BlockPos MIDDLE = new BlockPos(1, 1, 1);
 
     private StripGameTests() {
     }
@@ -109,6 +129,69 @@ final class StripGameTests {
         }
         helper.getLevel().destroyBlock(helper.absolutePos(laid), true);
         helper.assertItemEntityCountIs(redStrip, laid, 1, 1);
+    }
+
+    /**
+     * Placed in a structure turned or mirrored, as schematics and contraptions place it, a strip turns with it and each
+     * end keeps its kind wherever it now lies: the end cut stays cut, the end filling a corner stays round. The strip
+     * is one whose ends some turn swaps, first for second, so the kinds must move with them.
+     */
+    static void keepsItsEndsWhenTurned(GameTestHelper helper) {
+        StripPath path = StripPath.ALL.stream().filter(StripGameTests::swappedBySomeTurn).findFirst().orElseThrow();
+        BlockState strip = Strips.block().defaultBlockState().setValue(StripStates.PATH, path.number())
+            .setValue(StripStates.FIRST_END, EndKind.CUT).setValue(StripStates.SECOND_END, EndKind.ROUND);
+        CompoundTag saved = walledIn(helper, strip);
+        List<String> wrong = new ArrayList<>();
+        for (Rotation rotation : Rotation.values()) {
+            StructurePlaceSettings turned = new StructurePlaceSettings().setRotation(rotation).setRotationPivot(MIDDLE);
+            wrong.add(placedOtherwise(helper, saved, turned, path, rotation::rotate));
+        }
+        for (Mirror mirror : Mirror.values()) {
+            StructurePlaceSettings mirrored = new StructurePlaceSettings().setMirror(mirror).setRotationPivot(MIDDLE);
+            wrong.add(placedOtherwise(helper, saved, mirrored, path, mirror::mirror));
+        }
+        wrong.removeIf(Objects::isNull);
+        if (!wrong.isEmpty()) {
+            throw new IllegalStateException("a strip turned with its structure lost its ends' kinds: " + wrong);
+        }
+    }
+
+    /** Whether turning or mirroring a path makes its first end, turned, its second. */
+    private static boolean swappedBySomeTurn(StripPath path) {
+        List<UnaryOperator<Direction>> turns = new ArrayList<>();
+        Arrays.stream(Rotation.values()).forEach(rotation -> turns.add(rotation::rotate));
+        Arrays.stream(Mirror.values()).forEach(mirror -> turns.add(mirror::mirror));
+        return turns.stream().anyMatch(turn -> !path.turned(turn).first().equals(path.first().turned(turn)));
+    }
+
+    /** A strip in the middle of a cube of stone, every face held, saved as a structure; the site cleared after. */
+    private static CompoundTag walledIn(GameTestHelper helper, BlockState strip) {
+        BlockPos.betweenClosed(TURNED_AT, TURNED_AT.offset(2, 2, 2))
+            .forEach(at -> helper.setBlock(at.immutable(), Blocks.STONE));
+        helper.setBlock(TURNED_AT.offset(MIDDLE), strip);
+        CompoundTag saved = GameTestKit.saveStructure(helper, TURNED_AT, new BlockPos(3, 3, 3));
+        GlowlineTests.clearSite(helper);
+        return saved;
+    }
+
+    /**
+     * Places the walled-in strip turned as the settings say, and says how it lies otherwise than its path and its ends'
+     * kinds turned the same way; nothing when it lies so.
+     */
+    @Nullable
+    private static String placedOtherwise(GameTestHelper helper, CompoundTag saved, StructurePlaceSettings settings,
+        StripPath path, UnaryOperator<Direction> turn) {
+        GlowlineTests.clearSite(helper);
+        GameTestKit.placeStructure(helper, saved, TURNED_AT, settings);
+        BlockState placed = helper.getBlockState(TURNED_AT.offset(StructureTemplate.calculateRelativePosition(settings,
+            MIDDLE)));
+        if (!(placed.getBlock() instanceof LedStripBlock)) {
+            return settings.getRotation() + "/" + settings.getMirror() + ": no strip";
+        }
+        Strip strip = StripStates.strip(placed);
+        boolean kept = strip.path().equals(path.turned(turn)) && strip.cuts().equals(List.of(path.first().turned(turn)))
+            && strip.wraps().equals(List.of(path.second().turned(turn)));
+        return kept ? null : settings.getRotation() + "/" + settings.getMirror() + ": " + strip;
     }
 
     /** The colour of the strip in a block of the site, by its block entity. */

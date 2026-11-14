@@ -48,7 +48,7 @@ final class GameTestKit {
         /*return helper.makeMockPlayer();*/
     }
 
-    /** Uses an item on a block as a player clicking it does, the block's own use of the item first. */
+    /** Uses an item on a block as a player clicking it does: the block's own use of the item, as shears on a strip. */
     static void useOn(GameTestHelper helper, Player player, ItemStack stack, BlockHitResult hit) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockState state = helper.getLevel().getBlockState(hit.getBlockPos());
@@ -95,14 +95,22 @@ final class GameTestKit {
      * upgrades a structure file it loads.
      */
     static void placeStructure(GameTestHelper helper, CompoundTag saved, BlockPos at) {
+        placeStructure(helper, saved, at, new StructurePlaceSettings());
+    }
+
+    /**
+     * Places a saved structure on the site as {@link #placeStructure(GameTestHelper, CompoundTag, BlockPos)} does,
+     * turned or mirrored as the settings say.
+     */
+    static void placeStructure(GameTestHelper helper, CompoundTag saved, BlockPos at, StructurePlaceSettings settings) {
         int savedAt = NbtUtils.getDataVersion(saved, UNVERSIONED);
         DataFixer upgrade = helper.getLevel().getServer().getFixerUpper();
         StructureTemplate template = new StructureTemplate();
         template.load(helper.getLevel().holderLookup(Registries.BLOCK),
             DataFixTypes.STRUCTURE.updateToCurrentVersion(upgrade, saved, savedAt));
         BlockPos origin = helper.absolutePos(at);
-        template.placeInWorld(helper.getLevel(), origin, origin, new StructurePlaceSettings(),
-            helper.getLevel().getRandom(), Block.UPDATE_CLIENTS);
+        template.placeInWorld(helper.getLevel(), origin, origin, settings, helper.getLevel().getRandom(),
+            Block.UPDATE_CLIENTS);
     }
 
     /** Writes a tag to a file, compressed as the game writes its saves. */
