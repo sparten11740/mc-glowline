@@ -1,0 +1,21 @@
+{
+  "values": [
+    "glowline:led_strip",
+    "glowline:white_led_strip",
+    "glowline:orange_led_strip",
+    "glowline:magenta_led_strip",
+    "glowline:light_blue_led_strip",
+    "glowline:yellow_led_strip",
+    "glowline:lime_led_strip",
+    "glowline:pink_led_strip",
+    "glowline:gray_led_strip",
+    "glowline:light_gray_led_strip",
+    "glowline:cyan_led_strip",
+    "glowline:purple_led_strip",
+    "glowline:blue_led_strip",
+    "glowline:brown_led_strip",
+    "glowline:green_led_strip",
+    "glowline:red_led_strip",
+    "glowline:uv_led_strip"
+  ]
+}

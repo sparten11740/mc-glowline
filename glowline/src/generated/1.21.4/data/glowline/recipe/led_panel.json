@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["minecraft:redstone", "minecraft:comparator", "minecraft:glass_pane", "minecraft:copper_ingot"],
+  "result": {"id": "glowline:led_panel", "count": 1}
+}

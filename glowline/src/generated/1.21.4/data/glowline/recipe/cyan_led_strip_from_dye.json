@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["SSS", "SDS", "SSS"],
+  "key": {"S": "#glowline:strips", "D": "minecraft:cyan_dye"},
+  "result": {"id": "glowline:cyan_led_strip", "count": 8}
+}

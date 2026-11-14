@@ -4,8 +4,7 @@ LED strips for Minecraft that lie on floors, walls and ceilings and join up like
 up a wall or along a cave path, in warm white or any dye colour.
 
 For Minecraft 1.20.1 (Fabric, Forge and NeoForge), and 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 (Fabric and NeoForge).
-Glowline is young: strips and the LED Panel come from the creative menu for now, and crafting and redstone come
-later.
+Glowline is young: redstone comes later.
 
 ## Install
 
@@ -13,6 +12,10 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 1.20.1 and 1.21.1, FerriteCore keeps the memory the strip's many shapes take down.
 
 ## Use
+
+- **Craft strips**: twelve from three glass panes over a copper ingot, redstone dust and something that glows (glow
+  lichen, a glow ink sac or glowstone dust); eight strips round a dye make eight of its colour. An **LED Panel** is
+  redstone, a comparator, a glass pane and a copper ingot.
 
 - **Lay strips** on any face. A new strip joins the strips beside it, straight on, round a turn, round a block's
   corner or up a wall, with a snap and a spark. Sneak to lay one without turning the strips beside it.

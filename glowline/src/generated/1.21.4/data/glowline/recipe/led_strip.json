@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["GGG", "CRS"],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "C": "minecraft:copper_ingot",
+    "R": "minecraft:redstone",
+    "S": "#glowline:glow_sources"
+  },
+  "result": {"id": "glowline:led_strip", "count": 12}
+}

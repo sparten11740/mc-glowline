@@ -79,5 +79,8 @@ export function panelResources(out) {
   out.json("main", `data/${modId}/${format.lootTables}/blocks/led_panel.json`,
     { type: "minecraft:block", pools: [{ rolls: 1, entries, conditions }] });
   out.lang({ [`block.${modId}.led_panel`]: "LED Panel", [`item.${modId}.led_panel`]: "LED Panel" });
+  // Made of redstone, a comparator, a pane of glass and a copper ingot (docs/plan.md 6).
+  out.shapeless("led_panel", ["minecraft:redstone", "minecraft:comparator", "minecraft:glass_pane",
+    "minecraft:copper_ingot"], `${modId}:led_panel`, 1);
 }
 

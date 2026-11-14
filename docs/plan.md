@@ -291,9 +291,9 @@ the area each tick. A play test runs a two-tick clock on a 256-strip run and mea
 
 ## 6. Survival and play (milestone M4)
 
-- **Crafting.** LED strip ×12, shaped: three glass panes over a copper ingot, redstone dust and a glow source
-  (`#glowline:glow_sources`: glow lichen, glow ink sac, glowstone dust), so it needs no Nether trip and does not clash
-  with Ledz's recipe. Dyed strips: eight round a dye. Controller: redstone, comparator, glass pane, copper ingot. Shown
+- **Crafting** (built 14 Nov 2026, ahead of M3; the play test `crafting` crafts each). LED strip ×12, shaped: three
+  glass panes over a copper ingot, redstone dust and a glow source (`#glowline:glow_sources`: glow lichen, glow ink
+  sac, glowstone dust), so it needs no Nether trip and does not clash with Ledz's recipe. Dyed strips: eight round a dye. Controller: redstone, comparator, glass pane, copper ingot. Shown
   in JEI, REI and EMI through vanilla recipe types.
 - **Alarm** (a zombie head with a bell): the run turns orange-red and pulses while an enemy mob is within 6 blocks of
   the run sideways and 3 up or down, checked once a second on a scheduled tick; a bell rings from the controller when it

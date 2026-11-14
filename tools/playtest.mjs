@@ -325,6 +325,26 @@ function checkDyes(node) {
     `the far end drawn ${rgb(pixels.end)}`);
 }
 
+// What the crafting check gives the player to craft with: a strip's twelve, eight of them dyed red, and a panel.
+const CRAFTED_FROM = ["minecraft:glass_pane 4", "minecraft:copper_ingot 2", "minecraft:redstone 2",
+  "minecraft:glow_lichen 1", "minecraft:comparator 1", "minecraft:red_dye 1"];
+
+// Strips, dyed strips and an LED panel are crafted at a crafting table from their recipes, through the recipe book, as
+// a player crafts them: twelve strips from glass, copper, redstone and glow lichen, eight of them dyed red round a red
+// dye, and a panel from redstone, a comparator, glass and copper.
+function checkCrafting(node) {
+  send(node, "?server clear @p");
+  must(node, `server recipe give @p *; server setblock ~1 ~ ~ minecraft:crafting_table; `
+    + CRAFTED_FROM.map((stack) => `server give @p ${stack}`).join("; ")
+    + `; wait 5t; craft ${STRIP}; wait 5t; craft ${MOD_ID}:red_led_strip; wait 5t; craft ${MOD_ID}:led_panel; wait 5t`);
+  const rows = must(node, "inv").rows ?? [];
+  const count = (item) => rows.filter((row) => row.item === item).reduce((sum, row) => sum + (row.count ?? 1), 0);
+  const [strips, red, panels] = [STRIP, `${MOD_ID}:red_led_strip`, `${MOD_ID}:led_panel`].map(count);
+  expect(strips === 4 && red === 8 && panels === 1,
+    "twelve strips, eight of them dyed red, and a panel are crafted from their recipes",
+    `${strips} strips, ${red} red, ${panels} panels left`);
+}
+
 // Where touches land on a controller lying on the floor, facing north, as the block's own points, each a tile's middle
 // as PanelControls lays its face out: the red swatch, first of the paint drop's page; the sun's tab; the dark sun,
 // first along the sun's page's top; the chase, third of its modes; and the blue swatch, second row, second along.
@@ -447,6 +467,7 @@ const CHECKS = {
   refused: { run: checkRefused, smoke: false, about: "a strip refused where nothing holds it thunks and puffs smoke" },
   scenarios: { run: checkScenarios, smoke: false, about: "every scenario plays in game as its file says, by a player" },
   dyes: { run: checkDyes, smoke: false, about: "a dye used on a strip lays its whole run in that colour" },
+  crafting: { run: checkCrafting, smoke: false, about: "strips, dyed strips and a panel are crafted from recipes" },
   controller: {
     run: checkController, smoke: false, about: "a controller lights its run in the colour and glow touched",
   },

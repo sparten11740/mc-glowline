@@ -211,6 +211,32 @@ export function stripResources(out) {
   // Create sets these down after every other block where a contraption stops, so a strip finds what holds it there.
   out.json("main", `data/create/${format.blockTags}/brittle.json`, { values: [`${modId}:led_strip`] });
   out.lang({ [`block.${modId}.led_strip`]: "LED Strip" });
+  stripRecipes(out);
+}
+
+// What a strip is made of, as its recipe lays them out (docs/plan.md 6): glass panes over a copper ingot, redstone
+// dust and something that glows, which needs no trip to the Nether; and how many strips it makes, and dyed strips
+// round a dye.
+const STRIP_PATTERN = ["GGG", "CRS"];
+const STRIP_KEY = { G: "minecraft:glass_pane", C: "minecraft:copper_ingot", R: "minecraft:redstone" };
+const STRIPS_MADE = 12;
+const DYED_MADE = 8;
+// What glows enough to light a strip, for packs to add to.
+const GLOW_SOURCES = ["minecraft:glow_lichen", "minecraft:glow_ink_sac", "minecraft:glowstone_dust"];
+
+/**
+ * The strip's recipes: twelve strips from glass, copper, redstone and a glow source, and eight strips of a colour from
+ * eight strips round its dye, for every colour with a dye; and the tags they name: what glows, and every strip.
+ */
+function stripRecipes(out) {
+  const { modId, format } = out;
+  out.json("main", `data/${modId}/${format.itemTags}/glow_sources.json`, { values: GLOW_SOURCES });
+  out.json("main", `data/${modId}/${format.itemTags}/strips.json`,
+    { values: stripColours().map(({ item }) => `${modId}:${item}`) });
+  out.shaped("led_strip", STRIP_PATTERN, { ...STRIP_KEY, S: `#${modId}:glow_sources` }, `${modId}:led_strip`,
+    STRIPS_MADE);
+  stripColours().filter(({ name }) => name !== "warm_white").forEach(({ name, item }) => out.shaped(`${item}_from_dye`,
+    ["SSS", "SDS", "SSS"], { S: `#${modId}:strips`, D: `minecraft:${name}_dye` }, `${modId}:${item}`, DYED_MADE));
 }
 
 /** Writes the item of one of the strip's colours: its model, its definition where the format has them, its texture. */
