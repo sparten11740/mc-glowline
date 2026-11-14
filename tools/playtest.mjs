@@ -230,14 +230,14 @@ function checkSnaps(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const strip = `${MOD_ID}:led_strip`;
   must(node, `server give @p ${strip} 8; wait 5t; select 0; server tp @p ${x + 0.5} ${y} ${z - 3.5} 180 40; wait 5t`);
-  const alone = now(node);
+  const lone = now(node);
   must(node, `place ${strip} ${x},${y},${z - 7}`);
-  const snapsAlone = played(node, SNAP, alone).length;
+  const snapsLone = played(node, SNAP, lone).length;
   const joining = now(node);
   must(node, `place ${strip} ${x},${y},${z - 6}`);
   const snapsJoining = played(node, SNAP, joining).length;
-  expect(snapsAlone === 0 && snapsJoining > 0, "a strip laid on its own makes no snap, and one laid to join it snaps",
-    `${snapsAlone} alone, ${snapsJoining} joining`);
+  expect(snapsLone === 0 && snapsJoining > 0, "a strip laid on its own makes no snap, and one laid to join it snaps",
+    `${snapsLone} with nothing to join, ${snapsJoining} joining`);
 }
 
 // Shears used near a joint cut it: both strips' ends there are cut, each capped, with a snip.

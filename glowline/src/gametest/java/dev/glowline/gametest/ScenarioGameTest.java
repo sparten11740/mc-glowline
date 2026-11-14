@@ -23,7 +23,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Plays every scenario through the game itself, one after another on a cleared site: blocks set and broken as the
- * game sets and breaks them, and strips laid as a player lays them, clicking a face with a strip in hand.
+ * game sets and breaks them, strips laid as a player lays them, clicking a face with a strip in hand, and shears used
+ * on strips as a player uses them.
  */
 final class ScenarioGameTest {
     private ScenarioGameTest() {
@@ -40,22 +41,33 @@ final class ScenarioGameTest {
     /** Plays one scenario on a cleared site; what it missed, each named by the scenario. */
     private static List<String> play(GameTestHelper helper, Scenario scenario) {
         GlowlineTests.clearSite(helper);
-        Player player = GameTestKit.creativePlayer(helper);
-        scenario.steps().forEach(step -> take(helper, player, step));
+        InGame inGame = new InGame(helper, GameTestKit.creativePlayer(helper));
+        scenario.steps().forEach(step -> step.playOn(inGame));
         return scenario.expectations().stream().map(expected -> expected.missed(stripAt(helper, expected.at())))
             .filter(Objects::nonNull).map(missed -> scenario.name() + ": " + missed).toList();
     }
 
-    private static void take(GameTestHelper helper, Player player, Scenario.Step step) {
-        if (step instanceof Scenario.Fill fill) {
+    /** Plays a scenario's steps through the game, as a make-believe player on the site. */
+    private record InGame(GameTestHelper helper, Player player) implements Scenario.StepPlayer {
+        @Override
+        public void fill(Scenario.Fill fill) {
             BlockState block = Mc.block(fill.block()).defaultBlockState();
             BlockPos.betweenClosed(fill.from(), fill.to()).forEach(at -> helper.setBlock(at.immutable(), block));
-        } else if (step instanceof Scenario.Break broken) {
+        }
+
+        @Override
+        public void breakBlock(Scenario.Break broken) {
             helper.getLevel().destroyBlock(helper.absolutePos(broken.at()), false);
-        } else if (step instanceof Scenario.Lay lay) {
-            lay(helper, player, lay);
-        } else if (step instanceof Scenario.Shear shear) {
-            shear(helper, player, shear);
+        }
+
+        @Override
+        public void lay(Scenario.Lay lay) {
+            ScenarioGameTest.lay(helper, player, lay);
+        }
+
+        @Override
+        public void shear(Scenario.Shear shear) {
+            ScenarioGameTest.shear(helper, player, shear);
         }
     }
 

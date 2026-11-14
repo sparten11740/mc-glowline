@@ -22,8 +22,9 @@ import net.minecraft.core.Direction;
  * A scenario of laying strips and what should come of it, one of the files in src/test/resources/scenarios that the
  * unit tests, the GameTests and the play tests all play (docs/plan.md 9). Its steps set blocks, break them and lay
  * strips, each lay as a player does it: the block clicked, its face, the point clicked on it and where the player
- * looks, so nothing is left to aiming. Its expectations name a block and the path of the strip lying there, by its
- * ends, and where it fills a corner. Positions count from the corner of the empty site a GameTest stands in.
+ * looks, so nothing is left to aiming; and shears used on strips. Its expectations name a block and the path of the
+ * strip lying there, by its ends, and where it fills a corner and where it is cut. Positions count from the corner of
+ * the empty site a GameTest stands in.
  *
  * @param name the file's name, without .json
  */
@@ -33,14 +34,38 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
 
     /** A step of a scenario. */
     public sealed interface Step permits Fill, Break, Lay, Shear {
+        /** Hands the step to whatever plays it, by its kind. */
+        void playOn(StepPlayer player);
+    }
+
+    /**
+     * What plays a scenario's steps: one method for each kind of step, so a kind added is one that no player can leave
+     * out.
+     */
+    public interface StepPlayer {
+        void fill(Fill fill);
+
+        void breakBlock(Break broken);
+
+        void lay(Lay lay);
+
+        void shear(Shear shear);
     }
 
     /** Every block from one corner to the other set to a block, by its id; "minecraft:air" clears them. */
     public record Fill(BlockPos from, BlockPos to, String block) implements Step {
+        @Override
+        public void playOn(StepPlayer player) {
+            player.fill(this);
+        }
     }
 
     /** A block broken, as a player in creative mode breaks it. */
     public record Break(BlockPos at) implements Step {
+        @Override
+        public void playOn(StepPlayer player) {
+            player.breakBlock(this);
+        }
     }
 
     /**
@@ -52,6 +77,11 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
      */
     public record Lay(BlockPos click, Direction face, double[] hit, float yaw, float pitch, boolean sneak)
         implements Step {
+        @Override
+        public void playOn(StepPlayer player) {
+            player.lay(this);
+        }
+
         /** The block the strip goes into: the one beside the face clicked. */
         public BlockPos strip() {
             return click.relative(face);
@@ -73,6 +103,10 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
      * block's corner, in blocks), which picks the end nearest.
      */
     public record Shear(BlockPos at, double[] hit) implements Step {
+        @Override
+        public void playOn(StepPlayer player) {
+            player.shear(this);
+        }
     }
 
     /**

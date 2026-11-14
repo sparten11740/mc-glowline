@@ -39,7 +39,9 @@ class ScenarioTest {
      * Whole blocks and strips, as the game would leave them: a strip goes when a face it lies on is no longer held, and
      * the strips round one that goes look again at the corners they fill.
      */
-    private static final class MakeBelieveWorld implements StripWorld {
+    private static final class MakeBelieveWorld implements StripWorld, Scenario.StepPlayer {
+        /** The blocks it knows besides air, each whole and holding a strip on every face. */
+        private static final Set<String> WHOLE_BLOCKS = Set.of("minecraft:stone");
         private final Set<BlockPos> blocks = new HashSet<>();
         private final Map<BlockPos, Strip> strips = new HashMap<>();
 
@@ -55,29 +57,40 @@ class ScenarioTest {
         }
 
         void take(Scenario.Step step) {
-            if (step instanceof Scenario.Fill fill) {
-                BlockPos.betweenClosed(fill.from(), fill.to()).forEach(at -> set(at.immutable(), fill.block()));
-            } else if (step instanceof Scenario.Break broken) {
-                blocks.remove(broken.at());
-                removeStrip(broken.at());
-            } else if (step instanceof Scenario.Lay lay) {
-                lay(lay);
-            } else if (step instanceof Scenario.Shear shear) {
-                strips.putAll(StripShears.shear(this, shear.at(), shear.hit()[0], shear.hit()[1], shear.hit()[2]));
-            }
+            step.playOn(this);
             settle();
         }
 
+        @Override
+        public void fill(Scenario.Fill fill) {
+            BlockPos.betweenClosed(fill.from(), fill.to()).forEach(at -> set(at.immutable(), fill.block()));
+        }
+
+        @Override
+        public void breakBlock(Scenario.Break broken) {
+            blocks.remove(broken.at());
+            removeStrip(broken.at());
+        }
+
+        @Override
+        public void shear(Scenario.Shear shear) {
+            strips.putAll(StripShears.shear(this, shear.at(), shear.hit()[0], shear.hit()[1], shear.hit()[2]));
+        }
+
+        /** Sets a block: air, or a whole block it knows; a block it cannot judge fails the scenario. */
         private void set(BlockPos at, String block) {
             removeStrip(at);
             if (block.equals("minecraft:air")) {
                 blocks.remove(at);
-            } else {
+            } else if (WHOLE_BLOCKS.contains(block)) {
                 blocks.add(at);
+            } else {
+                throw new IllegalArgumentException("the make-believe world cannot judge " + block + " as the game does");
             }
         }
 
-        private void lay(Scenario.Lay lay) {
+        @Override
+        public void lay(Scenario.Lay lay) {
             BlockPos at = lay.strip();
             if (blocks.contains(at) || strips.containsKey(at) || !blocks.contains(lay.click())) {
                 return;
