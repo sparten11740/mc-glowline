@@ -57,7 +57,11 @@ public final class LedStripBlock extends StripBlock {
         StripBehaviour.neighbourChanged(level, pos);
     }
 
-    /** Gone, by whatever means, but not merely changed, as a strip whose glow is set is (see {@link StripLights}). */
+    /**
+     * Gone, but not merely changed, as a strip whose glow is set is (see {@link StripLights}): broken, burnt, pushed or
+     * replaced with block updates. Commands that skip block updates (since 1.21.5, {@code /setblock} and {@code /fill}
+     * by default) skip this as they skip every vanilla block's side effects.
+     */
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
         super.affectNeighborsAfterRemoval(state, level, pos, moved);

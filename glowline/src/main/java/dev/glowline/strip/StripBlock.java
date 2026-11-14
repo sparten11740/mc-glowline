@@ -3,6 +3,7 @@ package dev.glowline.strip;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -50,6 +51,19 @@ public abstract class StripBlock extends Block implements SimpleWaterloggedBlock
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer,
         ItemStack stack) {
         StripBehaviour.placed(level, pos, state, placer, stack);
+    }
+
+    /**
+     * Come to be by whatever means, not only laid by a player: set by a command, a structure or a contraption setting
+     * down, so the controllers near it walk their runs again and take it in; not a strip merely turning, which is
+     * already one.
+     */
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (!old.is(this) && level instanceof ServerLevel server) {
+            StripLights.changed(server, pos);
+        }
     }
 
     @Override

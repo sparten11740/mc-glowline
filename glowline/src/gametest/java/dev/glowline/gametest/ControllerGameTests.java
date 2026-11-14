@@ -48,6 +48,8 @@ final class ControllerGameTests {
     /** The run: three strips straight along the floor, north to south, from z 1. */
     static final List<BlockPos> RUN = List.of(new BlockPos(2, 1, 1), new BlockPos(2, 1, 2),
         new BlockPos(2, 1, 3));
+    /** Where a strip set by a command carries the run on past its south end. */
+    private static final BlockPos RUN_END_BEYOND = new BlockPos(2, 1, 4);
     /** A panel on the floor beside the run's south end, and one beside its north end. */
     static final BlockPos SOUTH_PANEL = new BlockPos(3, 1, 3);
     private static final BlockPos NORTH_PANEL = new BlockPos(3, 1, 1);
@@ -148,6 +150,18 @@ final class ControllerGameTests {
             throw new IllegalStateException(when + " lights " + lit.size() + " strips, not the " + strips.size()
                 + " at " + strips);
         }
+    }
+
+    /** A strip set at the end of a lit run by a command, not laid by a player, is lit with the run. */
+    static void lightsAStripSetByACommand(GameTestHelper helper) {
+        layRun(helper);
+        PanelBlockEntity panel = placePanel(helper, SOUTH_PANEL);
+        StripColour red = StripColours.named("red");
+        touch(helper, SOUTH_PANEL, new PanelControls.Swatch(red));
+        tick(helper, panel);
+        helper.setBlock(RUN_END_BEYOND, Strips.block().defaultBlockState());
+        tick(helper, panel);
+        expectShown(helper, RUN_END_BEYOND, red, "a strip set by a command at the end of a red panel's run");
     }
 
     /**
