@@ -23,12 +23,12 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   and every other dye colour. A dye used on a strip colours its whole run, or, sneaking, just that strip; on a run an
   LED Panel lights, it sets the panel's colour.
 - **Cut a joint** with shears, so two runs meet end to end; shears on a cut end join it again.
-- **Light a run** with an LED Panel: hang it beside a strip and touch its face. A colour colours the whole run; the
-  striped swatch keeps each strip's own colour. The sun tab's suns dim the run, or switch it off, so its light goes too,
-  and its little moving strips set the run breathing, chasing, sparkling, flickering, filling, pulsing to a beat, in a
-  rainbow, or alternating with a second colour. Rest your crosshair on a tile to see it on the run before you touch
-  it. The little lamp in the corner says why a run stays dark: a strip with a gap means the panel touches no strip, a
-  grey blink that another panel already lights it.
+- **Light a run** with an LED Panel: hang it beside a strip and touch its face. A colour colours the whole run, which
+  casts a soft halo of it on the floor or wall round it; the striped swatch keeps each strip's own colour. The sun tab's
+  suns dim the run, or switch it off, so its light goes too, and its little moving strips set the run breathing,
+  chasing, sparkling, flickering, filling, pulsing to a beat, in a rainbow, or alternating with a second colour. Rest
+  your crosshair on a tile to see it on the run before you touch it. The little lamp in the corner says why a run stays
+  dark: a strip with a gap means the panel touches no strip, a grey blink that another panel already lights it.
 - **Redstone**: the panel's third tab (a pinch of redstone dust) sets what a signal beside the panel does: switch the
   run on (or off), toggle it at each pulse, dim it by the signal's strength, pick one of four saved scenes (touch a
   numbered tile to save the panel's look as that scene), light a share of the run like a gauge, or send a pulse along

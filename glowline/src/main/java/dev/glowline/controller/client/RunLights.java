@@ -38,9 +38,36 @@ public final class RunLights {
     }
 
     /**
-     * A bar of a run: its box from the controller's corner, how far along the run its strip lies, and its own colour.
+     * A bar of a run: its box from the controller's corner, how far along the run its strip lies, its own colour, and
+     * the quads of its halo ({@link Halos}).
      */
-    private record Bar(AABB box, int step, int own) {
+    private record Bar(AABB box, int step, int own, List<float[]> halo) {
+    }
+
+    /** What a frame draws of a controller's runs: the bars lit over its strips, and the halo round each bar. */
+    public record Frame(List<Lit> lit, List<Halo> halos) {
+        private static final Frame NONE = new Frame(List.of(), List.of());
+    }
+
+    /** A quad of a bar's halo, as {@link Halos} lays it out from the controller's corner, and its colour at the bar. */
+    public record Halo(float[] quad, int argb) {
+    }
+
+    /**
+     * How a frame lights a controller's bars: by the drawing clock and the controller's phase, how long ago its last
+     * wave set out, its longest run, what it shows, its partner colour, how brightly it glows, how far its gauge
+     * reaches along the run, and whether calm lights or its alarm hold.
+     */
+    private record Look(double time, double waved, int length, LightSetting shown, int partner, float looks,
+        double gauge, boolean calm, boolean alarmed) {
+        /** A bar's light now, as red, green and blue, a passing wave mixed in. */
+        int light(Bar bar) {
+            int colour = shown.colour() == null ? bar.own() : shown.colour().rgb();
+            double gauged = bar.step() < gauge ? 1 : Mode.FLOOR;
+            int rgb = alarmed ? Alarm.light(time, calm)
+                : Mode.scaled(shown.mode().light(time, bar.step(), length, colour, partner, calm), looks * gauged);
+            return Mode.mixed(rgb, 0xFFFFFF, WAVE_WHITE * band(waved, bar.step(), length));
+        }
     }
 
     /**
@@ -76,6 +103,8 @@ public final class RunLights {
     private static final long WAVE_FRESH = 20;
     /** How long the crosshair rests on a control before the run previews it, in ticks. */
     private static final double PREVIEW_TICKS = 10;
+    /** How strongly a halo shows a run's colour at the bar, at full brightness: 0 for none, 1 for opaque. */
+    private static final double HALO_ALPHA = 0.4;
 
     private static final Map<PanelBlockEntity, Walked> WALKED = new WeakHashMap<>();
     private static final Map<PanelBlockEntity, Watch> WATCHED = new WeakHashMap<>();
@@ -84,44 +113,49 @@ public final class RunLights {
     }
 
     /**
-     * The bars a controller lights now, at so many ticks of the drawing clock, the player's crosshair resting on one of
-     * its tiles (or none, -1); none while its run is still and settled, its own mesh showing it.
+     * What a controller draws of its runs now, at so many ticks of the drawing clock, the player's crosshair resting on
+     * one of its tiles (or none, -1): its bars lit, none while its run is still and settled, its own mesh showing it;
+     * and the halo round each bar, always.
      */
-    public static List<Lit> of(PanelBlockEntity panel, int looked, double ticks) {
+    public static Frame of(PanelBlockEntity panel, int looked, double ticks) {
         Level level = panel.getLevel();
         if (level == null) {
-            return List.of();
+            return Frame.NONE;
         }
         Watch watch = watch(panel, level, looked, ticks);
         LightSetting shown = previewed(panel, watch, ticks);
-        boolean drawnOver = shown.redstone() == RedstoneSetting.GAUGE || shown.redstone() == RedstoneSetting.DIMMER;
-        boolean still = !shown.mode().moving() && shown.equals(panel.shown()) && !drawnOver && !panel.alarmed();
-        double waved = ticks - watch.waveFrom();
-        if (still && waved > WAVE_TICKS * 2 + WALK_TICKS) {
-            return List.of();
-        }
         Walked walked = walked(panel, level, ticks);
-        if (still && waved > waveTicks(walked.length())) {
-            return List.of();
+        double waved = ticks - watch.waveFrom();
+        boolean drawnOver = shown.redstone() == RedstoneSetting.GAUGE || shown.redstone() == RedstoneSetting.DIMMER;
+        boolean settled = !shown.mode().moving() && shown.equals(panel.shown()) && !drawnOver && !panel.alarmed()
+            && waved > waveTicks(walked.length());
+        Look look = look(panel, shown, walked, waved, ticks);
+        List<Lit> lit = new ArrayList<>(walked.bars().size());
+        List<Halo> halos = new ArrayList<>(walked.bars().size() * 2);
+        for (Bar bar : walked.bars()) {
+            int rgb = look.light(bar);
+            lit.add(new Lit(bar.box(), 0xFF000000 | rgb));
+            bar.halo().forEach(quad -> halos.add(new Halo(quad, haloColour(rgb))));
         }
-        double time = ticks + Math.floorMod(panel.getBlockPos().hashCode(), PHASES);
-        boolean calm = CalmLights.on() || panel.calmWorld();
-        int partner = PanelControls.partner(shown.colour()).rgb();
+        return new Frame(settled ? List.of() : lit, halos);
+    }
+
+    /** How a frame lights a controller's bars, as {@link Look} has it. */
+    private static Look look(PanelBlockEntity panel, LightSetting shown, Walked walked, double waved, double ticks) {
         float looks = shown.redstone() == RedstoneSetting.DIMMER
             ? panel.signal() / (float) RedstoneSetting.STRONGEST : shown.glow().looks();
         double gauge = shown.redstone() == RedstoneSetting.GAUGE ? panel.gaugeShare() * (walked.length() + 1)
             : Double.MAX_VALUE;
-        List<Lit> lit = new ArrayList<>(walked.bars().size());
-        for (Bar bar : walked.bars()) {
-            int colour = shown.colour() == null ? bar.own() : shown.colour().rgb();
-            double gauged = bar.step() < gauge ? 1 : Mode.FLOOR;
-            int rgb = panel.alarmed() ? Alarm.light(time, calm)
-                : Mode.scaled(shown.mode().light(time, bar.step(), walked.length(), colour, partner, calm),
-                    looks * gauged);
-            double wave = WAVE_WHITE * band(waved, bar.step(), walked.length());
-            lit.add(new Lit(bar.box(), 0xFF000000 | Mode.mixed(rgb, 0xFFFFFF, wave)));
-        }
-        return lit;
+        return new Look(ticks + Math.floorMod(panel.getBlockPos().hashCode(), PHASES), waved, walked.length(), shown,
+            PanelControls.partner(shown.colour()).rgb(), looks, gauge, CalmLights.on() || panel.calmWorld(),
+            panel.alarmed());
+    }
+
+    /** A halo's colour at the bar: the bar's light, as clear as it is dim, so a dark run casts none. */
+    private static int haloColour(int rgb) {
+        int brightest = Math.max(rgb >> 16 & 0xFF, Math.max(rgb >> 8 & 0xFF, rgb & 0xFF));
+        int alpha = (int) Math.round(HALO_ALPHA * brightest);
+        return alpha << 24 | rgb;
     }
 
     /**
@@ -205,7 +239,12 @@ public final class RunLights {
         StripColour pixel = panel.pixels().colour(step);
         int own = (pixel != null ? pixel : StripLights.ownColour(level, strip)).rgb();
         BlockPos offset = strip.subtract(panel.getBlockPos());
-        StripLights.bars(level, strip).forEach(box -> bars.add(new Bar(box.inflate(COVER)
-            .move(offset.getX(), offset.getY(), offset.getZ()), step, own)));
+        StripLights.bars(level, strip).forEach(bar -> bars.add(bar(bar, offset, step, own)));
+    }
+
+    /** A bar of a strip so far along a run, in its own colour, moved by an offset to the controller's corner. */
+    private static Bar bar(StripLights.Bar bar, BlockPos offset, int step, int own) {
+        AABB box = bar.box().move(offset.getX(), offset.getY(), offset.getZ());
+        return new Bar(box.inflate(COVER), step, own, Halos.beside(box, bar.face(), bar.edge()));
     }
 }

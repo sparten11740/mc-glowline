@@ -254,16 +254,17 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
   second, and a mode drawn from it would snap back), never the level's time, which on a contraption is the virtual one.
 - Each version range's tree writes the vertices (`vertex().endVertex()` on 1.20.1, `addVertex` on 1.21.1, render
   states and the submit collector on 26.x); the quads and colours come from shared code.
-- A soft halo: the renderer adds a faint wash of the run's colour on the face each strip lies on, as Skyliners'
-  `LedPanelRenderer` does, for most of the look of coloured light at almost no cost and on a Mac.
+- A soft halo: the panel's renderer adds a faint wash of the run's colour on the face each strip lies on, either side
+  of each bar, fading out three pixels off, in a translucent layer of its own, for most of the look of coloured light
+  at almost no cost and on a Mac (decision 12).
 - Real coloured light (light spreading in colour) plugs in later and Glowline starts without it. The client keeps the
   lit runs in one place, `GlowLights`: each run's strips' positions and the faces they lie on, its colour and its
   brightness now, updated as they change. A light renderer reads them through a small interface, `GlowLightSink`, that
-  Glowline calls when a run lights, changes or goes dark; the halo is the first sink. Later sinks, each an optional
-  integration: "Colored Light" (Fabric 1.19 to 26.3, NeoForge 1.21 to 26.3) if it lets other mods colour their light,
-  Veil on 1.21.1, or a renderer of our own as a separate mod, decided after a trial of one or two days (Colored Light's
-  API, and a prototype glow pass on 1.21.1 NeoForge looked at on a Mac). An own renderer would cost weeks per version
-  and break with every update, so it is not built before Glowline 1.0.
+  Glowline calls when a run lights, changes or goes dark; the halo is drawn without it (decision 12). Sinks, each an
+  optional integration: "Colored Light" (Fabric 1.19 to 26.3, NeoForge 1.21 to 26.3) if it lets other mods colour their
+  light, Veil on 1.21.1, or a renderer of our own as a separate mod, decided after a trial of one or two days (Colored
+  Light's API, and a prototype glow pass on 1.21.1 NeoForge looked at on a Mac). An own renderer would cost weeks per
+  version and break with every update, so it is not built before Glowline 1.0.
 
 ## 5. Redstone (milestone M3)
 
@@ -492,6 +493,14 @@ A panel of three agents (players, architecture, risk), 14 Nov 2026, for Jan to c
     player at the panel always winning. Left for later: events sent to computers, and a picture on the lamp while a
     computer drives it. The panel also found that scenes could switch the run's colour four times a second (now once
     a second) and that a dye changed the colour of a panel in scenes (now refused).
+
+Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
+
+12. The halo is drawn by the panel's renderer, over the runs it lights, beside each bar in a translucent layer of its
+    own, and not baked into the strip's model nor drawn by a renderer of the strip's: either of those would move every
+    strip into the translucent layer, with its sorting and its own look under each shader pack, on twelve nodes, or
+    draw every strip each frame. So a strip no panel lights casts none: the halo comes with a panel, as the modes do.
+    `GlowLights` waits for real coloured light, its first sink, rather than being built now for the halo alone.
 
 ## 14. Risks
 

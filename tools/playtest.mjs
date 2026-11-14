@@ -756,6 +756,28 @@ function checkClock(node) {
       + `for the clock's ${dust + observers} changes/s`);
 }
 
+// How much redder, 0-255 of red over green, the floor just beside a red run's strip must be drawn than the floor past
+// its end, for its halo to show.
+const HALO_REDDER = 15;
+
+// A run a panel lights casts a soft halo of its colour on the floor round it (docs/plan.md 4.6): a red run at midnight
+// on grey concrete, and the floor a pixel beside a strip is drawn redder than the floor a block past the run's end.
+function checkHalo(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, panelAt] = [x + 8, z + 20];
+  const { run, panel } = layLitRun(node, column, y, panelAt);
+  must(node, `server fill ${column - 1} ${y - 1} ${panelAt - 1} ${column + 3} ${y - 1} ${run[0] + 1} `
+    + `minecraft:gray_concrete; use ${panel} at ${RED_SWATCH}; wait 10t; server time set 18000; wait 20t`);
+  const floor = (at) => `@${column + 6 / 16},${y},${at + 0.5} r=0.02`;
+  const pixels = must(node, `camera at ${column + 0.5},${y + 2},${run[0] + 1.5} look ${column + 0.5},${y},`
+    + `${panelAt}; wait 20t; pixels near=${floor(run[2])} far=${floor(panelAt - 1)}`);
+  must(node, "camera reset; server time set 1000");
+  const redness = (region) => region.r - region.g;
+  expect(redness(pixels.near) >= redness(pixels.far) + HALO_REDDER,
+    "a red run a panel lights casts a red halo on the floor beside it",
+    `floor beside a strip drawn ${rgb(pixels.near)}, past the run's end ${rgb(pixels.far)}`);
+}
+
 // Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next
 // that a player standing at arm's length from one is clear of the others; in blocks from the player's start.
 const SCENARIO_ROW = 4;
@@ -816,6 +838,7 @@ const CHECKS = {
     run: checkController, smoke: false, about: "a controller lights its run in the colour and glow touched",
   },
   clock: { run: checkClock, smoke: false, about: "a fast clock on a panel's long run costs next to nothing" },
+  halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
   create: {
     run: checkCreate, smoke: false, needs: "create",
     about: "a strip goes along with a block a Create contraption moves",

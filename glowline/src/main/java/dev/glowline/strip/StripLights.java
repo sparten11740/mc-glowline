@@ -84,17 +84,21 @@ public final class StripLights {
         return level.getBlockState(pos).getBlock() instanceof StripBlock;
     }
 
+    /** A bar of a strip: the box it fills, from its block's corner, the face it lies on and the edge it runs to. */
+    public record Bar(AABB box, Direction face, Direction edge) {
+    }
+
     /**
-     * The boxes the bars of the strip in a block fill, in blocks from its corner, as its outline has them, for drawing
-     * light over them; none where no strip lies.
+     * The bars of the strip in a block, as its outline has them, for drawing light over them and round them; none where
+     * no strip lies.
      */
-    public static List<AABB> bars(BlockGetter level, BlockPos pos) {
+    public static List<Bar> bars(BlockGetter level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof StripBlock)) {
             return List.of();
         }
-        return StripStates.path(state).arms().stream().map(arm -> StripShapes.arm(arm.face(), arm.edge()).bounds())
-            .toList();
+        return StripStates.path(state).arms().stream()
+            .map(arm -> new Bar(StripShapes.arm(arm.face(), arm.edge()).bounds(), arm.face(), arm.edge())).toList();
     }
 
     /** The colour the strip in a block was laid in; warm white where none lies. */
