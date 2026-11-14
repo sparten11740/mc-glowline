@@ -40,10 +40,11 @@ import net.minecraft.world.phys.AABB;
  * the strips it touches, each strip once, no strip a controller placed before it lights, as many strips a run as the
  * server allows, in what its setting shows now as redstone has it; it walks its runs again whenever strips near them
  * change, and sets the glow of at most so many strips a tick, so relighting a long run is spread over ticks. The light
- * its runs give off follows redstone only once a signal has held for two seconds, so a fast clock never relights the
- * area each tick; a touch on its face changes it at once. Gone, it hands its strips back to their own colours, glowing
- * full. Each version's {@link LedPanelBlockEntity} only saves and loads it in that version's terms, every part a string
- * under its key ({@link #saved}). Clients are sent it with the chunk and whenever it changes, and draw anew.
+ * its runs give off follows redstone at once after a quiet spell, then at most once every two seconds, so a lever
+ * answers at once but a fast clock never relights the area each tick; a touch on its face changes it at once. Gone, it
+ * hands its strips back to their own colours, glowing full. Each version's {@link LedPanelBlockEntity} only saves and
+ * loads it in that version's terms, every part a string under its key ({@link #saved}). Clients are sent it with the
+ * chunk and whenever it changes, and draw anew.
  */
 public abstract class PanelBlockEntity extends BlockEntity {
     /** The keys its parts are saved under; saved worlds hold them. */
@@ -77,8 +78,11 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private static final long DISPLAY_TELL_TICKS = 5;
     /** The most strips whose glow it sets in a tick. */
     private static final int GLOWS_PER_TICK = 64;
-    /** How long a glow redstone asks for must hold before the runs' light follows it, in ticks. */
-    private static final long GLOW_HOLD_TICKS = 40;
+    /**
+     * The least time between two changes redstone makes to the light its runs give off, in ticks; the first change
+     * after a quiet spell comes at once.
+     */
+    private static final long GLOW_GAP_TICKS = 40;
     /**
      * The alarm: how often it looks for monsters, in ticks; how near a run one must come, sideways and up or down, in
      * blocks; how seldom its bell rings again while monsters stay, in ticks; and how loud it is, heard about 16 blocks
@@ -128,8 +132,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
     @Nullable
     private StripColour shownColour;
     private Glow litGlow = Glow.FULL;
-    private Glow askedGlow = Glow.FULL;
-    private long askedSince;
+    /** When the light its runs give off last changed, by the game's time; long ago at first. */
+    private long glowChangedAt = Long.MIN_VALUE / 2;
     private boolean lightAtOnce = true;
     /** What a comparator reading it gave last, so it is told only of a change. */
     private int comparing;
@@ -527,18 +531,16 @@ public abstract class PanelBlockEntity extends BlockEntity {
 
     /**
      * Follows what its runs show: a new colour at once (redstone's changes come four times a second at most), a new
-     * glow once it has held for two seconds, or at once after a touch; either has the runs walked again and lit anew.
+     * glow at once after a quiet spell or a touch, else once two seconds have passed since the last, the latest asked
+     * winning; either has the runs walked again and lit anew.
      */
     private void follow(long time) {
         LightSetting shown = shown();
         Glow asked = shown.glow().capped(GlowlineConfig.get().brightestGlow());
-        if (asked != askedGlow) {
-            askedGlow = asked;
-            askedSince = time;
-        }
-        boolean glowDue = askedGlow != litGlow && (lightAtOnce || time - askedSince >= GLOW_HOLD_TICKS);
+        boolean glowDue = asked != litGlow && (lightAtOnce || time - glowChangedAt >= GLOW_GAP_TICKS);
         if (glowDue) {
-            litGlow = askedGlow;
+            litGlow = asked;
+            glowChangedAt = time;
         }
         if (glowDue || !Objects.equals(shown.colour(), shownColour)) {
             shownColour = shown.colour();

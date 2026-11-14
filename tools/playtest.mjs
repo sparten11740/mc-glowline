@@ -443,17 +443,19 @@ function checkController(node) {
       + `${dark.props?.glow}, block light ${dark.block_light}`);
 }
 
-// How long a run's light takes to follow a signal: the two seconds it must hold, and a little more, in ticks.
-const SIGNAL_HELD = 50;
+// How long a run's light is left alone before a lever is pulled, so the lever comes after a quiet spell: more than the
+// two seconds between two changes redstone makes; and how soon the light must follow it then, in ticks.
+const QUIET = 50;
+const PROMPT = 10;
 
 // How bright the lamp's middle must be drawn, its brightest channel 0-255, to show a lit dot, and how dim at most to
 // show the unlit torch, a thin stick over dark glass.
 const LAMP_LIT = 150;
 const LAMP_UNLIT = 110;
 
-// A panel set to switch darkens its run until a lever beside it is pulled, then lights it, its light coming back once
-// the signal has held; pulled back, the run goes dark again. Its lamp says so: an unlit torch, dim, while redstone
-// keeps the run dark; a bright dot in the run's colour while the run is lit.
+// A panel set to switch darkens its run until a lever beside it is pulled, then lights it, its light coming back at
+// once, the lever pulled after a quiet spell; pulled back, the run goes dark again as promptly. Its lamp says so: an
+// unlit torch, dim, while redstone keeps the run dark; a bright dot in the run's colour while the run is lit.
 function checkRedstone(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x - CONTROLLER_WEST, z - 14];
@@ -464,9 +466,9 @@ function checkRedstone(node) {
   const strip = `${column},${y},${run[1]}`;
   const off = must(node, `block ${strip}`).props?.glow;
   const torch = lampOf(node, column, y, panelAt);
-  const on = must(node, `use ${lever}; wait ${SIGNAL_HELD}t; block ${strip} light`);
+  const on = must(node, `wait ${QUIET}t; use ${lever}; wait ${PROMPT}t; block ${strip} light`);
   const dot = lampOf(node, column, y, panelAt);
-  const back = must(node, `use ${lever}; wait ${SIGNAL_HELD}t; block ${strip}`).props?.glow;
+  const back = must(node, `wait ${QUIET}t; use ${lever}; wait ${PROMPT}t; block ${strip}`).props?.glow;
   const brightest = (region) => Math.max(region.r, region.g, region.b);
   expect(off === "dark" && on.props?.glow === "full" && on.block_light === 12 && back === "dark"
     && brightest(torch) <= LAMP_UNLIT && brightest(dot) >= LAMP_LIT,

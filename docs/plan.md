@@ -275,7 +275,8 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
 Built (14 Nov 2026): the redstone page and its eight settings with their pictures, the four scenes (touching a scene's
 tile saves the panel's colour, glow and mode as it), the redstone-wire overlay and locked click on driven tiles, the
 comparator (the gauge's signal, else the brightness), the cost rules (the signal heard each tick, clients told at most
-four times a second, the light following only a setting held two seconds, 64 strips a tick); the play test `redstone`
+four times a second, the light following at once after a quiet spell and then at most every two seconds, 64 strips a
+tick); the play test `redstone`
 pulls a lever. Per-strip indicators, which a controller colours but leaves the glow of, with the play test
 `indicator`. The alarm (M4), a tile beside the scenes, with the play test `alarm`. Still to come: the
 clock-on-a-long-run perf test.
@@ -302,8 +303,9 @@ bright as the signal, a strip that is its own indicator. It reads only its own s
 
 Cost rules: what redstone changes is the tint and the overlay, at most four visible changes a second per run, the latest
 winning; Gauge is drawn by the overlay alone. The brightness state, which sets the light the strips give off, follows
-only a setting held for two seconds, applied at most 64 strips a tick, so a fast clock on a long run never relights
-the area each tick. A play test runs a two-tick clock on a 256-strip run and measures tick time.
+at once after a quiet spell and then at most once every two seconds, the latest asked winning, applied at most 64
+strips a tick, so a lever answers at once and a fast clock on a long run never relights the area each tick. A play
+test runs a two-tick clock on a 256-strip run and measures tick time.
 
 ## 6. Survival and play (milestone M4)
 

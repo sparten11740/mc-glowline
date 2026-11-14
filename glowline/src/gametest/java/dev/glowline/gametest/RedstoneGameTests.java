@@ -24,8 +24,8 @@ final class RedstoneGameTests {
     }
 
     /**
-     * A switch with no signal darkens the run at once, touched; a signal then lights it only once held, which a touch
-     * on the switch again brings at once.
+     * A switch with no signal darkens the run at once, touched; a signal within two seconds of that change lights it
+     * only once they have passed, which a touch on the switch again brings at once.
      */
     static void switchFollowsTheSignal(GameTestHelper helper) {
         ControllerGameTests.layRun(helper);
@@ -35,7 +35,8 @@ final class RedstoneGameTests {
         ControllerGameTests.expectRun(helper, StripColours.WARM_WHITE, Glow.DARK, "a switch with no signal");
         helper.setBlock(POWER, Blocks.REDSTONE_BLOCK);
         ControllerGameTests.tick(helper, panel);
-        ControllerGameTests.expectRun(helper, StripColours.WARM_WHITE, Glow.DARK, "a signal not yet held");
+        ControllerGameTests.expectRun(helper, StripColours.WARM_WHITE, Glow.DARK,
+            "a signal within two seconds of the switch's change");
         ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL,
             new PanelControls.RedstoneTile(RedstoneSetting.SWITCH));
         ControllerGameTests.tick(helper, panel);
