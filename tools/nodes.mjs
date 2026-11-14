@@ -51,6 +51,9 @@ export function jarOf(node) {
   return join(ROOT, "build", "libs", `glowline-${treeProperties().mod_version}+${node}.jar`);
 }
 
+/** The undyed strip's id, its block's and its item's alike: every strip lies as this block, whatever its colour. */
+export const STRIP = `${treeProperties().mod_id}:led_strip`;
+
 /** The strip's paths by their numbers, each its two ends as strip_paths.json writes them ("down:north down:south"). */
 export function stripPaths() {
   return JSON.parse(readFileSync(join(TREE, "src", "test", "resources", "strip_paths.json"), "utf8")).paths;

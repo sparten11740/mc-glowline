@@ -57,8 +57,9 @@ plan and its milestones; `README.md` is for players and stays short.
   them on a cleared site, as that loader and version runs GameTests (annotations up to 1.21.4, a registered test
   function and instance from 1.21.5). On Fabric they are a mod of their own, `glowline-gametest`.
 - `glowline/src/generated/<format>/` and `glowline/src/gametest/generated/<format>/`: what the generator writes, by data
-  format (each node's `data_format`). `src/test/resources/scenarios/`: the test scenarios that the unit tests and the
-  GameTests both play; the play tests play hand-picked cases of their own in game.
+  format (each node's `data_format`). `src/test/resources/scenarios/`: the test scenarios that the unit tests, the
+  GameTests and the play tests (`tools/scenarios.mjs`) all play. Each lay's look must be one a player can have: within
+  reach of the point clicked, standing clear of every block, or the play test refuses it.
 
 ## Rules the code keeps
 

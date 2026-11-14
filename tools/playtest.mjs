@@ -19,16 +19,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { answers, GameGone, launcher, must, REPLY_SECONDS, send, USE_DELAY } from "./blockpilot.mjs";
 import {
-  checkedIn, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, stripPaths, treeProperties,
+  checkedIn, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, STRIP, treeProperties,
 } from "./nodes.mjs";
+import { playScenario, readyPlayer, scenarios, stripIn } from "./scenarios.mjs";
 
 // The Blockpilot release the dev clients run, from its GitHub releases (see glowline/blockpilot.gradle.kts).
 const BLOCKPILOT_VERSION = "1.2.0";
-// The mod's id, for its blocks and items, and the undyed strip's, block and item alike.
+// The mod's id, for its coloured strips' items.
 const MOD_ID = treeProperties().mod_id;
-const STRIP = `${MOD_ID}:led_strip`;
-// The strip's paths by their numbers, as its block state keeps them and strip_paths.json records them.
-const STRIP_PATHS = stripPaths();
 // The sound a strip makes when it joins another, a lever's click pitched up, and the sparks of the glint it shows.
 const SNAP = "minecraft:block.lever.click";
 const GLINT = "electric_spark";
@@ -158,8 +156,7 @@ function checkInWorld(node) {
 
 /** The path of the strip lying at a block, by its ends ("down:north down:south"), or "none". */
 function stripAt(node, [x, y, z]) {
-  const block = must(node, `block ${x},${y},${z}`);
-  return block.id === `${MOD_ID}:led_strip` ? STRIP_PATHS[Number(block.props.path)] : "none";
+  return stripIn(must(node, `block ${x},${y},${z}`))?.path ?? "none";
 }
 
 // Laid by a player, a strip lies the way they look and joins the strips beside it as track does: one laid with nothing
@@ -311,6 +308,39 @@ function checkColours(node) {
     `saved ${saved.join(", ")}, drawn ${rgb(pixels.red)} and ${rgb(pixels.blue)}`);
 }
 
+// Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next
+// that a player standing at arm's length from one is clear of the others; in blocks from the player's start.
+const SCENARIO_ROW = 4;
+const SCENARIO_SPACING = 16;
+const SCENARIOS_NORTH = 40;
+
+// Every scenario the unit tests and GameTests play, played by a player on a site of its own: each block set, broken or
+// clicked as its steps say, each strip laid from where a player looks as the step says, and the blocks afterwards as
+// it expects. A scenario that cannot be played says why, and the rest still play.
+function checkScenarios(node) {
+  const start = must(node, "status").pos.map(Math.floor);
+  readyPlayer(node);
+  for (const [number, scenario] of scenarios().entries()) {
+    const what = `the scenario ${scenario.name} plays as written`;
+    try {
+      const missed = playScenario(node, scenario, scenarioCorner(start, number));
+      expect(missed.length === 0, what, missed.join("; "));
+    } catch (error) {
+      if (error instanceof GameGone) {
+        throw error;
+      }
+      expect(false, what, error.message);
+    }
+  }
+}
+
+/** The corner of a scenario's site, by the scenario's number, from the block the player started on. */
+function scenarioCorner([x, y, z], number) {
+  const column = number % SCENARIO_ROW - SCENARIO_ROW / 2;
+  const row = Math.floor(number / SCENARIO_ROW);
+  return [x + SCENARIO_SPACING * column, y, z - SCENARIOS_NORTH - SCENARIO_SPACING * row];
+}
+
 // Each check: what it plays, whether it is a smoke check (one that says a node starts and the mod works at all), and
 // what it says held.
 const CHECKS = {
@@ -322,6 +352,7 @@ const CHECKS = {
   mends: { run: checkMends, smoke: false, about: "shears on a cut joint mend it, with a snap and a glint" },
   colours: { run: checkColours, smoke: false, about: "coloured strips keep their colours and are drawn in them" },
   refused: { run: checkRefused, smoke: false, about: "a strip refused where nothing holds it thunks and puffs smoke" },
+  scenarios: { run: checkScenarios, smoke: false, about: "every scenario plays in game as its file says, by a player" },
 };
 
 /**

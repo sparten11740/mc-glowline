@@ -325,8 +325,9 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   every node, as part of `./gradlew build`: a second each.
 - **One source of scenarios**: `src/test/resources/scenarios/*.json`, each step setting a block or laying a strip (the
   block clicked, its face, the hit point, the player's yaw and pitch, so nothing is left to aiming), each expectation a
-  position and a path by its ends (`down:north down:south`). JUnit and the GameTest adapter read the same files; the
-  play tests so far play hand-picked cases of their own, and playing the files themselves in game is still open.
+  position and a path by its ends (`down:north down:south`). JUnit, the GameTest adapter and the play tests'
+  `scenarios` check read the same files. The play test puts the player where their eye looks as the step says onto the
+  point clicked and clicks for real, so a step's look must be one a player standing clear within reach can have.
 - **GameTests on all twelve nodes**, headless, on every push: joining, drops, losing support, run walking and ownership,
   every redstone setting, the comparator, the alarm, recipes, and each integration where its mod exists. They also
   prove no client class loads on a server. Annotation-style glue for 1.20.1 and 1.21.1, data-driven for 26.x, in a

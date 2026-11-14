@@ -5,7 +5,7 @@
     {"fill": [[5, 1, 2], [5, 1, 2]], "block": "minecraft:stone"},
     {"fill": [[5, 1, 5], [5, 1, 5]], "block": "minecraft:stone"},
     {"lay": {"click": [1, 0, 1], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40}},
-    {"lay": {"click": [5, 1, 2], "face": "west", "hit": [0, 0.5, 0.5], "yaw": -90, "pitch": 10}},
+    {"lay": {"click": [5, 1, 2], "face": "west", "hit": [0, 0.5, 0.5], "yaw": -90, "pitch": 20}},
     {"lay": {"click": [5, 1, 5], "face": "west", "hit": [0, 0.5, 0.5], "yaw": -90, "pitch": 60}}
   ],
   "expect": [
