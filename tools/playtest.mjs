@@ -28,8 +28,9 @@ const MOD_ID = treeProperties().mod_id;
 const STRIP = `${MOD_ID}:led_strip`;
 // The strip's paths by their numbers, as its block state keeps them and strip_paths.json records them.
 const STRIP_PATHS = stripPaths();
-// The sound a strip makes when it joins another: a lever's click, pitched up.
+// The sound a strip makes when it joins another, a lever's click pitched up, and the sparks of the glint it shows.
 const SNAP = "minecraft:block.lever.click";
+const GLINT = "electric_spark";
 // How long to wait between two clicks, longer than the game's own delay between uses of the use key (4 ticks), which
 // swallows a click that comes sooner.
 const USE_DELAY = "5t";
@@ -227,18 +228,40 @@ function played(node, match, since) {
   return reply.rows.filter((sound) => sound.tick <= reply.tick);
 }
 
-// A strip laid on its own makes no snap; one laid to join it snaps, so a player hears it join as well as sees it.
+/** How many particles of a kind the client drew since a tick, after waiting a moment for any still to come. */
+function drawn(node, kind, since) {
+  const rows = must(node, `wait 10t; particles since=${since}`).rows.filter((row) => row.type === kind);
+  return rows.reduce((count, row) => count + row.count, 0);
+}
+
+// A strip laid on its own makes no snap and no glint; one laid to join it snaps and glints at the joint, so a player
+// hears it join as well as sees it.
 function checkSnaps(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   must(node, `server give @p ${STRIP} 8; wait 5t; select 0; server tp @p ${x + 0.5} ${y} ${z - 3.5} 180 40; wait 5t`);
   const lone = now(node);
   must(node, `place ${STRIP} ${x},${y},${z - 7}`);
-  const snapsLone = played(node, SNAP, lone).length;
+  const [snapsLone, glintsLone] = [played(node, SNAP, lone).length, drawn(node, GLINT, lone)];
   const joining = now(node);
   must(node, `place ${STRIP} ${x},${y},${z - 6}`);
-  const snapsJoining = played(node, SNAP, joining).length;
-  expect(snapsLone === 0 && snapsJoining > 0, "a strip laid on its own makes no snap, and one laid to join it snaps",
-    `${snapsLone} with nothing to join, ${snapsJoining} joining`);
+  const [snapsJoining, glintsJoining] = [played(node, SNAP, joining).length, drawn(node, GLINT, joining)];
+  expect(snapsLone === 0 && glintsLone === 0 && snapsJoining > 0 && glintsJoining > 0,
+    "a strip laid on its own makes no snap or glint, and one laid to join it snaps and glints",
+    `${snapsLone} snaps and ${glintsLone} sparks with nothing to join, ${snapsJoining} and ${glintsJoining} joining`);
+}
+
+/**
+ * Lays a run of three strips north from the player, farthest first, with shears in the next slot, and gives back how
+ * to use the shears on the joint between the middle strip and the far one, and how to read a strip's ends.
+ */
+function runToShear(node, x, y, run) {
+  must(node, `server give @p ${STRIP} 8; server give @p minecraft:shears 1; wait 5t; select 0; `
+    + `server tp @p ${x + 0.5} ${y} ${run[0] + 1.5} 180 50; wait 5t; `
+    + [...run].reverse().map((at) => `place ${STRIP} ${x},${y},${at}`).join(`; wait ${USE_DELAY}; `));
+  return {
+    shear: `select 1; use ${x},${y},${run[1]} at 0.5,0.03,0.08; wait ${USE_DELAY}`,
+    ends: (at) => must(node, `block ${x},${y},${at}`).props ?? {},
+  };
 }
 
 // Shears used near a joint cut it: both strips' ends there are cut (which their block states keep, and their caps are
@@ -246,17 +269,29 @@ function checkSnaps(node) {
 function checkShears(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const run = [z - 10, z - 11, z - 12];
-  must(node, `server give @p ${STRIP} 8; server give @p minecraft:shears 1; wait 5t; select 0; `
-    + `server tp @p ${x + 0.5} ${y} ${z - 8.5} 180 50; wait 5t; `
-    + [...run].reverse().map((at) => `place ${STRIP} ${x},${y},${at}`).join(`; wait ${USE_DELAY}; `));
+  const { shear, ends } = runToShear(node, x, y, run);
   const since = now(node);
-  must(node, `select 1; use ${x},${y},${run[1]} at 0.5,0.03,0.08; wait 5t`);
-  const props = (at) => must(node, `block ${x},${y},${at}`).props ?? {};
-  const [middle, far] = [props(run[1]), props(run[2])];
+  must(node, shear);
+  const [middle, far] = [ends(run[1]), ends(run[2])];
   const snipped = played(node, "minecraft:entity.sheep.shear", since).length > 0;
   expect(middle.first_end === "cut" && far.second_end === "cut" && snipped,
     "shears used near a joint cut both strips' ends there, with a snip",
     `middle ${middle.first_end}/${middle.second_end}, far ${far.first_end}/${far.second_end}, snip ${snipped}`);
+}
+
+// Shears used again on a joint they cut mend it: both ends join again, with a snap and a glint, as a joint laid does.
+function checkMends(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const run = [z - 14, z - 15, z - 16];
+  const { shear, ends } = runToShear(node, x, y, run);
+  must(node, shear);
+  const since = now(node);
+  must(node, shear);
+  const [middle, far] = [ends(run[1]), ends(run[2])];
+  const [snaps, glints] = [played(node, SNAP, since).length, drawn(node, GLINT, since)];
+  expect(middle.first_end === "plain" && far.second_end === "plain" && snaps > 0 && glints > 0,
+    "shears used on a cut joint mend it, with a snap and a glint",
+    `middle ${middle.first_end}, far ${far.second_end}, ${snaps} snaps, ${glints} sparks`);
 }
 
 // A strip laid against what cannot hold it, a fence's side, is not laid, and a dull thunk and a puff of grey smoke say
@@ -272,7 +307,7 @@ function checkRefused(node) {
   const since = now(node);
   send(node, `place ${STRIP} ${spot.join(",")}`);
   const thunks = played(node, "minecraft:block.wood.hit", since).length;
-  const smoke = must(node, `particles since=${since}`).rows.filter((row) => row.type === "smoke").length;
+  const smoke = drawn(node, "smoke", since);
   const laid = stripAt(node, spot);
   expect(laid === "none" && thunks > 0 && smoke > 0,
     "a strip laid against a fence's side is refused with a thunk and grey smoke",
@@ -319,8 +354,9 @@ const CHECKS = {
   loads: { run: checkLoads, smoke: true, about: "the game starts with Glowline loaded on the node's loader" },
   "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
   lays: { run: checkLays, smoke: true, about: "strips laid by a player lie the way they look and join as track does" },
-  snaps: { run: checkSnaps, smoke: false, about: "a strip laid to join another snaps; one laid on its own does not" },
+  snaps: { run: checkSnaps, smoke: false, about: "a strip laid to join another snaps and glints; one on its own not" },
   shears: { run: checkShears, smoke: false, about: "shears near a joint cut both strips' ends there, with a snip" },
+  mends: { run: checkMends, smoke: false, about: "shears on a cut joint mend it, with a snap and a glint" },
   colours: { run: checkColours, smoke: false, about: "coloured strips keep their colours and are drawn in them" },
   refused: { run: checkRefused, smoke: false, about: "a strip refused where nothing holds it thunks and puffs smoke" },
 };
