@@ -65,8 +65,28 @@ class PanelRedstoneTest {
         assertEquals(StripColours.named("blue"), shown.colour());
         assertEquals(Glow.LOW, shown.glow());
         assertEquals(RedstoneSetting.SCENES, shown.redstone());
-        redstone.hear(1, RedstoneSetting.SCENES, 10);
+        redstone.hear(1, RedstoneSetting.SCENES, 30);
         assertEquals(LIT.colour(), redstone.shown(scenes).colour());
+    }
+
+    /**
+     * The scene shown changes at most once a second, however fast the signal flips between bands, so the run never
+     * switches from colour to colour faster than the flashing limits allow; the latest band is shown once a second has
+     * passed.
+     */
+    @Test
+    void scenesChangeAtMostOnceASecond() {
+        PanelRedstone redstone = new PanelRedstone();
+        LightSetting scenes = LIT.withRedstone(RedstoneSetting.SCENES);
+        redstone.save(0, LightSetting.PLACED.withColour(StripColours.named("blue")));
+        redstone.save(3, LightSetting.PLACED.withColour(StripColours.named("red")));
+        redstone.hear(15, RedstoneSetting.SCENES, 0);
+        assertEquals(StripColours.named("red"), redstone.shown(scenes).colour(), "the first change comes at once");
+        redstone.hear(1, RedstoneSetting.SCENES, 5);
+        redstone.hear(1, RedstoneSetting.SCENES, 19);
+        assertEquals(StripColours.named("red"), redstone.shown(scenes).colour(), "a second change waits");
+        assertTrue(redstone.hear(1, RedstoneSetting.SCENES, 20), "clients are told once it comes");
+        assertEquals(StripColours.named("blue"), redstone.shown(scenes).colour());
     }
 
     /**

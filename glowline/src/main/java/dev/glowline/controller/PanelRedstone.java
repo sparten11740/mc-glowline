@@ -9,17 +9,22 @@ import javax.annotation.Nullable;
  * A controller's redstone side (docs/plan.md 5), the same on the server, which hears the signal and tells its clients,
  * and on clients, which draw by what they are told: the signal as last told, at most four times a second, the latest
  * winning, so a fast clock never floods clients with changes; whether a toggle has the run lit; how many pulses have
- * come, so a client sends a pulse along the run for each new one; and the four scenes saved on it. What the run shows
- * follows from these and the controller's setting ({@link #shown}).
+ * come, so a client sends a pulse along the run for each new one; the four scenes saved on it, and the one shown, which
+ * changes at most once a second, so a signal flipping between bands never switches the run from colour to colour, red
+ * among them, faster than plan 4.5 allows. What the run shows follows from these and the controller's setting
+ * ({@link #shown}).
  */
 final class PanelRedstone {
     /** How often what clients are told of the signal may change, in ticks: four times a second at most. */
     private static final long TELL_TICKS = 5;
+    /** How seldom the scene shown may change, in ticks: once a second at most. */
+    private static final long SCENE_TICKS = 20;
     /** The keys its parts are saved and sent under; saved worlds hold them. */
     static final String SIGNAL = "signal";
     static final String TOGGLED = "toggled";
     static final String PULSES = "pulses";
     static final String SCENE = "scene";
+    static final String SHOWN_SCENE = "shown_scene";
 
     /**
      * The signal heard last tick, the one clients were last told, and when they were: long enough ago at first that the
@@ -31,11 +36,15 @@ final class PanelRedstone {
     private boolean toggledOn = true;
     private int pulses;
     private final LightSetting[] scenes = new LightSetting[RedstoneSetting.SCENES_KEPT];
+    /** The scene shown, -1 for none, and when it last changed, long enough ago at first that the first change comes. */
+    private int shownScene = -1;
+    private long shownSceneAt = Long.MIN_VALUE / 2;
 
     /**
      * Hears this tick's signal, at a time by the game's ticks, for a setting: a toggle flips at each rising edge and a
-     * pulse is counted; what clients are told follows, at most four times a second. Whether that changed, so they are
-     * to be told.
+     * pulse is counted; what clients are told follows, at most four times a second, and the scene shown the band the
+     * signal told picks, at most once a second while the setting is scenes, at once under any other, so scenes start
+     * where the signal stands. Whether either changed, so they are to be told.
      */
     boolean hear(int signal, RedstoneSetting setting, long time) {
         boolean rising = heard == 0 && signal > 0;
@@ -53,7 +62,14 @@ final class PanelRedstone {
             told = heard;
             toldAt = time;
         }
-        return tell;
+        int picked = RedstoneSetting.sceneOf(told);
+        boolean sceneDue = picked != shownScene
+            && (setting != RedstoneSetting.SCENES || time - shownSceneAt >= SCENE_TICKS);
+        if (sceneDue) {
+            shownScene = picked;
+            shownSceneAt = time;
+        }
+        return tell || sceneDue;
     }
 
     /**
@@ -73,8 +89,7 @@ final class PanelRedstone {
     }
 
     private LightSetting scene(LightSetting setting) {
-        int picked = RedstoneSetting.sceneOf(told);
-        return picked < 0 || scenes[picked] == null ? setting : scenes[picked].asScene(setting);
+        return shownScene < 0 || scenes[shownScene] == null ? setting : scenes[shownScene].asScene(setting);
     }
 
     /** The signal as clients were last told it, 0 to 15. */
@@ -103,6 +118,7 @@ final class PanelRedstone {
         saved.put(SIGNAL, Integer.toString(told));
         saved.put(TOGGLED, Boolean.toString(toggledOn));
         saved.put(PULSES, Integer.toString(pulses));
+        saved.put(SHOWN_SCENE, Integer.toString(shownScene));
         for (int index = 0; index < scenes.length; index++) {
             saved.put(SCENE + index, scenes[index] == null ? "" : scenes[index].sceneName());
         }
@@ -114,7 +130,14 @@ final class PanelRedstone {
         heard = told;
         toggledOn = !"false".equals(saved.apply(TOGGLED));
         pulses = number(saved.apply(PULSES));
+        String shown = saved.apply(SHOWN_SCENE);
+        shownScene = shown.isEmpty() ? RedstoneSetting.sceneOf(told) : sceneIndex(number(shown));
         Arrays.setAll(scenes, index -> LightSetting.scene(saved.apply(SCENE + index)));
+    }
+
+    /** A scene's index as saved, or none where it is out of range. */
+    private static int sceneIndex(int saved) {
+        return saved >= 0 && saved < RedstoneSetting.SCENES_KEPT ? saved : -1;
     }
 
     private static int number(String saved) {
