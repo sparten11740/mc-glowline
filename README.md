@@ -17,7 +17,8 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 - **Lay strips** on any face. A new strip joins the strips beside it, straight on, round a turn, round a block's
   corner or up a wall, with a snap and a spark. Sneak to lay one without turning the strips beside it.
 - **Pick a colour**: each colour is a strip of its own, in the Coloured Blocks tab: warm white, cool white, amber, UV
-  and every other dye colour.
+  and every other dye colour. A dye used on a strip colours its whole run, or, sneaking, just that strip; on a run an
+  LED Panel lights, it sets the panel's colour.
 - **Cut a joint** with shears, so two runs meet end to end; shears on a cut end join it again.
 - **Light a run** with an LED Panel: hang it beside a strip and touch its face. A colour colours the whole run; the
   striped swatch keeps each strip's own colour. The sun tab's suns dim the run, or switch it off, so its light goes too,

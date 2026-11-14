@@ -308,6 +308,23 @@ function checkColours(node) {
     `saved ${saved.join(", ")}, drawn ${rgb(pixels.red)} and ${rgb(pixels.blue)}`);
 }
 
+// A red dye used on the middle strip of a run lays the whole run in red, as a player sees it.
+function checkDyes(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, run] = [x + 8, [z - 3, z - 4, z - 5]];
+  must(node, `server fill ${column - 1} ${y - 1} ${run[2] - 1} ${column + 1} ${y - 1} ${run[0] + 1} `
+    + `minecraft:white_concrete; server give @p ${STRIP} 8; server give @p minecraft:red_dye 1; wait 5t; select 0; `
+    + `server tp @p ${column + 0.5} ${y} ${run[0] + 1.5} 180 50; wait 5t; `
+    + [...run].reverse().map((at) => `place ${STRIP} ${column},${y},${at}`).join(`; wait ${USE_DELAY}; `)
+    + `; wait ${USE_DELAY}; select 1; use ${column},${y},${run[1]} at 0.5,0.03,0.5; wait 10t`);
+  const end = `@${column + 0.5},${y + 0.05},${run[2] + 0.5} r=0.04`;
+  const pixels = must(node, `camera at ${column + 0.5},${y + 1.5},${run[2] + 1.5} look ${column + 0.5},${y},`
+    + `${run[2] + 0.5}; wait 10t; pixels end=${end}`);
+  must(node, "camera reset");
+  expect(shows(pixels.end, "r"), "a red dye used on a run's middle strip lays the whole run in red",
+    `the far end drawn ${rgb(pixels.end)}`);
+}
+
 // Where touches land on a controller lying on the floor, facing north, as the block's own points, each a tile's middle
 // as PanelControls lays its face out: the red swatch, first of the paint drop's page; the sun's tab; the dark sun,
 // first along the sun's page's top; the chase, third of its modes; and the blue swatch, second row, second along.
@@ -429,6 +446,7 @@ const CHECKS = {
   colours: { run: checkColours, smoke: false, about: "coloured strips keep their colours and are drawn in them" },
   refused: { run: checkRefused, smoke: false, about: "a strip refused where nothing holds it thunks and puffs smoke" },
   scenarios: { run: checkScenarios, smoke: false, about: "every scenario plays in game as its file says, by a player" },
+  dyes: { run: checkDyes, smoke: false, about: "a dye used on a strip lays its whole run in that colour" },
   controller: {
     run: checkController, smoke: false, about: "a controller lights its run in the colour and glow touched",
   },

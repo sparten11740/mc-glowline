@@ -4,14 +4,19 @@ import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripLaying;
 import dev.glowline.strip.rules.StripPath;
 import dev.glowline.strip.rules.StripShears;
+import dev.glowline.config.GlowlineConfig;
+import dev.glowline.mc.Mc;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -78,9 +83,15 @@ final class StripBehaviour {
 
     /**
      * Something used on a strip: shears cut the joint at the end nearest where they touched, or mend it where it was
-     * cut, with a snip or a snap; anything else does nothing. Whether shears were used, so the hand swings.
+     * cut, with a snip or a snap; a dye colours it (see {@link #dyed}); anything else does nothing. Whether either was
+     * used, so the hand swings.
      */
-    static boolean usedOn(Level level, BlockPos pos, BlockState state, ItemStack stack, Vec3 hit) {
+    static boolean usedOn(Level level, BlockPos pos, BlockState state, Player player, ItemStack stack, Vec3 hit) {
+        java.util.Optional<String> dye = Mc.dyeColour(stack);
+        if (dye.isPresent()) {
+            dyed(level, pos, player, stack, StripColours.named(dye.get()));
+            return true;
+        }
         if (!(stack.getItem() instanceof ShearsItem)) {
             return false;
         }
@@ -95,6 +106,32 @@ final class StripBehaviour {
             StripLights.changed(server, pos);
         }
         return true;
+    }
+
+    /**
+     * A dye used on a strip: what lights the strip takes its colour, as a controller does; else the strip's whole run
+     * is laid in it from now on, or, sneaking, the strip alone, with the sound of dye; one dye used, but in creative.
+     */
+    private static void dyed(Level level, BlockPos pos, Player player, ItemStack stack, StripColour colour) {
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        if (!StripLights.dyeTaken(server, pos, colour)) {
+            Set<BlockPos> strips = player.isShiftKeyDown() ? Set.of(pos)
+                : StripLights.runOf(level, pos, GlowlineConfig.get().runLength()).strips();
+            strips.forEach(strip -> recolour(level, strip, colour));
+        }
+        level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1, 1);
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
+    }
+
+    /** Lays the strip in a block in a colour from now on, its own. */
+    private static void recolour(Level level, BlockPos strip, StripColour colour) {
+        if (level.getBlockEntity(strip) instanceof StripBlockEntity entity) {
+            entity.setColour(colour);
+        }
     }
 
     /** Whether a strip stays where it is: only while every face it lies on is held. */

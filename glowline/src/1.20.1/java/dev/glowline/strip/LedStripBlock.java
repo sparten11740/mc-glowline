@@ -41,11 +41,12 @@ public final class LedStripBlock extends StripBlock {
         }
     }
 
-    /** Shears used on it cut or mend a joint (see {@link StripBehaviour#usedOn}). */
+    /** Shears used on it cut or mend a joint, and a dye colours it (see {@link StripBehaviour#usedOn}). */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
         BlockHitResult hit) {
-        boolean used = StripBehaviour.usedOn(level, pos, state, player.getItemInHand(hand), hit.getLocation());
+        boolean used = StripBehaviour.usedOn(level, pos, state, player, player.getItemInHand(hand),
+            hit.getLocation());
         return used ? InteractionResult.sidedSuccess(level.isClientSide()) : InteractionResult.PASS;
     }
 

@@ -6,6 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
@@ -27,6 +28,11 @@ public final class Mc {
         return Identifier.parse(id);
     }
 
+    /** An item by its id written out whole, as "minecraft:red_dye"; air where there is none. */
+    public static Item item(String id) {
+        return BuiltInRegistries.ITEM.getValue(parse(id));
+    }
+
     /** A block by its id written out whole, as "minecraft:stone"; air where there is none. */
     public static Block block(String id) {
         return BuiltInRegistries.BLOCK.getValue(parse(id));
@@ -40,5 +46,19 @@ public final class Mc {
     /** An item's properties as its version needs them to register it by name: carrying its own id, since 1.21.2. */
     public static Item.Properties itemProperties(String name, Item.Properties properties) {
         return properties.setId(ResourceKey.create(Registries.ITEM, id(name)));
+    }
+
+    /**
+     * The colour of dye an item is, by its name ("red"), or nothing for an item that is no dye: a dye's own colour up
+     * to 1.21.11, the colour its dye component gives from 26.1.
+     */
+    public static java.util.Optional<String> dyeColour(ItemStack stack) {
+        //? if >=26.1 {
+        /*return java.util.Optional.ofNullable(stack.get(net.minecraft.core.component.DataComponents.DYE))
+            .map(net.minecraft.world.item.DyeColor::getSerializedName);
+        *///?} else {
+        return stack.getItem() instanceof net.minecraft.world.item.DyeItem dye
+            ? java.util.Optional.of(dye.getDyeColor().getSerializedName()) : java.util.Optional.empty();
+        //?}
     }
 }

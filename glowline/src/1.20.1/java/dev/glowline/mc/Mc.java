@@ -3,7 +3,9 @@ package dev.glowline.mc;
 import dev.glowline.Glowline;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
@@ -25,6 +27,11 @@ public final class Mc {
         return new ResourceLocation(id);
     }
 
+    /** An item by its id written out whole, as "minecraft:red_dye"; air where there is none. */
+    public static Item item(String id) {
+        return BuiltInRegistries.ITEM.get(parse(id));
+    }
+
     /** A block by its id written out whole, as "minecraft:stone"; air where there is none. */
     public static Block block(String id) {
         return BuiltInRegistries.BLOCK.get(parse(id));
@@ -38,5 +45,11 @@ public final class Mc {
     /** An item's properties as its version needs them to register it by name: as they are, before 1.21.2. */
     public static Item.Properties itemProperties(String name, Item.Properties properties) {
         return properties;
+    }
+
+    /** The colour of dye an item is, by its name ("red"), or nothing for an item that is no dye. */
+    public static java.util.Optional<String> dyeColour(ItemStack stack) {
+        return stack.getItem() instanceof DyeItem dye ? java.util.Optional.of(dye.getDyeColor().getSerializedName())
+            : java.util.Optional.empty();
     }
 }

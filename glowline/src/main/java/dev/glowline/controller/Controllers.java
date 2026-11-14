@@ -1,6 +1,7 @@
 package dev.glowline.controller;
 
 import dev.glowline.Platform;
+import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripLights;
 import java.util.HashSet;
 import java.util.Set;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 /**
  * The controller feature (docs/plan.md 4): the LED panel, its block entity and its item, registered through the
  * loader's platform and listed beside the strips; and its watch on the strips, so a change to strips has the
- * controllers whose runs it may touch walk them again.
+ * controllers whose runs it may touch walk them again, and a dye used on a strip a controller lights sets its colour.
  */
 public final class Controllers {
     /** How long a panel takes to break by hand, as a block's strength. */
@@ -37,6 +38,17 @@ public final class Controllers {
         Supplier<Item> item = platform.item("led_panel", properties -> new BlockItem(block.get(), properties));
         platform.list(CreativeModeTabs.COLORED_BLOCKS, item);
         StripLights.watch(Controllers::stripsChanged);
+        StripLights.takeDyes(Controllers::dyed);
+    }
+
+    /** A dye used on a strip a controller lights sets that controller's colour, as its swatch would. */
+    private static boolean dyed(ServerLevel level, BlockPos strip, StripColour colour) {
+        BlockPos owner = PanelRuns.of(level).ownerOf(strip);
+        if (owner == null || !(level.getBlockEntity(owner) instanceof PanelBlockEntity panel)) {
+            return false;
+        }
+        panel.touched(new PanelControls.Swatch(colour));
+        return true;
     }
 
     /** The LED panel block. */

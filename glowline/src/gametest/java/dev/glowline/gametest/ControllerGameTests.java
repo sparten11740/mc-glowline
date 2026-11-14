@@ -1,6 +1,7 @@
 package dev.glowline.gametest;
 
 import dev.glowline.controller.Controllers;
+import dev.glowline.mc.Mc;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.PanelFace;
@@ -17,6 +18,9 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -84,6 +88,46 @@ final class ControllerGameTests {
         expectRun(helper, StripColours.WARM_WHITE, Glow.FULL, "its panel gone");
         tick(helper, second);
         expectRun(helper, green, Glow.FULL, "the first panel gone, the second ticked");
+    }
+
+    /**
+     * A dye used on a strip no panel lights lays its whole run in that colour, and sneaking only that strip; used on a
+     * strip a panel lights, it sets the panel's colour instead, the strips keeping their own.
+     */
+    static void dyesColourRuns(GameTestHelper helper) {
+        layRun(helper);
+        Player player = GameTestKit.creativePlayer(helper);
+        dye(helper, player, RUN.get(1), Mc.item("minecraft:red_dye"), false);
+        expectOwn(helper, RUN, StripColours.named("red"), "a run dyed red");
+        dye(helper, player, RUN.get(0), Mc.item("minecraft:blue_dye"), true);
+        expectOwn(helper, List.of(RUN.get(0)), StripColours.named("blue"), "a strip dyed blue, sneaking");
+        expectOwn(helper, RUN.subList(1, RUN.size()), StripColours.named("red"), "the strips beside it");
+        PanelBlockEntity panel = placePanel(helper, SOUTH_PANEL);
+        tick(helper, panel);
+        dye(helper, player, RUN.get(1), Mc.item("minecraft:lime_dye"), false);
+        if (panel.setting().colour() != StripColours.named("lime")) {
+            throw new IllegalStateException("a strip a panel lights dyed lime, the panel shows " + panel.setting());
+        }
+        expectOwn(helper, RUN.subList(1, RUN.size()), StripColours.named("red"), "strips a panel lights, dyed");
+    }
+
+    /** Uses a dye on the strip at a block, as a player does, sneaking or not. */
+    private static void dye(GameTestHelper helper, Player player, BlockPos at, Item dye, boolean sneaking) {
+        player.setShiftKeyDown(sneaking);
+        BlockPos absolute = helper.absolutePos(at);
+        GameTestKit.useOn(helper, player, new ItemStack(dye), new BlockHitResult(Vec3.atCenterOf(absolute),
+            Direction.UP, absolute, false));
+        player.setShiftKeyDown(false);
+    }
+
+    /** Fails unless each strip at the blocks given was laid in a colour, saying when. */
+    private static void expectOwn(GameTestHelper helper, List<BlockPos> strips, StripColour colour, String when) {
+        for (BlockPos at : strips) {
+            StripColour own = StripBlockEntity.colourOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
+            if (own != colour) {
+                throw new IllegalStateException(when + ", the strip at " + at.toShortString() + " is " + own.name());
+            }
+        }
     }
 
     /** A panel touching no strip says so: its lamp shows a strip with a gap. */

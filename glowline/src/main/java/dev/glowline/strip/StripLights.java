@@ -28,8 +28,17 @@ public final class StripLights {
         void changed(ServerLevel level, BlockPos pos);
     }
 
-    /** What watches strips change. */
+    /**
+     * Something that may light a strip a dye is used on, and take the dye's colour itself: whether it did, so the strip
+     * keeps its own.
+     */
+    public interface Dyer {
+        boolean dyed(ServerLevel level, BlockPos strip, StripColour colour);
+    }
+
+    /** What watches strips change, and what takes dyes used on strips it lights. */
     private static final List<Watcher> WATCHERS = new CopyOnWriteArrayList<>();
+    private static final List<Dyer> DYERS = new CopyOnWriteArrayList<>();
     /**
      * How a glow is set: told to clients, and with the shape of the blocks round it known to stay, so no neighbour
      * hears of it, no observer clicks and nothing walks a run again for it.
@@ -42,6 +51,16 @@ public final class StripLights {
     /** Tells a watcher, from now on, of every change to strips. */
     public static void watch(Watcher watcher) {
         WATCHERS.add(watcher);
+    }
+
+    /** Has a dyer, from now on, take the colour of every dye used on a strip it lights. */
+    public static void takeDyes(Dyer dyer) {
+        DYERS.add(dyer);
+    }
+
+    /** Whether something lighting the strip in a block took a dye's colour used on it. */
+    static boolean dyeTaken(ServerLevel level, BlockPos strip, StripColour colour) {
+        return DYERS.stream().anyMatch(dyer -> dyer.dyed(level, strip, colour));
     }
 
     /** Tells every watcher that strips changed at a block. */
