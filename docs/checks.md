@@ -19,10 +19,13 @@ one strip's red changes over seven frames four ticks apart, 0 to 255), and wheth
 | 1.21.1-neoforge | Sodium 0.8.13, shaders off | none | yes | yes (38) | yes |
 | 26.3-fabric | Sodium 0.9.2, Iris 1.11.7 | Complementary Reimagined r5.9.3 | yes, with bloom | yes (19) | yes |
 | 1.20.1-forge | Embeddium 0.3.31, Oculus 1.8.0 | Complementary Reimagined r5.9.3 | yes, with bloom | yes (32) | yes |
+| 1.21.1-fabric | Sodium 0.8.13, shaders not loaded | none | yes, at full brightness (play test `glows`) | yes | yes |
 
-Not checked yet: Fabric 1.20.1 and 1.21.1 with Sodium and Iris (their strips wait for the Fabric Rendering API's
-emissive faces, plan 4.6, which M2 has still to bring), Fabric 1.21.11, the other NeoForge nodes, and Sodium alone on
-26.3-fabric, where turning shaders off by Iris's settings file and its reload key was not seen to take.
+Not checked yet: Iris on Fabric 1.21.1, whose development run cannot apply one of Iris's mixins once Loom remaps it;
+Sodium 0.5 on Fabric 1.20.1, which refuses to start on this machine's development run for its LWJGL version (with
+Sodium 0.5 a strip glows at full brightness only beside Indium, as the Fabric Rendering API needs a renderer); Fabric
+1.21.11; the other NeoForge nodes; and Sodium alone on 26.3-fabric, where turning shaders off by Iris's settings file
+and its reload key was not seen to take.
 
 How: Sodium and Iris in the node's run/mods on NeoForge and 26.x Fabric, Embeddium and Oculus through
 `node tools/playtest.mjs --mods` on 1.20.1 Forge, the pack named in the run's config/iris.properties (oculus.properties

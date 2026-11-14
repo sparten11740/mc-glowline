@@ -206,9 +206,9 @@ in the world, with no screen opening, every control a picture.
   previewed on the run for that player. Dyes on strips as 4.2 says, the panel taking the colour of a dye used on a
   strip it lights (its wave flowing from the panel, not from the strip dyed). Calm lights: a client setting in
   config/glowline-client.json (auto, on, off), the server's calmWorld in config/glowline.json sent with each panel; each
-  mode's calm form never swings one way and back within a second, which the unit test checks too. Still to come in
-  M2: the wide panel, linking runs and copying settings, the halo, the ghost, and fullbright strips on Fabric up to
-  1.21.1.
+  mode's calm form never swings one way and back within a second, which the unit test checks too. Fullbright strips
+  on Fabric 1.20.1 and 1.21.1 through the Fabric Rendering API's emissive material (4.6). Still to come in M2: the
+  wide panel, linking runs and copying settings, the halo and the ghost.
 
 ### 4.4 Modes
 
