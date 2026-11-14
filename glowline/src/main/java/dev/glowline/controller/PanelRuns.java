@@ -45,12 +45,15 @@ final class PanelRuns {
         return Set.copyOf(lit.keySet());
     }
 
-    /** Sets the strips a controller lights now; those it lit before and lights no longer. */
+    /**
+     * Sets the strips a controller lights now; those it lit before, lights no longer and still held, so free now: not
+     * those another controller took from it meanwhile, which stay that one's.
+     */
     Set<BlockPos> light(BlockPos controller, Set<BlockPos> strips) {
         Set<BlockPos> before = lit.getOrDefault(controller, Set.of());
         Set<BlockPos> lost = new HashSet<>(before);
         lost.removeAll(strips);
-        lost.forEach(owners::remove);
+        lost.removeIf(strip -> !owners.remove(strip, controller));
         strips.forEach(strip -> owners.put(strip, controller));
         lit.put(controller, Set.copyOf(strips));
         return lost;

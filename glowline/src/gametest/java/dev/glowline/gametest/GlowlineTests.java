@@ -92,6 +92,7 @@ public final class GlowlineTests {
         tests.put("controller_lights_its_run", ControllerGameTests::lightsItsRun);
         tests.put("controller_first_keeps_its_run", ControllerGameTests::firstKeepsItsRun);
         tests.put("controller_says_when_it_touches_no_run", ControllerGameTests::saysWhenItTouchesNoRun);
+        tests.put("controller_taken_strips_stay_taken", ControllerGameTests::takenStripsStayTaken);
         tests.put("strip_dyes_colour_runs", ControllerGameTests::dyesColourRuns);
         tests.put("controller_takes_a_change_asked_from_afar", ControllerGameTests::takesAChangeAskedFromAfar);
         tests.put("controller_pixels_colour_the_run", ControllerGameTests::pixelsColourTheRun);

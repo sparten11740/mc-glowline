@@ -67,6 +67,7 @@ final class ControllerGameTests {
     private static final BlockPos WIDE_ON_CEILING = new BlockPos(5, 3, 3);
     /** How a player hanging panels turns, in degrees: facing west, at a wall; looking straight up, at a ceiling. */
     private static final float FACING_WEST = 90;
+    private static final float FACING_NORTH = 180;
     private static final float LOOKING_UP = -90;
     /** A block powering the wide panel's right half alone. */
     private static final BlockPos POWERING_RIGHT = new BlockPos(3, 1, 2);
@@ -147,6 +148,35 @@ final class ControllerGameTests {
             throw new IllegalStateException(when + " lights " + lit.size() + " strips, not the " + strips.size()
                 + " at " + strips);
         }
+    }
+
+    /**
+     * Strips a panel placed before another takes from it, as a strip laid joins their runs, stay the earlier panel's:
+     * the later panel, walking its runs again without them, never hands them back to their own colour, not for a tick.
+     */
+    static void takenStripsStayTaken(GameTestHelper helper) {
+        layRun(helper);
+        helper.setBlock(RUN.get(1), Blocks.AIR);
+        Player player = GameTestKit.creativePlayer(helper);
+        player.setYRot(FACING_NORTH);
+        player.setXRot(LOOKING_DOWN);
+        BlockPos below = helper.absolutePos(NORTH_PANEL.below());
+        GameTestKit.itemUseOn(player, new ItemStack(Controllers.block().asItem()), new BlockHitResult(
+            Vec3.atCenterOf(below).add(0, 0.5, 0), Direction.UP, below, false));
+        PanelBlockEntity earlier = (PanelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(NORTH_PANEL));
+        PanelBlockEntity later = placePanel(helper, SOUTH_PANEL);
+        touch(helper, NORTH_PANEL, new PanelControls.Swatch(StripColours.named("red")));
+        touch(helper, SOUTH_PANEL, new PanelControls.Swatch(StripColours.named("blue")));
+        tick(helper, earlier);
+        tick(helper, later);
+        expectShown(helper, RUN.get(2), StripColours.named("blue"), "a later blue panel's own run");
+        BlockPos gap = helper.absolutePos(RUN.get(1).below());
+        GameTestKit.itemUseOn(player, new ItemStack(Strips.block().asItem()), new BlockHitResult(
+            Vec3.atCenterOf(gap).add(0, 0.5, 0), Direction.UP, gap, false));
+        tick(helper, earlier);
+        tick(helper, later);
+        expectRun(helper, StripColours.named("red"), Glow.FULL, "a strip laid joining an earlier red panel's run to a "
+            + "later blue panel's, both walked again");
     }
 
     /**
