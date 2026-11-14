@@ -25,7 +25,7 @@ import {
 import { playScenario, readyPlayer, scenarios, stripIn } from "./scenarios.mjs";
 
 // The Blockpilot release the dev clients run, from its GitHub releases (see glowline/blockpilot.gradle.kts).
-const BLOCKPILOT_VERSION = "1.3.0";
+const BLOCKPILOT_VERSION = "1.3.1";
 // The mod's id, for its coloured strips' items.
 const MOD_ID = treeProperties().mod_id;
 // The sound a strip makes when it joins another, a lever's click pitched up, and the sparks of the glint it shows.
