@@ -31,13 +31,26 @@ dependencies {
 // The scenarios of src/test/resources/scenarios, which the unit tests and the GameTests both play (docs/plan.md 9),
 // through the reader in the gametest source set, which every loader's build makes.
 val scenarios = parent!!.projectDir.resolve("src/test/resources/scenarios").path
-// What every loader's build tells its GameTest run: the scenarios, the save fixtures frozen at releases, and where this
-// node's GameTests record its own (docs/plan.md 10; tools/fixtures.mjs freezes them).
+// What every loader's build tells its GameTest run: the scenarios, the save fixtures frozen at releases, where this
+// node's GameTests record its own (docs/plan.md 10; tools/fixtures.mjs freezes them), and where they leave word that
+// every test played.
+val played = layout.buildDirectory.file("gametest/played").get().asFile
 extra["gameTestProperties"] = mapOf(
     "glowline.scenarios" to scenarios,
     "glowline.fixtures" to parent!!.projectDir.resolve("src/test/resources/fixtures").path,
     "glowline.fixtureRecord" to layout.buildDirectory.dir("fixture").get().asFile.path,
+    "glowline.played" to played.path,
 )
+// A GameTest run fails unless its tests left word that they played: a game that never started, or stopped as its mods
+// loaded, ends its run without playing a test, and some loaders call that a success.
+tasks.matching { it.name == "runGameTestServer" || it.name == "runGameTest" }.configureEach {
+    doFirst { played.delete() }
+    doLast {
+        if (!played.exists()) {
+            throw GradleException("The GameTests never played: the game did not start, or stopped as mods loaded")
+        }
+    }
+}
 // The halves of dev/glowline/platform each loader's build takes: its own, and forgelike/ for NeoForge and Forge alike.
 // The other loaders' halves (their entry points, event wiring and GameTest glue) are left out of the node's build.
 val platformHalves = mapOf(

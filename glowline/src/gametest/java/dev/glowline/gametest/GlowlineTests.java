@@ -13,6 +13,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -46,6 +48,8 @@ public final class GlowlineTests {
     private static final BlockPos SITE_FAR_CORNER = siteFarCorner();
     /** How long the GameTest may run before it fails, in ticks. */
     public static final int MAX_TICKS = 100;
+    /** The system property naming the file at which the tests leave word that they played. */
+    private static final String PLAYED = "glowline.played";
     /**
      * The most characters of a failure the GameTest says, which the game writes on a book's page by the test, with a
      * little of its own: a page holds 1024, and a longer one fails saving the book instead of the test. Every failure
@@ -98,11 +102,15 @@ public final class GlowlineTests {
         return tests;
     }
 
-    /** Plays every test, and fails saying each that failed and why; else succeeds. */
+    /**
+     * Plays every test, leaving word for the build that they played, and fails saying each that failed and why; else
+     * succeeds.
+     */
     public static void all(GameTestHelper helper) {
         List<String> failed = new ArrayList<>();
         TESTS.forEach((name, test) -> play(helper, name, test, failed));
         clearSite(helper);
+        markPlayed(TESTS.size());
         if (failed.isEmpty()) {
             helper.succeed();
             return;
@@ -110,6 +118,24 @@ public final class GlowlineTests {
         failed.forEach(failure -> Glowline.LOG.error("GameTest failed: {}", failure));
         String said = String.join("\n", failed);
         GameTestKit.fail(helper, said.length() > SAID_AT_MOST ? said.substring(0, SAID_AT_MOST) + "..." : said);
+    }
+
+    /**
+     * Leaves word for the build that so many tests played, at the file it names, as a run whose game never started or
+     * stopped as its mods loaded leaves none.
+     */
+    private static void markPlayed(int tests) {
+        String marker = System.getProperty(PLAYED);
+        if (marker == null) {
+            throw new IllegalStateException("the build sets no " + PLAYED + " for the GameTests");
+        }
+        try {
+            Path file = Path.of(marker);
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, Integer.toString(tests));
+        } catch (IOException e) {
+            throw new UncheckedIOException("could not leave word at " + marker, e);
+        }
     }
 
     private static void play(GameTestHelper helper, String name, Consumer<GameTestHelper> test, List<String> failed) {
