@@ -33,7 +33,7 @@ public final class Halos {
      * of a strip's two bars, which overlap at its middle, meet there without doubling.
      */
     public static List<float[]> beside(AABB bar, Direction face, Direction edge) {
-        Direction.Axis across = Direction.Axis.values()[3 - face.getAxis().ordinal() - edge.getAxis().ordinal()];
+        Direction.Axis across = across(face, edge);
         double plane = face.getAxisDirection() == Direction.AxisDirection.NEGATIVE
             ? bar.min(face.getAxis()) + LIFT : bar.max(face.getAxis()) - LIFT;
         boolean toLow = edge.getAxisDirection() == Direction.AxisDirection.NEGATIVE;
@@ -43,6 +43,11 @@ public final class Halos {
         double high = bar.max(across);
         return List.of(quad(face.getAxis(), edge.getAxis(), across, plane, from, to, low, low - REACH),
             quad(face.getAxis(), edge.getAxis(), across, plane, from, to, high, high + REACH));
+    }
+
+    /** The axis across a bar lying on a face and running to one of its edges: neither the face's nor the edge's. */
+    static Direction.Axis across(Direction face, Direction edge) {
+        return Direction.Axis.values()[3 - face.getAxis().ordinal() - edge.getAxis().ordinal()];
     }
 
     /** A quad on a face's plane, along an edge from one point to another, across from the bar's side outward. */

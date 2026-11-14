@@ -22,7 +22,8 @@ import org.joml.Matrix4f;
  * Draws a controller's face (see {@link PanelArt}), its moving mode over its runs and their halos (see {@link
  * RunLights}), in Minecraft 1.20.1's terms: each frame, over the panel's casing, as flat quads on a white texture at
  * full brightness, their normal up, which the entity shader lights fully, so tiles keep their colours on every face;
- * the halos fading out in a translucent layer, drawn after the rest.
+ * the halos fading out in a translucent layer, drawn after the rest, where the runs cast no real light ({@link
+ * GlowLights}).
  */
 public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlockEntity> {
     private static final ResourceLocation WHITE = Mc.id("textures/misc/white.png");
@@ -46,9 +47,11 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         }
         RunLights.Frame lights = RunLights.of(panel, look.control(), ticks);
         lights.lit().forEach(lit -> Boxes.draw(sink, at, lit.box(), lit.argb()));
-        VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
-        VertexSink halo = (x, y, z, argb) -> vertex(glow, x, y, z, argb);
-        lights.halos().forEach(quad -> Halos.draw(halo, at, quad.quad(), quad.argb()));
+        if (!GlowLights.cast(panel, lights)) {
+            VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
+            VertexSink halo = (x, y, z, argb) -> vertex(glow, x, y, z, argb);
+            lights.halos().forEach(quad -> Halos.draw(halo, at, quad.quad(), quad.argb()));
+        }
     }
 
     /** Drawn wherever its runs may be seen, though the panel itself is not. */

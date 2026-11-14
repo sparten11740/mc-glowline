@@ -11,14 +11,14 @@ package dev.glowline.controller.rules;
  */
 public enum Mode {
     /** Steady, in the run's colour. */
-    STILL(false) {
+    STILL(false, false) {
         @Override
         public int light(double tick, int step, int length, int colour, int partner) {
             return colour;
         }
     },
     /** The whole run brightening and dimming together, slowly, as breathing. */
-    BREATHE(true) {
+    BREATHE(true, false) {
         @Override
         public int light(double tick, int step, int length, int colour, int partner) {
             return scaled(colour, between(FLOOR, 1, wave(tick / BREATHE_TICKS)));
@@ -30,7 +30,7 @@ public enum Mode {
         }
     },
     /** Soft-tailed comets running along the run from the strip the controller touches. */
-    CHASE(true) {
+    CHASE(true, true) {
         @Override
         public int light(double tick, int step, int length, int colour, int partner) {
             double place = floorMod(tick * CHASE_SPEED - step, CHASE_SPACING);
@@ -47,7 +47,7 @@ public enum Mode {
         }
     },
     /** The colours of the rainbow flowing along the run. */
-    RAINBOW(true) {
+    RAINBOW(true, true) {
         @Override
         public int light(double tick, int step, int length, int colour, int partner) {
             return mixed(hue(floorMod(step / RAINBOW_SPREAD + tick / RAINBOW_TICKS, 1)), 0xFFFFFF, RAINBOW_WHITE);
@@ -59,7 +59,7 @@ public enum Mode {
         }
     },
     /** Twinkles here and there along a run lit softly: each strip at most once a while, few at once. */
-    SPARKLE(true) {
+    SPARKLE(true, true) {
         @Override
         public int light(double tick, int step, int length, int colour, int partner) {
             int slot = Math.floorMod(scatter(step), SPARKLE_SLOTS);
@@ -76,7 +76,7 @@ public enum Mode {
         }
     },
     /** Pulses on a beat, the run's colour and its partner taking turns every two beats. */
-    CLUB(true) {
+    CLUB(true, false) {
         @Override
         public int light(double tick, int step, int length, int colour, int partner) {
             double beat = floorMod(tick, CLUB_BEAT);
@@ -94,7 +94,7 @@ public enum Mode {
         }
     },
     /** A candle's flicker, each strip its own, never dark. */
-    FLICKER(true) {
+    FLICKER(true, true) {
         @Override
         public int light(double tick, int step, int length, int colour, int partner) {
             double at = tick / FLICKER_TICKS;
@@ -116,7 +116,7 @@ public enum Mode {
         }
     },
     /** The run filling with light from the controller out, then emptying, its unlit part dim rather than dark. */
-    FILL(true) {
+    FILL(true, true) {
         @Override
         public int light(double tick, int step, int length, int colour, int partner) {
             double share = filled(floorMod(tick, FILL_CYCLE), FILL_TICKS, FILL_HOLD, FILL_EMPTY);
@@ -132,7 +132,7 @@ public enum Mode {
         }
     },
     /** Every other strip in the run's colour and its partner, the two swapping now and then. */
-    ALTERNATE(true) {
+    ALTERNATE(true, true) {
         @Override
         public int light(double tick, int step, int length, int colour, int partner) {
             double time = floorMod(tick, 2 * ALTERNATE_TICKS);
@@ -230,9 +230,11 @@ public enum Mode {
     private static final double CALM_ALTERNATE_FADE = 30;
 
     private final boolean moving;
+    private final boolean stripByStrip;
 
-    Mode(boolean moving) {
+    Mode(boolean moving, boolean stripByStrip) {
         this.moving = moving;
+        this.stripByStrip = stripByStrip;
     }
 
     /**
@@ -257,6 +259,15 @@ public enum Mode {
     /** Whether it moves, so it is drawn afresh every frame rather than once in the strips' own meshes. */
     public boolean moving() {
         return moving;
+    }
+
+    /**
+     * Whether its light differs from strip to strip along a run at a moment, as a comet's, a rainbow's or a twinkle's
+     * does, rather than the whole run lighting alike: the real coloured light such a run casts comes from short pieces
+     * of it, so what moves along the run moves in its light too (docs/plan.md 4.6).
+     */
+    public boolean stripByStrip() {
+        return stripByStrip;
     }
 
     /** A colour at a share of its brightness. */

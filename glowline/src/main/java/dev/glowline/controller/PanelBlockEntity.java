@@ -17,6 +17,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -100,6 +102,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
      */
     private static final long DRAWN_TICKS = 20;
     private static final double DRAWN_MARGIN = 0.25;
+    /** What hears of controllers leaving a client's level, broken or unloaded: what casts their runs' light there. */
+    private static final List<Consumer<PanelBlockEntity>> LEAVING_CLIENT = new CopyOnWriteArrayList<>();
 
     private LightSetting setting = LightSetting.PLACED;
     /** Its runs' own colours as a computer set them, shown where its setting shows the runs' own. */
@@ -596,11 +600,24 @@ public abstract class PanelBlockEntity extends BlockEntity {
         walkAllAgain(level);
     }
 
-    /** Unloaded with its chunk, or gone: forgotten among its level's controllers, its strips left as they are. */
+    /** Tells something, from now on, of every controller leaving a client's level, broken or unloaded. */
+    public static void whenLeavingClient(Consumer<PanelBlockEntity> heard) {
+        LEAVING_CLIENT.add(heard);
+    }
+
+    /**
+     * Unloaded with its chunk, or gone: on the server, forgotten among its level's controllers, its strips left as they
+     * are; on a client, told to what casts its runs' light there.
+     */
     @Override
     public void setRemoved() {
         super.setRemoved();
-        if (level != null && !level.isClientSide()) {
+        if (level == null) {
+            return;
+        }
+        if (level.isClientSide()) {
+            LEAVING_CLIENT.forEach(heard -> heard.accept(this));
+        } else {
             PanelRuns.of(level).forget(worldPosition);
         }
     }

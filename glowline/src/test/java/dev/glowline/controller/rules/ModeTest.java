@@ -9,6 +9,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -32,6 +33,8 @@ class ModeTest {
     private static final double DARK_ENOUGH = 0.8;
     /** How much of a colour is red, as a share of all three, for it to count as a saturated red (WCAG). */
     private static final double SATURATED_RED = 0.8;
+    /** A strip's red, as red, green and blue: a colour whose partner differs from it in every channel. */
+    private static final int RED = 0xB02E26;
     /** The modes with one colour, whose brightness alone moves. */
     private static final List<Mode> ONE_COLOUR = List.of(Mode.BREATHE, Mode.CHASE, Mode.SPARKLE, Mode.FLICKER,
         Mode.FILL);
@@ -99,6 +102,31 @@ class ModeTest {
             }
         }
         assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
+    }
+
+    /**
+     * A mode says it lights a run strip by strip exactly when it does: some moment of a minute's play finds two strips
+     * of a short run in different light, in a colour beside its partner, or none ever does.
+     */
+    @Test
+    void stripByStripModesAreThoseWhoseStripsDiffer() {
+        List<String> faults = new ArrayList<>();
+        for (Mode mode : Mode.values()) {
+            boolean differ = IntStream.range(0, TICKS).anyMatch(tick -> stripsDiffer(mode, tick));
+            if (differ != mode.stripByStrip()) {
+                faults.add(mode + (differ ? " lights its strips differently" : " lights its strips alike")
+                    + " but says otherwise");
+            }
+        }
+        assertTrue(faults.isEmpty(), String.join("\n", faults));
+    }
+
+    /** Whether a mode lights any strip of a short run differently from the first at a moment. */
+    private static boolean stripsDiffer(Mode mode, int tick) {
+        int length = LENGTHS[0];
+        int first = mode.light(tick, 0, length, RED, partnerOf(RED));
+        return IntStream.rangeClosed(1, length)
+            .anyMatch(step -> mode.light(tick, step, length, RED, partnerOf(RED)) != first);
     }
 
     /** What flashes too often in a mode, a colour and a run so long, each strip's worst second. */

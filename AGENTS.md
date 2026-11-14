@@ -43,7 +43,9 @@ plan and its milestones; `README.md` is for players and stays short.
   `dev/glowline/client/ClientPlatform`, listed in `GlowlineClient.FEATURES`. The features are the strip (`strip/`)
   and the controller (`controller/`: the LED panel, `PanelControls` laying out its face, `PanelBlockEntity` lighting
   its runs, `PanelRuns` keeping which controller lights which strip, `rules/Mode` the modes as pure functions, and in
-  `client/` the face's art drawn through `Shapes`, and `RunLights`, a moving mode drawn over the run's bars). What
+  `client/` the face's art drawn through `Shapes`, `RunLights`, a moving mode drawn over the run's bars, and
+  `GlowLights`, the one sink a panel's renderer hands its runs' light to, as straight pieces (`RunStretches`), drawing
+  the halo only where the sink casts none). What
   moves on a client goes by `client/DrawingClock`, never the level's time; `client/CalmLights` is the player's
   calm-lights setting. A feature reaches another only through
   what it offers: the controller lights strips through `strip/StripLights` and hears of strips changing through its

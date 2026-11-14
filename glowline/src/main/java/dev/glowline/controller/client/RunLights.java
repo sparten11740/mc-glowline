@@ -11,6 +11,7 @@ import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripLights;
+import dev.glowline.strip.rules.Glow;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,8 +19,10 @@ import java.util.Objects;
 import java.util.WeakHashMap;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The light a controller draws over its runs each frame (docs/plan.md 4.3 to 4.6), over every bar of every strip a box
@@ -29,7 +32,9 @@ import net.minecraft.world.phys.AABB;
  * crosshair has rested a moment on a swatch, a sun or a mode, previewing it on the run for that player alone, until a
  * touch sets it. The client walks the runs itself, from the strips beside the controller, on its own level, again every
  * second, so a strip laid or broken joins in; each strip is known by how far along its run from the controller it lies,
- * as modes and waves count. What it watches of each controller is kept while the controller is.
+ * as modes and waves count. Each frame also carries the light the runs cast, from straight pieces of them worked out
+ * once a walk ({@link RunStretches}), for a sink of real coloured light ({@link GlowLights}). What it watches of each
+ * controller is kept while the controller is.
  */
 public final class RunLights {
     /** A bar lit, as a box in blocks from the controller's corner, and its colour now, opaque. */
@@ -37,15 +42,33 @@ public final class RunLights {
     }
 
     /**
-     * A bar of a run: its box from the controller's corner, how far along the run its strip lies, its own colour, and
-     * the quads of its halo ({@link Halos}).
+     * A bar of a run: the box it is lit by from the controller's corner, how far along the run its strip lies, its own
+     * colour, the quads of its halo ({@link Halos}), and the bar as it lies, for the pieces its light comes from.
      */
-    private record Bar(AABB box, int step, int own, List<float[]> halo) {
+    private record Bar(AABB box, int step, int own, List<float[]> halo, RunStretches.Bar laid) {
     }
 
-    /** What a frame draws of a controller's runs: the bars lit over its strips, and the halo round each bar. */
-    public record Frame(List<Lit> lit, List<Halo> halos) {
-        private static final Frame NONE = new Frame(List.of(), List.of());
+    /**
+     * What a frame draws of a controller's runs: the bars lit over its strips, and the halo round each bar; and for a
+     * sink of real coloured light, how brightly the runs glow, the straight pieces of them their light comes from, and
+     * each bar's light now, as red, green and blue, by its place among the bars walked.
+     */
+    public record Frame(List<Lit> lit, List<Halo> halos, Glow glow, List<RunStretches.Piece> pieces, int[] lights) {
+        /** A frame of no runs at all. */
+        public static final Frame NONE = new Frame(List.of(), List.of(), Glow.DARK, List.of(), new int[0]);
+
+        /** The light the runs cast now: each straight piece of them, in the average of its bars' light. */
+        public List<Shine> shines() {
+            return pieces.stream().map(piece -> new Shine(piece.from(), piece.to(), piece.face(),
+                RunStretches.colour(piece, lights))).toList();
+        }
+    }
+
+    /**
+     * A straight piece of a run's light now: its two ends, in blocks from the controller's corner, the face its strips
+     * lie on, or nothing where it joins strips on several, and its light, as red, green and blue.
+     */
+    public record Shine(Vec3 from, Vec3 to, @Nullable Direction face, int rgb) {
     }
 
     /** A quad of a bar's halo, as {@link Halos} lays it out from the controller's corner, and its colour at the bar. */
@@ -71,9 +94,20 @@ public final class RunLights {
 
     /**
      * A controller's runs as last walked: its bars, the most joints any strip it lights lies from it, when, by the
-     * drawing clock, and the runs' own colours a computer had set and whether it lit a run then.
+     * drawing clock, the runs' own colours a computer had set and whether it lit a run then; the straight pieces their
+     * light comes from, each stretch whole and cut short; and whether the strips' own colours differ.
      */
-    private record Walked(List<Bar> bars, int length, double at, RunPixels pixels, PanelStatus status) {
+    private record Walked(List<Bar> bars, int length, double at, RunPixels pixels, PanelStatus status,
+        List<RunStretches.Piece> stretches, List<RunStretches.Piece> pieces, boolean ownColoursDiffer) {
+        /**
+         * The pieces the runs' light comes from as they show a setting: short where it lights them strip by strip, so
+         * what moves along them moves in their light too; their own colours where those differ, or a gauge's share.
+         */
+        List<RunStretches.Piece> castBy(LightSetting shown) {
+            boolean stripByStrip = shown.mode().stripByStrip() || shown.redstone() == RedstoneSetting.GAUGE
+                || shown.colour() == null && ownColoursDiffer;
+            return stripByStrip ? pieces : stretches;
+        }
     }
 
     /**
@@ -105,6 +139,12 @@ public final class RunLights {
     private static final double PREVIEW_TICKS = 10;
     /** How strongly a halo shows a run's colour at the bar, at full brightness: 0 for none, 1 for opaque. */
     private static final double HALO_ALPHA = 0.4;
+    /**
+     * The most pieces of light a controller's runs cast, so one panel never takes more than its share of what a light
+     * renderer draws at once; and the most strips a piece covers where the runs are lit strip by strip.
+     */
+    private static final int MOST_LIGHTS = 32;
+    private static final int PIECE_STRIPS = 4;
 
     private static final Map<PanelBlockEntity, Walked> WALKED = new WeakHashMap<>();
     private static final Map<PanelBlockEntity, Watch> WATCHED = new WeakHashMap<>();
@@ -115,7 +155,7 @@ public final class RunLights {
     /**
      * What a controller draws of its runs now, at so many ticks of the drawing clock, the player's crosshair resting on
      * one of its controls (or nothing): its bars lit, none while its run is still and settled, its own mesh showing it;
-     * and the halo round each bar, always.
+     * the halo round each bar, and the light the runs cast, always.
      */
     public static Frame of(PanelBlockEntity panel, @Nullable PanelControls.Control looked, double ticks) {
         Level level = panel.getLevel();
@@ -130,14 +170,17 @@ public final class RunLights {
         boolean settled = !shown.mode().moving() && shown.equals(panel.shown()) && !drawnOver && !panel.alarmed()
             && waved > waveTicks(walked.length());
         Look look = look(panel, shown, walked, waved, ticks);
-        List<Lit> lit = new ArrayList<>(walked.bars().size());
-        List<Halo> halos = new ArrayList<>(walked.bars().size() * 2);
-        for (Bar bar : walked.bars()) {
+        int[] lights = new int[walked.bars().size()];
+        List<Lit> lit = new ArrayList<>(lights.length);
+        List<Halo> halos = new ArrayList<>(lights.length * 2);
+        for (int at = 0; at < lights.length; at++) {
+            Bar bar = walked.bars().get(at);
             int rgb = look.light(bar);
+            lights[at] = rgb;
             lit.add(new Lit(bar.box(), 0xFF000000 | rgb));
             bar.halo().forEach(quad -> halos.add(new Halo(quad, haloColour(rgb))));
         }
-        return new Frame(settled ? List.of() : lit, halos);
+        return new Frame(settled ? List.of() : lit, halos, shown.glow(), walked.castBy(shown), lights);
     }
 
     /** How a frame lights a controller's bars, as {@link Look} has it. */
@@ -219,14 +262,19 @@ public final class RunLights {
 
     /**
      * Walks the strips a controller lights on a client's level, as its server told (see
-     * {@link PanelBlockEntity#lit}): every bar of each strip, from the controller's corner.
+     * {@link PanelBlockEntity#lit}): every bar of each strip, from the controller's corner, and the straight pieces
+     * their light comes from.
      */
     private static Walked walk(Level level, PanelBlockEntity panel, double ticks) {
         Map<BlockPos, Integer> steps = panel.lit(level);
         int length = steps.values().stream().mapToInt(Integer::intValue).max().orElse(0);
         List<Bar> bars = new ArrayList<>();
         steps.forEach((strip, step) -> addBars(level, panel, strip, step, bars));
-        return new Walked(List.copyOf(bars), length, ticks, panel.pixels(), panel.status());
+        List<RunStretches.Bar> laid = bars.stream().map(Bar::laid).toList();
+        boolean ownColoursDiffer = bars.stream().map(Bar::own).distinct().count() > 1;
+        return new Walked(List.copyOf(bars), length, ticks, panel.pixels(), panel.status(),
+            RunStretches.of(laid, Integer.MAX_VALUE, MOST_LIGHTS), RunStretches.of(laid, PIECE_STRIPS, MOST_LIGHTS),
+            ownColoursDiffer);
     }
 
     /**
@@ -237,12 +285,15 @@ public final class RunLights {
         StripColour pixel = panel.pixels().colour(step);
         int own = (pixel != null ? pixel : StripLights.ownColour(level, strip)).rgb();
         BlockPos offset = strip.subtract(panel.getBlockPos());
-        StripLights.bars(level, strip).forEach(bar -> bars.add(bar(bar, offset, step, own)));
+        StripLights.bars(level, strip).forEach(bar -> bars.add(bar(bar, strip, offset, step, own)));
     }
 
-    /** A bar of a strip so far along a run, in its own colour, moved by an offset to the controller's corner. */
-    private static Bar bar(StripLights.Bar bar, BlockPos offset, int step, int own) {
+    /**
+     * A bar of a strip so far along a run, in its own colour, moved by the strip's offset from the controller's corner.
+     */
+    private static Bar bar(StripLights.Bar bar, BlockPos strip, BlockPos offset, int step, int own) {
         AABB box = bar.box().move(offset.getX(), offset.getY(), offset.getZ());
-        return new Bar(box.inflate(COVER), step, own, Halos.beside(box, bar.face(), bar.edge()));
+        return new Bar(box.inflate(COVER), step, own, Halos.beside(box, bar.face(), bar.edge()),
+            new RunStretches.Bar(box, bar.face(), bar.edge(), strip));
     }
 }
