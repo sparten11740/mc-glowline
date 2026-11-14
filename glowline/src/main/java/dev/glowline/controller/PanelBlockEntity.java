@@ -20,11 +20,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 /**
  * A controller, the same on every Minecraft version (docs/plan.md 4.1 to 5): what it sets its runs to, the page its
@@ -47,10 +52,22 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private static final String PLACED = "placed";
     private static final String STATUS = "status";
     private static final String CALM = "calm";
+    private static final String ALARM = "alarm";
+    private static final String ALARMED = "alarmed";
     /** The most strips whose glow it sets in a tick. */
     private static final int GLOWS_PER_TICK = 64;
     /** How long a glow redstone asks for must hold before the runs' light follows it, in ticks. */
     private static final long GLOW_HOLD_TICKS = 40;
+    /**
+     * The alarm: how often it looks for monsters, in ticks; how near a run one must come, sideways and up or down, in
+     * blocks; how seldom its bell rings again while monsters stay, in ticks; and how loud it is, heard about 16 blocks
+     * off.
+     */
+    private static final long ALARM_LOOK_TICKS = 20;
+    private static final int ALARM_SIDEWAYS = 6;
+    private static final int ALARM_UP_DOWN = 3;
+    private static final long BELL_TICKS = 100;
+    private static final float BELL_VOLUME = 1;
 
     private LightSetting setting = LightSetting.PLACED;
     private PanelControls.Page page = PanelControls.Page.COLOURS;
@@ -77,6 +94,12 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private boolean touchedNow = true;
     /** What a comparator reading it gave last, so it is told only of a change. */
     private int comparing;
+    /**
+     * Whether a monster is near its runs with its alarm armed, as clients are told; and when it last looked and rang.
+     */
+    private boolean alarmed;
+    private long lookedAt = Long.MIN_VALUE / 2;
+    private long rangAt = Long.MIN_VALUE / 2;
 
     protected PanelBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -116,6 +139,13 @@ public abstract class PanelBlockEntity extends BlockEntity {
         return redstone.scene(index);
     }
 
+    /**
+     * Whether its alarm is armed and a monster is near its runs: they show the alarm, and its lamp a monster's face.
+     */
+    public boolean alarmed() {
+        return alarmed;
+    }
+
     /** Whether it lights a run, and if not, why not. */
     public PanelStatus status() {
         return status;
@@ -132,10 +162,13 @@ public abstract class PanelBlockEntity extends BlockEntity {
     }
 
     /**
-     * What a comparator reading it gives: the signal a gauge shows, else how brightly its runs glow, 0 to 15 (the alarm
-     * comes with M4).
+     * What a comparator reading it gives: 15 while its alarm sees a monster, the signal a gauge shows, else how
+     * brightly its runs glow, 0 to 15.
      */
     public int comparatorSignal() {
+        if (alarmed) {
+            return RedstoneSetting.STRONGEST;
+        }
         if (setting.redstone() == RedstoneSetting.GAUGE) {
             return redstone.signal();
         }
@@ -148,12 +181,16 @@ public abstract class PanelBlockEntity extends BlockEntity {
         setChanged();
     }
 
-    /** A control on its face touched: its setting and its page as the control has them, sent to clients and saved. */
+    /**
+     * A control on its face touched: its setting and its page as the control has them, sent to clients and saved; the
+     * runs' light and the alarm's look follow at once.
+     */
     void touched(PanelControls.Control control) {
         setting = control.changed(setting);
         page = control.pageAfter(page);
         control.saveScene(this);
         touchedNow = true;
+        lookedAt = Long.MIN_VALUE / 2;
         changed();
         walk = true;
     }
@@ -178,6 +215,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
             changed();
         }
         follow(level.getGameTime());
+        watchForMonsters(level, level.getGameTime());
         if (walk) {
             walk = false;
             walk(level);
@@ -212,6 +250,46 @@ public abstract class PanelBlockEntity extends BlockEntity {
             walk = true;
         }
         touchedNow = false;
+    }
+
+    /**
+     * Looks for monsters near its runs once a second while its alarm is armed: one within so many blocks of a strip,
+     * sideways and up or down, sets it off, telling clients and ringing its bell, again every five seconds while one
+     * stays; none left, it stops.
+     */
+    private void watchForMonsters(ServerLevel level, long time) {
+        if (time - lookedAt < ALARM_LOOK_TICKS) {
+            return;
+        }
+        lookedAt = time;
+        boolean now = setting.alarm() && monsterNear(level);
+        if (now && time - rangAt >= BELL_TICKS) {
+            rangAt = time;
+            level.playSound(null, worldPosition, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, BELL_VOLUME, 1);
+        }
+        if (now != alarmed) {
+            alarmed = now;
+            changed();
+        }
+    }
+
+    /** Whether a monster is within reach of any strip it lights. */
+    private boolean monsterNear(ServerLevel level) {
+        Set<BlockPos> strips = PanelRuns.of(level).litBy(worldPosition);
+        if (strips.isEmpty()) {
+            return false;
+        }
+        AABB around = strips.stream().map(AABB::new).reduce(AABB::minmax).orElseThrow()
+            .inflate(ALARM_SIDEWAYS, ALARM_UP_DOWN, ALARM_SIDEWAYS);
+        return level.getEntitiesOfClass(Mob.class, around, Enemy.class::isInstance).stream()
+            .anyMatch(mob -> strips.stream().anyMatch(strip -> near(mob.blockPosition(), strip)));
+    }
+
+    /** Whether a block is within the alarm's reach of a strip, sideways and up or down. */
+    private static boolean near(BlockPos at, BlockPos strip) {
+        return Math.abs(at.getX() - strip.getX()) <= ALARM_SIDEWAYS
+            && Math.abs(at.getZ() - strip.getZ()) <= ALARM_SIDEWAYS
+            && Math.abs(at.getY() - strip.getY()) <= ALARM_UP_DOWN;
     }
 
     /** Gone from the world: hands its strips back to their own colours, and tells controllers left to look again. */
@@ -314,6 +392,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
         saved.put(PLACED, Long.toString(placed));
         saved.put(STATUS, status.name().toLowerCase(Locale.ROOT));
         saved.put(CALM, Boolean.toString(GlowlineConfig.get().calmWorld()));
+        saved.put(ALARM, Boolean.toString(setting.alarm()));
+        saved.put(ALARMED, Boolean.toString(alarmed));
         redstone.saveTo(saved);
         return saved;
     }
@@ -323,7 +403,9 @@ public abstract class PanelBlockEntity extends BlockEntity {
      * understood falls back to as it is when placed.
      */
     protected void load(Function<String, String> saved) {
-        setting = LightSetting.read(saved.apply(COLOUR), saved.apply(GLOW), saved.apply(MODE), saved.apply(REDSTONE));
+        setting = LightSetting.read(saved.apply(COLOUR), saved.apply(GLOW), saved.apply(MODE), saved.apply(REDSTONE),
+            Boolean.parseBoolean(saved.apply(ALARM)));
+        alarmed = Boolean.parseBoolean(saved.apply(ALARMED));
         page = Arrays.stream(PanelControls.Page.values()).filter(each -> each.name().equalsIgnoreCase(saved
             .apply(PAGE))).findFirst().orElse(PanelControls.Page.COLOURS);
         placed = placedTime(saved.apply(PLACED));

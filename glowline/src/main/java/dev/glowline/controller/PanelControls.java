@@ -203,6 +203,27 @@ public final class PanelControls {
         }
     }
 
+    /**
+     * The alarm's tile, a zombie's head with a bell: touching it arms the alarm, or disarms it, which turns the runs
+     * orange-red and pulses them while a monster comes near (see {@link PanelBlockEntity#alarmed}). It rings.
+     */
+    public record AlarmTile() implements Control {
+        @Override
+        public LightSetting changed(LightSetting setting) {
+            return setting.withAlarm(!setting.alarm());
+        }
+
+        @Override
+        public Note note() {
+            return new Note(SoundEvents.BELL_BLOCK, ALARM_PITCH);
+        }
+
+        @Override
+        public boolean isSet(LightSetting setting, Page page, int signal) {
+            return setting.alarm();
+        }
+    }
+
     /** The pages a controller's face shows, one at a time, in the order of their tabs. */
     public enum Page {
         COLOURS,
@@ -221,6 +242,8 @@ public final class PanelControls {
     private static final float REDSTONE_PITCH = 0.6F;
     private static final float REDSTONE_STEP = 0.08F;
     private static final float LOCKED_PITCH = 0.5F;
+    /** How high the alarm's tile rings, as a pitch. */
+    private static final float ALARM_PITCH = 1.5F;
     /** How much higher each lit sun rings than the one below it, and how high the dark one powers down. */
     private static final float SUN_STEP = 0.35F;
     private static final float DARK_PITCH = 1.4F;
@@ -272,8 +295,9 @@ public final class PanelControls {
         List<Control> modes = Arrays.stream(Mode.values()).<Control>map(ModeTile::new).toList();
         page(Page.LIGHT, List.of(new Section(suns, suns.size(), SUNS), new Section(modes, MODE_COLUMNS, MODES)));
         List<Control> redstones = Arrays.stream(RedstoneSetting.values()).<Control>map(RedstoneTile::new).toList();
-        List<Control> scenes = java.util.stream.IntStream.range(0, RedstoneSetting.SCENES_KEPT)
-            .<Control>mapToObj(SceneTile::new).toList();
+        List<Control> scenes = new ArrayList<>(java.util.stream.IntStream.range(0, RedstoneSetting.SCENES_KEPT)
+            .<Control>mapToObj(SceneTile::new).toList());
+        scenes.add(new AlarmTile());
         page(Page.REDSTONE, List.of(new Section(redstones, REDSTONE_COLUMNS, REDSTONES),
             new Section(scenes, scenes.size(), SCENES)));
     }

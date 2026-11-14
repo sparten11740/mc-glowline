@@ -33,6 +33,11 @@ public final class Mc {
         return BuiltInRegistries.ITEM.getValue(parse(id));
     }
 
+    /** An entity type by its id written out whole, as "minecraft:zombie"; a pig where there is none. */
+    public static net.minecraft.world.entity.EntityType<?> entityType(String id) {
+        return BuiltInRegistries.ENTITY_TYPE.getValue(parse(id));
+    }
+
     /** A block by its id written out whole, as "minecraft:stone"; air where there is none. */
     public static Block block(String id) {
         return BuiltInRegistries.BLOCK.getValue(parse(id));

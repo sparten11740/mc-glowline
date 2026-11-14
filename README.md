@@ -34,6 +34,8 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   numbered tile to save the panel's look as that scene), light a share of the run like a gauge, or send a pulse along
   it. A comparator reads the gauge, or else how brightly the run glows. Redstone dust used on a single strip makes it
   an indicator that lights only while the block it lies on is powered (dust it again to undo).
+- **Alarm**: the zombie-and-bell tile on the redstone page arms the panel's alarm. While a monster comes within six
+  blocks of the run, a bell rings and the run pulses orange-red; the panel's lamp shows a monster's face.
 - **Calm lights**: if moving light is hard for you, set `calmLights` to `on` in `config/glowline-client.json` (it
   follows the game's "Hide Lightning Flashes" by default): every run moves slowly and softly, never flashing. A server
   can set `calmWorld` in `config/glowline.json` to make it so for everyone.

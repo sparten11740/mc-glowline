@@ -49,6 +49,20 @@ class ModeTest {
         assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
     }
 
+    /** The alarm pulses within the flashing limits, never below 45%, and in its calm form stays steady. */
+    @Test
+    void alarmKeepsTheLimits() {
+        List<Integer> turns = new ArrayList<>();
+        List<Integer> reds = new ArrayList<>();
+        watch((tick, step, length, colour, partner) -> Alarm.light(tick, false), 0, 0, 0, 0, turns, reds);
+        assertTrue(worstSecond(turns) <= 2 * FLASHES && worstSecond(reds) <= RED_CHANGES,
+            "the alarm swings " + worstSecond(turns) + " times and changes red " + worstSecond(reds) + " in a second");
+        for (int tick = 0; tick < TICKS; tick++) {
+            assertTrue(brightest(Alarm.light(tick, false)) >= 0.45 * brightest(Alarm.COLOUR) - 1, "dims too far");
+            assertTrue(Alarm.light(tick, true) == Alarm.COLOUR, "calm, the alarm stays steady");
+        }
+    }
+
     /** In its calm form no mode flashes at all: never two opposite swings in a second, nor a change to or from red. */
     @Test
     void calmFormsNeverFlash() throws IOException {

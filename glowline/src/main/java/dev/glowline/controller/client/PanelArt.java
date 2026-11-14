@@ -35,6 +35,11 @@ public final class PanelArt {
     private static final int LAMP_LIT = 0xFFFFD34D;
     private static final int WOOD = 0xFF8A6A3D;
     private static final int COPPER = 0xFFC46A3C;
+    /** A zombie's skin and the dark of its eyes and mouth, and a bell's gold; how much of the lamp its face fills. */
+    private static final int ZOMBIE = 0xFF4F8A3B;
+    private static final int ZOMBIE_DARK = 0xFF1E3318;
+    private static final int BELL = 0xFFE5B23C;
+    private static final double MONSTER_FACE = 0.8;
     /** How wide the redstone wire across a locked tile is, as a share of the tile's shorter side. */
     private static final double WIRE_WIDTH = 0.06;
     /** How long the pulse's dot takes to run along its line, in ticks. */
@@ -82,6 +87,7 @@ public final class PanelArt {
         PanelControls.ModeTile.class, PanelArt::mode,
         PanelControls.RedstoneTile.class, PanelArt::redstone,
         PanelControls.SceneTile.class, PanelArt::scene,
+        PanelControls.AlarmTile.class, PanelArt::alarm,
         PanelControls.Tab.class, PanelArt::tab);
     /** Each redstone setting's picture, drawn round a tile's middle, so big. */
     private static final Map<RedstoneSetting, Picture> REDSTONE_PICTURES = redstonePictures();
@@ -109,10 +115,11 @@ public final class PanelArt {
     /**
      * A controller as a frame draws its face: the page it shows, what its runs are set to, the tile looked at (or none,
      * -1), whether it lights a run, the time, by the drawing clock, whether the player sees lights calmly, its mode
-     * tiles then standing still, the signal redstone gives it, and its scenes (each, or nothing where none is saved).
+     * tiles then standing still, the signal redstone gives it, its scenes (each, or nothing where none is saved), and
+     * whether its alarm sees a monster, its lamp then showing a monster's face.
      */
     public record View(PanelControls.Page page, LightSetting setting, int looked, PanelStatus status, double ticks,
-        boolean calm, int signal, List<LightSetting> scenes) {
+        boolean calm, int signal, List<LightSetting> scenes, boolean alarmed) {
     }
 
     /** How a tile stands: looked at under the crosshair, and set now. */
@@ -158,6 +165,10 @@ public final class PanelArt {
         double x = lamp.middleX();
         double y = lamp.middleY();
         double size = lamp.side();
+        if (view.alarmed()) {
+            monsterFace(shapes, x, y, size * MONSTER_FACE);
+            return;
+        }
         if (view.status() == PanelStatus.NO_RUN) {
             shapes.rect(lamp.left(), y - 0.08 * size, x - 0.12 * size, y + 0.08 * size, 3 * LAYER, DARK_ICON);
             shapes.rect(x + 0.12 * size, y - 0.08 * size, lamp.right(), y + 0.08 * size, 3 * LAYER, DARK_ICON);
@@ -244,6 +255,28 @@ public final class PanelArt {
         shapes.rect(tile.left(), tile.bottom(), tile.right(), tile.top(), 3 * LAYER, lit(TILE, look));
         REDSTONE_PICTURES.get(((PanelControls.RedstoneTile) control).redstone()).draw(shapes, tile.middleX(),
             tile.middleY(), tile.side(), face.ticks());
+    }
+
+    /** The alarm's tile: a zombie's head, and a bell beside it, gold while armed, dim while not. */
+    private static void alarm(Shapes shapes, PanelTiles.Tile tile, PanelControls.Control control, Face face,
+        Look look) {
+        shapes.rect(tile.left(), tile.bottom(), tile.right(), tile.top(), 3 * LAYER, lit(TILE, look));
+        double size = tile.side();
+        monsterFace(shapes, tile.middleX() - 0.14 * size, tile.middleY(), 0.5 * size);
+        int bell = face.setting().alarm() ? BELL : DARK_ICON;
+        double bx = tile.middleX() + 0.24 * size;
+        shapes.triangle(bx - 0.14 * size, tile.middleY() - 0.14 * size, bx + 0.14 * size, tile.middleY() - 0.14 * size,
+            bx, tile.middleY() + 0.16 * size, 4 * LAYER, bell);
+        shapes.disc(bx, tile.middleY() - 0.18 * size, 0.04 * size, ROUND, 4 * LAYER, bell);
+    }
+
+    /** A zombie's face, so big, round a point: green, with dark eyes and mouth. */
+    private static void monsterFace(Shapes shapes, double x, double y, double size) {
+        double half = size / 2;
+        shapes.rect(x - half, y - half, x + half, y + half, 4 * LAYER, ZOMBIE);
+        shapes.rect(x - 0.32 * size, y + 0.04 * size, x - 0.1 * size, y + 0.2 * size, 5 * LAYER, ZOMBIE_DARK);
+        shapes.rect(x + 0.1 * size, y + 0.04 * size, x + 0.32 * size, y + 0.2 * size, 5 * LAYER, ZOMBIE_DARK);
+        shapes.rect(x - 0.18 * size, y - 0.3 * size, x + 0.18 * size, y - 0.18 * size, 5 * LAYER, ZOMBIE_DARK);
     }
 
     /** A scene's tile: its number as so many bars, in the colour saved as that scene, dim where none is. */

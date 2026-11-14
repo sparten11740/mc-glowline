@@ -5,6 +5,7 @@ import dev.glowline.config.GlowlineConfig;
 import dev.glowline.controller.LightSetting;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
+import dev.glowline.controller.rules.Alarm;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.strip.StripLights;
@@ -90,7 +91,7 @@ public final class RunLights {
         Watch watch = watch(panel, level, looked, ticks);
         LightSetting shown = previewed(panel, watch, ticks);
         boolean drawnOver = shown.redstone() == RedstoneSetting.GAUGE || shown.redstone() == RedstoneSetting.DIMMER;
-        boolean still = !shown.mode().moving() && shown.equals(panel.shown()) && !drawnOver;
+        boolean still = !shown.mode().moving() && shown.equals(panel.shown()) && !drawnOver && !panel.alarmed();
         double waved = ticks - watch.waveFrom();
         if (still && waved > WAVE_TICKS * 2 + WALK_TICKS) {
             return List.of();
@@ -110,8 +111,9 @@ public final class RunLights {
         for (Bar bar : walked.bars()) {
             int colour = shown.colour() == null ? bar.own() : shown.colour().rgb();
             double gauged = bar.step() < gauge ? 1 : Mode.FLOOR;
-            int rgb = Mode.scaled(shown.mode().light(time, bar.step(), walked.length(), colour, partner, calm),
-                looks * gauged);
+            int rgb = panel.alarmed() ? Alarm.light(time, calm)
+                : Mode.scaled(shown.mode().light(time, bar.step(), walked.length(), colour, partner, calm),
+                    looks * gauged);
             double wave = WAVE_WHITE * band(waved, bar.step(), walked.length());
             lit.add(new Lit(bar.box(), 0xFF000000 | Mode.mixed(rgb, 0xFFFFFF, wave)));
         }

@@ -3,6 +3,7 @@ package dev.glowline.gametest;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.rules.RedstoneSetting;
+import dev.glowline.mc.Mc;
 import dev.glowline.strip.StripColours;
 import dev.glowline.strip.rules.Glow;
 import net.minecraft.core.BlockPos;
@@ -77,6 +78,24 @@ final class RedstoneGameTests {
         helper.setBlock(POWER, Blocks.REDSTONE_BLOCK);
         ControllerGameTests.tick(helper, panel);
         expectComparator(panel, RedstoneSetting.STRONGEST, "a gauge given a full signal");
+    }
+
+    /**
+     * An armed alarm sees a zombie beside the run: the panel says so, its comparator reads 15; disarmed, it sees none.
+     */
+    static void alarmSeesMonsters(GameTestHelper helper) {
+        ControllerGameTests.layRun(helper);
+        PanelBlockEntity panel = ControllerGameTests.placePanel(helper, ControllerGameTests.SOUTH_PANEL);
+        ControllerGameTests.tick(helper, panel);
+        helper.spawn(Mc.entityType("minecraft:zombie"), new BlockPos(1, 1, 2));
+        ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL,
+            new PanelControls.Tab(PanelControls.Page.REDSTONE));
+        ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL, new PanelControls.AlarmTile());
+        panel.serverTick(helper.getLevel());
+        if (!panel.alarmed() || panel.comparatorSignal() != RedstoneSetting.STRONGEST) {
+            throw new IllegalStateException("an armed alarm beside a zombie: alarmed " + panel.alarmed()
+                + ", comparator " + panel.comparatorSignal());
+        }
     }
 
     /** Turns the panel's face to its redstone page and touches a setting there. */

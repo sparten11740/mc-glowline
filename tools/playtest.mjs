@@ -348,11 +348,12 @@ function checkCrafting(node) {
 // Where touches land on a controller lying on the floor, facing north, as the block's own points, each a tile's middle
 // as PanelControls lays its face out: the red swatch, first of the paint drop's page; the sun's tab; the dark sun,
 // first along the sun's page's top; the chase, third of its modes; the blue swatch, second row, second along; the
-// redstone page's tab; and its switch, second of its settings.
+// redstone page's tab; its switch, second of its settings; and its alarm, last of the row under them.
 const RED_SWATCH = "0.123,0.0625,0.172";
 const SUN_TAB = "0.42,0.0625,0.895";
 const REDSTONE_TAB = "0.668,0.0625,0.895";
 const SWITCH = "0.387,0.0625,0.159";
+const ALARM = "0.862,0.0625,0.66";
 const BLUE_SWATCH = "0.274,0.0625,0.42";
 const DARK_SUN = "0.161,0.0625,0.17";
 const CHASE = "0.801,0.0625,0.389";
@@ -447,6 +448,32 @@ function checkIndicator(node) {
       + `${powered.block_light}`);
 }
 
+// A panel's armed alarm sees a zombie beside its run: a bell rings and the run pulses orange-red, as a player hears and
+// sees. The world is made easy for the while, so the zombie stays; it stands still, and is gone again after.
+function checkAlarm(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, panelAt] = [x + CONTROLLER_WEST, z - 6];
+  const run = [z - 3, z - 4, z - 5, z - 6];
+  const panel = `${column + 1},${y},${panelAt}`;
+  must(node, `server fill ${column - 1} ${y - 1} ${run[3] - 1} ${column + 3} ${y - 1} ${run[0] + 1} `
+    + `minecraft:white_concrete; server give @p ${STRIP} 8; server give @p ${MOD_ID}:led_panel 1; wait 5t; select 0; `
+    + `server tp @p ${column + 0.5} ${y} ${run[0] + 1.5} 180 50; wait 5t; `
+    + [...run].reverse().map((at) => `place ${STRIP} ${column},${y},${at}`).join(`; wait ${USE_DELAY}; `)
+    + `; wait ${USE_DELAY}; select 1; server tp @p ${column + 1.5} ${y} ${panelAt + 2.5} 180 50; wait 5t; `
+    + `place ${MOD_ID}:led_panel ${panel}; wait 10t; use ${panel} at ${REDSTONE_TAB}; wait ${USE_DELAY}; `
+    + `use ${panel} at ${ALARM}; wait 10t; server difficulty easy`);
+  const since = now(node);
+  must(node, `server summon minecraft:zombie ${column - 2} ${y} ${run[1]} {NoAI:1b,PersistenceRequired:1b}; wait 30t`);
+  const rang = played(node, "minecraft:block.bell.use", since).length;
+  const strip = `@${column + 0.5},${y + 0.05},${run[2] + 0.5} r=0.04`;
+  const pixels = must(node, `camera at ${column + 0.5},${y + 1.5},${run[2] + 1.5} look ${column + 0.5},${y},`
+    + `${run[2] + 0.5}; wait 10t; pixels alarm=${strip}`);
+  must(node, "camera reset; server kill @e[type=minecraft:zombie]; server difficulty peaceful");
+  expect(rang > 0 && shows(pixels.alarm, "r"),
+    "an armed panel's alarm rings and turns the run orange-red near a zombie",
+    `${rang} bells, the run drawn ${rgb(pixels.alarm)}`);
+}
+
 // How long a creative motor's piston takes to push a block two blocks and set it down, in ticks, with time to spare.
 const PISTON_TICKS = 160;
 
@@ -518,6 +545,9 @@ const CHECKS = {
   scenarios: { run: checkScenarios, smoke: false, about: "every scenario plays in game as its file says, by a player" },
   dyes: { run: checkDyes, smoke: false, about: "a dye used on a strip lays its whole run in that colour" },
   redstone: { run: checkRedstone, smoke: false, about: "a panel set to switch follows a lever beside it" },
+  alarm: {
+    run: checkAlarm, smoke: false, about: "a panel's armed alarm rings and turns its run orange-red near a monster",
+  },
   indicator: {
     run: checkIndicator, smoke: false, about: "a strip dusted with redstone lights while its block is powered",
   },

@@ -35,6 +35,11 @@ final class PanelRuns {
         return owners.get(strip);
     }
 
+    /** The strips a controller lights now. */
+    Set<BlockPos> litBy(BlockPos controller) {
+        return lit.getOrDefault(controller, Set.of());
+    }
+
     /** Every loaded controller, by where it is. */
     Set<BlockPos> controllers() {
         return Set.copyOf(lit.keySet());

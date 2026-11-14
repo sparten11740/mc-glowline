@@ -272,7 +272,8 @@ tile saves the panel's colour, glow and mode as it), the redstone-wire overlay a
 comparator (the gauge's signal, else the brightness), the cost rules (the signal heard each tick, clients told at most
 four times a second, the light following only a setting held two seconds, 64 strips a tick); the play test `redstone`
 pulls a lever. Per-strip indicators, which a controller colours but leaves the glow of, with the play test
-`indicator`. Still to come: the alarm (M4) and the clock-on-a-long-run perf test.
+`indicator`. The alarm (M4), a tile beside the scenes, with the play test `alarm`. Still to come: the
+clock-on-a-long-run perf test.
 
 The controller's redstone page, each setting a picture:
 

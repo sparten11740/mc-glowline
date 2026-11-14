@@ -55,7 +55,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         double ticks = DrawingClock.ticks();
         state.panel = panel.getBlockState();
         state.view = new PanelArt.View(panel.page(), panel.setting(), looked, panel.status(), ticks,
-            CalmLights.on() || panel.calmWorld(), panel.signal(), PanelLook.scenes(panel));
+            CalmLights.on() || panel.calmWorld(), panel.signal(), PanelLook.scenes(panel), panel.alarmed());
         state.lit = RunLights.of(panel, looked, ticks);
     }
 
