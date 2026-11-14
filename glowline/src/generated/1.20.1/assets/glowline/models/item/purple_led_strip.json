@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "glowline:item/purple_led_strip"
-  }
-}
+{"parent": "minecraft:item/generated", "textures": {"layer0": "glowline:item/purple_led_strip"}}

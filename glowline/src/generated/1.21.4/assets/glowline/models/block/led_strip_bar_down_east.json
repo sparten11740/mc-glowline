@@ -1,85 +1,19 @@
 {
   "ambientocclusion": false,
-  "textures": {
-    "strip": "glowline:block/led_strip",
-    "particle": "glowline:block/led_strip"
-  },
+  "textures": {"strip": "glowline:block/led_strip", "particle": "glowline:block/led_strip"},
   "elements": [
     {
-      "from": [
-        7,
-        0,
-        7
-      ],
-      "to": [
-        16,
-        1,
-        9
-      ],
+      "from": [7, 0, 7],
+      "to": [16, 1, 9],
       "shade": false,
       "light_emission": 15,
       "faces": {
-        "down": {
-          "texture": "#strip",
-          "uv": [
-            8,
-            7,
-            9,
-            9
-          ],
-          "tintindex": 0,
-          "cullface": "down"
-        },
-        "up": {
-          "texture": "#strip",
-          "uv": [
-            8,
-            7,
-            9,
-            9
-          ],
-          "tintindex": 0
-        },
-        "north": {
-          "texture": "#strip",
-          "uv": [
-            8,
-            7,
-            9,
-            9
-          ],
-          "tintindex": 0
-        },
-        "south": {
-          "texture": "#strip",
-          "uv": [
-            8,
-            7,
-            9,
-            9
-          ],
-          "tintindex": 0
-        },
-        "west": {
-          "texture": "#strip",
-          "uv": [
-            8,
-            7,
-            9,
-            9
-          ],
-          "tintindex": 0
-        },
-        "east": {
-          "texture": "#strip",
-          "uv": [
-            8,
-            7,
-            9,
-            9
-          ],
-          "tintindex": 0
-        }
+        "down": {"texture": "#strip", "uv": [8, 7, 9, 9], "tintindex": 0, "cullface": "down"},
+        "up": {"texture": "#strip", "uv": [8, 7, 9, 9], "tintindex": 0},
+        "north": {"texture": "#strip", "uv": [8, 7, 9, 9], "tintindex": 0},
+        "south": {"texture": "#strip", "uv": [8, 7, 9, 9], "tintindex": 0},
+        "west": {"texture": "#strip", "uv": [8, 7, 9, 9], "tintindex": 0},
+        "east": {"texture": "#strip", "uv": [8, 7, 9, 9], "tintindex": 0}
       }
     }
   ]

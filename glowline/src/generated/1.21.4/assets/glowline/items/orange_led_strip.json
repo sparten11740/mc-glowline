@@ -1,6 +1,1 @@
-{
-  "model": {
-    "type": "minecraft:model",
-    "model": "glowline:item/orange_led_strip"
-  }
-}
+{"model": {"type": "minecraft:model", "model": "glowline:item/orange_led_strip"}}

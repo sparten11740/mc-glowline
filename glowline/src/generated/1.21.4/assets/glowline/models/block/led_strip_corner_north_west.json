@@ -1,84 +1,19 @@
 {
   "ambientocclusion": false,
-  "textures": {
-    "strip": "glowline:block/led_strip",
-    "particle": "glowline:block/led_strip"
-  },
+  "textures": {"strip": "glowline:block/led_strip", "particle": "glowline:block/led_strip"},
   "elements": [
     {
-      "from": [
-        -1,
-        7,
-        0
-      ],
-      "to": [
-        0,
-        9,
-        1
-      ],
+      "from": [-1, 7, 0],
+      "to": [0, 9, 1],
       "shade": false,
       "light_emission": 15,
       "faces": {
-        "down": {
-          "texture": "#strip",
-          "uv": [
-            8,
-            7,
-            9,
-            9
-          ],
-          "tintindex": 0
-        },
-        "up": {
-          "texture": "#strip",
-          "uv": [
-            8,
-            7,
-            9,
-            9
-          ],
-          "tintindex": 0
-        },
-        "north": {
-          "texture": "#strip",
-          "uv": [
-            8,
-            7,
-            9,
-            9
-          ],
-          "tintindex": 0
-        },
-        "south": {
-          "texture": "#strip",
-          "uv": [
-            8,
-            7,
-            9,
-            9
-          ],
-          "tintindex": 0
-        },
-        "west": {
-          "texture": "#strip",
-          "uv": [
-            8,
-            7,
-            9,
-            9
-          ],
-          "tintindex": 0
-        },
-        "east": {
-          "texture": "#strip",
-          "uv": [
-            8,
-            7,
-            9,
-            9
-          ],
-          "tintindex": 0
-        }
+        "down": {"texture": "#strip", "uv": [8, 7, 9, 9], "tintindex": 0},
+        "up": {"texture": "#strip", "uv": [8, 7, 9, 9], "tintindex": 0},
+        "north": {"texture": "#strip", "uv": [8, 7, 9, 9], "tintindex": 0},
+        "south": {"texture": "#strip", "uv": [8, 7, 9, 9], "tintindex": 0},
+        "west": {"texture": "#strip", "uv": [8, 7, 9, 9], "tintindex": 0},
+        "east": {"texture": "#strip", "uv": [8, 7, 9, 9], "tintindex": 0}
       }
     }
   ]

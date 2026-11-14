@@ -48,6 +48,37 @@ const OUTPUTS = {
 
 const written = new Set();
 
+// How wide a line of the JSON written may be, in characters, as the repository's code is.
+const WIDTH = 120;
+
+/**
+ * JSON as people read it: an array or object on one line where it fits in the width, else one entry a line, indented
+ * two spaces a level. A line starts so far in, with its key, when it has one.
+ */
+function pretty(value, lead = 0, indent = "") {
+  const inline = oneLine(value);
+  if (typeof value !== "object" || value === null || lead + inline.length <= WIDTH) {
+    return inline;
+  }
+  const inner = `${indent}  `;
+  const [open, close, entries] = Array.isArray(value)
+    ? ["[", "]", value.map((entry) => [inner, entry])]
+    : ["{", "}", Object.entries(value).map(([key, entry]) => [`${inner}${JSON.stringify(key)}: `, entry])];
+  const lines = entries.map(([start, entry]) => `${start}${pretty(entry, start.length, inner)}`);
+  return `${open}\n${lines.join(",\n")}\n${indent}${close}`;
+}
+
+/** JSON on one line, a space after each comma and colon. */
+function oneLine(value) {
+  if (typeof value !== "object" || value === null) {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map(oneLine).join(", ")}]`;
+  }
+  return `{${Object.entries(value).map(([key, entry]) => `${JSON.stringify(key)}: ${oneLine(entry)}`).join(", ")}}`;
+}
+
 /** Writes a file under an output, if its content changed; every file written this run is kept, the rest deleted. */
 function write(output, formatName, path, content) {
   const file = join(OUTPUTS[output], formatName, path);
@@ -79,7 +110,7 @@ function outputFor(formatName) {
     modId: MOD_ID,
     format: FORMATS[formatName],
     write: (output, path, content) => write(output, formatName, path, content),
-    json: (output, path, value) => write(output, formatName, path, `${JSON.stringify(value, null, 2)}\n`),
+    json: (output, path, value) => write(output, formatName, path, `${pretty(value)}\n`),
     lang: (entries) => Object.assign(lang, entries),
     lines: lang,
   };
