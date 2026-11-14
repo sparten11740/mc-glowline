@@ -366,7 +366,8 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   `scenarios` check read the same files. The play test puts the player where their eye looks as the step says onto the
   point clicked and clicks for real, so a step's look must be one a player standing clear within reach can have.
 - **GameTests on all twelve nodes**, headless, on every push: joining, drops, losing support, run walking and ownership,
-  every redstone setting, the comparator, the alarm, recipes, and each integration where its mod exists. They also
+  every redstone setting, the comparator, the alarm, recipes, and each integration on the node whose development runs
+  carry its mod (1.21.1 NeoForge; elsewhere the production boots load it, below). They also
   prove no client class loads on a server. Annotation-style glue for 1.20.1 and 1.21.1, data-driven for 26.x, in a
   `gametest` source set that never reaches the jar.
 - **Production jars**: every built jar boots a dedicated server (a client, through `mc-runtime-test` under xvfb, is

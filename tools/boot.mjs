@@ -2,8 +2,11 @@
 // Boots each built jar on a real dedicated server of its loader, as players run it, and says whether it loaded:
 // faults of remapping, mixin refmaps and access wideners show only in a jar as it ships (docs/plan.md 9). Each node's
 // jar in build/libs boots on the loader version its node names (Fabric on the oldest loader the jar accepts, with
-// Fabric API), and the 1.20.1 Forge jar also on NeoForge 47.1. A boot holds when the server logs "Glowline loaded on"
-// the jar's loader, finishes starting and stops cleanly when told to.
+// Fabric API), and the 1.20.1 Forge jar also on NeoForge 47.1; and again beside every mod it integrates with on that
+// node (its deps.<mod> builds, from Modrinth; on Fabric with the loader it is built with and the newest Fabric API, as
+// those mods may need newer ones than Glowline does), so an integration that never runs in development still loads. A
+// boot holds when the server logs "Glowline loaded on" the jar's loader, finishes starting and stops cleanly when told
+// to.
 //
 //   node tools/boot.mjs [node...]
 //   node tools/boot.mjs --matrix
@@ -47,15 +50,52 @@ function installedServer(maven, path, version) {
   };
 }
 
+// Where Fabric API's builds come from, and the list of them.
+const FABRIC_API_MAVEN = "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api";
+
 /** A Fabric server on the oldest loader the node's jar accepts, with the node's Fabric API beside Glowline. */
 function fabricServer(node) {
-  const api = node.fabric_api_version;
   return {
-    launcher: `https://meta.fabricmc.net/v2/versions/loader/${node.minecraft_version}/${node.fabric_loader_min_version}`
-      + `/${FABRIC_INSTALLER}/server/jar`,
+    launcher: fabricLauncher(node, node.fabric_loader_min_version),
     launch: () => ["-jar", "fabric-server-launch.jar", "nogui"],
-    extraMods: [`https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/${api}/fabric-api-${api}.jar`],
+    extraMods: [fabricApiJar(node.fabric_api_version)],
   };
+}
+
+/**
+ * A Fabric server as a player with the mods a node integrates with runs one: the loader the node is built with and the
+ * newest Fabric API for its game version, as those mods may need newer ones than Glowline does.
+ */
+function fabricServerWithIntegrations(node) {
+  return {
+    ...fabricServer(node),
+    launcher: fabricLauncher(node, node.fabric_loader_version),
+    extraMods: [async () => fabricApiJar(await newestFabricApi(node.minecraft_version))],
+  };
+}
+
+/** Where the Fabric server launcher for a game version on a loader version comes from. */
+function fabricLauncher(node, loader) {
+  return `https://meta.fabricmc.net/v2/versions/loader/${node.minecraft_version}/${loader}/${FABRIC_INSTALLER}`
+    + "/server/jar";
+}
+
+/** Where a Fabric API build comes from. */
+function fabricApiJar(version) {
+  return `${FABRIC_API_MAVEN}/${version}/fabric-api-${version}.jar`;
+}
+
+/** The newest Fabric API build for a game version, from its Maven list. */
+async function newestFabricApi(minecraft) {
+  const response = await fetch(`${FABRIC_API_MAVEN}/maven-metadata.xml`);
+  const listed = [...(await response.text()).matchAll(/<version>([^<]+)<\/version>/g)].map((match) => match[1])
+    .filter((version) => version.endsWith(`+${minecraft}`));
+  const parts = (version) => version.split("+")[0].split(".").map(Number);
+  const newer = (one, other) => parts(one).findIndex((part, at) => part !== parts(other)[at]);
+  return listed.reduce((best, version) => {
+    const at = newer(version, best);
+    return at >= 0 && parts(version)[at] > parts(best)[at] ? version : best;
+  });
 }
 
 // The servers a jar boots on, by kind, each made from its node's properties.
@@ -69,17 +109,42 @@ const SERVERS = {
     `${node.minecraft_version}-${node.boot_neoforge_version}`),
 };
 
-/** The boots of one node: its jar on its own loader, and on NeoForge for 1.20.1 where the node names one. */
+// Where a mod's builds come from by their Modrinth project and version, as deps.<mod> names them.
+const MODRINTH_MAVEN = "https://api.modrinth.com/maven/maven/modrinth";
+
+/**
+ * The boots of one node: its jar on its own loader, on NeoForge for 1.20.1 where the node names one, and on its own
+ * loader beside every mod it integrates with there.
+ */
 function bootsOf(name) {
   const node = nodeProperties(name);
   const loader = loaderOf(name);
   const base = { loader, java: node.java_version, jar: jarOf(name) };
-  const boots = [{ ...base, name, server: SERVERS[loader](node) }];
+  const server = SERVERS[loader](node);
+  const boots = [{ ...base, name, server }];
   if (node.boot_neoforge_version) {
     const alsoOn = `${name}-on-neoforge-${node.boot_neoforge_version}`;
     boots.push({ ...base, name: alsoOn, server: SERVERS["neoforge-1.20.1"](node) });
   }
+  const integrations = integrationJars(node);
+  if (integrations.length) {
+    const alongside = loader === "fabric" ? fabricServerWithIntegrations(node) : server;
+    boots.push({ ...base, name: `${name}-with-integrations`,
+      server: { ...alongside, extraMods: [...alongside.extraMods, ...integrations] } });
+  }
   return boots;
+}
+
+/** Where the builds of the mods a node integrates with download from: each deps.<mod> project:version on Modrinth. */
+function integrationJars(node) {
+  return Object.entries(node).filter(([key]) => /^deps\.[^.]+$/.test(key))
+    .map(([, coordinate]) => modrinthJar(coordinate));
+}
+
+/** Where a mod's build downloads from, by its Modrinth project and version, as project:version. */
+function modrinthJar(coordinate) {
+  const [project, version] = coordinate.split(":");
+  return `${MODRINTH_MAVEN}/${project}/${version}/${project}-${version}.jar`;
 }
 
 // --- Java ------------------------------------------------------------------------------------------------------------
@@ -163,7 +228,8 @@ async function prepare(boot, folder) {
   }
   mkdirSync(join(folder, "mods"));
   copyFileSync(boot.jar, join(folder, "mods", basename(boot.jar)));
-  for (const url of boot.server.extraMods) {
+  for (const mod of boot.server.extraMods) {
+    const url = typeof mod === "function" ? await mod() : mod;
     copyFileSync(await download(url), join(folder, "mods", basename(new URL(url).pathname)));
   }
   writeFileSync(join(folder, "eula.txt"), "eula=true\n");
