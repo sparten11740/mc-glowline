@@ -129,7 +129,8 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   `#glowline:holds_strips` for pack makers. Refused: no item used, a dull thunk and a puff of grey smoke.
 - Goes when what holds it goes, and gives one strip back; registered with Create as attached to each face it lies on.
   `PushReaction.DESTROY`, so pistons are not blocked.
-- Light levels 0, 5, 9 and 12 (the most in the server config); any level keeps mobs from spawning along a path.
+- Light level 12, which keeps mobs from spawning along a path. The level is picked on the controller, in M2 (Jan, 14
+  Nov 2026).
 - 17 items, one per colour: undyed warm white and the 16 dyes (white dye cool white, black dye UV violet). One item per
   colour keeps recipes and item models plain JSON on every version, with no item data.
 
@@ -173,9 +174,9 @@ in the world, with no screen opening, every control a picture.
   game's block outline is left off, the tile looked at lighting up in its place. Server and client work out the tile
   from the same layout, so what lights up is what a touch does.
 - Its face has pages, chosen by three tabs along its bottom, each a picture: a paint drop (colours: the 17 swatches and
-  "own colours", six by three), a sun (brightness and pattern: four suns from a dark ring struck through to blazing, and
-  a little strip for each mode doing what it does), and redstone dust (the redstone settings of section 5 and the
-  alarm).
+  "own colours", six by three), a sun (brightness and pattern: four suns from a dark ring struck through to blazing,
+  giving light levels 0, 5, 9 and 12, capped by the server config, and a little strip for each mode doing what it
+  does), and redstone dust (the redstone settings of section 5 and the alarm).
 - Each kind of tile has its own sound: swatches chime pitched by their place in the rainbow, suns rise in pitch, modes
   each have a short sound (a whoosh, a twinkle, a beat), redstone tiles click like a lever, tabs turn a page.
 - Looking at a swatch or a mode for a moment previews it on the run, on the looking player's client only; touching
@@ -389,7 +390,7 @@ release checklist and this plan. Commits are atomic Conventional Commits, each r
 |---|---|---|
 | M0 Scaffold | Twelve nodes building an empty mod; platform layer; generator by data format; CI tiers; GameTest skeleton (`glowline:loads`) per node; production boots incl. NeoForge 47.1.106; release workflow tried as a GitHub prerelease only | all of that green; Blockpilot smoke on ten nodes |
 | M1 Strip | Strip, joining, snap and glints, sneak and shears, waterlogging, 17 colours, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on twelve nodes and play tests on ten; first save fixture |
-| M2 Colour and controller | Runs and ownership, tint, the LED panel ported from Skyliners with its tiles and sounds, modes, flash limits and calm lights, renderer, the laying ghost, `GlowLights` with the halo as its first sink, emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
+| M2 Colour and controller | Runs and ownership, tint, the LED panel ported from Skyliners with its tiles and sounds, light levels, modes, flash limits and calm lights, renderer, the laying ghost, `GlowLights` with the halo as its first sink, emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
 | M3 Redstone | The settings of section 5, comparator output, per-strip indicators, cost rules | GameTests per setting on twelve nodes; clock-on-a-long-run perf test |
 | M4 Survival | Recipes, alarm; **1.0.0** | GameTests; play tests of the panel's tiles and sounds |
 | M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
