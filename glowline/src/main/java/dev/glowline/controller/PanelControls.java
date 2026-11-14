@@ -43,6 +43,11 @@ public final class PanelControls {
             return shown;
         }
 
+        /** The runs' own colours, as a computer set them, once this control is touched: as they were. */
+        default RunPixels pixelsAfter(RunPixels pixels) {
+            return pixels;
+        }
+
         /**
          * Whether redstone drives what it sets, so touching it does nothing but a locked click: the suns while a dimmer
          * sets the brightness, every colour, sun and mode while scenes choose them.
@@ -93,6 +98,12 @@ public final class PanelControls {
         @Override
         public boolean locked(LightSetting setting) {
             return setting.redstone() == RedstoneSetting.SCENES;
+        }
+
+        /** A colour chosen replaces the colours a computer set, as the player at the panel always wins. */
+        @Override
+        public RunPixels pixelsAfter(RunPixels pixels) {
+            return RunPixels.NONE;
         }
 
         @Override

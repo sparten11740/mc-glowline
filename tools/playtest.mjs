@@ -586,11 +586,14 @@ function checkWrench(node) {
 const COMPUTER_PACE = 18;
 const COMPUTER_FRAMES = 50;
 const COMPUTER_FRAME_TICKS = 2;
+// How long after the frames the flipping program may still run, in ticks: what is typed meanwhile is lost to it.
+const COMPUTER_LOOP_END = 80;
 
 // A computer beside a panel works it through CC:Tweaked as a player types Lua into it: the run turns blue when the
 // program asks; and a program asking every other tick for red or blue by turns every 7 ticks, which unpaced would
 // switch the run's colour three times a second, changes it, but never twice in a second, as the flashing limits ask.
-// Its turns fall out of step with the panel's once a second, so the run does change.
+// Its turns fall out of step with the panel's once a second, so the run does change. Last, it sets the run's own
+// colours strip by strip, red beside the panel and lime next, and the run shows them, still and breathing.
 function checkComputer(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x - CONTROLLER_WEST, z - 22];
@@ -608,12 +611,21 @@ function checkComputer(node) {
     + `key escape; wait 2t; ${camera}; wait 3t`);
   const colours = must(node, `sample pixels s=${strip} every ${COMPUTER_FRAME_TICKS}t x${COMPUTER_FRAMES}`).rows
     .map((row) => (shows(row.s, "r") ? "r" : "b"));
+  const near = (step) => `@${column + 0.5},${y + 0.05},${run[3 - step] + 0.5} r=0.04`;
+  const pixels = must(node, `camera reset; wait ${COMPUTER_LOOP_END}t; use ${computer}; wait 10t; `
+    + `type p.setPixels({"red", "lime"}); key enter; `
+    + `wait 50t; key escape; ${camera}; wait 5t; pixels first=${near(0)} second=${near(1)}`);
+  const breathing = must(node, `camera reset; use ${computer}; wait 10t; type p.setMode("breathe"); key enter; `
+    + `wait 50t; key escape; ${camera}; wait 5t; pixels first=${near(0)} second=${near(1)}`);
   must(node, "camera reset");
   const changes = colours.flatMap((colour, frame) => (frame > 0 && colour !== colours[frame - 1] ? [frame] : []));
   const nearest = Math.min(...changes.slice(1).map((frame, i) => (frame - changes[i]) * COMPUTER_FRAME_TICKS));
-  expect(shows(blue, "b") && changes.length > 0 && nearest >= COMPUTER_PACE,
-    "a computer turns a panel's run blue, and flipping it thrice a second changes its colour at most once a second",
-    `drawn ${rgb(blue)}; colours ${colours.join("")}, changes at least ${nearest} ticks apart`);
+  expect(shows(blue, "b") && changes.length > 0 && nearest >= COMPUTER_PACE && shows(pixels.first, "r")
+    && shows(pixels.second, "g") && shows(breathing.first, "r") && shows(breathing.second, "g"),
+    "a computer turns a panel's run blue, changes its colour at most once a second, and colours it strip by strip",
+    `drawn ${rgb(blue)}; colours ${colours.join("")}, changes at least ${nearest} ticks apart; strips drawn `
+      + `${rgb(pixels.first)} and ${rgb(pixels.second)}, breathing ${rgb(breathing.first)} and `
+      + `${rgb(breathing.second)}`);
 }
 
 // Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next

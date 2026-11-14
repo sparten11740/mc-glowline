@@ -8,7 +8,7 @@ import dev.glowline.strip.rules.Glow;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -55,6 +55,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private static final String ALARM = "alarm";
     private static final String ALARMED = "alarmed";
     private static final String TOUCHES = "touches";
+    private static final String PIXELS = "pixels";
     /** The most strips whose glow it sets in a tick. */
     private static final int GLOWS_PER_TICK = 64;
     /** How long a glow redstone asks for must hold before the runs' light follows it, in ticks. */
@@ -71,6 +72,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private static final float BELL_VOLUME = 1;
 
     private LightSetting setting = LightSetting.PLACED;
+    /** Its runs' own colours as a computer set them, shown where its setting shows the runs' own. */
+    private RunPixels pixels = RunPixels.NONE;
     private PanelControls.Page page = PanelControls.Page.COLOURS;
     /** When it was placed, by the game's time: of two touching a run, the first placed lights it. */
     private long placed = Long.MAX_VALUE;
@@ -83,7 +86,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
     /** Whether its server makes every run move calmly, as a client hears from it. */
     private boolean calmWorld;
     private final PanelRedstone redstone = new PanelRedstone();
-    private final PanelRemote remote = new PanelRemote();
+    private final PanelRemote<Asked> remote = new PanelRemote<>();
     /** How many times its face has been touched, or a dye taken, so a client sends a wave along the run for each. */
     private int touches;
     /**
@@ -104,6 +107,10 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private boolean alarmed;
     private long lookedAt = Long.MIN_VALUE / 2;
     private long rangAt = Long.MIN_VALUE / 2;
+
+    /** What a controller shows, as asked of it whole: its setting, and its runs' own colours as a computer set them. */
+    private record Asked(LightSetting setting, RunPixels pixels) {
+    }
 
     protected PanelBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -193,7 +200,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
         remote.drop();
         touches++;
         page = control.pageAfter(page);
-        give(control.changed(setting));
+        give(new Asked(control.changed(setting), control.pixelsAfter(pixels)));
         control.saveScene(this);
     }
 
@@ -201,8 +208,9 @@ public abstract class PanelBlockEntity extends BlockEntity {
      * Takes a setting, from a touch or asked from afar: sent to clients and saved, the runs' light and the alarm's look
      * following at once.
      */
-    private void give(LightSetting next) {
-        setting = next;
+    private void give(Asked next) {
+        setting = next.setting();
+        pixels = next.pixels();
         lightAtOnce = true;
         lookedAt = Long.MIN_VALUE / 2;
         changed();
@@ -211,7 +219,22 @@ public abstract class PanelBlockEntity extends BlockEntity {
 
     /** What it was last asked to show, by a touch or from afar, though what was asked from afar may yet be to come. */
     public LightSetting asked() {
-        return remote.asked(setting);
+        return remote.asked(shows()).setting();
+    }
+
+    /** The runs' own colours it was last asked to show, as {@link #asked()}. */
+    public RunPixels askedPixels() {
+        return remote.asked(shows()).pixels();
+    }
+
+    /** Its runs' own colours as a computer set them, as clients were told. */
+    public RunPixels pixels() {
+        return pixels;
+    }
+
+    /** What it shows now, whole. */
+    private Asked shows() {
+        return new Asked(setting, pixels);
     }
 
     /**
@@ -220,11 +243,25 @@ public abstract class PanelBlockEntity extends BlockEntity {
      * the control would, as a touch on the face is. Whether it was taken.
      */
     public boolean ask(PanelControls.Control control) {
-        LightSetting last = asked();
-        if (control.locked(last)) {
+        Asked last = remote.asked(shows());
+        if (control.locked(last.setting())) {
             return false;
         }
-        remote.ask(control.changed(last));
+        remote.ask(new Asked(control.changed(last.setting()), control.pixelsAfter(last.pixels())));
+        return true;
+    }
+
+    /**
+     * Asks it from afar for its runs' own colours, shown in place of the colours the strips were laid in, its setting
+     * turned to the runs' own colours too, so they show; paced and refused as {@link #ask} is.
+     */
+    public boolean askPixels(RunPixels wanted) {
+        Asked last = remote.asked(shows());
+        PanelControls.Control own = new PanelControls.Swatch(null);
+        if (own.locked(last.setting())) {
+            return false;
+        }
+        remote.ask(new Asked(own.changed(last.setting()), wanted));
         return true;
     }
 
@@ -354,33 +391,33 @@ public abstract class PanelBlockEntity extends BlockEntity {
 
     /**
      * Finds the strips it lights: the runs of the strips beside it, each as long as the server allows, less those a
-     * controller placed before it lights; shows its colour on each, queues each to glow, and hands back those it lit
-     * before and lights no longer.
+     * controller placed before it lights, each by its fewest joints from it, as clients count them; shows its colour on
+     * each, or a computer's for its place, queues each to glow, and hands back those it lit before and lights no
+     * longer.
      */
     private void walk(ServerLevel level) {
         PanelRuns runs = PanelRuns.of(level);
-        Set<BlockPos> mine = new HashSet<>();
+        Map<BlockPos, Integer> mine = new HashMap<>();
         for (Direction side : Direction.values()) {
-            BlockPos beside = worldPosition.relative(side);
-            if (!mine.contains(beside) && StripLights.isStrip(level, beside)) {
-                mine.addAll(StripLights.runOf(level, beside, GlowlineConfig.get().runLength()).strips());
-            }
+            StripLights.runOf(level, worldPosition.relative(side), GlowlineConfig.get().runLength()).steps()
+                .forEach((strip, step) -> mine.merge(strip, step, Math::min));
         }
         boolean touching = !mine.isEmpty();
-        mine.removeIf(strip -> litByEarlier(level, runs, strip));
+        mine.keySet().removeIf(strip -> litByEarlier(level, runs, strip));
         PanelStatus now = PanelStatus.of(touching, !mine.isEmpty());
         if (now != status) {
             status = now;
             changed();
         }
-        Set<BlockPos> lost = runs.light(worldPosition, mine);
+        Set<BlockPos> lost = runs.light(worldPosition, mine.keySet());
         lost.forEach(strip -> handBack(level, strip));
         if (!lost.isEmpty()) {
             walkAllAgain(level);
         }
         unglowed.clear();
-        mine.forEach(strip -> StripLights.show(level, strip, shownColour));
-        unglowed.addAll(mine);
+        mine.forEach((strip, step) -> StripLights.show(level, strip, shownColour != null ? shownColour
+            : pixels.colour(step)));
+        unglowed.addAll(mine.keySet());
     }
 
     /**
@@ -439,6 +476,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
         saved.put(ALARM, Boolean.toString(setting.alarm()));
         saved.put(ALARMED, Boolean.toString(alarmed));
         saved.put(TOUCHES, Integer.toString(touches));
+        saved.put(PIXELS, pixels.saved());
         redstone.saveTo(saved);
         return saved;
     }
@@ -452,6 +490,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
             Boolean.parseBoolean(saved.apply(ALARM)));
         alarmed = Boolean.parseBoolean(saved.apply(ALARMED));
         touches = count(saved.apply(TOUCHES));
+        pixels = RunPixels.read(saved.apply(PIXELS));
         page = Arrays.stream(PanelControls.Page.values()).filter(each -> each.name().equalsIgnoreCase(saved
             .apply(PAGE))).findFirst().orElse(PanelControls.Page.COLOURS);
         placed = placedTime(saved.apply(PLACED));

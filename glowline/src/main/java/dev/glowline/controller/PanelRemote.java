@@ -8,24 +8,26 @@ import javax.annotation.Nullable;
  * program can flash its runs: each ask builds on the last, the latest winning, and what is asked is given at most once
  * a second, however often it is asked, so its colour never changes from red, nor its brightness cycles, faster than
  * plan 4.5 allows. Kept only while the game runs: an unloaded controller forgets at most a second's asking.
+ *
+ * @param <T> what a controller shows, as it is asked for whole
  */
-final class PanelRemote {
+final class PanelRemote<T> {
     /** How seldom an asked change is given, in ticks: once a second at most. */
     private static final long GIVE_TICKS = 20;
 
     /** What is asked and not yet given, or nothing; and when a change was last given, long enough ago at first. */
     @Nullable
-    private LightSetting pending;
+    private T pending;
     private long givenAt = Long.MIN_VALUE / 2;
 
-    /** What a controller set so is asked to show: the latest asked, or its setting where nothing waits. */
-    LightSetting asked(LightSetting setting) {
-        return pending != null ? pending : setting;
+    /** What a controller showing so is asked to show: the latest asked, or what it shows where nothing waits. */
+    T asked(T shown) {
+        return pending != null ? pending : shown;
     }
 
-    /** Asks for a setting, in place of whatever waits. */
-    void ask(LightSetting setting) {
-        pending = setting;
+    /** Asks for something to show, in place of whatever waits. */
+    void ask(T wanted) {
+        pending = wanted;
     }
 
     /** Forgets what waits, as a touch on the face takes over. */
@@ -34,11 +36,11 @@ final class PanelRemote {
     }
 
     /** What is due to be given at a time by the game's ticks, and given now: what waits, once a second has passed. */
-    Optional<LightSetting> due(long time) {
+    Optional<T> due(long time) {
         if (pending == null || time - givenAt < GIVE_TICKS) {
             return Optional.empty();
         }
-        LightSetting given = pending;
+        T given = pending;
         pending = null;
         givenAt = time;
         return Optional.of(given);

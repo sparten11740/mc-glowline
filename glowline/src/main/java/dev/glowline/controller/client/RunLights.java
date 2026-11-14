@@ -5,16 +5,17 @@ import dev.glowline.config.GlowlineConfig;
 import dev.glowline.controller.LightSetting;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
+import dev.glowline.controller.RunPixels;
 import dev.glowline.controller.rules.Alarm;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.RedstoneSetting;
+import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.StripRuns;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,13 +43,16 @@ public final class RunLights {
     private record Bar(AABB box, int step, int own) {
     }
 
-    /** A controller's runs as last walked: its bars, how long the longest run is, and when, by the drawing clock. */
-    private record Walked(List<Bar> bars, int length, double at) {
+    /**
+     * A controller's runs as last walked: its bars, how long the longest run is, when, by the drawing clock, and the
+     * runs' own colours a computer had set then.
+     */
+    private record Walked(List<Bar> bars, int length, double at, RunPixels pixels) {
     }
 
     /**
-     * What is watched of a controller: the touches on it and the pulses redstone had sent it as last seen, when the last
-     * wave set out, the tile last looked at and since when, all by the drawing clock.
+     * What is watched of a controller: the touches on it and the pulses redstone had sent it as last seen, when the
+     * last wave set out, the tile last looked at and since when, all by the drawing clock.
      */
     private record Watch(int touches, int pulses, double waveFrom, int looked, double lookedSince) {
     }
@@ -169,34 +173,38 @@ public final class RunLights {
     /** A controller's runs, walked again where they were last walked over a second ago. */
     private static Walked walked(PanelBlockEntity panel, Level level, double ticks) {
         Walked walked = WALKED.get(panel);
-        if (walked == null || ticks - walked.at() > WALK_TICKS || ticks < walked.at()) {
-            walked = walk(level, panel.getBlockPos(), ticks);
+        boolean stale = walked == null || ticks - walked.at() > WALK_TICKS || ticks < walked.at()
+            || !walked.pixels().equals(panel.pixels());
+        if (stale) {
+            walked = walk(level, panel, ticks);
             WALKED.put(panel, walked);
         }
         return walked;
     }
 
     /** Walks a controller's runs on a client's level: every bar of each strip, from the controller's corner. */
-    private static Walked walk(Level level, BlockPos panel, double ticks) {
-        List<Bar> bars = new ArrayList<>();
-        Set<BlockPos> seen = new HashSet<>();
+    private static Walked walk(Level level, PanelBlockEntity panel, double ticks) {
+        Map<BlockPos, Integer> steps = new HashMap<>();
         int length = 0;
         for (Direction side : Direction.values()) {
-            StripRuns.Run run = StripLights.runOf(level, panel.relative(side), GlowlineConfig.get().runLength());
+            StripRuns.Run run = StripLights.runOf(level, panel.getBlockPos().relative(side),
+                GlowlineConfig.get().runLength());
             length = Math.max(length, run.length());
-            run.steps().forEach((strip, step) -> addBars(level, panel, strip, step, seen, bars));
+            run.steps().forEach((strip, step) -> steps.merge(strip, step, Math::min));
         }
-        return new Walked(List.copyOf(bars), length, ticks);
+        List<Bar> bars = new ArrayList<>();
+        steps.forEach((strip, step) -> addBars(level, panel, strip, step, bars));
+        return new Walked(List.copyOf(bars), length, ticks, panel.pixels());
     }
 
-    /** Adds a strip's bars, once, however many of the controller's sides its run is reached from. */
-    private static void addBars(Level level, BlockPos panel, BlockPos strip, int step, Set<BlockPos> seen,
-        List<Bar> bars) {
-        if (!seen.add(strip)) {
-            return;
-        }
-        int own = StripLights.ownColour(level, strip).rgb();
-        BlockPos offset = strip.subtract(panel);
+    /**
+     * Adds a strip's bars, by its fewest joints from the controller however many of its sides the run is reached from,
+     * in its own colour: the one a computer set for its place along the run, else the one it was laid in.
+     */
+    private static void addBars(Level level, PanelBlockEntity panel, BlockPos strip, int step, List<Bar> bars) {
+        StripColour pixel = panel.pixels().colour(step);
+        int own = (pixel != null ? pixel : StripLights.ownColour(level, strip)).rgb();
+        BlockPos offset = strip.subtract(panel.getBlockPos());
         StripLights.bars(level, strip).forEach(box -> bars.add(new Bar(box.inflate(COVER)
             .move(offset.getX(), offset.getY(), offset.getZ()), step, own)));
     }

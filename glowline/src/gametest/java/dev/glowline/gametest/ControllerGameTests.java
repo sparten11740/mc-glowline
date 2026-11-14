@@ -6,6 +6,7 @@ import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.PanelFace;
 import dev.glowline.controller.PanelStatus;
+import dev.glowline.controller.RunPixels;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.PanelTiles;
 import dev.glowline.controller.rules.RedstoneSetting;
@@ -138,6 +139,35 @@ final class ControllerGameTests {
         touch(helper, SOUTH_PANEL, new PanelControls.RedstoneTile(RedstoneSetting.DIMMER));
         if (panel.ask(new PanelControls.Sun(Glow.LOW))) {
             throw new IllegalStateException("a dimmer's brightness asked from afar was taken");
+        }
+    }
+
+    /**
+     * A run's own colours asked from afar, as a computer asks them, show strip by strip from the panel out, the strip
+     * beside it first, those past them in the colours they were laid in; the own colours touched on the face replace
+     * them.
+     */
+    static void pixelsColourTheRun(GameTestHelper helper) {
+        layRun(helper);
+        PanelBlockEntity panel = placePanel(helper, SOUTH_PANEL);
+        tick(helper, panel);
+        StripColour red = StripColours.named("red");
+        StripColour blue = StripColours.named("blue");
+        panel.askPixels(RunPixels.of(List.of(red, blue)));
+        tick(helper, panel);
+        expectShown(helper, RUN.get(2), red, "pixels red then blue, the strip beside the panel");
+        expectShown(helper, RUN.get(1), blue, "pixels red then blue, the next strip");
+        expectShown(helper, RUN.get(0), StripColours.WARM_WHITE, "pixels red then blue, the strip past them");
+        touch(helper, SOUTH_PANEL, new PanelControls.Swatch(null));
+        tick(helper, panel);
+        expectShown(helper, RUN.get(2), StripColours.WARM_WHITE, "the own colours touched after pixels");
+    }
+
+    /** Fails unless the strip at a block shows a colour, saying when. */
+    private static void expectShown(GameTestHelper helper, BlockPos at, StripColour colour, String when) {
+        StripColour shown = StripBlockEntity.shownOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
+        if (shown != colour) {
+            throw new IllegalStateException(when + ", the strip at " + at.toShortString() + " shows " + shown.name());
         }
     }
 

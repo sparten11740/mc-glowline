@@ -94,6 +94,7 @@ public final class GlowlineTests {
         tests.put("controller_says_when_it_touches_no_run", ControllerGameTests::saysWhenItTouchesNoRun);
         tests.put("strip_dyes_colour_runs", ControllerGameTests::dyesColourRuns);
         tests.put("controller_takes_a_change_asked_from_afar", ControllerGameTests::takesAChangeAskedFromAfar);
+        tests.put("controller_pixels_colour_the_run", ControllerGameTests::pixelsColourTheRun);
         tests.put("redstone_switch_follows_the_signal", RedstoneGameTests::switchFollowsTheSignal);
         tests.put("redstone_scenes_pick_by_signal", RedstoneGameTests::scenesPickBySignal);
         tests.put("redstone_comparator_reads_the_gauge", RedstoneGameTests::comparatorReadsTheGauge);

@@ -15,7 +15,7 @@ class PanelRemoteTest {
     /** What is asked is what the getters see at once, though it is given only when due. */
     @Test
     void askedIsSeenAtOnce() {
-        PanelRemote remote = new PanelRemote();
+        PanelRemote<LightSetting> remote = new PanelRemote<>();
         assertEquals(LightSetting.PLACED, remote.asked(LightSetting.PLACED));
         remote.ask(RED);
         assertEquals(RED, remote.asked(LightSetting.PLACED));
@@ -27,7 +27,7 @@ class PanelRemoteTest {
      */
     @Test
     void changesComeAtMostOnceASecondTheLatestWinning() {
-        PanelRemote remote = new PanelRemote();
+        PanelRemote<LightSetting> remote = new PanelRemote<>();
         remote.ask(RED);
         assertEquals(Optional.of(RED), remote.due(0));
         int given = 0;
@@ -43,7 +43,7 @@ class PanelRemoteTest {
     /** A touch on the face drops what was asked from afar. */
     @Test
     void aTouchDropsWhatWasAsked() {
-        PanelRemote remote = new PanelRemote();
+        PanelRemote<LightSetting> remote = new PanelRemote<>();
         remote.ask(RED);
         remote.drop();
         assertTrue(remote.due(0).isEmpty());

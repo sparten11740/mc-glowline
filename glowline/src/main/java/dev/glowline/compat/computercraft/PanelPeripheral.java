@@ -5,9 +5,11 @@ import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.peripheral.GenericPeripheral;
 import dan200.computercraft.api.peripheral.PeripheralType;
+import dev.glowline.config.GlowlineConfig;
 import dev.glowline.controller.LightSetting;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
+import dev.glowline.controller.RunPixels;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.mc.Mc;
@@ -18,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -31,7 +34,8 @@ import net.minecraft.world.item.DyeColor;
  * 15, as a dimmer reads one; modes and redstone settings by name; scenes counted 1 to 4. A wrong name is an error
  * naming the right ones; a setter for what redstone sets now returns false, as the face's locked click. What a
  * computer asks comes within a second, the latest winning, with no chime and no wave ({@link PanelBlockEntity#ask}),
- * and the getters say what was last asked. A thin translation: the panel knows nothing of computers.
+ * and the getters say what was last asked. The run's own colours can be set too, strip by strip ({@link #setPixels}).
+ * A thin translation: the panel knows nothing of computers.
  */
 public final class PanelPeripheral implements Runnable, GenericPeripheral {
     /** The peripheral's type, as {@code peripheral.find} names it. */
@@ -134,12 +138,51 @@ public final class PanelPeripheral implements Runnable, GenericPeripheral {
         return panel.stripsLit();
     }
 
+    /**
+     * Sets the run's own colours, from a table of colours by each strip's joints from the panel, 1 for the strip
+     * beside it, as a colour is named to setColour, "own" or nothing for a strip's own; shown with the panel set to
+     * its runs' own colours, which the modes move. An empty table clears them.
+     */
+    @LuaFunction(mainThread = true)
+    public final boolean setPixels(PanelBlockEntity panel, Map<?, ?> colours) throws LuaException {
+        return panel.askPixels(pixelsOf(colours));
+    }
+
+    @LuaFunction(mainThread = true)
+    public final List<String> getPixels(PanelBlockEntity panel) {
+        return panel.askedPixels().colours().stream()
+            .map(colour -> colour == null ? LightSetting.OWN_COLOURS : colour.name()).toList();
+    }
+
     @LuaFunction(mainThread = true)
     public final void saveScene(PanelBlockEntity panel, int scene) throws LuaException {
         if (scene < 1 || scene > RedstoneSetting.SCENES_KEPT) {
             throw new LuaException("scene " + scene + " is not 1 to " + RedstoneSetting.SCENES_KEPT);
         }
         panel.saveScene(scene - 1);
+    }
+
+    /** A run's own colours from a table of them by each strip's place along it, 1 up to the server's longest run. */
+    private static RunPixels pixelsOf(Map<?, ?> table) throws LuaException {
+        int most = GlowlineConfig.get().runLength();
+        int length = 0;
+        for (Object key : table.keySet()) {
+            length = Math.max(length, place(key, most));
+        }
+        StripColour[] colours = new StripColour[length];
+        for (Map.Entry<?, ?> entry : table.entrySet()) {
+            colours[place(entry.getKey(), most) - 1] = colourOf(entry.getValue());
+        }
+        return RunPixels.of(Arrays.asList(colours));
+    }
+
+    /** A strip's place along a run, as a table's key gives it: a whole number from 1 to the longest run. */
+    private static int place(Object key, int most) throws LuaException {
+        if (!(key instanceof Number number) || number.doubleValue() != Math.rint(number.doubleValue())
+            || number.intValue() < 1 || number.intValue() > most) {
+            throw new LuaException("strips are counted 1 to " + most + ", not " + key);
+        }
+        return number.intValue();
     }
 
     /** A colour from a name, "own" for each strip's own, or one of CC's {@code colours} numbers. */
