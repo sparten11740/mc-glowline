@@ -720,6 +720,42 @@ function checkGlows(node) {
     `drawn ${rgb(pixels.strip)}`);
 }
 
+// How many strips the clocked run has, how long its cost is measured, in seconds, the most a server tick may take on
+// average meanwhile, in milliseconds, and the most times a second clients may be told of the panel.
+const CLOCKED_STRIPS = 128;
+const CLOCK_SECONDS = 10;
+const CLOCK_MSPT = 5;
+const PANEL_TOLD_PER_S = 4;
+
+// A fast clock on a long run costs next to nothing (docs/plan.md 5, M3): a run of 128 strips whose panel is set to
+// switch, fed by an observer clock through redstone dust, flickers as the signal does, but its strips' block states,
+// and so their light and the sections clients mesh them in, never change while it flickers, the panel tells clients at
+// most four times a second, and the server ticks lightly. Section rebuilds are reported, not judged: how many the
+// clock's own blocks cause differs by version. The clock is taken away after.
+function checkClock(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - 40, z + 30];
+  const panel = `${column + 1},${y},${row}`;
+  const clock = [column + 3, column + 4].map((at) => `${at} ${y} ${row}`);
+  must(node, `server fill ${column} ${y} ${row} ${column} ${y} ${row + CLOCKED_STRIPS - 1} ${STRIP}[path=0]; `
+    + `server setblock ${panel.replaceAll(",", " ")} ${MOD_ID}:led_panel[face=floor,facing=north]; `
+    + `server tp @p ${column + 1.5} ${y} ${row + 2.5} 180 50; wait 20t; use ${panel} at ${REDSTONE_TAB}; `
+    + `wait ${USE_DELAY}; use ${panel} at ${SWITCH}; wait 10t; `
+    + `server setblock ${column + 2} ${y} ${row} minecraft:redstone_wire; `
+    + `server setblock ${clock[0]} minecraft:observer[facing=east]; `
+    + `server setblock ${clock[1]} minecraft:observer[facing=west]; wait 40t`);
+  const summary = must(node, `perf ${CLOCK_SECONDS}s clock`, CLOCK_SECONDS + REPLY_SECONDS).summary;
+  must(node, `server setblock ${clock[1]} minecraft:air; server setblock ${clock[0]} minecraft:air`);
+  const changes = (block) => summary.server.block_changes.find((change) => change.block === block)?.per_s ?? 0;
+  const [strips, told, dust, observers] = [STRIP, `${MOD_ID}:led_panel`, "redstone_wire", "observer"].map(changes);
+  const { mspt } = summary.server;
+  const rebuilds = summary.client.sections.per_s;
+  expect(strips === 0 && told <= PANEL_TOLD_PER_S && mspt.avg <= CLOCK_MSPT,
+    "a fast clock on a panel's long run changes no strip, tells clients four times a second and costs little",
+    `strips changed ${strips}/s, panel told ${told}/s, server ${mspt.avg} ms a tick, ${rebuilds} section rebuilds/s `
+      + `for the clock's ${dust + observers} changes/s`);
+}
+
 // Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next
 // that a player standing at arm's length from one is clear of the others; in blocks from the player's start.
 const SCENARIO_ROW = 4;
@@ -779,6 +815,7 @@ const CHECKS = {
   controller: {
     run: checkController, smoke: false, about: "a controller lights its run in the colour and glow touched",
   },
+  clock: { run: checkClock, smoke: false, about: "a fast clock on a panel's long run costs next to nothing" },
   create: {
     run: checkCreate, smoke: false, needs: "create",
     about: "a strip goes along with a block a Create contraption moves",
