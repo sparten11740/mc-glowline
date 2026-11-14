@@ -1,5 +1,5 @@
-// The strip's resources: its blockstate, a bar, a corner and a cap model for each face and edge, an item for each of
-// its colours, their textures, what it drops, its tags and its names. Its paths come from strip_paths.json, which Java
+// The strip's resources: its blockstate and a model for each way it can lie (each path with each pair of end kinds),
+// an item for each of its colours, their textures, what it drops, its tags and its names. Its paths come from strip_paths.json, which Java
 // writes and freezes (StripPath), so nothing here works them out again; its bars are drawn by the rule StripShapes
 // makes them solid by. Its colours come from strip_colours.json, which the mod reads too (StripColours).
 import { png } from "./encoding.mjs";
@@ -27,10 +27,6 @@ const CAP_WIDTH = WIDTH + 1;
 const FACES = {
   down: [1, false], up: [1, true], north: [2, false], south: [2, true], west: [0, false], east: [0, true],
 };
-
-/** Every face and edge a bar can lie on and run toward: the four edges of each face. */
-const FACE_EDGES = Object.keys(FACES).flatMap((face) => Object.keys(FACES)
-  .filter((edge) => FACES[edge][0] !== FACES[face][0]).map((edge) => ({ face, edge })));
 
 /**
  * Where a bar spans along an axis, in pixels: across its thickness against the face it lies on, from the middle out to
@@ -87,23 +83,16 @@ const lit = (glow) => ({ uv: STRIP_UV, tinted: true, element: { shade: false, ..
 const CAPPED = { uv: CHANNEL_UV, tinted: false, element: {} };
 
 /**
- * A model of one box with the strip's texture on every face, as it looks; the face against what holds it is left out
- * when that is solid.
+ * A box with the strip's texture on every face, as it looks; the face against what holds it, where it lies on one, is
+ * left out when that is solid.
  */
-function boxModel(modId, { from, to }, face, look) {
+function element({ from, to }, face, look) {
   const faces = {};
   for (const side of Object.keys(FACES)) {
     const tint = look.tinted ? { tintindex: 0 } : {};
     faces[side] = { texture: "#strip", uv: look.uv, ...tint, ...(side === face ? { cullface: face } : {}) };
   }
-  const strip = `${modId}:block/led_strip`;
-  const elements = [{ from, to, ...look.element, faces }];
-  return { ambientocclusion: false, textures: { strip, particle: strip }, elements };
-}
-
-/** The name of a model drawn for a face and edge. */
-function modelName(modId, kind, face, edge) {
-  return `${modId}:block/led_strip_${kind}_${face}_${edge}`;
+  return { from, to, ...look.element, faces };
 }
 
 /** A path's bars: out to each end from the middle of its face, and on two faces to the edge they share as well. */
@@ -114,26 +103,40 @@ function arms([first, second]) {
   return [[first.face, first.edge], [first.face, second.face], [second.face, first.face], [second.face, second.edge]];
 }
 
-// The kinds of end that draw a model past it, and the model each draws: a round end fills the corner round the outside
-// of a block, and a cut end is capped. And the block state property each end's kind is kept in, first end first.
-const END_MODELS = [["round", "corner"], ["cut", "cap"]];
-const END_PROPERTIES = ["first_end", "second_end"];
+// What each kind of end draws past the end of its bar: nothing when plain; when round, the bit filling the corner round
+// the outside of a block, lit as the bar is; when cut, the cap.
+const PAST_ENDS = {
+  plain: () => [],
+  round: (face, edge, glow) => [element(box(cornerSpan, face, edge), null, lit(glow))],
+  cut: (face, edge) => [element(box(capSpan, face, edge), face, CAPPED)],
+};
+/** Each pair of kinds a strip's ends can be, its first end's first, as its block state keeps them. */
+const KIND_PAIRS = Object.keys(PAST_ENDS).flatMap((first) => Object.keys(PAST_ENDS).map((second) => [first, second]));
 
-/** The blockstate: each path's bars, then the corner or cap past each of its ends whose kind draws one. */
+/**
+ * The blockstate: one model for each path with each pair of end kinds, which every state of it shares whatever else
+ * it keeps (under water or not, its glow). A model of its own for each way it lies, rather than parts picked by
+ * conditions, since the game bakes a block's parts again for each of its states, conditions and all: for the strip's
+ * thousands of states, hundreds of megabytes on 1.21.1.
+ */
 function blockstate(modId) {
-  return { multipart: PATHS.flatMap((ends, number) => pathParts(modId, String(number), ends)) };
+  const variants = PATHS.flatMap((ends, number) => KIND_PAIRS.map(([first, second]) => [
+    `path=${number},first_end=${first},second_end=${second}`, { model: stripModelName(modId, number, first, second) },
+  ]));
+  return { variants: Object.fromEntries(variants) };
 }
 
-/** A path's parts of the blockstate: its bars, whatever its ends, then each end's corner and cap, by the end's kind. */
-function pathParts(modId, path, ends) {
-  const bars = arms(ends).map(([face, edge]) => ({
-    when: { path }, apply: { model: modelName(modId, "bar", face, edge) },
-  }));
-  const pastEnds = END_MODELS.flatMap(([kind, model]) => ends.map(({ face, edge }, which) => ({
-    when: { path, [END_PROPERTIES[which]]: kind },
-    apply: { model: modelName(modId, model, face, edge) },
-  })));
-  return [...bars, ...pastEnds];
+/** The name of the model of a strip lying along a path, its ends of the kinds given. */
+function stripModelName(modId, number, first, second) {
+  return `${modId}:block/led_strip/${number}_${first}_${second}`;
+}
+
+/** The model of a strip lying along a path: its bars, and past each end what the end's kind draws there. */
+function stripModel(modId, ends, kinds, glow) {
+  const bars = arms(ends).map(([face, edge]) => element(box(span, face, edge), face, lit(glow)));
+  const past = ends.flatMap(({ face, edge }, which) => PAST_ENDS[kinds[which]](face, edge, glow));
+  const strip = `${modId}:block/led_strip`;
+  return { ambientocclusion: false, textures: { strip, particle: strip }, elements: [...bars, ...past] };
 }
 
 // The block texture's pale channel along its edges, and how bright its milky diffuser is at its edges and how much
@@ -194,14 +197,9 @@ function lootTable(modId) {
 export function stripResources(out) {
   const { modId, format } = out;
   out.json("main", `assets/${modId}/blockstates/led_strip.json`, blockstate(modId));
-  for (const { face, edge } of FACE_EDGES) {
-    out.json("main", `assets/${modId}/models/block/led_strip_bar_${face}_${edge}.json`,
-      boxModel(modId, box(span, face, edge), face, lit(format.glow)));
-    out.json("main", `assets/${modId}/models/block/led_strip_corner_${face}_${edge}.json`,
-      boxModel(modId, box(cornerSpan, face, edge), null, lit(format.glow)));
-    out.json("main", `assets/${modId}/models/block/led_strip_cap_${face}_${edge}.json`,
-      boxModel(modId, box(capSpan, face, edge), face, CAPPED));
-  }
+  PATHS.forEach((ends, number) => KIND_PAIRS.forEach((kinds) => out.json("main",
+    `assets/${modId}/models/block/led_strip/${number}_${kinds.join("_")}.json`,
+    stripModel(modId, ends, kinds, format.glow))));
   stripColours().forEach((colour) => colourItem(out, colour));
   out.write("main", `assets/${modId}/textures/block/led_strip.png`, blockTexture());
   out.json("main", `data/${modId}/${format.lootTables}/blocks/led_strip.json`, lootTable(modId));
