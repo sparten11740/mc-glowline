@@ -23,10 +23,10 @@ plan and its milestones; `README.md` is for players and stays short.
 - `./gradlew :glowline:<node>:runClient` starts a dev client of that node. The active node, the one the sources are
   checked in for, is `1.21.1-neoforge`; switch it with the "Set active project to ..." tasks and switch back before
   committing.
-- Assets come from `node tools/generate_resources.mjs` (blockstates, models, textures, recipes, loot tables, tags,
-  lang, and the GameTests' empty site, for each data format), each feature's from its own
+- Assets come from `node tools/generate_resources.mjs` (blockstates, models, textures, loot tables, tags, lang, and
+  the GameTests' empty site, for each data format; recipes join with crafting in M4), each feature's from its own
   `tools/resources/<feature>.mjs`. Change the generator, never what it writes; rerunning it leaves `git status` clean.
-- Java 17 for 1.20.1, 21 for 1.21.1, 25 for 26.x; Gradle's toolchains fetch them.
+- Java 17 for 1.20.1, 21 for 1.21.1 and 1.21.11, 25 for 26.x; Gradle's toolchains fetch them.
 
 ## Layout
 
@@ -49,16 +49,16 @@ plan and its milestones; `README.md` is for players and stays short.
 - `dev/glowline/platform/`: one loader each in `fabric/`, `neoforge/` and `forge/` (entry points and GameTest glue),
   and `forgelike/` for what NeoForge and Forge do alike (`ForgelikePlatform`), whose imports `//? if neoforge` switches;
   each with what only a client runs in its own `client/`, which the entry point starts only on a client.
-  Nothing outside these names a loader. `dev/glowline/compat/<mod>/`: optional integrations, left out of a node with no
-  build of that mod.
+  Nothing outside these names a loader. `dev/glowline/compat/<mod>/` will hold the optional integrations (none yet),
+  each left out of a node with no build of that mod.
 - `glowline/src/gametest`: the GameTests, a source set every node runs in development and none puts in its jar. The
   tests are in `dev/glowline/gametest/`, the same on every node: `GlowlineTests.TESTS` lists them (the scenarios, played
   through the game, among them), and each loader's `GlowlineGameTests` hands the game one GameTest, `all`, that plays
   them on a cleared site, as that loader and version runs GameTests (annotations up to 1.21.4, a registered test
   function and instance from 1.21.5). On Fabric they are a mod of their own, `glowline-gametest`.
 - `glowline/src/generated/<format>/` and `glowline/src/gametest/generated/<format>/`: what the generator writes, by data
-  format (each node's `data_format`). `src/test/resources/scenarios/`: the test scenarios that unit tests, GameTests and
-  play tests all read.
+  format (each node's `data_format`). `src/test/resources/scenarios/`: the test scenarios that the unit tests and the
+  GameTests both play; the play tests play hand-picked cases of their own in game.
 
 ## Rules the code keeps
 
@@ -80,7 +80,7 @@ plan and its milestones; `README.md` is for players and stays short.
   or a sound, never text alone.
 - **Flashing.** Every mode, colour and cause keeps the limits in `docs/plan.md` 4.5: at most two brightness cycles a
   second, a red change at most once a second, no one-tick switches, and a calm form of each mode; the flash-budget test
-  checks them.
+  that comes with M2's modes checks them.
 - **Versions.** A rename between Minecraft versions goes in the rename rules; anything more in a `//? if` block or the
   range's own tree. Every node builds in CI from the start.
 
