@@ -158,12 +158,7 @@ final class ControllerGameTests {
         layRun(helper);
         helper.setBlock(RUN.get(1), Blocks.AIR);
         Player player = GameTestKit.creativePlayer(helper);
-        player.setYRot(FACING_NORTH);
-        player.setXRot(LOOKING_DOWN);
-        BlockPos below = helper.absolutePos(NORTH_PANEL.below());
-        GameTestKit.itemUseOn(player, new ItemStack(Controllers.block().asItem()), new BlockHitResult(
-            Vec3.atCenterOf(below).add(0, 0.5, 0), Direction.UP, below, false));
-        PanelBlockEntity earlier = (PanelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(NORTH_PANEL));
+        PanelBlockEntity earlier = placeFromItem(helper, player, NORTH_PANEL);
         PanelBlockEntity later = placePanel(helper, SOUTH_PANEL);
         touch(helper, NORTH_PANEL, new PanelControls.Swatch(StripColours.named("red")));
         touch(helper, SOUTH_PANEL, new PanelControls.Swatch(StripColours.named("blue")));
@@ -266,6 +261,32 @@ final class ControllerGameTests {
         expectRun(helper, StripColours.WARM_WHITE, Glow.FULL, "a linked run handed back");
         expectLinked(panel.link(helper.absolutePos(new BlockPos(40, 1, 0))), PanelBlockEntity.Linked.TOO_FAR,
             "a strip 40 blocks off");
+    }
+
+    /** A run a panel placed before lights already is refused a link to a later panel, which links nothing. */
+    static void linkRefusedWhereAnotherLights(GameTestHelper helper) {
+        layRun(helper);
+        PanelBlockEntity earlier = placeFromItem(helper, GameTestKit.creativePlayer(helper), NORTH_PANEL);
+        tick(helper, earlier);
+        PanelBlockEntity later = placePanel(helper, ALONE);
+        expectLinked(later.link(helper.absolutePos(RUN.get(1))), PanelBlockEntity.Linked.TAKEN,
+            "a run an earlier panel lights, linked to a later one");
+        if (!later.links().isEmpty()) {
+            throw new IllegalStateException("a refused link is kept: " + later.links());
+        }
+    }
+
+    /**
+     * Places a panel on the floor at a block from its item, as a player facing north and looking down does, so it is
+     * marked placed now, before any placed without its item; its panel.
+     */
+    private static PanelBlockEntity placeFromItem(GameTestHelper helper, Player player, BlockPos at) {
+        player.setYRot(FACING_NORTH);
+        player.setXRot(LOOKING_DOWN);
+        BlockPos below = helper.absolutePos(at.below());
+        GameTestKit.itemUseOn(player, new ItemStack(Controllers.block().asItem()), new BlockHitResult(
+            Vec3.atCenterOf(below).add(0, 0.5, 0), Direction.UP, below, false));
+        return (PanelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at));
     }
 
     private static void expectLinked(PanelBlockEntity.Linked linked, PanelBlockEntity.Linked wanted, String when) {

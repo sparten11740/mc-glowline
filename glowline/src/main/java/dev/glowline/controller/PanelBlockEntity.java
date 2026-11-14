@@ -369,12 +369,15 @@ public abstract class PanelBlockEntity extends BlockEntity {
         /** It lies farther off than a link reaches. */
         TOO_FAR,
         /** It has as many runs linked as it may. */
-        TOO_MANY
+        TOO_MANY,
+        /** A controller placed before it lights that run already, which keeps it. */
+        TAKEN
     }
 
     /**
      * Links the run of the strip in a block to it, lit as the runs beside it are, a wave sent along it; or, linked
-     * already, hands it back. A strip farther off than 32 blocks, or a ninth run, is refused. What it did.
+     * already, hands it back. A strip farther off than 32 blocks, a ninth run, or a run a controller placed before it
+     * lights already, is refused. What it did.
      */
     public Linked link(BlockPos strip) {
         Optional<BlockPos> linked = links.stream().filter(link -> runHas(link, strip)).findFirst();
@@ -384,6 +387,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
             return Linked.TOO_FAR;
         } else if (links.size() >= MOST_LINKS) {
             return Linked.TOO_MANY;
+        } else if (level != null && litByEarlier(level, PanelRuns.of(level), strip)) {
+            return Linked.TAKEN;
         } else {
             links.add(strip.immutable());
             touches++;

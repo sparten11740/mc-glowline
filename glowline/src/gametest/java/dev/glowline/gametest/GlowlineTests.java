@@ -97,6 +97,7 @@ public final class GlowlineTests {
         tests.put("controller_takes_a_change_asked_from_afar", ControllerGameTests::takesAChangeAskedFromAfar);
         tests.put("controller_pixels_colour_the_run", ControllerGameTests::pixelsColourTheRun);
         tests.put("controller_links_a_run_from_afar", ControllerGameTests::linksARunFromAfar);
+        tests.put("controller_link_refused_where_another_lights", ControllerGameTests::linkRefusedWhereAnotherLights);
         tests.put("controller_item_copies_a_panel", ControllerGameTests::itemCopiesAPanel);
         tests.put("controller_wide_panel_shares_its_pages", ControllerGameTests::widePanelSharesItsPages);
         tests.put("controller_wide_panel_finds_a_strip_laid_later", ControllerGameTests::widePanelFindsAStripLaidLater);
