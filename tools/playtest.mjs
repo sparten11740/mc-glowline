@@ -754,19 +754,25 @@ function main() {
   }
   const wanted = (name) => (named.length ? named.includes(name) : !args.includes("--smoke") || CHECKS[name].smoke);
   const chosen = Object.keys(CHECKS).filter(wanted);
-  let unreachable = false;
+  const unreached = [];
   for (const node of nodes) {
     const { reached, held } = playNode(node, chosen, blockpilotJar, args.includes("--keep"));
-    unreachable ||= !reached;
+    if (!reached) {
+      unreached.push(node);
+    }
     if (args.includes("--status")) {
       postStatus(node, held);
     }
   }
-  console.log(failures.length === 0
-    ? "\nEvery check held."
-    : `\n${failures.length} failed:\n  ${failures.join("\n  ")}`);
-  if (unreachable) {
+  if (failures.length) {
+    console.log(`\n${failures.length} failed:\n  ${failures.join("\n  ")}`);
+  }
+  if (unreached.length) {
+    console.log(`\nNot played, the game not reached: ${unreached.join(", ")}.`);
     return 2;
+  }
+  if (failures.length === 0) {
+    console.log("\nEvery check held.");
   }
   return failures.length === 0 ? 0 : 1;
 }
