@@ -4,7 +4,7 @@ LED strips for Minecraft that lie on floors, walls and ceilings and join up like
 up a wall or along a cave path, in warm white or any dye colour.
 
 For Minecraft 1.20.1 (Fabric, Forge and NeoForge), and 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 (Fabric and NeoForge).
-Glowline is young: redstone comes later.
+Glowline is young: more is coming.
 
 ## Install
 
@@ -29,6 +29,10 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   rainbow, or alternating with a second colour. Rest your crosshair on a tile to see it on the run before you touch
   it. The little lamp in the corner says why a run stays dark: a strip with a gap means the panel touches no strip, a
   grey blink that another panel already lights it.
+- **Redstone**: the panel's third tab (a pinch of redstone dust) sets what a signal beside the panel does: switch the
+  run on (or off), toggle it at each pulse, dim it by the signal's strength, pick one of four saved scenes (touch a
+  numbered tile to save the panel's look as that scene), light a share of the run like a gauge, or send a pulse along
+  it. A comparator reads the gauge, or else how brightly the run glows.
 - **Calm lights**: if moving light is hard for you, set `calmLights` to `on` in `config/glowline-client.json` (it
   follows the game's "Hide Lightning Flashes" by default): every run moves slowly and softly, never flashing. A server
   can set `calmWorld` in `config/glowline.json` to make it so for everyone.

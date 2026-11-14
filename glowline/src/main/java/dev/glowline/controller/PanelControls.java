@@ -2,6 +2,7 @@ package dev.glowline.controller;
 
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.PanelTiles;
+import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripColours;
 import dev.glowline.strip.rules.Glow;
@@ -41,6 +42,34 @@ public final class PanelControls {
         default Page pageAfter(Page shown) {
             return shown;
         }
+
+        /**
+         * Whether redstone drives what it sets, so touching it does nothing but a locked click: the suns while a dimmer
+         * sets the brightness, every colour, sun and mode while scenes choose them.
+         */
+        default boolean locked(LightSetting setting) {
+            return false;
+        }
+
+        /** What touching it saves on the controller beyond its setting: nothing, but for a scene's tile. */
+        default void saveScene(PanelBlockEntity panel) {
+        }
+
+        /**
+         * Whether it is what the controller is set to now, as its face marks it: what it sets is set, and the page it
+         * turns to is shown; for a scene's tile, whether scenes pick it by the signal heard.
+         */
+        default boolean isSet(LightSetting setting, Page page, int signal) {
+            return changed(setting).equals(setting) && pageAfter(page) == page;
+        }
+    }
+
+    /**
+     * The click a locked control gives, low and dull, as a lever that will not move; made when given, since the game's
+     * sounds exist only once it has started, which the unit tests reading the face's layout never do.
+     */
+    public static Note lockedClick() {
+        return new Note(SoundEvents.STONE_BUTTON_CLICK_OFF, LOCKED_PITCH);
     }
 
     /** A sound a control makes as it is touched, and how high. */
@@ -62,6 +91,11 @@ public final class PanelControls {
         }
 
         @Override
+        public boolean locked(LightSetting setting) {
+            return setting.redstone() == RedstoneSetting.SCENES;
+        }
+
+        @Override
         public Note note() {
             double along = SWATCHES.indexOf(colour) / (double) (SWATCHES.size() - 1);
             int semitones = (int) Math.round(along * SWATCH_RANGE);
@@ -77,6 +111,11 @@ public final class PanelControls {
         @Override
         public LightSetting changed(LightSetting setting) {
             return setting.withGlow(glow);
+        }
+
+        @Override
+        public boolean locked(LightSetting setting) {
+            return setting.redstone() == RedstoneSetting.DIMMER || setting.redstone() == RedstoneSetting.SCENES;
         }
 
         @Override
@@ -115,21 +154,73 @@ public final class PanelControls {
         }
 
         @Override
+        public boolean locked(LightSetting setting) {
+            return setting.redstone() == RedstoneSetting.SCENES;
+        }
+
+        @Override
         public Note note() {
             return ModeNotes.NOTES.get(mode);
+        }
+    }
+
+    /** A redstone setting's tile, a picture of what it does: the runs answer redstone so. It clicks as a lever does. */
+    public record RedstoneTile(RedstoneSetting redstone) implements Control {
+        @Override
+        public LightSetting changed(LightSetting setting) {
+            return setting.withRedstone(redstone);
+        }
+
+        @Override
+        public Note note() {
+            return new Note(SoundEvents.LEVER_CLICK, REDSTONE_PITCH + REDSTONE_STEP * redstone.ordinal());
+        }
+    }
+
+    /**
+     * A scene's tile, its number shown in bars: touching it saves the controller's colour, glow and mode now as that
+     * scene, for scenes to pick by the signal; it chimes higher for each later scene.
+     */
+    public record SceneTile(int scene) implements Control {
+        @Override
+        public LightSetting changed(LightSetting setting) {
+            return setting;
+        }
+
+        @Override
+        public Note note() {
+            return new Note(SoundEvents.NOTE_BLOCK_BELL.value(), LOWEST_PITCH + SUN_STEP * scene);
+        }
+
+        @Override
+        public void saveScene(PanelBlockEntity panel) {
+            panel.saveScene(scene);
+        }
+
+        @Override
+        public boolean isSet(LightSetting setting, Page page, int signal) {
+            return setting.redstone() == RedstoneSetting.SCENES && RedstoneSetting.sceneOf(signal) == scene;
         }
     }
 
     /** The pages a controller's face shows, one at a time, in the order of their tabs. */
     public enum Page {
         COLOURS,
-        LIGHT
+        LIGHT,
+        REDSTONE
     }
 
     /** How loud the controls are; how high the lowest note is, as a pitch; and how far the swatches' notes rise. */
     private static final float VOLUME = 0.6F;
     private static final float LOWEST_PITCH = 0.7F;
     private static final int SWATCH_RANGE = 24;
+    /**
+     * How high the redstone tiles click, the first, and each next higher; and how low a locked control clicks, as
+     * pitches.
+     */
+    private static final float REDSTONE_PITCH = 0.6F;
+    private static final float REDSTONE_STEP = 0.08F;
+    private static final float LOCKED_PITCH = 0.5F;
     /** How much higher each lit sun rings than the one below it, and how high the dark one powers down. */
     private static final float SUN_STEP = 0.35F;
     private static final float DARK_PITCH = 1.4F;
@@ -146,6 +237,10 @@ public final class PanelControls {
     private static final PanelTiles.Tile SUNS = new PanelTiles.Tile(0.06, 0.72, 0.94, 0.94);
     private static final PanelTiles.Tile MODES = new PanelTiles.Tile(0.06, 0.22, 0.94, 0.68);
     private static final int MODE_COLUMNS = 3;
+    /** On the redstone page, where its settings lie, in rows across its top, and where the scenes lie, under them. */
+    private static final PanelTiles.Tile REDSTONES = new PanelTiles.Tile(0.06, 0.52, 0.94, 0.94);
+    private static final PanelTiles.Tile SCENES = new PanelTiles.Tile(0.06, 0.22, 0.94, 0.46);
+    private static final int REDSTONE_COLUMNS = 4;
 
     /** How many swatches a row holds. */
     private static final int SWATCH_COLUMNS = 6;
@@ -176,6 +271,11 @@ public final class PanelControls {
         List<Control> suns = Arrays.stream(Glow.values()).<Control>map(Sun::new).toList();
         List<Control> modes = Arrays.stream(Mode.values()).<Control>map(ModeTile::new).toList();
         page(Page.LIGHT, List.of(new Section(suns, suns.size(), SUNS), new Section(modes, MODE_COLUMNS, MODES)));
+        List<Control> redstones = Arrays.stream(RedstoneSetting.values()).<Control>map(RedstoneTile::new).toList();
+        List<Control> scenes = java.util.stream.IntStream.range(0, RedstoneSetting.SCENES_KEPT)
+            .<Control>mapToObj(SceneTile::new).toList();
+        page(Page.REDSTONE, List.of(new Section(redstones, REDSTONE_COLUMNS, REDSTONES),
+            new Section(scenes, scenes.size(), SCENES)));
     }
 
     /** Some of a page's controls, in rows of so many over an area of it. */

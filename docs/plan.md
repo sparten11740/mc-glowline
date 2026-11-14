@@ -267,6 +267,12 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
 
 ## 5. Redstone (milestone M3)
 
+Built (14 Nov 2026): the redstone page and its eight settings with their pictures, the four scenes (touching a scene's
+tile saves the panel's colour, glow and mode as it), the redstone-wire overlay and locked click on driven tiles, the
+comparator (the gauge's signal, else the brightness), the cost rules (the signal heard each tick, clients told at most
+four times a second, the light following only a setting held two seconds, 64 strips a tick); the play test `redstone`
+pulls a lever. Still to come: per-strip indicators, the alarm (M4) and the clock-on-a-long-run perf test.
+
 The controller's redstone page, each setting a picture:
 
 - **Off** (redstone dust struck through): redstone does nothing.

@@ -347,9 +347,12 @@ function checkCrafting(node) {
 
 // Where touches land on a controller lying on the floor, facing north, as the block's own points, each a tile's middle
 // as PanelControls lays its face out: the red swatch, first of the paint drop's page; the sun's tab; the dark sun,
-// first along the sun's page's top; the chase, third of its modes; and the blue swatch, second row, second along.
+// first along the sun's page's top; the chase, third of its modes; the blue swatch, second row, second along; the
+// redstone page's tab; and its switch, second of its settings.
 const RED_SWATCH = "0.123,0.0625,0.172";
-const SUN_TAB = "0.606,0.0625,0.895";
+const SUN_TAB = "0.42,0.0625,0.895";
+const REDSTONE_TAB = "0.668,0.0625,0.895";
+const SWITCH = "0.387,0.0625,0.159";
 const BLUE_SWATCH = "0.274,0.0625,0.42";
 const DARK_SUN = "0.161,0.0625,0.17";
 const CHASE = "0.801,0.0625,0.389";
@@ -395,6 +398,34 @@ function checkController(node) {
     "a controller lights its run red from its red swatch, previews blue looked at, chases, and goes dark",
     `drawn ${rgb(pixels.red)}, previewing ${rgb(previewed.blue)}, chasing red ${frames.join(" ")}, then glow `
       + `${dark.props?.glow}, block light ${dark.block_light}`);
+}
+
+// How long a run's light takes to follow a signal: the two seconds it must hold, and a little more, in ticks.
+const SIGNAL_HELD = 50;
+
+// A panel set to switch darkens its run until a lever beside it is pulled, then lights it, its light coming back once
+// the signal has held; pulled back, the run goes dark again.
+function checkRedstone(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, panelAt] = [x - CONTROLLER_WEST, z - 14];
+  const run = [z - 11, z - 12, z - 13, z - 14];
+  const panel = `${column + 1},${y},${panelAt}`;
+  const lever = `${column + 2},${y},${panelAt}`;
+  must(node, `server fill ${column - 1} ${y - 1} ${run[3] - 1} ${column + 3} ${y - 1} ${run[0] + 1} `
+    + `minecraft:white_concrete; server give @p ${STRIP} 8; server give @p ${MOD_ID}:led_panel 1; wait 5t; select 0; `
+    + `server tp @p ${column + 0.5} ${y} ${run[0] + 1.5} 180 50; wait 5t; `
+    + [...run].reverse().map((at) => `place ${STRIP} ${column},${y},${at}`).join(`; wait ${USE_DELAY}; `)
+    + `; wait ${USE_DELAY}; select 1; server tp @p ${column + 1.5} ${y} ${panelAt + 2.5} 180 50; wait 5t; `
+    + `place ${MOD_ID}:led_panel ${panel}; wait 10t; use ${panel} at ${REDSTONE_TAB}; wait ${USE_DELAY}; `
+    + `use ${panel} at ${SWITCH}; wait 10t; `
+    + `server setblock ${column + 2} ${y} ${panelAt} minecraft:lever[face=floor,facing=north]; wait 5t`);
+  const strip = `${column},${y},${run[1]}`;
+  const off = must(node, `block ${strip}`).props?.glow;
+  const on = must(node, `use ${lever}; wait ${SIGNAL_HELD}t; block ${strip} light`);
+  const back = must(node, `use ${lever}; wait ${SIGNAL_HELD}t; block ${strip}`).props?.glow;
+  expect(off === "dark" && on.props?.glow === "full" && on.block_light === 12 && back === "dark",
+    "a panel set to switch lights its run while a lever beside it is on, and darkens it while off",
+    `off ${off}, lever on ${on.props?.glow} with light ${on.block_light}, lever off ${back}`);
 }
 
 // How long a creative motor's piston takes to push a block two blocks and set it down, in ticks, with time to spare.
@@ -467,6 +498,7 @@ const CHECKS = {
   refused: { run: checkRefused, smoke: false, about: "a strip refused where nothing holds it thunks and puffs smoke" },
   scenarios: { run: checkScenarios, smoke: false, about: "every scenario plays in game as its file says, by a player" },
   dyes: { run: checkDyes, smoke: false, about: "a dye used on a strip lays its whole run in that colour" },
+  redstone: { run: checkRedstone, smoke: false, about: "a panel set to switch follows a lever beside it" },
   crafting: { run: checkCrafting, smoke: false, about: "strips, dyed strips and a panel are crafted from recipes" },
   controller: {
     run: checkController, smoke: false, about: "a controller lights its run in the colour and glow touched",

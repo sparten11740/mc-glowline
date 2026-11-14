@@ -92,12 +92,28 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
             return false;
         }
         PanelControls.Control control = PanelControls.at(panel.page(), at[0], at[1]);
-        if (control != null && !level.isClientSide()) {
-            panel.touched(control);
-            control.note().play(level, pos);
-            panel.status().dud().ifPresent(dud -> dud.play(level, pos));
+        if (control == null || level.isClientSide()) {
+            return true;
         }
+        if (control.locked(panel.setting())) {
+            PanelControls.lockedClick().play(level, pos);
+            return true;
+        }
+        panel.touched(control);
+        control.note().play(level, pos);
+        panel.status().dud().ifPresent(dud -> dud.play(level, pos));
         return true;
+    }
+
+    /** A comparator reads it: what it gives (see {@link PanelBlockEntity#comparatorSignal}). */
+    @Override
+    public boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    /** What a comparator reading the controller at a block gives; nothing where none is. */
+    static int comparatorSignal(Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof PanelBlockEntity panel ? panel.comparatorSignal() : 0;
     }
 
     /** Gone from the world, not merely changed: it hands its strips back (see {@link PanelBlockEntity#gone}). */

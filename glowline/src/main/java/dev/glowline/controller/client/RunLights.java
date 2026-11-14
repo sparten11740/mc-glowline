@@ -6,6 +6,7 @@ import dev.glowline.controller.LightSetting;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.rules.Mode;
+import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.StripRuns;
 import java.util.ArrayList;
@@ -45,10 +46,10 @@ public final class RunLights {
     }
 
     /**
-     * What is watched of a controller: the setting last seen, when the last wave set out, the tile last looked at and
-     * since when, all by the drawing clock.
+     * What is watched of a controller: the setting last seen and the pulses redstone had sent it, when the last wave
+     * set out, the tile last looked at and since when, all by the drawing clock.
      */
-    private record Watch(LightSetting seen, double waveFrom, int looked, double lookedSince) {
+    private record Watch(LightSetting seen, int pulses, double waveFrom, int looked, double lookedSince) {
     }
 
     /** How far a lit box stands out from the bar it covers, in blocks, so it is drawn over the strip's own mesh. */
@@ -88,7 +89,8 @@ public final class RunLights {
         }
         Watch watch = watch(panel, level, looked, ticks);
         LightSetting shown = previewed(panel, watch, ticks);
-        boolean still = !shown.mode().moving() && shown.equals(panel.setting());
+        boolean drawnOver = shown.redstone() == RedstoneSetting.GAUGE || shown.redstone() == RedstoneSetting.DIMMER;
+        boolean still = !shown.mode().moving() && shown.equals(panel.shown()) && !drawnOver;
         double waved = ticks - watch.waveFrom();
         if (still && waved > WAVE_TICKS * 2 + WALK_TICKS) {
             return List.of();
@@ -100,12 +102,16 @@ public final class RunLights {
         double time = ticks + Math.floorMod(panel.getBlockPos().hashCode(), PHASES);
         boolean calm = CalmLights.on() || panel.calmWorld();
         int partner = PanelControls.partner(shown.colour()).rgb();
-        float looks = shown.glow().looks();
+        float looks = shown.redstone() == RedstoneSetting.DIMMER
+            ? panel.signal() / (float) RedstoneSetting.STRONGEST : shown.glow().looks();
+        double gauge = shown.redstone() == RedstoneSetting.GAUGE
+            ? panel.signal() / (double) RedstoneSetting.STRONGEST * (walked.length() + 1) : Double.MAX_VALUE;
         List<Lit> lit = new ArrayList<>(walked.bars().size());
         for (Bar bar : walked.bars()) {
             int colour = shown.colour() == null ? bar.own() : shown.colour().rgb();
+            double gauged = bar.step() < gauge ? 1 : Mode.FLOOR;
             int rgb = Mode.scaled(shown.mode().light(time, bar.step(), walked.length(), colour, partner, calm),
-                looks);
+                looks * gauged);
             double wave = WAVE_WHITE * band(waved, bar.step(), walked.length());
             lit.add(new Lit(bar.box(), 0xFF000000 | Mode.mixed(rgb, 0xFFFFFF, wave)));
         }
@@ -113,8 +119,9 @@ public final class RunLights {
     }
 
     /**
-     * What is watched of a controller, brought up to now: a new wave set out where its setting changed, or where it
-     * was placed a moment ago and this client sees it for the first time; the tile looked at, and since when.
+     * What is watched of a controller, brought up to now: a new wave set out where its setting changed or redstone sent
+     * a pulse, or where it was placed a moment ago and this client sees it for the first time; the tile looked at, and
+     * since when.
      */
     private static Watch watch(PanelBlockEntity panel, Level level, int looked, double ticks) {
         Watch was = WATCHED.get(panel);
@@ -123,20 +130,24 @@ public final class RunLights {
             boolean fresh = level.getGameTime() - panel.placedTime() <= WAVE_FRESH;
             waveFrom = fresh ? ticks : Double.NEGATIVE_INFINITY;
         } else {
-            waveFrom = was.seen().equals(panel.setting()) ? was.waveFrom() : ticks;
+            boolean same = was.seen().equals(panel.setting()) && was.pulses() == panel.pulses();
+            waveFrom = same ? was.waveFrom() : ticks;
         }
         double since = was != null && was.looked() == looked ? was.lookedSince() : ticks;
-        Watch now = new Watch(panel.setting(), waveFrom, looked, since);
+        Watch now = new Watch(panel.setting(), panel.pulses(), waveFrom, looked, since);
         WATCHED.put(panel, now);
         return now;
     }
 
-    /** What the run shows: the controller's setting, or what the control the crosshair has rested on would make it. */
+    /**
+     * What the run shows: the controller's setting as redstone has it, or what the control the crosshair has rested on
+     * would make it.
+     */
     private static LightSetting previewed(PanelBlockEntity panel, Watch watch, double ticks) {
         List<PanelControls.Control> controls = PanelControls.controls(panel.page());
         boolean resting = watch.looked() >= 0 && watch.looked() < controls.size()
-            && ticks - watch.lookedSince() >= PREVIEW_TICKS;
-        return resting ? controls.get(watch.looked()).changed(panel.setting()) : panel.setting();
+            && ticks - watch.lookedSince() >= PREVIEW_TICKS && !controls.get(watch.looked()).locked(panel.setting());
+        return resting ? panel.shownWith(controls.get(watch.looked()).changed(panel.setting())) : panel.shown();
     }
 
     /** How far a wave so many ticks out brightens a strip so many joints along a run so long: 0 to 1. */

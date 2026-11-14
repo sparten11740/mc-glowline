@@ -26,6 +26,11 @@ public final class LedPanelBlock extends PanelBlock {
     }
 
     @Override
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return comparatorSignal(level, pos);
+    }
+
+    @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
         if (!now.is(this)) {
             gone(level, pos);

@@ -8,8 +8,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * A controller's block entity, saving its setting in the terms of Minecraft 1.21.11 to 26.x (see
- * {@link PanelBlockEntity}), and handing its strips back as its block goes.
+ * A controller's block entity, saving it in the terms of Minecraft 1.21.11 to 26.x, every part a string under its key
+ * (see {@link PanelBlockEntity#saved}), and handing its strips back as its block goes.
  */
 public final class LedPanelBlockEntity extends PanelBlockEntity {
     public LedPanelBlockEntity(BlockPos pos, BlockState state) {
@@ -19,21 +19,13 @@ public final class LedPanelBlockEntity extends PanelBlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        load(input.getStringOr(COLOUR, ""), input.getStringOr(GLOW, ""), input.getStringOr(MODE, ""),
-            input.getStringOr(PAGE, ""),
-            input.getLongOr(PLACED, Long.MAX_VALUE), input.getStringOr(STATUS, ""), input.getBooleanOr(CALM, false));
+        load(key -> input.getStringOr(key, ""));
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putString(COLOUR, setting().colourName());
-        output.putString(GLOW, setting().glow().getSerializedName());
-        output.putString(MODE, setting().modeName());
-        output.putString(PAGE, pageName());
-        output.putLong(PLACED, placedTime());
-        output.putString(STATUS, statusName());
-        output.putBoolean(CALM, calmWorldToSend());
+        saved().forEach(output::putString);
     }
 
     @Override

@@ -1,13 +1,21 @@
 package dev.glowline.controller;
 
 import dev.glowline.config.GlowlineConfig;
+import dev.glowline.controller.rules.RedstoneSetting;
+import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.Glow;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -19,25 +27,30 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A controller, the same on every Minecraft version (docs/plan.md 4.1 to 4.3): what it sets its runs to, the page its
- * face shows, and when it was placed. On the server it lights the runs of the strips it touches, each strip once, no
- * strip a controller placed before it lights, as many strips a run as the server allows; it walks its runs again
- * whenever strips near them change, and sets the glow of at most so many strips a tick, so relighting a long run is
- * spread over ticks. Gone, it hands its strips back to their own colours, glowing full. Each version's
- * {@link LedPanelBlockEntity} only saves and loads it in that version's terms, by names (see {@link LightSetting}).
- * Clients are sent it with the chunk and whenever it changes, and draw its face anew.
+ * A controller, the same on every Minecraft version (docs/plan.md 4.1 to 5): what it sets its runs to, the page its
+ * face shows, when it was placed, and its redstone side ({@link PanelRedstone}). On the server it lights the runs of
+ * the strips it touches, each strip once, no strip a controller placed before it lights, as many strips a run as the
+ * server allows, in what its setting shows now as redstone has it; it walks its runs again whenever strips near them
+ * change, and sets the glow of at most so many strips a tick, so relighting a long run is spread over ticks. The light
+ * its runs give off follows redstone only once a signal has held for two seconds, so a fast clock never relights the
+ * area each tick; a touch on its face changes it at once. Gone, it hands its strips back to their own colours, glowing
+ * full. Each version's {@link LedPanelBlockEntity} only saves and loads it in that version's terms, every part a string
+ * under its key ({@link #saved}). Clients are sent it with the chunk and whenever it changes, and draw anew.
  */
 public abstract class PanelBlockEntity extends BlockEntity {
-    /** The keys its setting, its page and when it was placed are saved under; saved worlds hold them. */
-    protected static final String COLOUR = "colour";
-    protected static final String GLOW = "glow";
-    protected static final String MODE = "mode";
-    protected static final String PAGE = "page";
-    protected static final String PLACED = "placed";
-    protected static final String STATUS = "status";
-    protected static final String CALM = "calm";
+    /** The keys its parts are saved under; saved worlds hold them. */
+    private static final String COLOUR = "colour";
+    private static final String GLOW = "glow";
+    private static final String MODE = "mode";
+    private static final String REDSTONE = "redstone";
+    private static final String PAGE = "page";
+    private static final String PLACED = "placed";
+    private static final String STATUS = "status";
+    private static final String CALM = "calm";
     /** The most strips whose glow it sets in a tick. */
     private static final int GLOWS_PER_TICK = 64;
+    /** How long a glow redstone asks for must hold before the runs' light follows it, in ticks. */
+    private static final long GLOW_HOLD_TICKS = 40;
 
     private LightSetting setting = LightSetting.PLACED;
     private PanelControls.Page page = PanelControls.Page.COLOURS;
@@ -51,6 +64,19 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private PanelStatus status = PanelStatus.LIT;
     /** Whether its server makes every run move calmly, as a client hears from it. */
     private boolean calmWorld;
+    private final PanelRedstone redstone = new PanelRedstone();
+    /**
+     * On the server: the colour and glow its strips were last given, the glow redstone asks for and since when, and
+     * whether a touch asked for a change, which comes at once.
+     */
+    @Nullable
+    private StripColour shownColour;
+    private Glow litGlow = Glow.FULL;
+    private Glow askedGlow = Glow.FULL;
+    private long askedSince;
+    private boolean touchedNow = true;
+    /** What a comparator reading it gave last, so it is told only of a change. */
+    private int comparing;
 
     protected PanelBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -64,6 +90,32 @@ public abstract class PanelBlockEntity extends BlockEntity {
         return page;
     }
 
+    /** What its runs show now: its setting as redstone has it (see {@link PanelRedstone#shown}). */
+    public LightSetting shown() {
+        return redstone.shown(setting);
+    }
+
+    /** What a setting would show now, as redstone has it, as a look before touching previews it. */
+    public LightSetting shownWith(LightSetting another) {
+        return redstone.shown(another);
+    }
+
+    /** The signal redstone gives it, as clients were last told, 0 to 15. */
+    public int signal() {
+        return redstone.signal();
+    }
+
+    /** How many pulses redstone has sent it, for clients to send one along the run for each new one. */
+    public int pulses() {
+        return redstone.pulses();
+    }
+
+    /** A scene saved on it, or nothing. */
+    @Nullable
+    public LightSetting scene(int index) {
+        return redstone.scene(index);
+    }
+
     /** Whether it lights a run, and if not, why not. */
     public PanelStatus status() {
         return status;
@@ -74,14 +126,20 @@ public abstract class PanelBlockEntity extends BlockEntity {
         return calmWorld;
     }
 
-    /** Whether its server makes every run move calmly, for clients to hear: the server's setting. */
-    protected boolean calmWorldToSend() {
-        return GlowlineConfig.get().calmWorld();
-    }
-
     /** When it was placed, by the game's time; never, for one placed before Glowline kept it. */
     public long placedTime() {
         return placed;
+    }
+
+    /**
+     * What a comparator reading it gives: the signal a gauge shows, else how brightly its runs glow, 0 to 15 (the alarm
+     * comes with M4).
+     */
+    public int comparatorSignal() {
+        if (setting.redstone() == RedstoneSetting.GAUGE) {
+            return redstone.signal();
+        }
+        return Math.round(litGlow.light() * (float) RedstoneSetting.STRONGEST / Glow.FULL.light());
     }
 
     /** Marks it placed now, after every controller before it. */
@@ -94,8 +152,15 @@ public abstract class PanelBlockEntity extends BlockEntity {
     void touched(PanelControls.Control control) {
         setting = control.changed(setting);
         page = control.pageAfter(page);
+        control.saveScene(this);
+        touchedNow = true;
         changed();
         walk = true;
+    }
+
+    /** Saves its setting now as a scene. */
+    void saveScene(int index) {
+        redstone.save(index, setting);
     }
 
     /** Has it walk its runs again on its next tick, as strips near them changed. */
@@ -104,17 +169,49 @@ public abstract class PanelBlockEntity extends BlockEntity {
     }
 
     /**
-     * Its tick on the server: its runs walked again where they may have changed, and some strips' glow set. Its block's
-     * ticker ticks it; the GameTests, which play in a single tick, tick it themselves.
+     * Its tick on the server: redstone heard; what its runs show followed, the light they give off once redstone's ask
+     * has held; its runs walked again where they may have changed; and some strips' glow set. Its block's ticker ticks
+     * it; the GameTests, which play in a single tick, tick it themselves.
      */
     public void serverTick(ServerLevel level) {
+        if (redstone.hear(level.getBestNeighborSignal(worldPosition), setting.redstone(), level.getGameTime())) {
+            changed();
+        }
+        follow(level.getGameTime());
         if (walk) {
             walk = false;
             walk(level);
         }
         for (int glowed = 0; glowed < GLOWS_PER_TICK && !unglowed.isEmpty(); glowed++) {
-            StripLights.glow(level, unglowed.removeFirst(), glow());
+            StripLights.glow(level, unglowed.removeFirst(), litGlow);
         }
+        int now = comparatorSignal();
+        if (now != comparing) {
+            comparing = now;
+            level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+        }
+    }
+
+    /**
+     * Follows what its runs show: a new colour at once (redstone's changes come four times a second at most), a new
+     * glow once it has held for two seconds, or at once after a touch; either has the runs walked again and lit anew.
+     */
+    private void follow(long time) {
+        LightSetting shown = shown();
+        Glow asked = shown.glow().capped(GlowlineConfig.get().brightestGlow());
+        if (asked != askedGlow) {
+            askedGlow = asked;
+            askedSince = time;
+        }
+        boolean glowDue = askedGlow != litGlow && (touchedNow || time - askedSince >= GLOW_HOLD_TICKS);
+        if (glowDue) {
+            litGlow = askedGlow;
+        }
+        if (glowDue || !Objects.equals(shown.colour(), shownColour)) {
+            shownColour = shown.colour();
+            walk = true;
+        }
+        touchedNow = false;
     }
 
     /** Gone from the world: hands its strips back to their own colours, and tells controllers left to look again. */
@@ -160,7 +257,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
             walkAllAgain(level);
         }
         unglowed.clear();
-        mine.forEach(strip -> StripLights.show(level, strip, setting.colour()));
+        mine.forEach(strip -> StripLights.show(level, strip, shownColour));
         unglowed.addAll(mine);
     }
 
@@ -181,11 +278,6 @@ public abstract class PanelBlockEntity extends BlockEntity {
         return false;
     }
 
-    /** The glow its strips take: its setting's, no brighter than the server allows. */
-    private Glow glow() {
-        return setting.glow().capped(GlowlineConfig.get().brightestGlow());
-    }
-
     /** Has every controller in its level walk its runs again, as strips one held may be theirs now. */
     static void walkAllAgain(Level level) {
         walkAgain(level, PanelRuns.of(level).controllers());
@@ -203,7 +295,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
         StripLights.glow(level, strip, Glow.FULL);
     }
 
-    /** Saved, and sent to clients, which draw its face anew. */
+    /** Saved, and sent to clients, which draw anew. */
     private void changed() {
         setChanged();
         if (level != null) {
@@ -211,25 +303,41 @@ public abstract class PanelBlockEntity extends BlockEntity {
         }
     }
 
-    /** Its setting, page and placing time, from their saved names, as a save or an update from the server has them. */
-    protected void load(String colour, String glow, String mode, String pageName, long placedTime,
-        String statusName, boolean calm) {
-        calmWorld = calm;
-        setting = LightSetting.read(colour, glow, mode);
-        status = PanelStatus.named(statusName);
-        page = Arrays.stream(PanelControls.Page.values()).filter(each -> each.name().equals(pageName)).findFirst()
-            .orElse(PanelControls.Page.COLOURS);
-        placed = placedTime;
+    /** Every part of it as it is saved and sent, each a string under its key, which saved worlds hold. */
+    protected Map<String, String> saved() {
+        Map<String, String> saved = new LinkedHashMap<>();
+        saved.put(COLOUR, setting.colourName());
+        saved.put(GLOW, setting.glow().getSerializedName());
+        saved.put(MODE, setting.modeName());
+        saved.put(REDSTONE, setting.redstoneName());
+        saved.put(PAGE, page.name().toLowerCase(Locale.ROOT));
+        saved.put(PLACED, Long.toString(placed));
+        saved.put(STATUS, status.name().toLowerCase(Locale.ROOT));
+        saved.put(CALM, Boolean.toString(GlowlineConfig.get().calmWorld()));
+        redstone.saveTo(saved);
+        return saved;
     }
 
-    /** The name its page is saved under. */
-    protected String pageName() {
-        return page.name();
+    /**
+     * Every part of it from its saved strings, as a save or an update from the server has them; a part missing or not
+     * understood falls back to as it is when placed.
+     */
+    protected void load(Function<String, String> saved) {
+        setting = LightSetting.read(saved.apply(COLOUR), saved.apply(GLOW), saved.apply(MODE), saved.apply(REDSTONE));
+        page = Arrays.stream(PanelControls.Page.values()).filter(each -> each.name().equalsIgnoreCase(saved
+            .apply(PAGE))).findFirst().orElse(PanelControls.Page.COLOURS);
+        placed = placedTime(saved.apply(PLACED));
+        status = PanelStatus.named(saved.apply(STATUS));
+        calmWorld = Boolean.parseBoolean(saved.apply(CALM));
+        redstone.loadFrom(saved);
     }
 
-    /** The name its status is saved and sent under. */
-    protected String statusName() {
-        return status.name().toLowerCase(java.util.Locale.ROOT);
+    private static long placedTime(String saved) {
+        try {
+            return saved.isEmpty() ? Long.MAX_VALUE : Long.parseLong(saved);
+        } catch (NumberFormatException e) {
+            return Long.MAX_VALUE;
+        }
     }
 
     @Override

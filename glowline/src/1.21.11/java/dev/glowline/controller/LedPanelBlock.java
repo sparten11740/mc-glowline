@@ -3,6 +3,7 @@ package dev.glowline.controller;
 //? if <26.3
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -28,6 +29,11 @@ public final class LedPanelBlock extends PanelBlock {
         return CODEC;
     }
     //?}
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        return comparatorSignal(level, pos);
+    }
 
     /** Touched on its face, with or without anything in hand, the control there changes its runs. */
     @Override

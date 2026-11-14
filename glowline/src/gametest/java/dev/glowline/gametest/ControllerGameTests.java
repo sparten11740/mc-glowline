@@ -36,10 +36,10 @@ import org.joml.Vector3f;
  */
 final class ControllerGameTests {
     /** The run: three strips straight along the floor, north to south, from z 1. */
-    private static final List<BlockPos> RUN = List.of(new BlockPos(2, 1, 1), new BlockPos(2, 1, 2),
+    static final List<BlockPos> RUN = List.of(new BlockPos(2, 1, 1), new BlockPos(2, 1, 2),
         new BlockPos(2, 1, 3));
     /** A panel on the floor beside the run's south end, and one beside its north end. */
-    private static final BlockPos SOUTH_PANEL = new BlockPos(3, 1, 3);
+    static final BlockPos SOUTH_PANEL = new BlockPos(3, 1, 3);
     private static final BlockPos NORTH_PANEL = new BlockPos(3, 1, 1);
     /** How many ticks a panel is ticked to light a run of this length and set its glow. */
     private static final int TICKS = 3;
@@ -145,7 +145,7 @@ final class ControllerGameTests {
     }
 
     /** Lays the run on a stone floor, the strips warm white. */
-    private static void layRun(GameTestHelper helper) {
+    static void layRun(GameTestHelper helper) {
         BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(5, 0, 5))
             .forEach(at -> helper.setBlock(at.immutable(), Blocks.STONE));
         BlockState strip = Strips.block().defaultBlockState();
@@ -153,7 +153,7 @@ final class ControllerGameTests {
     }
 
     /** Places a panel on the floor at a block, facing north, as a player facing north would. */
-    private static PanelBlockEntity placePanel(GameTestHelper helper, BlockPos at) {
+    static PanelBlockEntity placePanel(GameTestHelper helper, BlockPos at) {
         BlockState panel = Controllers.block().defaultBlockState()
             .setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.FLOOR)
             .setValue(FaceAttachedHorizontalDirectionalBlock.FACING, Direction.NORTH);
@@ -165,7 +165,7 @@ final class ControllerGameTests {
     }
 
     /** Touches the tile of a control on the face of the panel at a block, as a player with nothing in hand does. */
-    private static void touch(GameTestHelper helper, BlockPos at, PanelControls.Control control) {
+    static void touch(GameTestHelper helper, BlockPos at, PanelControls.Control control) {
         BlockState state = helper.getBlockState(at);
         PanelControls.Page page = ((PanelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at))).page();
         int tile = PanelControls.controls(page).indexOf(control);
@@ -182,14 +182,14 @@ final class ControllerGameTests {
     }
 
     /** Ticks a panel enough to light its run and set its glow. */
-    private static void tick(GameTestHelper helper, PanelBlockEntity panel) {
+    static void tick(GameTestHelper helper, PanelBlockEntity panel) {
         for (int tick = 0; tick < TICKS; tick++) {
             panel.serverTick(helper.getLevel());
         }
     }
 
     /** Fails unless every strip of the run shows a colour and glows so, saying when. */
-    private static void expectRun(GameTestHelper helper, StripColour colour, Glow glow, String when) {
+    static void expectRun(GameTestHelper helper, StripColour colour, Glow glow, String when) {
         for (BlockPos at : RUN) {
             StripColour shown = StripBlockEntity.shownOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
             Glow glowing = helper.getBlockState(at).getValue(StripStates.GLOW);

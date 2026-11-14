@@ -4,9 +4,11 @@ import dev.glowline.controller.LightSetting;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.PanelStatus;
 import dev.glowline.controller.rules.Mode;
+import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.controller.rules.PanelTiles;
 import dev.glowline.strip.StripColour;
 import dev.glowline.strip.rules.Glow;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -28,6 +30,15 @@ public final class PanelArt {
     private static final int EYES = 0xFFFFD34D;
     private static final int WHITE = 0xFFF2F6FB;
     private static final int BORDER_DARK = 0xFF0B0D10;
+    /** Redstone's red, a lit lamp's yellow, a lever's wood and a copper bulb's casing. */
+    private static final int WIRE = 0xFFD8251E;
+    private static final int LAMP_LIT = 0xFFFFD34D;
+    private static final int WOOD = 0xFF8A6A3D;
+    private static final int COPPER = 0xFFC46A3C;
+    /** How wide the redstone wire across a locked tile is, as a share of the tile's shorter side. */
+    private static final double WIRE_WIDTH = 0.06;
+    /** How long the pulse's dot takes to run along its line, in ticks. */
+    private static final double PULSE_TICKS = 30;
     /** The colours striped across the run's own colours' swatch, as a hand-laid pattern might be. */
     private static final int[] OWN_STRIPES = {0xFFFF3040, 0xFFF2F6FB, 0xFF4070FF, 0xFFFFD840};
     /** The casing round the glass, in blocks on the face. */
@@ -69,7 +80,17 @@ public final class PanelArt {
         PanelControls.Swatch.class, PanelArt::swatch,
         PanelControls.Sun.class, PanelArt::sun,
         PanelControls.ModeTile.class, PanelArt::mode,
+        PanelControls.RedstoneTile.class, PanelArt::redstone,
+        PanelControls.SceneTile.class, PanelArt::scene,
         PanelControls.Tab.class, PanelArt::tab);
+    /** Each redstone setting's picture, drawn round a tile's middle, so big. */
+    private static final Map<RedstoneSetting, Picture> REDSTONE_PICTURES = redstonePictures();
+
+    /** A picture drawn round a point of a face, so big, at a time by the drawing clock. */
+    @FunctionalInterface
+    private interface Picture {
+        void draw(Shapes shapes, double x, double y, double size, double ticks);
+    }
 
     /** How a control is drawn on its tile, set as it is and looked at or not. */
     @FunctionalInterface
@@ -77,17 +98,21 @@ public final class PanelArt {
         void paint(Shapes shapes, PanelTiles.Tile tile, PanelControls.Control control, Face face, Look look);
     }
 
-    /** What the face shows: the page, the setting its runs are set to, and the time, by the drawing clock. */
-    private record Face(PanelControls.Page page, LightSetting setting, double ticks) {
+    /**
+     * What the face shows: the page, the setting its runs are set to, the time, by the drawing clock, the signal
+     * redstone gives, and the scenes saved.
+     */
+    private record Face(PanelControls.Page page, LightSetting setting, double ticks, int signal,
+        List<LightSetting> scenes) {
     }
 
     /**
      * A controller as a frame draws its face: the page it shows, what its runs are set to, the tile looked at (or none,
-     * -1), whether it lights a run, the time, by the drawing clock, and whether the player sees lights calmly, its
-     * mode tiles then standing still.
+     * -1), whether it lights a run, the time, by the drawing clock, whether the player sees lights calmly, its mode
+     * tiles then standing still, the signal redstone gives it, and its scenes (each, or nothing where none is saved).
      */
     public record View(PanelControls.Page page, LightSetting setting, int looked, PanelStatus status, double ticks,
-        boolean calm) {
+        boolean calm, int signal, List<LightSetting> scenes) {
     }
 
     /** How a tile stands: looked at under the crosshair, and set now. */
@@ -105,15 +130,19 @@ public final class PanelArt {
         double ticks = view.ticks();
         shapes.rect(0, 0, 1, 1, LAYER, CASING);
         shapes.rect(CASING_WIDTH, CASING_WIDTH, 1 - CASING_WIDTH, 1 - CASING_WIDTH, 2 * LAYER, GLASS);
-        Face face = new Face(page, setting, view.calm() ? 0 : ticks);
+        Face face = new Face(page, setting, view.calm() ? 0 : ticks, view.signal(), view.scenes());
         PanelTiles.Layout layout = PanelControls.layout(page);
         List<PanelControls.Control> controls = PanelControls.controls(page);
         for (int tile = 0; tile < layout.size(); tile++) {
             PanelControls.Control control = controls.get(tile);
-            Look look = new Look(tile == looked, isSet(control, face));
+            Look look = new Look(tile == looked, control.isSet(setting, page, view.signal()));
             PanelTiles.Tile button = layout.get(tile).inset(PanelControls.INSET);
             PAINTERS.getOrDefault(control.getClass(), PanelArt::blank).paint(shapes,
                 look.looked() ? button.inset(-LOOKED_GROW) : button, control, face, look);
+            if (control.locked(setting)) {
+                shapes.line(button.left(), button.bottom(), button.right(), button.top(), 9 * LAYER,
+                    WIRE_WIDTH * button.side(), WIRE);
+            }
             if (look.set()) {
                 border(shapes, button);
             }
@@ -144,10 +173,6 @@ public final class PanelArt {
         return 0.5 - 0.5 * Math.cos(2 * Math.PI * ticks / LAMP_BLINK_TICKS);
     }
 
-    /** Whether a control is what the face is set to now: its colour, its glow, or its page shown. */
-    private static boolean isSet(PanelControls.Control control, Face face) {
-        return control.changed(face.setting()).equals(face.setting()) && control.pageAfter(face.page()) == face.page();
-    }
 
     /** A swatch: its colour, or the run's own colours striped. */
     private static void swatch(Shapes shapes, PanelTiles.Tile tile, PanelControls.Control control, Face face,
@@ -213,6 +238,100 @@ public final class PanelArt {
         }
     }
 
+    /** A redstone setting's tile: its picture, in redstone's red and the lamp's yellow. */
+    private static void redstone(Shapes shapes, PanelTiles.Tile tile, PanelControls.Control control, Face face,
+        Look look) {
+        shapes.rect(tile.left(), tile.bottom(), tile.right(), tile.top(), 3 * LAYER, lit(TILE, look));
+        REDSTONE_PICTURES.get(((PanelControls.RedstoneTile) control).redstone()).draw(shapes, tile.middleX(),
+            tile.middleY(), tile.side(), face.ticks());
+    }
+
+    /** A scene's tile: its number as so many bars, in the colour saved as that scene, dim where none is. */
+    private static void scene(Shapes shapes, PanelTiles.Tile tile, PanelControls.Control control, Face face,
+        Look look) {
+        int scene = ((PanelControls.SceneTile) control).scene();
+        shapes.rect(tile.left(), tile.bottom(), tile.right(), tile.top(), 3 * LAYER, lit(TILE, look));
+        LightSetting saved = face.scenes().get(scene);
+        int colour = saved == null ? DARK_ICON : shownColour(saved);
+        double size = tile.side();
+        double width = 0.12 * size;
+        double left = tile.middleX() - (scene + 1) * width;
+        for (int bar = 0; bar <= scene; bar++) {
+            double from = left + 2 * bar * width + width / 2;
+            shapes.rect(from, tile.middleY() - 0.3 * size, from + width, tile.middleY() + 0.3 * size, 4 * LAYER,
+                colour);
+        }
+    }
+
+    /**
+     * The redstone settings' pictures: dust struck through for off; a lever beside a lamp for the switch, the lamp
+     * dark for its inverse; a copper bulb for the toggle; a torch beside growing suns for the dimmer; four bars rising
+     * for the scenes; a bar half filled for the gauge; a dot running along a line for the pulse.
+     */
+    private static Map<RedstoneSetting, Picture> redstonePictures() {
+        Map<RedstoneSetting, Picture> pictures = new EnumMap<>(RedstoneSetting.class);
+        pictures.put(RedstoneSetting.OFF, (shapes, x, y, size, ticks) -> struckDust(shapes, x, y, size));
+        pictures.put(RedstoneSetting.SWITCH, (shapes, x, y, size, ticks) -> leverAndLamp(shapes, x, y, size, LAMP_LIT));
+        pictures.put(RedstoneSetting.INVERTED, (shapes, x, y, size, ticks) -> leverAndLamp(shapes, x, y, size,
+            DARK_ICON));
+        pictures.put(RedstoneSetting.TOGGLE, (shapes, x, y, size, ticks) -> bulb(shapes, x, y, size));
+        pictures.put(RedstoneSetting.DIMMER, (shapes, x, y, size, ticks) -> dimmer(shapes, x, y, size));
+        pictures.put(RedstoneSetting.SCENES, (shapes, x, y, size, ticks) -> risingBars(shapes, x, y, size));
+        pictures.put(RedstoneSetting.GAUGE, (shapes, x, y, size, ticks) -> gauge(shapes, x, y, size));
+        pictures.put(RedstoneSetting.PULSE, (shapes, x, y, size, ticks) -> pulse(shapes, x, y, size, ticks));
+        return pictures;
+    }
+
+    private static void struckDust(Shapes shapes, double x, double y, double size) {
+        for (int speck = 0; speck < 5; speck++) {
+            double angle = 2 * Math.PI * speck / 5;
+            shapes.disc(x + Math.cos(angle) * 0.18 * size, y + Math.sin(angle) * 0.18 * size, 0.07 * size, ROUND,
+                4 * LAYER, WIRE);
+        }
+        shapes.line(x - 0.3 * size, y - 0.3 * size, x + 0.3 * size, y + 0.3 * size, 5 * LAYER, STROKE * size,
+            DARK_ICON);
+    }
+
+    private static void leverAndLamp(Shapes shapes, double x, double y, double size, int lamp) {
+        shapes.rect(x - 0.36 * size, y - 0.3 * size, x - 0.12 * size, y - 0.2 * size, 4 * LAYER, DARK_ICON);
+        shapes.line(x - 0.24 * size, y - 0.22 * size, x - 0.1 * size, y + 0.2 * size, 4 * LAYER, 0.06 * size,
+            WOOD);
+        shapes.disc(x + 0.2 * size, y, 0.16 * size, ROUND, 4 * LAYER, lamp);
+    }
+
+    private static void bulb(Shapes shapes, double x, double y, double size) {
+        shapes.rect(x - 0.26 * size, y - 0.26 * size, x + 0.26 * size, y + 0.26 * size, 4 * LAYER, COPPER);
+        shapes.disc(x, y, 0.15 * size, ROUND, 5 * LAYER, LAMP_LIT);
+    }
+
+    private static void dimmer(Shapes shapes, double x, double y, double size) {
+        shapes.rect(x - 0.34 * size, y - 0.3 * size, x - 0.28 * size, y + 0.1 * size, 4 * LAYER, WOOD);
+        shapes.disc(x - 0.31 * size, y + 0.16 * size, 0.06 * size, ROUND, 4 * LAYER, WIRE);
+        for (int sun = 0; sun < 3; sun++) {
+            shapes.disc(x - 0.08 * size + sun * 0.17 * size, y, (0.05 + 0.03 * sun) * size, ROUND, 4 * LAYER,
+                LAMP_LIT);
+        }
+    }
+
+    private static void risingBars(Shapes shapes, double x, double y, double size) {
+        for (int bar = 0; bar < RedstoneSetting.SCENES_KEPT; bar++) {
+            double left = x - 0.32 * size + bar * 0.17 * size;
+            shapes.rect(left, y - 0.3 * size, left + 0.11 * size, y - 0.3 * size + (bar + 1) * 0.15 * size,
+                4 * LAYER, WIRE);
+        }
+    }
+
+    private static void gauge(Shapes shapes, double x, double y, double size) {
+        shapes.rect(x - 0.36 * size, y - 0.12 * size, x + 0.36 * size, y + 0.12 * size, 4 * LAYER, DARK_ICON);
+        shapes.rect(x - 0.33 * size, y - 0.09 * size, x + 0.05 * size, y + 0.09 * size, 5 * LAYER, WIRE);
+    }
+
+    private static void pulse(Shapes shapes, double x, double y, double size, double ticks) {
+        shapes.line(x - 0.36 * size, y, x + 0.36 * size, y, 4 * LAYER, 0.04 * size, DARK_ICON);
+        double along = (ticks % PULSE_TICKS) / PULSE_TICKS;
+        shapes.disc(x - 0.36 * size + along * 0.72 * size, y, 0.09 * size, ROUND, 5 * LAYER, WIRE);
+    }
+
     /** A tab: a paint drop for the colours' page, a sun for the glow's, in the colour the runs show. */
     private static void tab(Shapes shapes, PanelTiles.Tile tile, PanelControls.Control control, Face face, Look look) {
         shapes.rect(tile.left(), tile.bottom(), tile.right(), tile.top(), 3 * LAYER, lit(TILE, look));
@@ -220,7 +339,12 @@ public final class PanelArt {
         double y = tile.middleY();
         double size = tile.side();
         int colour = shownColour(face.setting());
-        if (((PanelControls.Tab) control).page() == PanelControls.Page.COLOURS) {
+        PanelControls.Page page = ((PanelControls.Tab) control).page();
+        if (page == PanelControls.Page.REDSTONE) {
+            struckFree(shapes, x, y, size);
+            return;
+        }
+        if (page == PanelControls.Page.COLOURS) {
             shapes.disc(x, y - 0.08 * size, 0.24 * size, ROUND, 4 * LAYER, colour);
             shapes.triangle(x - 0.21 * size, y + 0.02 * size, x + 0.21 * size, y + 0.02 * size, x, y + 0.4 * size,
                 4 * LAYER, colour);
@@ -231,6 +355,15 @@ public final class PanelArt {
             double angle = Math.PI * ray / 4;
             shapes.line(x + Math.sin(angle) * 0.26 * size, y + Math.cos(angle) * 0.26 * size,
                 x + Math.sin(angle) * 0.4 * size, y + Math.cos(angle) * 0.4 * size, 4 * LAYER, 0.06 * size, colour);
+        }
+    }
+
+    /** The redstone page's tab: a pinch of redstone dust. */
+    private static void struckFree(Shapes shapes, double x, double y, double size) {
+        for (int speck = 0; speck < 5; speck++) {
+            double angle = 2 * Math.PI * speck / 5 + 0.4;
+            shapes.disc(x + Math.cos(angle) * 0.16 * size, y + Math.sin(angle) * 0.16 * size, 0.08 * size, ROUND,
+                4 * LAYER, WIRE);
         }
     }
 
