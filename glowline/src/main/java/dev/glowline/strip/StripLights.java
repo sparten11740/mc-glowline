@@ -29,11 +29,21 @@ public final class StripLights {
     }
 
     /**
-     * Something that may light a strip a dye is used on, and take the dye's colour itself: whether it did, so the strip
-     * keeps its own.
+     * Something that may light a strip a dye is used on, and take the dye's colour itself, or refuse it while something
+     * else sets its colour; what it did.
      */
     public interface Dyer {
-        boolean dyed(ServerLevel level, BlockPos strip, StripColour colour);
+        DyeTaken dyed(ServerLevel level, BlockPos strip, StripColour colour);
+    }
+
+    /** What something lighting a strip did with a dye used on it. */
+    public enum DyeTaken {
+        /** It took the dye's colour itself, so the strip keeps its own. */
+        TAKEN,
+        /** It refused the dye for now: neither it nor the strip changes, and the dye is not used up. */
+        REFUSED,
+        /** It does not light the strip, so the strip takes the dye. */
+        LEFT
     }
 
     /** What watches strips change, and what takes dyes used on strips it lights. */
@@ -58,9 +68,10 @@ public final class StripLights {
         DYERS.add(dyer);
     }
 
-    /** Whether something lighting the strip in a block took a dye's colour used on it. */
-    static boolean dyeTaken(ServerLevel level, BlockPos strip, StripColour colour) {
-        return DYERS.stream().anyMatch(dyer -> dyer.dyed(level, strip, colour));
+    /** What something lighting the strip in a block did with a dye's colour used on it; left to the strip by none. */
+    static DyeTaken dyeTaken(ServerLevel level, BlockPos strip, StripColour colour) {
+        return DYERS.stream().map(dyer -> dyer.dyed(level, strip, colour)).filter(taken -> taken != DyeTaken.LEFT)
+            .findFirst().orElse(DyeTaken.LEFT);
     }
 
     /** Tells every watcher that strips changed at a block. */

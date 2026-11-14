@@ -41,14 +41,21 @@ public final class Controllers {
         StripLights.takeDyes(Controllers::dyed);
     }
 
-    /** A dye used on a strip a controller lights sets that controller's colour, as its swatch would. */
-    private static boolean dyed(ServerLevel level, BlockPos strip, StripColour colour) {
+    /**
+     * A dye used on a strip a controller lights sets that controller's colour, as its swatch would, or is refused where
+     * its swatch is locked, as redstone's scenes set the colour.
+     */
+    private static StripLights.DyeTaken dyed(ServerLevel level, BlockPos strip, StripColour colour) {
         BlockPos owner = PanelRuns.of(level).ownerOf(strip);
         if (owner == null || !(level.getBlockEntity(owner) instanceof PanelBlockEntity panel)) {
-            return false;
+            return StripLights.DyeTaken.LEFT;
         }
-        panel.touched(new PanelControls.Swatch(colour));
-        return true;
+        PanelControls.Control swatch = new PanelControls.Swatch(colour);
+        if (swatch.locked(panel.setting())) {
+            return StripLights.DyeTaken.REFUSED;
+        }
+        panel.touched(swatch);
+        return StripLights.DyeTaken.TAKEN;
     }
 
     /** The LED panel block. */

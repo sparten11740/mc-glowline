@@ -118,14 +118,20 @@ final class StripBehaviour {
     }
 
     /**
-     * A dye used on a strip: what lights the strip takes its colour, as a controller does; else the strip's whole run
-     * is laid in it from now on, or, sneaking, the strip alone, with the sound of dye; one dye used, but in creative.
+     * A dye used on a strip: what lights the strip takes its colour, as a controller does, or refuses it with a dull
+     * thunk and a puff of smoke, the dye kept, while redstone sets its colour; else the strip's whole run is laid in it
+     * from now on, or, sneaking, the strip alone, with the sound of dye; one dye used, but in creative.
      */
     private static void dyed(Level level, BlockPos pos, Player player, ItemStack stack, StripColour colour) {
         if (!(level instanceof ServerLevel server)) {
             return;
         }
-        if (!StripLights.dyeTaken(server, pos, colour)) {
+        StripLights.DyeTaken taken = StripLights.dyeTaken(server, pos, colour);
+        if (taken == StripLights.DyeTaken.REFUSED) {
+            StripCues.refused(server, pos, StripStates.path(level.getBlockState(pos)).faces().get(0));
+            return;
+        }
+        if (taken == StripLights.DyeTaken.LEFT) {
             Set<BlockPos> strips = player.isShiftKeyDown() ? Set.of(pos)
                 : StripLights.runOf(level, pos, GlowlineConfig.get().runLength()).strips();
             strips.forEach(strip -> recolour(level, strip, colour));

@@ -8,6 +8,7 @@ import dev.glowline.controller.PanelFace;
 import dev.glowline.controller.PanelStatus;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.PanelTiles;
+import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.strip.StripBlockEntity;
 import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripColours;
@@ -92,7 +93,8 @@ final class ControllerGameTests {
 
     /**
      * A dye used on a strip no panel lights lays its whole run in that colour, and sneaking only that strip; used on a
-     * strip a panel lights, it sets the panel's colour instead, the strips keeping their own.
+     * strip a panel lights, it sets the panel's colour instead, the strips keeping their own; and while redstone's
+     * scenes set the panel's colour, it changes neither.
      */
     static void dyesColourRuns(GameTestHelper helper) {
         layRun(helper);
@@ -109,6 +111,13 @@ final class ControllerGameTests {
             throw new IllegalStateException("a strip a panel lights dyed lime, the panel shows " + panel.setting());
         }
         expectOwn(helper, RUN.subList(1, RUN.size()), StripColours.named("red"), "strips a panel lights, dyed");
+        touch(helper, SOUTH_PANEL, new PanelControls.Tab(PanelControls.Page.REDSTONE));
+        touch(helper, SOUTH_PANEL, new PanelControls.RedstoneTile(RedstoneSetting.SCENES));
+        dye(helper, player, RUN.get(1), Mc.item("minecraft:orange_dye"), false);
+        if (panel.setting().colour() != StripColours.named("lime")) {
+            throw new IllegalStateException("a panel in scenes dyed orange shows " + panel.setting());
+        }
+        expectOwn(helper, RUN.subList(1, RUN.size()), StripColours.named("red"), "strips of a panel in scenes, dyed");
     }
 
     /** Uses a dye on the strip at a block, as a player does, sneaking or not. */
