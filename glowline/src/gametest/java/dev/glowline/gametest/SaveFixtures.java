@@ -59,10 +59,14 @@ final class SaveFixtures {
     /** Records this build's strips into the node's build folder, for tools/fixtures.mjs to freeze at a release. */
     static void record(GameTestHelper helper) {
         lay(helper);
+        JsonArray laid = stripsOn(helper);
+        if (laid.toString().contains("\"block\"")) {
+            throw new IllegalStateException("the save fixture's strips were not all laid: " + laid);
+        }
         CompoundTag saved = GameTestKit.saveStructure(helper, BlockPos.ZERO, SIZE);
         JsonObject strips = new JsonObject();
         strips.addProperty("dataVersion", GameTestKit.dataVersion());
-        strips.add("strips", stripsOn(helper));
+        strips.add("strips", laid);
         Path folder = Path.of(property(RECORDED));
         try {
             Files.createDirectories(folder);
@@ -75,26 +79,29 @@ final class SaveFixtures {
 
     /**
      * Loads every frozen fixture saved by a Minecraft version no newer than this one, and fails naming each that did
-     * not load as it was saved.
+     * not load as it was saved; and fails where there is none to load, as when the build names a folder that moved.
      */
     static void loadAll(GameTestHelper helper) {
-        List<String> wrong = frozen().stream().map(fixture -> loadedOtherwise(helper, fixture)).filter(Objects::nonNull)
+        List<Path> loadable = frozen().stream()
+            .filter(fixture -> read(fixture.resolve(STRIPS)).get("dataVersion").getAsInt() <= GameTestKit.dataVersion())
             .toList();
+        if (loadable.isEmpty()) {
+            throw new IllegalStateException("no frozen save fixture to load in " + property(FROZEN));
+        }
+        List<String> wrong = loadable.stream().map(fixture -> loadedOtherwise(helper, fixture))
+            .filter(Objects::nonNull).toList();
         if (!wrong.isEmpty()) {
             throw new IllegalStateException("saved strips loaded otherwise:\n" + String.join("\n", wrong));
         }
     }
 
     /**
-     * Loads a frozen fixture on a cleared site, if a version no newer than this one saved it, and says how many of its
-     * strips loaded otherwise than they were saved, and the first; nothing when all loaded as saved.
+     * Loads a frozen fixture on a cleared site, and says how many of its strips loaded otherwise than they were saved,
+     * and the first; nothing when all loaded as saved.
      */
     @Nullable
     private static String loadedOtherwise(GameTestHelper helper, Path fixture) {
         JsonObject strips = read(fixture.resolve(STRIPS));
-        if (strips.get("dataVersion").getAsInt() > GameTestKit.dataVersion()) {
-            return null;
-        }
         GlowlineTests.clearSite(helper);
         GameTestKit.placeStructure(helper, GameTestKit.readNbt(fixture.resolve(STRUCTURE)), BlockPos.ZERO);
         JsonArray saved = strips.getAsJsonArray("strips");

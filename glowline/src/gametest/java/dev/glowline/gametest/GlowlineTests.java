@@ -1,13 +1,18 @@
 package dev.glowline.gametest;
 
 import dev.glowline.Glowline;
+import dev.glowline.mc.Mc;
 import dev.glowline.strip.LedStripBlock;
+import dev.glowline.strip.StripColour;
+import dev.glowline.strip.StripColours;
+import dev.glowline.strip.Strips;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -100,10 +105,20 @@ public final class GlowlineTests {
         }
     }
 
-    /** Glowline loads on a server and its GameTests run there: a block set on the site stands where it was set. */
+    /**
+     * Glowline loads on a server and its GameTests run there: its strip block is registered under its id, and so is an
+     * item for every colour, under the name its table gives it.
+     */
     private static void loads(GameTestHelper helper) {
-        BlockPos spot = new BlockPos(1, 1, 1);
-        helper.setBlock(spot, Blocks.STONE);
-        helper.assertBlockPresent(Blocks.STONE, spot);
+        if (Mc.block(Glowline.MOD_ID + ":led_strip") != Strips.block()) {
+            throw new IllegalStateException("glowline:led_strip names no strip block");
+        }
+        List<String> unnamed = StripColours.ALL.stream()
+            .filter(colour -> !BuiltInRegistries.ITEM.getKey(Strips.item(colour)).toString()
+                .equals(Glowline.MOD_ID + ":" + colour.item()))
+            .map(StripColour::item).toList();
+        if (!unnamed.isEmpty()) {
+            throw new IllegalStateException("strip items not registered under their names: " + unnamed);
+        }
     }
 }
