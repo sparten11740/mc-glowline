@@ -836,40 +836,92 @@ function checkGlows(node) {
     `drawn ${rgb(pixels.strip)}`);
 }
 
-// How many strips the clocked run has, how long its cost is measured, in seconds, the most a server tick may take on
-// average meanwhile, in milliseconds, and the most times a second clients may be told of the panel.
-const CLOCKED_STRIPS = 128;
+// A long run, the longest a panel walks (the server's bound, 256 strips), laid back and forth on the floor: how many
+// rows it has, and how many strips each row; and the paths of a row's strips by their ends, along the row and, at each
+// end, turning into the row before it (north) or the next one (south).
+const LONG_RUN_ROWS = 16;
+const LONG_RUN_ROW = 16;
+const LONG_RUN_PATHS = stripPaths().map((path) => path.split(" "));
+const pathBetween = (...ends) => LONG_RUN_PATHS.findIndex((path) => ends.every((end) => path.includes(end)));
+const ALONG_ROW = pathBetween("down:west", "down:east");
+
+/**
+ * The paths of the strips at a row's two ends, west and east, in a long run laid back and forth: the run goes east
+ * along the even rows and west along the odd ones, so each row turns into the next at the end it reaches, and out of
+ * the one before at the end it starts from; the first row starts, and the last ends, straight along the row.
+ */
+function longRunEnds(row) {
+  const goingEast = row % 2 === 0;
+  const [starts, reaches] = goingEast ? ["west", "east"] : ["east", "west"];
+  const turn = (side, toward) => pathBetween(`down:${toward}`, `down:${side === "west" ? "east" : "west"}`);
+  const ends = {
+    [starts]: row > 0 ? turn(starts, "north") : ALONG_ROW,
+    [reaches]: row < LONG_RUN_ROWS - 1 ? turn(reaches, "south") : ALONG_ROW,
+  };
+  return [ends.west, ends.east];
+}
+
+/**
+ * Lays a long run on the floor, its first row along a row of the world from a column eastward and each next row south
+ * of it, with an LED Panel lying on the floor at the first strip's west end, facing north; where the panel is.
+ */
+function layLongRun(node, column, y, row) {
+  const east = column + LONG_RUN_ROW - 1;
+  const rows = Array.from({ length: LONG_RUN_ROWS }, (_, at) => {
+    const [west, eastEnd] = longRunEnds(at);
+    return `server fill ${column + 1} ${y} ${row + at} ${east - 1} ${y} ${row + at} ${STRIP}[path=${ALONG_ROW}]; `
+      + `server setblock ${column} ${y} ${row + at} ${STRIP}[path=${west}]; `
+      + `server setblock ${east} ${y} ${row + at} ${STRIP}[path=${eastEnd}]`;
+  });
+  must(node, `${rows.join("; ")}; `
+    + `server setblock ${column - 1} ${y} ${row} ${MOD_ID}:led_panel[face=floor,facing=north]`);
+  return `${column - 1},${y},${row}`;
+}
+
+// How far west of the player the clocked run lies, in blocks, beyond the light of every other check's strips; how long
+// its cost is measured, in seconds; the most a server tick may take on average meanwhile, in milliseconds; the most
+// times a second clients may be told of the panel; and the least time between two changes redstone makes to the light
+// a run gives off, in seconds (PanelBlockEntity's GLOW_GAP_TICKS).
+const CLOCK_WEST = 56;
 const CLOCK_SECONDS = 10;
 const CLOCK_MSPT = 5;
 const PANEL_TOLD_PER_S = 4;
+const GLOW_GAP_SECONDS = 2;
 
-// A fast clock on a long run costs next to nothing (docs/plan.md 5, M3): a run of 128 strips whose panel is set to
-// switch, fed by an observer clock through redstone dust, flickers as the signal does, but its strips' block states,
-// and so their light and the sections clients mesh them in, never change while it flickers, the panel tells clients at
-// most four times a second, and the server ticks lightly. Section rebuilds are reported, not judged: how many the
-// clock's own blocks cause differs by version. The clock is taken away after.
+// A fast clock on a long run costs next to nothing (docs/plan.md 5, M3): a long run whose panel is set to switch, fed
+// by an observer clock through redstone dust, flickers as the signal does, but the light its strips give off, their
+// block states, which clients mesh and light anew, follows the signal at most once every two seconds, the panel tells
+// clients at most four times a second, and the server ticks lightly. Section rebuilds are reported, not judged: how
+// many the clock's own blocks cause differs by version. The clock is taken away after.
 function checkClock(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const [column, row] = [x - 40, z + 30];
-  const panel = `${column + 1},${y},${row}`;
-  const clock = [column + 3, column + 4].map((at) => `${at} ${y} ${row}`);
-  must(node, `server fill ${column} ${y} ${row} ${column} ${y} ${row + CLOCKED_STRIPS - 1} ${STRIP}[path=0]; `
-    + `server setblock ${panel.replaceAll(",", " ")} ${MOD_ID}:led_panel[face=floor,facing=north]; `
-    + `server tp @p ${column + 1.5} ${y} ${row + 2.5} 180 50; wait 20t; use ${panel} at ${REDSTONE_TAB}; `
-    + `wait ${USE_DELAY}; use ${panel} at ${SWITCH}; wait 10t; `
-    + `server setblock ${column + 2} ${y} ${row} minecraft:redstone_wire; `
-    + `server setblock ${clock[0]} minecraft:observer[facing=east]; `
-    + `server setblock ${clock[1]} minecraft:observer[facing=west]; wait 40t`);
+  const [column, row] = [x - CLOCK_WEST, z + 30];
+  const panel = layLongRun(node, column, y, row);
+  const [wire, ...clock] = [column - 2, column - 3, column - 4].map((at) => `${at} ${y} ${row}`);
+  must(node, `server tp @p ${column - 0.5} ${y} ${row + 2.5} 180 50; wait 20t; use ${panel} at ${REDSTONE_TAB}; `
+    + `wait ${USE_DELAY}; use ${panel} at ${SWITCH}; wait 10t; server setblock ${wire} minecraft:redstone_wire; `
+    + `server setblock ${clock[0]} minecraft:observer[facing=west]; `
+    + `server setblock ${clock[1]} minecraft:observer[facing=east]; wait 40t`);
   const summary = must(node, `perf ${CLOCK_SECONDS}s clock`, CLOCK_SECONDS + REPLY_SECONDS).summary;
   must(node, `server setblock ${clock[1]} minecraft:air; server setblock ${clock[0]} minecraft:air`);
-  const changes = (block) => summary.server.block_changes.find((change) => change.block === block)?.per_s ?? 0;
-  const [strips, told, dust, observers] = [STRIP, `${MOD_ID}:led_panel`, "redstone_wire", "observer"].map(changes);
+  const [strips, told, dust, observers] = [STRIP, `${MOD_ID}:led_panel`, "redstone_wire", "observer"]
+    .map((block) => changesPerSecond(summary, block));
+  const busiestStrip = Math.max(0, ...summary.server.block_change_positions
+    .filter((change) => change.block === STRIP).map((change) => change.count));
+  const mostRelit = Math.floor(summary.duration_s / GLOW_GAP_SECONDS) + 1;
   const { mspt } = summary.server;
   const rebuilds = summary.client.sections.per_s;
-  expect(strips === 0 && told <= PANEL_TOLD_PER_S && mspt.avg <= CLOCK_MSPT,
-    "a fast clock on a panel's long run changes no strip, tells clients four times a second and costs little",
-    `strips changed ${strips}/s, panel told ${told}/s, server ${mspt.avg} ms a tick, ${rebuilds} section rebuilds/s `
-      + `for the clock's ${dust + observers} changes/s`);
+  expect(busiestStrip <= mostRelit && told <= PANEL_TOLD_PER_S && mspt.avg <= CLOCK_MSPT,
+    "a fast clock on a panel's long run relights a strip at most every two seconds, tells clients four times a "
+      + "second and costs little",
+    `busiest strip changed ${busiestStrip} times in ${summary.duration_s} s (${strips} strip changes/s), panel told `
+      + `${told}/s, server ${mspt.avg} ms a tick, ${rebuilds} section rebuilds/s for the clock's ${dust + observers} `
+      + "changes/s");
+}
+
+/** How many times a second a capture saw the server send clients a change to a kind of block or its block entity. */
+function changesPerSecond(summary, block) {
+  return summary.server.block_changes.find((change) => change.block === block)?.per_s ?? 0;
 }
 
 // How much redder, 0-255 of red over green, the floor just beside a red run's strip must be drawn than the floor past
