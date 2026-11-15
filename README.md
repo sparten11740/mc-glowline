@@ -4,7 +4,6 @@ LED strips for Minecraft that lie on floors, walls and ceilings and join up like
 up a wall or along a cave path, in warm white or any dye colour.
 
 For Minecraft 1.20.1 (Fabric, Forge and NeoForge), and 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 (Fabric and NeoForge).
-Glowline is young: more is coming.
 
 ## Install
 
@@ -47,18 +46,18 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   follows the game's "Hide Lightning Flashes" by default): every run moves slowly and softly, never flashing. A server
   can set `calmWorld` in `config/glowline.json` to make it so for everyone.
 - Strips lie under water as rails do, and come off, giving the strip back, when what holds them goes.
-- With **Create**, strips ride along on contraptions with the blocks they lie on, schematics keep their colours, the
-  wrench picks up strips and panels, sneaking, and a Display Link's progress bar (or percentage) sets how much of the
-  run a panel set to gauge lights.
-- With **Jade**, looking at a strip or a panel tells how many strips its run has and, where a panel lights it, the
-  panel's colour, mode, redstone setting and alarm.
-- Aboard a **Sable** ship (Create Aeronautics), a run keeps its colours and modes wherever the ship goes.
-- With **Luminel** installed, a panel's runs cast real coloured light on their surroundings, in place of their halo.
-- With **CC:Tweaked**, a computer beside a panel, or on a wired modem, works it: `peripheral.find("led_panel")` gives
-  `setColour`, `setBrightness`, `setMode`, `setRedstone`, `setAlarm` and `saveScene`, each with its getter,
-  `setPixels`, which colours the run strip by strip from the panel out (`{"red", "lime", ...}`), and `getRunLength`,
-  `getRedstoneInput` and `isAlarmRinging`. A program's changes show at most once a second, so none can make a run
-  flash.
+
+## Works with
+
+Each of these is optional: Glowline works without them and picks them up when they are installed.
+
+| Mod | What it adds |
+|---|---|
+| Luminel | A panel's runs cast real coloured light on the floor, walls and anything near them, in place of their halo (1.21.1 and newer). |
+| Create | Strips ride along on contraptions with the blocks they lie on, schematics keep their colours, and the wrench picks up strips and panels, sneaking. A Display Link's progress bar or percentage sets how much of a run a panel set to gauge lights. |
+| Create Aeronautics (Sable) | A run aboard a ship keeps its colours and modes wherever the ship flies. |
+| Jade | Looking at a strip or a panel shows how many strips its run has and, where a panel lights it, the panel's colour, mode, redstone setting and alarm. |
+| CC:Tweaked | A computer beside a panel, or on a wired modem, works it: `peripheral.find("led_panel")` gives `setColour`, `setBrightness`, `setMode`, `setRedstone`, `setAlarm` and `saveScene`, each with its getter, `setPixels` to colour the run strip by strip from the panel out (`{"red", "lime", ...}`), and `getRunLength`, `getRedstoneInput` and `isAlarmRinging`. A program's changes show at most once a second, so none can make a run flash. |
 
 ## Licence
 
