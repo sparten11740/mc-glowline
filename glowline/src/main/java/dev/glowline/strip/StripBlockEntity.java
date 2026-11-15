@@ -1,5 +1,6 @@
 package dev.glowline.strip;
 
+import dev.glowline.strip.rules.StripPath;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -27,6 +28,11 @@ public abstract class StripBlockEntity extends BlockEntity {
     protected static final String SHOWN = "shown";
     /** The key the block lighting a strip is sent to clients under, as its packed position; empty for none. */
     protected static final String LIT_BY = "lit_by";
+    /**
+     * The key the end of its path a strip's chevron points to is saved under, by its name ("down:north"), and only
+     * where it has one; saved worlds hold it, so it never changes.
+     */
+    protected static final String CHEVRON = "chevron";
 
     private StripColour colour = StripColours.WARM_WHITE;
     @Nullable
@@ -34,6 +40,9 @@ public abstract class StripBlockEntity extends BlockEntity {
     @Nullable
     private BlockPos litBy;
     private boolean indicator;
+    /** The end of its path its chevron points to, back along a light reel's trail (see {@link StripChevrons}). */
+    @Nullable
+    private StripPath.End chevron;
 
     protected StripBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -62,6 +71,54 @@ public abstract class StripBlockEntity extends BlockEntity {
     /** Takes whether it is its own indicator from a save or an update. */
     protected void loadIndicator(boolean on) {
         indicator = on;
+    }
+
+    /** The end of its path its chevron points to; nothing for a strip with none. */
+    @Nullable
+    public StripPath.End chevron() {
+        return chevron;
+    }
+
+    /** Gives it a chevron pointing to an end of its path: saved, and sent to clients, which draw it. */
+    void setChevron(StripPath.End end) {
+        chevron = end;
+        setChanged();
+        tellClients();
+    }
+
+    /** Takes its chevron from a save or an update, by its end's name: none for an empty or an unknown one. */
+    protected void loadChevron(String name) {
+        try {
+            chevron = name.isEmpty() ? null : StripPath.End.parse(name);
+        } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException unknown) {
+            chevron = null;
+        }
+        noteChevron();
+    }
+
+    /** The name of the end its chevron points to, for a save; empty for none. */
+    protected String chevronName() {
+        return chevron == null ? "" : chevron.toString();
+    }
+
+    /** On a client, has the strips with chevrons know whether it is one of them, as it arrives or changes. */
+    private void noteChevron() {
+        Level level = getLevel();
+        if (level != null && level.isClientSide()) {
+            StripChevrons.noted(level, getBlockPos(), chevron != null && !isRemoved());
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        noteChevron();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        noteChevron();
     }
 
     /** The colour it shows: the one something lights it in, else its own. */

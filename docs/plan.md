@@ -336,7 +336,14 @@ telling clients at most four times a second, and the tick time measured.
   placing and picked up through the player's own breaking, so whatever refuses a player's strips refuses the reel's:
   NeoForge's and Forge's place and break events, Fabric API's break events, and anything hooking vanilla's block item,
   besides spawn protection and adventure mode. A reel's whirr as each strip goes down, pitched up as one comes up, and
-  a dispenser's dry click, at most once a second, for an empty spool.
+  a dispenser's dry click, at most once a second, for an empty spool. Every eighth strip carries a chevron pointing
+  back along the trail to where it began, a little arrowhead over its bar glowing in the strip's colour (the play
+  test `chevron`). A strip keeps which end its chevron points to in its block entity (`chevron`, saved only where it
+  has one), not its block state: the strip's states are already as many as memory allows on 1.20.1 and 1.21.1
+  without FerriteCore, and a property pointing either way would triple them. So the client draws the chevrons each
+  frame over the strips it knows carry one, as their block entities arrive and leave (`StripChevrons`,
+  `ChevronDrawing`), within 64 blocks of the player, by the same means as the laying ghost (`LitBoxDrawing`): its
+  cost is the chevrons in sight, never the strips.
 
 ## 7. Children, discovery and feedback
 

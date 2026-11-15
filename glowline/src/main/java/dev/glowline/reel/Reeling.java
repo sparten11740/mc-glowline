@@ -143,7 +143,8 @@ public final class Reeling {
 
     /**
      * Lays a strip as the trail asks, from its player's inventory, as their hand would lay it on the floor there, and
-     * whirrs; refused, nothing is laid; with no strip to lay, the spool clicks dry.
+     * whirrs, every eighth with a chevron pointing back along the trail; refused, nothing is laid; with no strip to
+     * lay, the spool clicks dry.
      */
     private static void lay(ServerLevel level, ServerPlayer player, Walk walk, ReelTrail.Lay lay) {
         ItemStack strips = stripsOf(player);
@@ -157,10 +158,13 @@ public final class Reeling {
         }
         BlockHitResult floor = new BlockHitResult(Vec3.atBottomCenterOf(at), Direction.UP, at.below(), false);
         strips.useOn(new Laying(level, player, strips, floor, lay.facing()));
-        if (StripLights.isStrip(level, at)) {
-            walk.trail.laid(at);
-            play(level, player, SoundEvents.FISHING_BOBBER_RETRIEVE, LAYING_PITCH);
+        if (!StripLights.isStrip(level, at)) {
+            return;
         }
+        if (walk.trail.laid(at)) {
+            walk.trail.before(at).ifPresent(back -> StripLights.markBack(level, at, back));
+        }
+        play(level, player, SoundEvents.FISHING_BOBBER_RETRIEVE, LAYING_PITCH);
     }
 
     /**

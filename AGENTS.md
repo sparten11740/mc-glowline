@@ -37,9 +37,9 @@ plan and its milestones; `README.md` is for players and stays short.
   same on every version, touching only `BlockPos`, `Direction`, `BlockState` and its own small world interface (the
   strip's `StripWorld`), and unit-tested; and beside them, in `glowline/src/main`, its game-facing code that is the same
   on every version (the strip's states, shapes, behaviour and registration in `Strips`), with what only a client runs
-  in its `client/` (the strip's tint, its laying ghost). A feature's tables that the generator reads too sit in
-  `glowline/src/main/resources/glowline/` (the strip's colours, `strip_colours.json`). `Glowline.FEATURES` lists the
-  features; each registers what it brings through `Platform`, and its client half what it draws by through
+  in its `client/` (the strip's tint, its laying ghost, its chevrons). A feature's tables that the generator reads too
+  sit in `glowline/src/main/resources/glowline/` (the strip's colours, `strip_colours.json`). `Glowline.FEATURES` lists
+  the features; each registers what it brings through `Platform`, and its client half what it draws by through
   `dev/glowline/client/ClientPlatform`, listed in `GlowlineClient.FEATURES`. The features are the strip (`strip/`)
   and the controller (`controller/`: the LED panel, `PanelControls` laying out its face, `PanelBlockEntity` lighting
   its runs, `PanelRuns` keeping which controller lights which strip, `rules/Mode` the modes as pure functions, and in

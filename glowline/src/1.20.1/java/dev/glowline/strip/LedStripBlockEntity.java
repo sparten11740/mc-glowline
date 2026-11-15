@@ -17,6 +17,7 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     public void load(CompoundTag tag) {
         super.load(tag);
         loadIndicator(tag.getBoolean(INDICATOR));
+        loadChevron(tag.getString(CHEVRON));
         loadColours(tag.getString(COLOUR), tag.getString(SHOWN), tag.getString(LIT_BY));
     }
 
@@ -25,6 +26,9 @@ public final class LedStripBlockEntity extends StripBlockEntity {
         super.saveAdditional(tag);
         tag.putString(COLOUR, colour().name());
         tag.putBoolean(INDICATOR, indicator());
+        if (!chevronName().isEmpty()) {
+            tag.putString(CHEVRON, chevronName());
+        }
     }
 
     @Override

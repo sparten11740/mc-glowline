@@ -1009,6 +1009,37 @@ function checkReel(node) {
       + `clicks; walking back, ${left.map((strip) => strip ?? "none").join(", ")} with ${carriedBack} carried`);
 }
 
+// How far east and north of the player the chevron's walk lies, in blocks, beside the reel's; how far it walks, past
+// the eighth strip laid, which carries the chevron; where on a strip running north to south the widest row of a
+// chevron pointing north lies, across and along, in blocks from its block's corner, by one of its wings; and how much
+// brighter, 0-255, the wing must be drawn beside the eighth strip than the same spot beside the seventh.
+const CHEVRON_EAST = 44;
+const CHEVRON_WALK = 10;
+const CHEVRON_WING = [10.5 / 16, 5.5 / 16];
+const CHEVRON_BRIGHTER = 40;
+
+// Every eighth strip a light reel lays carries a chevron pointing back along its trail (docs/plan.md 6): at midnight,
+// on grey concrete, a player walks south with a laying reel, and beside the eighth strip a wing of its chevron glows
+// where the floor beside the seventh, which carries none, stays dark, as a player looking down sees.
+function checkChevron(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x + CHEVRON_EAST, z - REEL_NORTH];
+  const [across, along] = CHEVRON_WING;
+  must(node, `server fill ${column - 2} ${y - 1} ${row - 1} ${column + 2} ${y - 1} ${row + CHEVRON_WALK + 1} `
+    + `minecraft:gray_concrete; server give @p ${MOD_ID}:light_reel 1; wait 5t; select 0; `
+    + `server tp @p ${column + 0.5} ${y} ${row + 0.5} 0 -60; wait 10t; use any; wait 5t; move forward ${CHEVRON_WALK}; `
+    + "wait 10t; use any; wait 5t; server time set 18000; wait 20t");
+  const wing = (strip) => `@${column + across},${y + 1.25 / 16},${row + strip + along} r=0.015`;
+  const eighth = 7;
+  const pixels = must(node, `camera at ${column + 0.5},${y + 1.5},${row + eighth - 0.5} look ${column + 0.5},${y},`
+    + `${row + eighth}; wait 20t; pixels marked=${wing(eighth)} plain=${wing(eighth - 1)}`);
+  must(node, "camera reset; server time set 1000");
+  const brightness = (region) => Math.max(region.r, region.g, region.b);
+  expect(brightness(pixels.marked) >= brightness(pixels.plain) + CHEVRON_BRIGHTER,
+    "the eighth strip a light reel lays carries a glowing chevron, and the seventh none",
+    `beside the eighth strip ${rgb(pixels.marked)}, beside the seventh ${rgb(pixels.plain)}`);
+}
+
 // How much redder, 0-255 of red over green, the floor just beside a red run's strip must be drawn than the floor past
 // its end, for its halo to show.
 const HALO_REDDER = 15;
@@ -1249,6 +1280,9 @@ const CHECKS = {
   ghost: { run: checkGhost, smoke: false, about: "a player holding a strip sees a ghost where it would lie" },
   reel: {
     run: checkReel, smoke: false, about: "a light reel lays strips behind a walk and picks them up walking back",
+  },
+  chevron: {
+    run: checkChevron, smoke: false, about: "every eighth strip a light reel lays carries a glowing chevron",
   },
   far: { run: checkFarOff, smoke: false, about: "a run's moving light shows far from its panel, out of its view" },
   wide: { run: checkWide, smoke: false, about: "a wide panel's halves share its pages and its run, and go together" },

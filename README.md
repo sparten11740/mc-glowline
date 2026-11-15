@@ -39,8 +39,9 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   corner or up a wall, with a snap and a spark. Sneak to lay one without turning the strips beside it. Holding a strip,
   a faint ghost shows how it would lie and which strips beside it would turn.
 - **Lay a trail** with a Light Reel: use it (it glints) and walk, and a strip from your inventory goes down behind
-  each step, joined to the last, up and down steps too. Walk back along the trail to pick the strips up again. Use it
-  again, sneak or put it away to stop. In creative it never runs out.
+  each step, joined to the last, up and down steps too; every eighth carries a glowing arrow pointing back the way
+  you came. Walk back along the trail to pick the strips up again. Use it again, sneak or put it away to stop. In
+  creative it never runs out.
 - **Pick a colour**: each colour is a strip of its own, in Glowline's own creative tab: warm white, cool white, amber,
   UV and every other dye colour. A dye used on a strip colours its whole run, or, sneaking, just that strip; on a run an
   LED Panel lights, it sets the panel's colour.

@@ -115,6 +115,19 @@ public final class StripLights {
         return StripLaying.lay(new LevelStrips(level), pos, face, facing, pitch, alone);
     }
 
+    /**
+     * Gives the strip in a block a chevron pointing back to a block its run goes on into, as a light reel marks its
+     * trail (see {@link StripChevrons}); none where no strip lies there or no end of it goes on into that block.
+     */
+    public static void markBack(Level level, BlockPos pos, BlockPos back) {
+        if (!(level.getBlockEntity(pos) instanceof StripBlockEntity strip)) {
+            return;
+        }
+        StripStates.path(level.getBlockState(pos)).ends().stream()
+            .filter(end -> end.joints(pos).stream().anyMatch(joint -> joint.at().equals(back))).findFirst()
+            .ifPresent(strip::setChevron);
+    }
+
     /** The colour the strip in a block was laid in; warm white where none lies. */
     public static StripColour ownColour(BlockGetter level, BlockPos pos) {
         return StripBlockEntity.colourOf(level.getBlockEntity(pos));

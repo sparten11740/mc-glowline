@@ -115,6 +115,7 @@ public final class GlowlineTests {
         tests.put("redstone_gauge_reads_a_display_link", RedstoneGameTests::gaugeReadsADisplayLink);
         tests.put("alarm_sees_monsters", RedstoneGameTests::alarmSeesMonsters);
         tests.put("reel_lays_and_picks_up", ReelGameTests::laysAndPicksUp);
+        tests.put("reel_marks_every_eighth_strip", ReelGameTests::marksEveryEighthStrip);
         tests.put("save_fixture_recorded", SaveFixtures::record);
         tests.put("saved_strips_load", SaveFixtures::loadAll);
         return tests;

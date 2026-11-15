@@ -2,9 +2,12 @@ package dev.glowline.gametest;
 
 import dev.glowline.reel.Reeling;
 import dev.glowline.reel.Reels;
+import dev.glowline.reel.rules.ReelTrail;
+import dev.glowline.strip.StripBlockEntity;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
+import dev.glowline.strip.rules.StripPath;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
@@ -12,6 +15,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 /**
@@ -22,8 +26,11 @@ final class ReelGameTests {
     /** How many blocks long the floor walked is, south from the site's corner, and how many strips are carried. */
     private static final int FLOOR = 6;
     private static final int CARRIED = 3;
-    /** The way a strip runs along the floor walked, north to south. */
+    /** The way a strip runs along the floor walked, north to south, and the end of it back along the trail. */
     private static final String ALONG = "down:north down:south";
+    private static final String BACK = "down:north";
+    /** How many blocks long the floor walked with a reel that never runs out is: past its eighth strip. */
+    private static final int MARKED_FLOOR = ReelTrail.CHEVRON_EVERY + 2;
 
     private ReelGameTests() {
     }
@@ -49,6 +56,33 @@ final class ReelGameTests {
         Reeling.used(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         if (Reeling.laying(reel)) {
             throw new IllegalStateException("a laying reel used again still lays");
+        }
+    }
+
+    /**
+     * A creative player walks south with a laying reel, never running out: the eighth strip laid carries a chevron
+     * pointing back along the trail, to the north, and the strips beside it none.
+     */
+    static void marksEveryEighthStrip(GameTestHelper helper) {
+        IntStream.range(0, MARKED_FLOOR).forEach(z -> helper.setBlock(new BlockPos(1, 0, z), Blocks.STONE));
+        ServerPlayer player = GameTestKit.serverPlayer(helper);
+        player.setGameMode(GameType.CREATIVE);
+        ItemStack reel = new ItemStack(Reels.item());
+        player.setItemInHand(InteractionHand.MAIN_HAND, reel);
+        Reeling.used(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        walk(helper, player, reel, IntStream.range(0, MARKED_FLOOR).toArray());
+        Reeling.used(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        int eighth = ReelTrail.CHEVRON_EVERY - 1;
+        for (int z = eighth - 1; z <= eighth + 1; z++) {
+            BlockPos at = helper.absolutePos(new BlockPos(1, 1, z));
+            StripPath.End chevron = helper.getLevel().getBlockEntity(at) instanceof StripBlockEntity strip
+                ? strip.chevron() : null;
+            String wanted = z == eighth ? BACK : "none";
+            String found = chevron == null ? "none" : chevron.toString();
+            if (!wanted.equals(found)) {
+                throw new IllegalStateException("the strip laid " + (z + 1) + "th carries the chevron " + found
+                    + ", not " + wanted);
+            }
         }
     }
 
