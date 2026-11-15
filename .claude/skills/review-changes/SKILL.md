@@ -50,13 +50,9 @@ Run these and treat any failure as a finding:
   number that changes its ends breaks every saved world (the unit test says so too; never rewrite the table to pass).
 - **Java 17 where the 1.20.1 nodes compile:** this prints nothing, or each hit is in a tree only newer nodes compile:
   `git grep -nE 'getFirst\(\)|getLast\(\)|\.reversed\(\)|Math\.clamp|case [A-Z][A-Za-z]* [a-z][A-Za-z]* ->' -- glowline/src/main glowline/src/1.20.1 glowline/src/test glowline/src/gametest`.
-- **Boundaries:** these print nothing:
-  - each feature's rules know no level, loader or version tree:
-    `git grep -nE '^import (net\.minecraft\.(world|server|client)|dev\.glowline\.(mc|platform))' -- 'glowline/src/main/java/dev/glowline/*/rules'`;
-  - loaders are reached only from their own halves:
-    `git grep -nlE '^import (net\.neoforged|net\.minecraftforge|net\.fabricmc)' -- glowline/src | grep -v '/platform/'`;
-  - nothing shared or server-side loads a client class:
-    `git grep -nlE '^import net\.minecraft\.client' -- glowline/src | grep -vE '/client/|/platform/[a-z]+/client/'`.
+- **Boundaries:** the build's `BoundariesTest` fails naming each file and import that crosses a layer: each feature's
+  rules know no level, loader or version tree; loaders are reached only from their own halves under `platform/`; and
+  nothing outside a `client/` folder loads a client class.
 - **Width:** no comment line passes 120 columns, and code lines stay within it too:
   `git diff HEAD --name-only --diff-filter=d | grep -E '\.(java|kts|mjs)$' | xargs awk 'length > 120 {print FILENAME": "FNR}'`
   (add untracked files to the list).

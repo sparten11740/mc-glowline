@@ -27,6 +27,11 @@ final class Sources {
         }
     }
 
+    /** The trees whose code goes into the jars: all but the unit tests and the GameTests. */
+    static List<Path> codeTrees() throws IOException {
+        return trees().stream().filter(tree -> !tree.endsWith("test") && !tree.endsWith("gametest")).toList();
+    }
+
     /** The Java files of these trees. */
     static List<Path> javaFiles(List<Path> trees) throws IOException {
         List<Path> found = new ArrayList<>();

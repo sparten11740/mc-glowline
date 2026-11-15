@@ -100,8 +100,8 @@ tasks.named<Test>("test") {
     systemProperty("glowline.scenarios", scenarios)
     // What tools/generate_resources.mjs writes, which StripShapesTest holds the strip's outline to.
     systemProperty("glowline.generated", parent!!.projectDir.resolve("src/generated").path)
-    // The sources as checked in, which the tests about the code itself read (RenameRulesTest): inputs of the task too,
-    // so that changing them runs those tests again rather than taking an earlier result from the build cache.
+    // The sources as checked in, which the tests about the code itself read (RenameRulesTest, BoundariesTest): inputs
+    // of the task too, so that changing them runs those tests again rather than taking a result from the build cache.
     systemProperty("glowline.project", treeDir.path)
     inputs.files(
         fileTree(treeDir.resolve("src")) { include("**/*.java") },
