@@ -325,10 +325,18 @@ telling clients at most four times a second, and the tick time measured.
   starts and at most every 5 seconds after, heard about 16 blocks off; the lamp shows a monster's face.
 - Strips show levels through Gauge, and redstone through per-strip indicators (section 5).
 
-The light reel (a reel that lays a strip behind the player as they walk; use to start and stop, sneak stops too, a
-spinning sound while laying, an empty-spool sound; every eighth strip carries a chevron pointing back to where laying
-began; walking back along the trail with it picks the strips up; it fires the normal place events so claim mods can
-refuse) is its own milestone after 1.0, as is power (section 8).
+- **The light reel** (built 15 Nov 2026, ahead of 1.0; the feature `reel/`, the play test `reel`): a reel that lays a
+  strip behind the player as they walk, crafted from four sticks round a copper ingot. Use starts and stops it, and
+  sneaking or the reel leaving their hands stops it too; it glints while it lays. Each block the player leaves on the
+  ground gets a strip on its floor, running the way they went on, so each joins the one before by the strip's own
+  laying rules, up and down steps too (the scenarios `up-a-step` and `down-a-step`); a step across a corner lays one
+  beside both as well, and a jump or a fall leaves a gap. The strips come from the player's inventory, the off hand's
+  first, dyed ones in their colour (Jan's choice, 15 Nov 2026), and never run out in creative. Walking back along the
+  trail picks the strips up again, the newest first, into the inventory. Each is laid through the strip item's own
+  placing and picked up through the player's own breaking, so whatever refuses a player's strips refuses the reel's:
+  NeoForge's and Forge's place and break events, Fabric API's break events, and anything hooking vanilla's block item,
+  besides spawn protection and adventure mode. A reel's whirr as each strip goes down, pitched up as one comes up, and
+  a dispenser's dry click, at most once a second, for an empty spool.
 
 ## 7. Children, discovery and feedback
 
@@ -447,7 +455,7 @@ release checklist and this plan. Commits are atomic Conventional Commits, each r
 | M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
 | M6 Mod interop | CC:Tweaked, Create Display Link, Sable play test | GameTests with each mod present |
 | M7 Forge after 1.20.1 | ForgeGradle 7 nodes, no integrations there | when players ask |
-| Later | Light reel, power, Create contraptions animated, coloured light on contraptions and ships | each its own milestone |
+| Later | Power, Create contraptions animated, coloured light on contraptions and ships (the light reel came early, section 6) | each its own milestone |
 
 Every milestone: docs updated, version bumped, save fixture recorded, released on both sites from M2. M0 stands but
 for its nightly tier, not set up yet; its trial prerelease was made and, at Jan's word, deleted again.

@@ -20,9 +20,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -111,6 +114,7 @@ public final class GlowlineTests {
         tests.put("redstone_comparator_reads_the_gauge", RedstoneGameTests::comparatorReadsTheGauge);
         tests.put("redstone_gauge_reads_a_display_link", RedstoneGameTests::gaugeReadsADisplayLink);
         tests.put("alarm_sees_monsters", RedstoneGameTests::alarmSeesMonsters);
+        tests.put("reel_lays_and_picks_up", ReelGameTests::laysAndPicksUp);
         tests.put("save_fixture_recorded", SaveFixtures::record);
         tests.put("saved_strips_load", SaveFixtures::loadAll);
         return tests;
@@ -118,9 +122,11 @@ public final class GlowlineTests {
 
     /**
      * Plays every test, leaving word for the build that they played, and fails saying each that failed and why; else
-     * succeeds.
+     * succeeds. The loader's glue hands it the loader's own make-believe server players, which a test playing as a
+     * player on the server takes one of (see {@link GameTestKit#serverPlayer}).
      */
-    public static void all(GameTestHelper helper) {
+    public static void all(GameTestHelper helper, Function<ServerLevel, ServerPlayer> serverPlayers) {
+        GameTestKit.serverPlayers = serverPlayers;
         List<String> failed = new ArrayList<>();
         TESTS.forEach((name, test) -> play(helper, name, test, failed));
         clearSite(helper);

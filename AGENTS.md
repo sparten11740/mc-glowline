@@ -45,7 +45,9 @@ plan and its milestones; `README.md` is for players and stays short.
   its runs, `PanelRuns` keeping which controller lights which strip, `rules/Mode` the modes as pure functions, and in
   `client/` the face's art drawn through `Shapes`, `RunLights`, a moving mode drawn over the run's bars, and
   `GlowLights`, the one sink a panel's renderer hands its runs' light to, as straight pieces (`RunStretches`), drawing
-  the halo only where the sink casts none). What
+  the halo only where the sink casts none), and the light reel (`reel/`: `rules/ReelTrail` the trail as its player
+  walks, `Reeling` laying each strip through the strip item's own placing and picking it up through the player's own
+  breaking, so claims refuse it as they refuse a hand, and `LightReelItem` in each version tree). What
   moves on a client goes by `client/DrawingClock`, never the level's time; `client/CalmLights` is the player's
   calm-lights setting. A feature reaches another only through
   what it offers: the controller lights strips through `strip/StripLights` and hears of strips changing through its

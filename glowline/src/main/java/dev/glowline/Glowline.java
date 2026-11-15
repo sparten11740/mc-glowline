@@ -3,6 +3,7 @@ package dev.glowline;
 import dev.glowline.compat.Compat;
 import dev.glowline.config.GlowlineConfig;
 import dev.glowline.controller.Controllers;
+import dev.glowline.reel.Reels;
 import dev.glowline.strip.Strips;
 import java.util.List;
 import java.util.function.Consumer;
@@ -20,7 +21,8 @@ public final class Glowline {
     /** Where the mod logs, under its own name. */
     public static final Logger LOG = LoggerFactory.getLogger("Glowline");
     /** Every feature, each registering its blocks and items through the loader's platform. */
-    private static final List<Consumer<Platform>> FEATURES = List.of(Strips::register, Controllers::register);
+    private static final List<Consumer<Platform>> FEATURES = List.of(Strips::register, Controllers::register,
+        Reels::register);
 
     private Glowline() {
     }

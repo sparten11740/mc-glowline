@@ -2,6 +2,7 @@ package dev.glowline.platform.fabric;
 
 import dev.glowline.Glowline;
 import dev.glowline.gametest.GlowlineTests;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.gametest.framework.GameTestHelper;
 //? if <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
@@ -18,6 +19,6 @@ public final class GlowlineGameTests {
     //?} else
     /*@GameTest(structure = Glowline.MOD_ID + ":" + GlowlineTests.SITE, maxTicks = GlowlineTests.MAX_TICKS)*/
     public void all(GameTestHelper helper) {
-        GlowlineTests.all(helper);
+        GlowlineTests.all(helper, FakePlayer::get);
     }
 }

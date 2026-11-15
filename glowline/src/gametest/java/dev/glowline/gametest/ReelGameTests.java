@@ -1,0 +1,88 @@
+package dev.glowline.gametest;
+
+import dev.glowline.reel.Reeling;
+import dev.glowline.reel.Reels;
+import dev.glowline.strip.StripLights;
+import dev.glowline.strip.StripStates;
+import dev.glowline.strip.Strips;
+import java.util.List;
+import java.util.stream.IntStream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * The light reel's GameTests: a player walking with it lays strips behind them, joined, and walking back picks them up
+ * into their inventory.
+ */
+final class ReelGameTests {
+    /** How many blocks long the floor walked is, south from the site's corner, and how many strips are carried. */
+    private static final int FLOOR = 6;
+    private static final int CARRIED = 3;
+    /** The way a strip runs along the floor walked, north to south. */
+    private static final String ALONG = "down:north down:south";
+
+    private ReelGameTests() {
+    }
+
+    /**
+     * A survival player carrying three strips walks south along a floor with a laying reel: a strip goes down behind
+     * each step, joined to the one before, until they have none left; walking back, the strips come up again into
+     * their inventory, the newest first, but for the first, which nothing lies before; used again, the reel stops.
+     */
+    static void laysAndPicksUp(GameTestHelper helper) {
+        IntStream.range(0, FLOOR).forEach(z -> helper.setBlock(new BlockPos(1, 0, z), Blocks.STONE));
+        ServerPlayer player = GameTestKit.serverPlayer(helper);
+        ItemStack reel = new ItemStack(Reels.item());
+        player.setItemInHand(InteractionHand.MAIN_HAND, reel);
+        player.getInventory().setItem(1, new ItemStack(Strips.item(), CARRIED));
+        Reeling.used(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        walk(helper, player, reel, 0, 1, 2, 3, 4);
+        expectStrips(helper, List.of(0, 1, 2), "walking south with three strips");
+        expectCarried(player, 0, "having laid them all");
+        walk(helper, player, reel, 3, 2, 1, 0);
+        expectStrips(helper, List.of(0), "walking back");
+        expectCarried(player, 2, "having picked two up");
+        Reeling.used(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        if (Reeling.laying(reel)) {
+            throw new IllegalStateException("a laying reel used again still lays");
+        }
+    }
+
+    /** Has a player stand on the floor in each block along it in turn, so many south of its start, the reel ticking. */
+    private static void walk(GameTestHelper helper, ServerPlayer player, ItemStack reel, int... blocksSouth) {
+        for (int z : blocksSouth) {
+            BlockPos at = helper.absolutePos(new BlockPos(1, 1, z));
+            player.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            player.setOnGround(true);
+            Reeling.ticked(helper.getLevel(), player, reel);
+        }
+    }
+
+    /** Fails unless strips lie along the floor in just the blocks so many south of its start, running along it. */
+    private static void expectStrips(GameTestHelper helper, List<Integer> blocksSouth, String when) {
+        for (int z = 0; z < FLOOR; z++) {
+            BlockPos at = helper.absolutePos(new BlockPos(1, 1, z));
+            boolean strip = StripLights.isStrip(helper.getLevel(), at);
+            String path = strip ? StripStates.path(helper.getLevel().getBlockState(at)).toString() : "none";
+            boolean wanted = blocksSouth.contains(z);
+            if (strip != wanted || (strip && !ALONG.equals(path))) {
+                throw new IllegalStateException(when + ", the strip " + z + " blocks along is " + path + ", not "
+                    + (wanted ? ALONG : "none"));
+            }
+        }
+    }
+
+    /** Fails unless a player carries so many strips. */
+    private static void expectCarried(ServerPlayer player, int strips, String when) {
+        int carried = IntStream.range(0, player.getInventory().getContainerSize())
+            .mapToObj(player.getInventory()::getItem).filter(stack -> Strips.lays(stack.getItem()))
+            .mapToInt(ItemStack::getCount).sum();
+        if (carried != strips) {
+            throw new IllegalStateException(when + ", the player carries " + carried + " strips, not " + strips);
+        }
+    }
+}

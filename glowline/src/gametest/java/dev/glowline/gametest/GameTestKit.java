@@ -7,6 +7,7 @@ import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.Function;
 //? if >=1.21.11
 /*import java.util.List;*/
 import net.minecraft.SharedConstants;
@@ -18,6 +19,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 //? if >=1.21.5
 /*import net.minecraft.network.chat.Component;*/
 import net.minecraft.util.datafix.DataFixTypes;
@@ -25,7 +28,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-//? if >=1.21.1
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,7 +40,25 @@ final class GameTestKit {
     /** The data version the game takes a structure saved with none to be at, as its own loader does. */
     private static final int UNVERSIONED = 500;
 
+    /**
+     * The loader's make-believe server players, as its glue hands them to {@link GlowlineTests#all}: players the game
+     * takes for real ones on the server, though none logs in, so no mod sends one what a client would be sent.
+     */
+    static Function<ServerLevel, ServerPlayer> serverPlayers;
+
     private GameTestKit() {
+    }
+
+    /**
+     * The loader's make-believe player on the test's level, as a test plays as a player on the server with: in
+     * survival, carrying nothing, on the ground.
+     */
+    static ServerPlayer serverPlayer(GameTestHelper helper) {
+        ServerPlayer player = serverPlayers.apply(helper.getLevel());
+        player.setGameMode(GameType.SURVIVAL);
+        player.getInventory().clearContent();
+        player.setOnGround(true);
+        return player;
     }
 
     /** A make-believe player in creative mode, on the test's level, as a test lays strips with. */

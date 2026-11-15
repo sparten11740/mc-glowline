@@ -4,6 +4,7 @@ import dev.glowline.Glowline;
 import dev.glowline.gametest.GlowlineTests;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -19,6 +20,6 @@ public final class GlowlineGameTests {
 
     @GameTest(template = GlowlineTests.SITE, timeoutTicks = GlowlineTests.MAX_TICKS)
     public static void all(GameTestHelper helper) {
-        GlowlineTests.all(helper);
+        GlowlineTests.all(helper, FakePlayerFactory::getMinecraft);
     }
 }

@@ -963,6 +963,52 @@ function checkPerf(node) {
       + `drawn in ${drawing?.ms_per_frame ?? 0} ms a frame at ${during.client.fps.avg} fps`);
 }
 
+// How far east and north of the player the reel's walk lies, in blocks, beyond every other check's site; how many red
+// strips the player carries for it, and how far they walk with it, one block more than those strips lay.
+const REEL_EAST = 40;
+const REEL_NORTH = 30;
+const REEL_STRIPS = 4;
+const REEL_WALK = REEL_STRIPS + 1;
+// The whirr a reel makes laying a strip and picking one up, and the dry click of its empty spool.
+const WHIRR = "minecraft:entity.fishing_bobber.retrieve";
+const DRY_CLICK = "minecraft:block.dispenser.fail";
+
+// A light reel lays strips behind a player walking with it and picks them up as they walk back (docs/plan.md 6): in
+// survival, carrying four red strips, a player starts it, looking up into the air, and walks five blocks south, a red
+// strip going down behind each step, running along the walk and joined to the one before, until they have none left,
+// with a whirr for each and then a dry click; walking back, the strips come up again into their inventory, all but the
+// first, which nothing lies before.
+function checkReel(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x + REEL_EAST, z - REEL_NORTH];
+  const red = `${MOD_ID}:red_led_strip`;
+  const walk = Array.from({ length: REEL_WALK }, (_, step) => row + step);
+  const strips = () => walk.map((at) => {
+    const strip = stripIn(must(node, `block ${column},${y},${at}`));
+    const colour = strip && must(node, `nbt ${column},${y},${at} path=colour`).value;
+    return strip && `${strip.path}${strip.cuts.length ? " cut" : ""} ${colour}`;
+  });
+  const carried = () => (must(node, "inv").rows ?? []).filter((held) => held.item === red)
+    .reduce((sum, held) => sum + (held.count ?? 1), 0);
+  must(node, `server gamemode survival @p; server give @p ${MOD_ID}:light_reel 1; `
+    + `server give @p ${red} ${REEL_STRIPS}; wait 5t; select 0; server tp @p ${column + 0.5} ${y} ${row + 0.5} 0 -60; `
+    + "wait 10t");
+  const started = now(node);
+  must(node, `use any; wait 5t; move forward ${REEL_WALK}; wait 10t`);
+  const [laid, carriedOut] = [strips(), carried()];
+  const [whirrs, dry] = [WHIRR, DRY_CLICK].map((sound) => played(node, sound, started).length);
+  must(node, `move back ${REEL_WALK}; wait 10t`);
+  const [left, carriedBack] = [strips(), carried()];
+  must(node, "use any; wait 5t");
+  const along = "down:north down:south red";
+  expect(laid.every((strip, step) => strip === (step < REEL_STRIPS ? along : undefined)) && carriedOut === 0
+    && whirrs >= REEL_STRIPS && dry > 0 && left.every((strip, step) => strip === (step === 0 ? along : undefined))
+    && carriedBack === REEL_STRIPS - 1,
+    "a light reel lays a red strip behind each step, joined, until none is left, and picks them up walking back",
+    `laid ${laid.map((strip) => strip ?? "none").join(", ")} with ${carriedOut} left, ${whirrs} whirrs, ${dry} dry `
+      + `clicks; walking back, ${left.map((strip) => strip ?? "none").join(", ")} with ${carriedBack} carried`);
+}
+
 // How much redder, 0-255 of red over green, the floor just beside a red run's strip must be drawn than the floor past
 // its end, for its halo to show.
 const HALO_REDDER = 15;
@@ -1201,6 +1247,9 @@ const CHECKS = {
   halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
   link: { run: checkLink, smoke: false, about: "a panel's item links a run from afar and copies the panel" },
   ghost: { run: checkGhost, smoke: false, about: "a player holding a strip sees a ghost where it would lie" },
+  reel: {
+    run: checkReel, smoke: false, about: "a light reel lays strips behind a walk and picks them up walking back",
+  },
   far: { run: checkFarOff, smoke: false, about: "a run's moving light shows far from its panel, out of its view" },
   wide: { run: checkWide, smoke: false, about: "a wide panel's halves share its pages and its run, and go together" },
   create: {

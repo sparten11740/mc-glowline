@@ -3,6 +3,7 @@ package dev.glowline.platform.neoforge;
 import dev.glowline.Glowline;
 import dev.glowline.gametest.GlowlineTests;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 //? if <1.21.5 {
 import net.minecraft.gametest.framework.GameTest;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -37,7 +38,7 @@ public final class GlowlineGameTests {
     //? if <1.21.5 {
     @GameTest(template = GlowlineTests.SITE, timeoutTicks = GlowlineTests.MAX_TICKS)
     public static void all(GameTestHelper helper) {
-        GlowlineTests.all(helper);
+        GlowlineTests.all(helper, FakePlayerFactory::getMinecraft);
     }
     //?} else {
     /*/^* The test's name, and its function's. ^/
@@ -48,7 +49,12 @@ public final class GlowlineGameTests {
     /^* Registers the test functions. ^/
     @SubscribeEvent
     static void registerFunctions(RegisterEvent event) {
-        event.register(Registries.TEST_FUNCTION, functions -> functions.register(ALL_NAME, GlowlineTests::all));
+        event.register(Registries.TEST_FUNCTION, functions -> functions.register(ALL_NAME, GlowlineGameTests::all));
+    }
+
+    /^* Plays every test, with NeoForge's make-believe server players. ^/
+    private static void all(GameTestHelper helper) {
+        GlowlineTests.all(helper, FakePlayerFactory::getMinecraft);
     }
 
     /^* Registers a test for each function, in an environment that changes nothing, on the empty site. ^/
