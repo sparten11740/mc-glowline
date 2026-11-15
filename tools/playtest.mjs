@@ -388,8 +388,10 @@ const ALARM = "0.862,0.0625,0.66";
 const BLUE_SWATCH = "0.274,0.0625,0.42";
 const DARK_SUN = "0.161,0.0625,0.17";
 const CHASE = "0.801,0.0625,0.389";
-// The redstone page's gauge, third along its second row of settings.
+// The redstone page's gauge, third along its second row of settings; and the sun's page's rainbow, first along its
+// second row of modes.
 const GAUGE = "0.613,0.0625,0.389";
+const RAINBOW = "0.207,0.0625,0.55";
 /**
  * Lays a run of four strips on white concrete, running north to a row, and an LED Panel lying on the floor east of its
  * far end, as a player lays and places them, the strips farthest first, facing north; the run's rows, nearest first,
@@ -924,6 +926,43 @@ function changesPerSecond(summary, block) {
   return summary.server.block_changes.find((change) => change.block === block)?.per_s ?? 0;
 }
 
+// How far east and south of the player the Rainbow run lies, in blocks, beyond the light of every other check's
+// strips; how long its cost is measured, in seconds; the most it may add to the server's 99th-percentile tick, in
+// milliseconds (docs/plan.md 9); and where the camera looks down on the whole run from, beside and above its middle.
+const RAINBOW_EAST = 8;
+const RAINBOW_SOUTH = 44;
+const PERF_SECONDS = 10;
+const RAINBOW_ADDS_MS = 1;
+const OVER_THE_RUN = [8, 14, 24];
+
+// A moving mode costs nothing but drawing (docs/plan.md 4.6 and 9, M2): while a long run's panel shows the Rainbow,
+// seen whole from above, the server sends clients no change to its strips or its panel, the client remeshes no more
+// sections than with no run there, and the server's 99th-percentile tick takes under a millisecond more than it did
+// before the run was laid. The panel's own server time and its renderer's time a frame are reported, not judged.
+function checkPerf(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x + RAINBOW_EAST, z + RAINBOW_SOUTH];
+  const [eyeX, eyeY, eyeZ] = OVER_THE_RUN;
+  const look = `camera at ${column + eyeX},${y + eyeY},${row + eyeZ} look ${column + LONG_RUN_ROW / 2},${y},`
+    + `${row + LONG_RUN_ROWS / 2}; wait 40t`;
+  const before = must(node, `${look}; perf ${PERF_SECONDS}s perf-before`, PERF_SECONDS + REPLY_SECONDS).summary;
+  const panel = layLongRun(node, column, y, row);
+  must(node, `camera reset; server tp @p ${column - 0.5} ${y} ${row + 2.5} 180 50; wait 20t; `
+    + `use ${panel} at ${SUN_TAB}; wait ${USE_DELAY}; use ${panel} at ${RAINBOW}; wait 20t`);
+  const during = must(node, `${look}; perf ${PERF_SECONDS}s perf-rainbow`, PERF_SECONDS + REPLY_SECONDS).summary;
+  must(node, "camera reset");
+  const [strips, told] = [STRIP, `${MOD_ID}:led_panel`].map((block) => changesPerSecond(during, block));
+  const rebuilds = [before, during].map((summary) => summary.client.sections.per_s);
+  const p99 = [before, during].map((summary) => summary.server.mspt.p99);
+  const panelTime = during.server.block_entities.find((entity) => entity.type === `${MOD_ID}:led_panel`);
+  const drawing = during.client.block_entity_renderers.find((renderer) => renderer.type === `${MOD_ID}:led_panel`);
+  expect(strips === 0 && told === 0 && rebuilds[1] <= rebuilds[0] && p99[1] - p99[0] < RAINBOW_ADDS_MS,
+    "a long run's Rainbow sends clients nothing, remeshes nothing and adds under a millisecond to the server's tick",
+    `strips changed ${strips}/s, panel told ${told}/s, ${rebuilds[1]} section rebuilds/s (${rebuilds[0]} before), `
+      + `server p99 ${p99[1]} ms a tick (${p99[0]} before), panel ${panelTime?.ms_per_tick ?? 0} ms a tick, `
+      + `drawn in ${drawing?.ms_per_frame ?? 0} ms a frame at ${during.client.fps.avg} fps`);
+}
+
 // How much redder, 0-255 of red over green, the floor just beside a red run's strip must be drawn than the floor past
 // its end, for its halo to show.
 const HALO_REDDER = 15;
@@ -1156,6 +1195,9 @@ const CHECKS = {
     run: checkController, smoke: false, about: "a controller lights its run in the colour and glow touched",
   },
   clock: { run: checkClock, smoke: false, about: "a fast clock on a panel's long run costs next to nothing" },
+  perf: {
+    run: checkPerf, smoke: false, about: "a moving mode on a long run costs the server nothing and remeshes nothing",
+  },
   halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
   link: { run: checkLink, smoke: false, about: "a panel's item links a run from afar and copies the panel" },
   ghost: { run: checkGhost, smoke: false, about: "a player holding a strip sees a ghost where it would lie" },

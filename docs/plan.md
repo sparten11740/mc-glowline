@@ -385,8 +385,8 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   `tools/playtest.mjs --node <n> | --nodes all [--smoke] [checks...]` starts each dev client, runs the smoke checks (the
   game starts with Glowline loaded, a world is joined, strips are laid and read back) and the
   play tests of what only a client shows: laying by where the player looks, the ghost, the panel's tiles and sounds, the
-  renderer by `tick freeze` and `pixels @pos` per mode, no packets while a mode runs (`perf`), no section rebuilds while
-  animating. A check that needs another mod plays only on the nodes whose client runs with it, or that `--mods` brings
+  renderer by `tick freeze` and `pixels @pos` per mode, no packets and no section rebuilds while a mode runs (`perf`,
+  below). A check that needs another mod plays only on the nodes whose client runs with it, or that `--mods` brings
   it to (from Modrinth, or a jar built locally, as Luminel's for `luminel`), and the summary names each check skipped
   and why. Strips are read with `block`, so no extra Blockpilot command is needed.
 - **The release checklist**, `docs/release.md`, with `docs/checks.md` for what no
@@ -395,7 +395,9 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 - **A check fails without its fix**: before committing, run the new check with the fix stashed on the node where the
   fault was seen; the commit body says `Seen failing on <node> without the fix`. A ported feature with no earlier fault
   is shown to fail with the rule it guards deliberately broken in one uncommitted line.
-- **Budgets**: a 256-strip Rainbow run adds under 1 ms to the 99th-percentile tick time.
+- **Budgets**: a 256-strip Rainbow run adds under 1 ms to the 99th-percentile tick time, which the play test `perf`
+  measures against the same view before the run is laid, seeing too that the server sends no change to its strips or
+  its panel and the client remeshes no more sections than before.
 
 ## 10. CI and releases
 
