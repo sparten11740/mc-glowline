@@ -5,6 +5,24 @@ up a wall or along a cave path, in warm white or any dye colour.
 
 For Minecraft 1.20.1 (Fabric, Forge and NeoForge), and 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 (Fabric and NeoForge).
 
+<table>
+  <tr>
+    <td width="33%"><img src="docs/images/01-room-at-night.jpg" alt="A living room lit from its edges, with Luminel"><br>A living room lit from its edges, with Luminel</td>
+    <td width="33%"><img src="docs/images/02-joins-like-track.jpg" alt="Strips join up like train track, round corners and up walls"><br>Strips join up like train track, round corners and up walls</td>
+    <td width="33%"><img src="docs/images/03-every-colour.jpg" alt="Every colour, each in its own glow"><br>Every colour, each in its own glow</td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/images/04-led-panel.jpg" alt="Pick a colour on an LED Panel"><br>Pick a colour on an LED Panel</td>
+    <td width="33%"><img src="docs/images/05-wide-led-panel.jpg" alt="A Wide LED Panel, every control a touch away"><br>A Wide LED Panel, every control a touch away</td>
+    <td width="33%"><img src="docs/images/06-rainbow-pier.jpg" alt="A rainbow running down the pier"><br>A rainbow running down the pier</td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/images/07-garden-path.jpg" alt="Amber light along a garden path"><br>Amber light along a garden path</td>
+    <td width="33%"><img src="docs/images/08-create-turntable.jpg" alt="Strips ride along on Create contraptions"><br>Strips ride along on Create contraptions</td>
+    <td width="33%"><img src="docs/images/09-computer-paints-the-run.jpg" alt="A CC:Tweaked computer paints the run"><br>A CC:Tweaked computer paints the run</td>
+  </tr>
+</table>
+
 ## Install
 
 Put the jar for your Minecraft version and loader into the game's `mods` folder. Fabric also needs Fabric API. On
