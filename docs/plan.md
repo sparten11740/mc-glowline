@@ -364,9 +364,11 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 ## 9. Testing
 
 - **Unit tests** (no game): `StripPath`'s frozen table, joints and turning, run walking and ownership, mode timing and
-  the flash budget, redstone mapping; still to come, Blockpilot's `RenameRulesTest`, and a boundary test that shared
-  code imports no `platform`, `mc` or client classes (until then the review skill's greps check the boundaries). Run on
-  every node, as part of `./gradlew build`: a second each.
+  the flash budget, redstone mapping; the rename rules (Blockpilot's `RenameRulesTest`: each is read, has a use,
+  renames only for versions newer than the checked-in node, and puts its new text in none of the code that switching
+  the active node would rename back); still to come, a boundary test that shared code imports no `platform`,
+  `mc` or client classes (until then the review skill's greps check the boundaries). Run on every node, as part of
+  `./gradlew build`: a second each.
 - **One source of scenarios**: `src/test/resources/scenarios/*.json`, each step setting a block or laying a strip (the
   block clicked, its face, the hit point, the player's yaw and pitch, so nothing is left to aiming), each expectation a
   position and a path by its ends (`down:north down:south`). JUnit, the GameTest adapter and the play tests'

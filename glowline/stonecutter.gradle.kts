@@ -14,7 +14,9 @@ stonecutter parameters {
 
     // Plain renames, swapped in for the versions from the checked-in node (1.21.1) up that have them, as Blockpilot's
     // are. What differs below 1.21.1 goes in src/1.20.1 rather than in renames, and anything beyond a rename in
-    // `//? if` blocks or a version tree (docs/plan.md 2.2). Each rule names the earliest release with the new name.
+    // `//? if` blocks or a version tree (docs/plan.md 2.2). Each rule names the earliest release with the new name,
+    // has a use, and keeps its new text out of the code every node compiles and out of src/1.21.1, as switching the
+    // active node runs the rules backwards over them (RenameRulesTest).
     fun rename(since: String, from: String, to: String) =
         replacements.string(current.parsed >= since) { replace(from, to) }
 
