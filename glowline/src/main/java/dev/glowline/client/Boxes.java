@@ -10,6 +10,13 @@ import org.joml.Vector3f;
  * way of writing vertices (see {@link VertexSink}).
  */
 public final class Boxes {
+    /**
+     * A box of light to draw in the level: where it is, in blocks, and its colour, as alpha, red, green and blue, as
+     * the laying ghost and the chevrons are drawn (each version's {@code LitBoxDrawing}).
+     */
+    public record Lit(AABB box, int argb) {
+    }
+
     private Boxes() {
     }
 
