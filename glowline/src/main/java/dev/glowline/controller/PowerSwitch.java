@@ -7,9 +7,10 @@ import java.util.Optional;
 
 /**
  * The server's power switch (docs/plan.md 8, Energy): whether its controllers take energy for the strips they light,
- * found once as the game starts from config/glowline.json's {@code power}: on or off whatever is installed, or auto, by
- * default, on where energy is to be had, as an energy mod's being installed says ({@link Platform#energyMod}). Where
- * it is off, nothing about a controller changes. The GameTests require power for themselves, without the file.
+ * found once as the game starts: only where config/glowline.json turns {@code power} on, off by default, and an energy
+ * mod is installed to give it ({@link Platform#energyMod}), so turning it on where nothing makes energy leaves the
+ * panels free. Where it is off, nothing about a controller changes. The GameTests require power for themselves,
+ * without the file.
  */
 public final class PowerSwitch {
     private static boolean required;
@@ -21,12 +22,12 @@ public final class PowerSwitch {
     static void resolve(Platform platform) {
         GlowlineConfig config = GlowlineConfig.get();
         Optional<String> energyMod = platform.energyMod(config.powerMods());
-        required = config.power().required(energyMod.isPresent());
-        String why = config.power() == GlowlineConfig.Power.AUTO
-            ? energyMod.map(mod -> "as " + mod + " is installed").orElse("as no energy mod is installed")
-            : "as glowline.json says";
-        Glowline.LOG.info("Glowline's LED panels {} for their strips' light, {} (power is {})",
-            required ? "take energy" : "need no energy", why, config.power().saved());
+        required = config.powerRequired(energyMod.isPresent());
+        String why = !config.power() ? "as glowline.json leaves power off"
+            : energyMod.map(mod -> "as glowline.json turns power on and " + mod + " is installed")
+                .orElse("though glowline.json turns power on, as no energy mod is installed");
+        Glowline.LOG.info("Glowline's LED panels {} for their strips' light, {}", required ? "take energy"
+            : "need no energy", why);
     }
 
     /** Whether controllers take energy for the strips they light. */

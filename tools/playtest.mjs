@@ -18,8 +18,8 @@
 // every Blockpilot node: only a run of every check, of a working tree that is HEAD as pushed, on clients the run starts
 // itself, posts.
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import { answers, GameGone, launcher, must, mustAll, REPLY_SECONDS, send, USE_DELAY } from "./blockpilot.mjs";
 import {
   checkedIn, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, STRIP, stripPaths, treeProperties,
@@ -507,12 +507,12 @@ const ENDLESS_ENERGY = {
   createaddition: "createaddition:creative_energy", techreborn: "techreborn:creative_solar_panel",
 };
 
-// With a mod that makes energy installed, an LED Panel needs energy for the strips it lights (docs/plan.md 8, Energy):
-// with Create Crafts & Additions in the game on NeoForge, or Tech Reborn on Fabric, a panel lighting a run from nothing
-// leaves it dark, its strips giving no light, and its lamp blinks slowly red, as a player sees; with the mod's endless
-// energy set beside it (not under it, as a panel cannot hang on Crafts & Additions' block), it lights the run again
-// within seconds, its strips glowing. Only this check plays in a game with an energy mod, which has every panel there
-// take energy.
+// With power turned on in the server's settings and a mod that makes energy installed, an LED Panel needs energy for
+// the strips it lights (docs/plan.md 8, Energy): with Create Crafts & Additions in the game on NeoForge, or Tech Reborn
+// on Fabric, a panel lighting a run from nothing leaves it dark, its strips giving no light, and its lamp blinks slowly
+// red, as a player sees; with the mod's endless energy set beside it (not under it, as a panel cannot hang on Crafts &
+// Additions' block), it lights the run again within seconds, its strips glowing. The client it plays in starts with
+// power turned on, which has every panel there take energy, so it plays alone in a game with an energy mod.
 function checkPower(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x - CONTROLLER_WEST, z - 6];
@@ -1337,7 +1337,8 @@ function scenarioCorner([x, y, z], number) {
 // Each check: what it plays, whether it is a smoke check (one that says a node starts and the mod works at all), the
 // mod it needs beside Glowline, or the mods any one of which will do, where it needs one (it plays on the nodes whose
 // development clients run with that mod, those marked deps.<mod>.runs=true: see integrations.gradle.kts, or where
-// --mods brings it), and what it says held.
+// --mods brings it), the server settings it needs in config/glowline.json, which the client it plays in starts with,
+// and what it says held.
 const CHECKS = {
   loads: { run: checkLoads, smoke: true, about: "the game starts with Glowline loaded on the node's loader" },
   "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
@@ -1404,8 +1405,8 @@ const CHECKS = {
     run: checkAboard, smoke: false, needs: "create", about: "a chasing run a Create piston pushes goes on chasing",
   },
   power: {
-    run: checkPower, smoke: false, needs: Object.keys(ENDLESS_ENERGY),
-    about: "with an energy mod, a panel with no energy stays dark and blinks red, and given energy lights",
+    run: checkPower, smoke: false, needs: Object.keys(ENDLESS_ENERGY), settings: { power: true },
+    about: "with power on and an energy mod, a panel with no energy stays dark and blinks red, given energy lights",
   },
   luminel: {
     run: checkLuminel, smoke: false, needs: "luminel",
@@ -1464,6 +1465,39 @@ function broughtIds(mods) {
   return mods.map((mod) => (mod.endsWith(".jar") ? basename(mod).split("-")[0] : mod.split(":")[0]));
 }
 
+/** The server settings the checks playing need in config/glowline.json, as each names them, merged. */
+function serverSettings(playing) {
+  return Object.assign({}, ...playing.map((name) => CHECKS[name].settings ?? {}));
+}
+
+/**
+ * Reaches a node's game as reachGame does, its server settings in config/glowline.json, which the game reads as it
+ * starts, holding those given beside its own while it starts, and put back as they were once it has: so a client this
+ * run starts, as one already running read its own. Whether it started one.
+ */
+function reachGameWith(node, clientProperties, settings) {
+  if (Object.keys(settings).length === 0) {
+    return reachGame(node, clientProperties);
+  }
+  if (answers(node)) {
+    throw new GameGone(`${node}'s dev client already runs with its own server settings: close it, so the checks' `
+      + `${JSON.stringify(settings)} are read as one starts`);
+  }
+  const file = join(nodeDir(node), "run", "config", "glowline.json");
+  const before = existsSync(file) ? readFileSync(file, "utf8") : null;
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify({ ...(before ? JSON.parse(before) : {}), ...settings }, null, 2)}\n`);
+  try {
+    return reachGame(node, clientProperties);
+  } finally {
+    if (before === null) {
+      rmSync(file);
+    } else {
+      writeFileSync(file, before);
+    }
+  }
+}
+
 /**
  * Plays the checks chosen on one node, starting its client with so many Gradle properties if need be and closing it
  * again unless kept; those needing a mod only where the node runs it or it is brought, by its id.
@@ -1473,10 +1507,11 @@ function playNode(node, chosen, clientProperties, keep, brought) {
   let started = false;
   let reached = true;
   const failedBefore = failures.length;
+  const playing = chosen.filter((name) => playsOn(name, node, brought));
   try {
-    started = reachGame(node, clientProperties);
+    started = reachGameWith(node, clientProperties, serverSettings(playing));
     const start = freshWorld(node);
-    chosen.filter((name) => playsOn(name, node, brought)).forEach((name) => runCheck(name, node, start));
+    playing.forEach((name) => runCheck(name, node, start));
     leaveWorld(node, failures.length === failedBefore);
   } catch (error) {
     if (!(error instanceof GameGone)) {
@@ -1498,7 +1533,7 @@ function main() {
   const args = process.argv.slice(2);
   if (args.includes("--list")) {
     const row = ([name, check]) => `${name.padEnd(20)}${check.smoke ? "smoke " : "      "}${check.about}`
-      + (check.needs ? ` (with ${check.needs})` : "");
+      + (check.needs ? ` (with ${check.needs})` : "") + (check.settings ? ` ${JSON.stringify(check.settings)}` : "");
     Object.entries(CHECKS).forEach((check) => console.log(row(check)));
     return 0;
   }

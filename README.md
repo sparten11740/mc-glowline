@@ -65,12 +65,12 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   an indicator that lights only while the block it lies on is powered (dust it again to undo).
 - **Alarm**: the zombie-and-bell tile on the redstone page arms the panel's alarm. While a monster comes within six
   blocks of the run, a bell rings and the run pulses orange-red; the panel's lamp shows a monster's face.
-- **Power**: with a mod that makes energy installed (Mekanism Generators, Thermal, Powah, Immersive Engineering and
-  others on NeoForge and Forge; Team Reborn Energy on Fabric), an LED Panel needs energy for the strips it lights:
-  connect a cable or a generator to it. Each lit strip costs 4 energy a second; a dark run costs nothing. Out of energy,
-  its runs go dark and its lamp blinks slowly red until it has some again. Redstone is never energy. A server sets
-  `power` in `config/glowline.json` to `auto` (the default), `on` or `off`, the cost with `powerPerStrip`, and which
-  mods count as energy mods with `powerMods`.
+- **Power**: a server can have LED Panels need energy for the strips they light, by setting `power` to `true` in
+  `config/glowline.json` (it is off by default). It takes effect only where a mod that makes energy is installed
+  (Mekanism Generators, Thermal, Powah, Immersive Engineering and others on NeoForge and Forge, which `powerMods` lists;
+  Team Reborn Energy on Fabric), so panels never need energy nothing can make. Then connect a cable or a generator to a
+  panel. Each lit strip costs 4 energy a second (`powerPerStrip`); a dark run costs nothing. Out of energy, its runs go
+  dark and its lamp blinks slowly red until it has some again. Redstone is never energy.
 - **Calm lights**: if moving light is hard for you, set `calmLights` to `on` in `config/glowline-client.json` (it
   follows the game's "Hide Lightning Flashes" by default): every run moves slowly and softly, never flashing. A server
   can set `calmWorld` in `config/glowline.json` to make it so for everyone.

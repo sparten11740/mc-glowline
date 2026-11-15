@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
-import dev.glowline.config.GlowlineConfig.Power;
 import dev.glowline.strip.rules.Glow;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -15,8 +14,8 @@ class GlowlineConfigTest {
     /** Settings written as the file was first written read back as they are. */
     @Test
     void readsWhatItWrites() {
-        assertEquals(new GlowlineConfig(64, Glow.MID, true, Power.OFF, 7, List.of("powah")),
-            read("{\"runLength\": 64, \"brightestGlow\": \"mid\", \"calmWorld\": true, \"power\": \"off\","
+        assertEquals(new GlowlineConfig(64, Glow.MID, true, true, 7, List.of("powah")),
+            read("{\"runLength\": 64, \"brightestGlow\": \"mid\", \"calmWorld\": true, \"power\": true,"
                 + " \"powerPerStrip\": 7, \"powerMods\": [\"powah\"]}"));
     }
 
@@ -26,28 +25,34 @@ class GlowlineConfigTest {
         GlowlineConfig defaults = GlowlineConfig.DEFAULTS;
         GlowlineConfig slipped = read("{\"runLength\": \"lots\", \"brightestGlow\": [1], \"calmWorld\": true,"
             + " \"powerPerStrip\": \"cheap\", \"powerMods\": \"mekanism\"}");
-        assertEquals(new GlowlineConfig(defaults.runLength(), Glow.FULL, true, Power.AUTO, defaults.powerPerStrip(),
+        assertEquals(new GlowlineConfig(defaults.runLength(), Glow.FULL, true, false, defaults.powerPerStrip(),
             defaults.powerMods()), slipped);
         assertEquals(32, read("{\"runLength\": 32, \"calmWorld\": null}").runLength());
         assertFalse(read("{\"runLength\": 32, \"calmWorld\": null}").calmWorld());
     }
 
-    /** A file written before power came, or naming a power setting there is none of, takes power as auto. */
+    /**
+     * Power is off unless the file turns it on: a file written before power came, or one of the first builds with
+     * power, which wrote "auto", "on" or "off", leaves it off.
+     */
     @Test
-    void powerIsAutoUnlessSaidOtherwise() {
-        assertEquals(Power.AUTO, read("{\"runLength\": 64}").power());
-        assertEquals(Power.AUTO, read("{\"power\": \"sometimes\"}").power());
-        assertEquals(Power.ON, read("{\"power\": \"on\"}").power());
+    void powerIsOffUnlessTurnedOn() {
+        assertFalse(read("{\"runLength\": 64}").power());
+        assertFalse(read("{\"power\": \"auto\"}").power());
+        assertFalse(read("{\"power\": \"on\"}").power());
+        assertTrue(read("{\"power\": true}").power());
         assertEquals(GlowlineConfig.DEFAULTS.powerMods(), read("{}").powerMods());
     }
 
-    /** Auto takes power only where an energy mod is installed; on and off whatever is. */
+    /** Controllers take energy only where the file turns power on and an energy mod is installed to give it. */
     @Test
-    void autoFollowsWhatIsInstalled() {
-        assertTrue(Power.AUTO.required(true));
-        assertFalse(Power.AUTO.required(false));
-        assertTrue(Power.ON.required(false));
-        assertFalse(Power.OFF.required(true));
+    void powerTakesTheSwitchAndAnEnergyMod() {
+        GlowlineConfig on = read("{\"power\": true}");
+        GlowlineConfig off = GlowlineConfig.DEFAULTS;
+        assertTrue(on.powerRequired(true));
+        assertFalse(on.powerRequired(false));
+        assertFalse(off.powerRequired(true));
+        assertFalse(off.powerRequired(false));
     }
 
     /** The default energy mods name none of those the development runs load, so power is off in the GameTests. */

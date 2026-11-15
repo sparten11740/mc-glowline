@@ -14,7 +14,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Function;
 
 /**
@@ -25,11 +24,12 @@ import java.util.function.Function;
  * @param runLength     the most strips a controller lights in one run (docs/plan.md 4.1)
  * @param brightestGlow the brightest a controller may make its runs glow, for servers that want dimmer worlds
  * @param calmWorld     whether every player sees runs move in their calm forms, as a parent might set for a child
- * @param power         whether controllers take energy for the strips they light (docs/plan.md 8, Energy)
+ * @param power         whether the file turns power on, off by default: controllers then take energy for the strips
+ *                      they light, where an energy mod is installed to give it (docs/plan.md 8, Energy)
  * @param powerPerStrip how much energy each strip a controller lights costs it a second, in the energy API's units
- * @param powerMods     the energy mods whose being installed turns power on where it is auto, on NeoForge and Forge
+ * @param powerMods     the mods whose being installed says energy is to be had, on NeoForge and Forge
  */
-public record GlowlineConfig(int runLength, Glow brightestGlow, boolean calmWorld, Power power, int powerPerStrip,
+public record GlowlineConfig(int runLength, Glow brightestGlow, boolean calmWorld, boolean power, int powerPerStrip,
     List<String> powerMods) {
     /**
      * Well-known mods that make Forge Energy, by the ids their own jars declare (checked 15 Nov 2026): Mekanism
@@ -47,8 +47,8 @@ public record GlowlineConfig(int runLength, Glow brightestGlow, boolean calmWorl
      */
     private static final int POWER_PER_STRIP = 4;
     /** The settings when the file says nothing. */
-    public static final GlowlineConfig DEFAULTS = new GlowlineConfig(256, Glow.FULL, false, Power.AUTO,
-        POWER_PER_STRIP, ENERGY_MODS);
+    public static final GlowlineConfig DEFAULTS = new GlowlineConfig(256, Glow.FULL, false, false, POWER_PER_STRIP,
+        ENERGY_MODS);
     /** The fewest and the most strips a run may be set to light. */
     private static final int SHORTEST_RUN = 1;
     private static final int LONGEST_RUN = 4096;
@@ -61,28 +61,11 @@ public record GlowlineConfig(int runLength, Glow brightestGlow, boolean calmWorl
     private static Path folder = Path.of("config");
 
     /**
-     * Whether controllers take energy: auto, by default, where energy is to be had (as {@code PowerSwitch} finds out
-     * as the game starts), else on or off whatever is installed. Written by its name in lower case.
+     * Whether controllers take energy for the strips they light: only where the file turns power on and an energy mod
+     * is installed to give it, so a server never has panels that nothing can power.
      */
-    public enum Power {
-        AUTO,
-        ON,
-        OFF;
-
-        /** Whether controllers take energy so set, where an energy mod is installed or not. */
-        public boolean required(boolean energyInstalled) {
-            return this == ON || this == AUTO && energyInstalled;
-        }
-
-        /** The name it is written under in the file. */
-        public String saved() {
-            return name().toLowerCase(Locale.ROOT);
-        }
-
-        /** The setting by the name it is written under, or auto where none is so named. */
-        static Power named(String name) {
-            return Arrays.stream(values()).filter(each -> each.saved().equals(name)).findFirst().orElse(AUTO);
-        }
+    public boolean powerRequired(boolean energyInstalled) {
+        return power && energyInstalled;
     }
 
     /** The settings read as the game started. */
@@ -117,7 +100,7 @@ public record GlowlineConfig(int runLength, Glow brightestGlow, boolean calmWorl
         Glow glow = setting(json, "brightestGlow", element -> glowNamed(element.getAsString()),
             DEFAULTS.brightestGlow());
         boolean calm = setting(json, "calmWorld", JsonElement::getAsBoolean, DEFAULTS.calmWorld());
-        Power power = setting(json, "power", element -> Power.named(element.getAsString()), DEFAULTS.power());
+        boolean power = setting(json, "power", JsonElement::getAsBoolean, DEFAULTS.power());
         int perStrip = setting(json, "powerPerStrip", JsonElement::getAsInt, DEFAULTS.powerPerStrip());
         List<String> powerMods = setting(json, "powerMods", GlowlineConfig::modIds, DEFAULTS.powerMods());
         return new GlowlineConfig(Math.max(SHORTEST_RUN, Math.min(LONGEST_RUN, runLength)), glow, calm, power,
@@ -158,7 +141,7 @@ public record GlowlineConfig(int runLength, Glow brightestGlow, boolean calmWorl
         json.addProperty("runLength", config.runLength());
         json.addProperty("brightestGlow", config.brightestGlow().getSerializedName());
         json.addProperty("calmWorld", config.calmWorld());
-        json.addProperty("power", config.power().saved());
+        json.addProperty("power", config.power());
         json.addProperty("powerPerStrip", config.powerPerStrip());
         JsonArray mods = new JsonArray();
         config.powerMods().forEach(mods::add);

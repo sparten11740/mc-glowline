@@ -70,7 +70,7 @@ public interface Platform {
     void usedOnBlock(UsedOnBlock heard);
 
     /**
-     * The mod beside Glowline whose energy its controllers may take, as a server set to power "auto" asks: on NeoForge
+     * The mod beside Glowline whose energy its controllers may take, as a server that turns power on asks: on NeoForge
      * and Forge, whose Forge Energy is always there, the first of the energy mods named that is loaded; on Fabric, Team
      * Reborn Energy, its energy API, where it is loaded. Nothing where there is none.
      */
