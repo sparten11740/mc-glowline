@@ -259,8 +259,9 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
   strips whose server named this controller as lighting them; in such a copy of the world, whose blocks keep their
   places in the contraption while each strip names its controller by its place in the world, every strip its runs
   reach.
-- The renderer draws over the whole run: its render bounds are the run's box, `shouldRenderOffScreen` is true, its
-  distance is measured to the run's box, its view distance is the client's render distance (`PanelSight`); Forge 1.20.1
+- The renderer draws over the whole run: its render bounds are the run's box, grown by as far as the light cast for
+  it reaches where a sink casts real light (`GlowLights`), so a floor lit by strips overhead stays lit while the player
+  looks down at it, `shouldRenderOffScreen` is true, its distance is measured to the run's box, its view distance is the client's render distance (`PanelSight`); Forge 1.20.1
   takes the box from the block entity, NeoForge from the renderer, and Fabric culls global block entities by distance
   alone. It skips quads with nothing to add; culling the run in segments itself waits until a measurement asks for it
   (vanilla's own global renderers, beacons and end gateways, do not).
@@ -568,7 +569,8 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). NeoForge's
     range is `[0.1.0-alpha,1)`, Jan's `[0.1,1)` started at an alpha, as Maven counts `0.1.0-alpha.0` before 0.1, and
     as Luminel's plan asks of its consumers; Fabric `suggests` it from `0.1.0-` and `breaks` it from `1.0.0-`. Each panel keeps one Luminel group, leased and renewed each frame it
-    is drawn, so its light goes when it stops being drawn, and cleared once the panel leaves the client's level; one
+    is drawn (and it is drawn while any of its light, reaching as far as the brightest glow's, may be seen, though its
+    runs are out of view), so its light goes when it stops being drawn, and cleared once the panel leaves the client's level; one
     segment light per straight piece of its runs, facing out of the face its strips lie on. Runs lit strip by strip are
     cut into pieces of at most four strips: those in a mode whose light differs strip to strip (`Mode.stripByStrip`:
     chase, rainbow, sparkle, flicker, fill and alternate), in their own colours where those differ, or showing a

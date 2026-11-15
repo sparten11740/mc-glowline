@@ -16,6 +16,14 @@ public final class GlowLights {
 
         /** Takes the light of a panel's runs away, the panel gone from the client's level. */
         void gone(PanelBlockEntity panel);
+
+        /**
+         * How far beyond a panel's runs the light it casts may fall, in blocks, so the panel goes on being drawn, and
+         * its light cast, while any of that light may be seen, though the runs themselves are out of view.
+         */
+        default double reach() {
+            return 0;
+        }
     }
 
     /** The sink that casts no light, so every panel draws its halo. */
@@ -44,6 +52,11 @@ public final class GlowLights {
     /** Casts the light a panel's runs give now, as a frame of them has it; whether any was cast. */
     public static boolean cast(PanelBlockEntity panel, RunLights.Frame frame) {
         return sink.cast(panel, frame);
+    }
+
+    /** How far beyond a panel's runs the light cast for them may fall, in blocks; none where none is cast. */
+    static double reach() {
+        return sink.reach();
     }
 
     /** Takes the light of a panel's runs away, the panel gone from the client's level. */

@@ -1160,10 +1160,16 @@ const CEILING_PATH = stripPaths().indexOf("up:north up:south");
 // How much redder, 0-255 of red over green, the floor under a run must be drawn while the run is red than while it is
 // white, for its real light to show there: its halo reaches three pixels from a strip, so it alone draws them alike.
 const LIT_REDDER = 40;
+// How far east of the run, in blocks, a camera looks down at the floor, and how high over the floor it stands: near
+// enough for the run's light, and low enough that the run on the ceiling and its panel are out of its view.
+const BESIDE_RUN = 2;
+const LOOKING_DOWN = 1.2;
 
 // With Luminel installed, a run casts real coloured light on its surroundings, far beyond its halo (docs/plan.md 4.6,
 // decision 15): at midnight, under a stone ceiling, a run of strips lying on the ceiling, lit red by its panel, lights
-// the white concrete floor three blocks below it red, as a player sees it there, and lit white, white.
+// the white concrete floor three blocks below it red, as a player sees it there, and lit white, white; and so it does
+// seen looking down at the floor beside the run, the run and its panel out of view overhead, where the light first went
+// out with the panel no longer drawn.
 function checkLuminel(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - LUMINEL_WEST, z - 8];
@@ -1176,14 +1182,23 @@ function checkLuminel(node) {
     + `server setblock ${panel} ${MOD_ID}:led_panel[face=ceiling,facing=north]{colour:"red"}; `
     + `server tp @p ${column + 2.5} ${y} ${row + 5.5} 180 30; server time set 18000; wait 40t`);
   const floor = `@${column + 0.5},${y},${row + 2} r=0.1`;
-  const red = must(node, `camera at ${column + 2.5},${y + 1.5},${row + 4.5} look ${column + 0.5},${y},${row + 2}; `
-    + `wait 20t; pixels floor=${floor}`).floor;
-  const white = must(node, `server data merge block ${panel} {colour:"white"}; wait 40t; pixels floor=${floor}`).floor;
+  const besideAt = column + BESIDE_RUN + 0.5;
+  const down = `camera at ${besideAt},${y + LOOKING_DOWN},${row + 2.3} look ${besideAt},${y},${row + 2}; wait 20t; `
+    + `pixels floor=@${besideAt},${y},${row + 2} r=0.1`;
+  const look = (camera) => must(node, camera).floor;
+  const aside = `camera at ${column + 2.5},${y + 1.5},${row + 4.5} look ${column + 0.5},${y},${row + 2}; wait 20t; `
+    + `pixels floor=${floor}`;
+  const red = { aside: look(aside), down: look(down) };
+  must(node, `server data merge block ${panel} {colour:"white"}; wait 40t`);
+  const white = { aside: look(aside), down: look(down) };
   must(node, "camera reset; server time set 1000");
   const redness = (region) => region.r - region.g;
-  expect(redness(red) >= redness(white) + LIT_REDDER,
+  expect(redness(red.aside) >= redness(white.aside) + LIT_REDDER,
     "a red run on a ceiling lights the floor three blocks below it red, where the run lit white does not",
-    `floor drawn ${rgb(red)} under the red run, ${rgb(white)} under the white one`);
+    `floor drawn ${rgb(red.aside)} under the red run, ${rgb(white.aside)} under the white one`);
+  expect(redness(red.down) >= redness(white.down) + LIT_REDDER,
+    "looking down at the floor beside the run, the run and its panel out of view overhead, it is still lit red",
+    `floor drawn ${rgb(red.down)} by the red run, ${rgb(white.down)} by the white one`);
 }
 
 // How far east of a panel's run the run linked to it lies, in blocks.
@@ -1410,7 +1425,7 @@ const CHECKS = {
   },
   luminel: {
     run: checkLuminel, smoke: false, needs: "luminel",
-    about: "with Luminel, a red run on a ceiling lights the floor three blocks below it red",
+    about: "with Luminel, a red run on a ceiling lights the floor below it red, even with the run out of view",
   },
 };
 

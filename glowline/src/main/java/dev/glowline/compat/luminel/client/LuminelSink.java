@@ -5,6 +5,7 @@ import dev.glowline.client.ClientPlatform;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.client.GlowLights;
 import dev.glowline.controller.client.RunLights;
+import dev.glowline.strip.rules.Glow;
 import dev.luminel.api.Light;
 import dev.luminel.api.LightGroup;
 import dev.luminel.api.LightHandle;
@@ -24,7 +25,8 @@ import net.minecraft.core.Direction;
  * Glowline with Luminel (docs/plan.md 4.6, decision 15): while Luminel draws, a panel's runs cast real coloured light
  * on what is round them, in place of their halo. Each panel keeps a group of Luminel's lights, leased and renewed each
  * frame the panel is drawn, so its light goes soon after it stops being drawn, and cleared once it leaves the client's
- * level: one segment light along each straight piece of its runs ({@link RunLights.Shine}), facing out of the face its
+ * level (a panel being drawn while any of its light may be seen, though its runs are out of view, as
+ * {@link #reach()} asks): one segment light along each straight piece of its runs ({@link RunLights.Shine}), facing out of the face its
  * strips lie on, so a strip on a wall lights the room and not the far side of the wall; in its piece's light this
  * frame, so the modes' flashing limits and calm lights hold in the light cast as well; reaching as far as the run's
  * glow lights blocks. A light is set again only when it changes visibly. Where Luminel draws nothing (no renderer of
@@ -69,6 +71,12 @@ public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatfo
         casts.computeIfAbsent(panel, key -> new Cast(LuminelApi.owner(Glowline.MOD_ID).group().lease(LEASE_TICKS)))
             .show(lights);
         return true;
+    }
+
+    /** As far as the brightest glow's light reaches while Luminel draws, so a lit floor stays lit looked down at. */
+    @Override
+    public double reach() {
+        return LuminelApi.drawing() ? Light.reachOfLevel(Glow.FULL.light()) : 0;
     }
 
     @Override
