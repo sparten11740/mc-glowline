@@ -604,6 +604,49 @@ function checkCreate(node) {
     `left behind ${left}, carried ${carried} in ${colour}`);
 }
 
+// How far west and north of the player the run a piston carries lies, in blocks, clear of the other Create checks'
+// sites; how many strips it has, north of the panel at its south end; how many extension poles the piston has behind
+// it, so how far it pushes, in blocks; how fast its motor turns, in revolutions a minute: so slowly that the run moves
+// a few hundredths of a block while it is watched, along its own length, so the point watched stays on a strip; and
+// how long the piston is given to start pushing before it is watched, in ticks. Facing north, a piston takes its
+// motor's turning from above only with its axis not along the first of the axes across it (axis_along_first=false).
+const ABOARD_WEST = 8;
+const ABOARD_NORTH = 32;
+const ABOARD_STRIPS = 4;
+const ABOARD_POLES = 2;
+const ABOARD_RPM = 1;
+const ABOARD_SETTLE = 40;
+
+// A run's moving light goes on moving aboard a Create contraption (docs/plan.md 4.6, 8): a mechanical piston pushes a
+// row of stone north, a panel on its south end showing a red chase and a run of strips north of it, and while the row
+// moves, a strip still chases, as a player looking down on it sees. The motor is taken away after, which sets the row
+// down.
+function checkAboard(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, north] = [x - ABOARD_WEST, z - ABOARD_NORTH];
+  const panelAt = north + ABOARD_STRIPS;
+  const piston = panelAt + 1;
+  const poles = Array.from({ length: ABOARD_POLES }, (_, pole) => `server setblock ${column} ${y} ${piston + 1 + pole} `
+    + "create:piston_extension_pole[facing=north]").join("; ");
+  must(node, `server fill ${column} ${y} ${north} ${column} ${y} ${panelAt} minecraft:stone; `
+    + `server fill ${column} ${y + 1} ${north} ${column} ${y + 1} ${panelAt - 1} ${STRIP}[path=0]; `
+    + `server setblock ${column} ${y + 1} ${panelAt} ${MOD_ID}:led_panel[face=floor,facing=north]`
+    + `{colour:"red",mode:"chase"}; ${poles}; server setblock ${column} ${y} ${piston} `
+    + "create:mechanical_piston[facing=north,axis_along_first=false]; "
+    + `server setblock ${column} ${y + 1} ${piston} create:creative_motor[facing=down]{ScrollValue:${ABOARD_RPM}}; `
+    + `wait ${ABOARD_SETTLE}t`);
+  const strip = `@${column + 0.5},${y + 1.05},${north + 1.5} r=0.04`;
+  const watch = Array.from({ length: CHASE_FRAMES }, () => `pixels frame=${strip}`)
+    .join(`; wait ${CHASE_FRAME_TICKS}t; `);
+  const frames = send(node, `camera at ${column + 0.5},${y + 2.5},${north + 3} look ${column + 0.5},${y + 1},`
+    + `${north + 1.5}; wait 10t; ${watch}`).filter((reply) => reply.frame).map((reply) => reply.frame.r);
+  const left = stripAt(node, [column, y + 1, north + 1]);
+  must(node, `camera reset; server setblock ${column} ${y + 1} ${piston} minecraft:air`);
+  const changed = frames.length ? Math.max(...frames) - Math.min(...frames) : 0;
+  expect(left === "none" && changed >= CHASING, "a chasing run a Create piston pushes goes on chasing while it moves",
+    `the strip watched ${left === "none" ? "aboard" : "still in the world"}, chasing red ${frames.join(" ")}`);
+}
+
 // How fast the creative motors turn the bearings, in revolutions a minute: slowly, so a wheel stopped by the tick stops
 // well within the eighth of a turn either side of a quarter that a bearing rounds to as it sets its blocks down; and
 // how long a bearing takes to turn a quarter at that speed, in ticks, as it turns 0.3 degrees a tick for each
@@ -1309,6 +1352,9 @@ const CHECKS = {
   },
   display: {
     run: checkDisplay, smoke: false, needs: "create", about: "a Create Display Link's bar lights a gauge's run",
+  },
+  aboard: {
+    run: checkAboard, smoke: false, needs: "create", about: "a chasing run a Create piston pushes goes on chasing",
   },
   luminel: {
     run: checkLuminel, smoke: false, needs: "luminel",

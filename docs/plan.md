@@ -254,7 +254,10 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
   Oculus draw glowing). Its quads are built from `StripPath.arms()` and the corner pieces, clipped so arms meeting at a
   block's middle or a corner never overlap (additive overlap shows as a bright dot), built once per walk, with only
   colours set each frame. The client walks the run itself on the renderer's own level, which on a contraption is
-  Create's virtual world, again whenever the controller's run stamp changes.
+  Create's virtual world, again whenever the controller's run stamp changes. On the client's own level it keeps the
+  strips whose server named this controller as lighting them; in such a copy of the world, whose blocks keep their
+  places in the contraption while each strip names its controller by its place in the world, every strip its runs
+  reach.
 - The renderer draws over the whole run: its render bounds are the run's box, `shouldRenderOffScreen` is true, its
   distance is measured to the run's box, its view distance is the client's render distance (`PanelSight`); Forge 1.20.1
   takes the box from the block entity, NeoForge from the renderer, and Fabric culls global block entities by distance
@@ -368,7 +371,7 @@ Luminel's, whose API is 0.x (decision 15).
 | Sodium, Embeddium, Iris, Oculus | Tested, not compiled against: every Fabric node with Sodium and Iris, NeoForge with Sodium (Embeddium and Oculus on 1.20.1 Forge), with Complementary, BSL and one more pack | all | from M1; checked 14 Nov 2026 (docs/checks.md) |
 | CC:Tweaked | One `GenericPeripheral` from common code: colour, mode, brightness, scenes, and a bulk `setPixels` for the run; a program's changes show at most once a second and keep the flash limits (decision 11) | all twelve nodes (alpha and beta builds on some) | M6, done |
 | Create | Display Link target: Create's progress-bar sources send a bar of `█` and `▒` as long as the run, which lights that share; most gauges need no code at all (Threshold Switch, the analog Redstone Link, the Smart Observer feed Dimmer and Gauge) | 1.20.1 Forge and Fabric, 1.21.1 NeoForge; nothing official on 26.x | M6, done |
-| Create contraptions | Strips carried keep their colour first; animation aboard later; 1.21.1 NeoForge first | as Create | after 1.0 |
+| Create contraptions | Strips carried keep their colour, and a panel carried with its runs keeps them moving in its mode (15 Nov 2026, the play test `aboard`): Create draws a carried block entity's renderer in a copy of the world where blocks keep their places in the contraption, while each strip names its controller by its place in the world, so there the panel's renderer lights every strip its runs reach | as Create | done |
 | Energy | Server switch: the controller takes Forge Energy (three different APIs on Forge 1.20.1, NeoForge 1.21.1 and NeoForge 26.x) or Team Reborn Energy on Fabric, a set cost per lit strip a second; unpowered, its lamp blinks slow red. Redstone is never power | all, by loader | after 1.0, if asked |
 | Luminel | Real coloured light cast by a panel's runs, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from the local Maven repository, so CI's jars leave it out | 1.21.1, 1.21.11 and 26.x, Fabric and NeoForge (Luminel draws on 1.21.11 for now) | done |
 | Sable | One play test: a run aboard a ship, moved off, its chase drawn in place | 1.21.1 NeoForge | M6, done |
@@ -462,7 +465,7 @@ release checklist and this plan. Commits are atomic Conventional Commits, each r
 | M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
 | M6 Mod interop | CC:Tweaked, Create Display Link, Sable play test | GameTests with each mod present |
 | M7 Forge after 1.20.1 | ForgeGradle 7 nodes, no integrations there | when players ask |
-| Later | Power, Create contraptions animated, coloured light on contraptions and ships (the light reel came early, section 6) | each its own milestone |
+| Later | Power, coloured light on contraptions and ships (the light reel and animation aboard Create came early, sections 6 and 8) | each its own milestone |
 
 Every milestone: docs updated, version bumped, save fixture recorded, released on both sites from M2. M0 stands but
 for its nightly tier, not set up yet; its trial prerelease was made and, at Jan's word, deleted again.

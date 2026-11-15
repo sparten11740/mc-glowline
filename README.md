@@ -76,7 +76,7 @@ Each of these is optional: Glowline works without them and picks them up when th
 | Mod | What it adds |
 |---|---|
 | Luminel | A panel's runs cast real coloured light on the floor, walls and anything near them, in place of their halo (1.21.1 and newer). |
-| Create | Strips ride along on contraptions with the blocks they lie on, schematics keep their colours, and the wrench picks up strips and panels, sneaking. A Display Link's progress bar or percentage sets how much of a run a panel set to gauge lights. |
+| Create | Strips ride along on contraptions with the blocks they lie on, a panel carried with its run keeps it moving in its mode, schematics keep their colours, and the wrench picks up strips and panels, sneaking. A Display Link's progress bar or percentage sets how much of a run a panel set to gauge lights. |
 | Create Aeronautics (Sable) | A run aboard a ship keeps its colours and modes wherever the ship flies. |
 | Jade | Looking at a strip or a panel shows how many strips its run has and, where a panel lights it, the panel's colour, mode, redstone setting and alarm. |
 | CC:Tweaked | A computer beside a panel, or on a wired modem, works it: `peripheral.find("led_panel")` gives `setColour`, `setBrightness`, `setMode`, `setRedstone`, `setAlarm` and `saveScene`, each with its getter, `setPixels` to colour the run strip by strip from the panel out (`{"red", "lime", ...}`), and `getRunLength`, `getRedstoneInput` and `isAlarmRinging`. A program's changes show at most once a second, so none can make a run flash. |

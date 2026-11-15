@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
 import javax.annotation.Nullable;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -261,12 +262,13 @@ public final class RunLights {
     }
 
     /**
-     * Walks the strips a controller lights on a client's level, as its server told (see
-     * {@link PanelBlockEntity#lit}): every bar of each strip, from the controller's corner, and the straight pieces
-     * their light comes from.
+     * Walks the strips a controller lights on the level it is drawn in, as its server told (see
+     * {@link PanelBlockEntity#lit}), or, in a copy of the world such as a moving contraption's, whose strips name their
+     * controller by its place in the world, every strip its runs reach: every bar of each strip, from the controller's
+     * corner, and the straight pieces their light comes from.
      */
     private static Walked walk(Level level, PanelBlockEntity panel, double ticks) {
-        Map<BlockPos, Integer> steps = panel.lit(level);
+        Map<BlockPos, Integer> steps = panel.lit(level, level == Minecraft.getInstance().level);
         int length = steps.values().stream().mapToInt(Integer::intValue).max().orElse(0);
         List<Bar> bars = new ArrayList<>();
         steps.forEach((strip, step) -> addBars(level, panel, strip, step, bars));

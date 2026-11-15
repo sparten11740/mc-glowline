@@ -247,9 +247,20 @@ public abstract class PanelBlockEntity extends BlockEntity {
      * server walks them, keeping those strips its server told it lights.
      */
     public Map<BlockPos, Integer> lit(Level level) {
+        return lit(level, true);
+    }
+
+    /**
+     * The strips it lights, as {@link #lit(Level)} finds them where whose strips they are is told; and where it is not,
+     * every strip its runs reach: in a copy of the world a renderer makes, such as a moving Create contraption's, whose
+     * blocks keep their places in the contraption, while each strip names what lights it by its place in the world.
+     */
+    public Map<BlockPos, Integer> lit(Level level, boolean ownersTold) {
         Map<BlockPos, Integer> lit = new HashMap<>();
         runStarts().forEach(start -> addRun(level, start, runLength, lit));
-        lit.keySet().removeIf(strip -> !worldPosition.equals(StripLights.litBy(level, strip)));
+        if (ownersTold) {
+            lit.keySet().removeIf(strip -> !worldPosition.equals(StripLights.litBy(level, strip)));
+        }
         return lit;
     }
 
