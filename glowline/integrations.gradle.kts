@@ -1,6 +1,8 @@
 // The other mods Glowline works with (docs/plan.md 8), each optional. A node whose gradle.properties names a mod as
 // `deps.<mod>=<Modrinth project>:<version>` compiles that mod's integration (src/main/java/dev/glowline/compat/<mod>)
-// against the mod's jar from Modrinth's Maven, which never reaches Glowline's jar or its metadata's requirements. With
+// against the mod's jar from Modrinth's Maven, which never reaches Glowline's jar or its metadata's requirements; a mod
+// published elsewhere is named whole, `deps.<mod>=<group>:<artifact>:<version>`, from the repository the tree's
+// gradle.properties names for its group, `maven.<group>=<url>`, which tools/boot.mjs reads too. With
 // `deps.<mod>.runs=true` as well, its development client and GameTests run with the mod, so the play tests and
 // GameTests see the two together: only where the mod's jar starts on its own in development, as Create's does on
 // NeoForge, which loads the libraries it carries inside it, and not on Fabric, whose development runs leave those out.
@@ -8,6 +10,10 @@
 // Applied by every loader's build after it sets extra["integrationCompile"] and extra["integrationRuntime"], the
 // configurations that remap a mod's jar to the development names where its loader needs it.
 val integrations = listOf("create", "jade", "computercraft", "sable")
+// The repositories of mods not on Modrinth, by the group of their coordinates, as the tree's gradle.properties names
+// them.
+val mavens = parent!!.properties.filterKeys { it.startsWith("maven.") }
+    .map { (key, url) -> key.removePrefix("maven.") to url.toString() }
 
 repositories {
     exclusiveContent {
@@ -16,7 +22,18 @@ repositories {
         }
         filter { includeGroup("maven.modrinth") }
     }
+    for ((group, url) in mavens) {
+        exclusiveContent {
+            forRepository {
+                maven(url) { name = "Maven of $group" }
+            }
+            filter { includeGroup(group) }
+        }
+    }
 }
+
+/** A mod's jar as Gradle names it: a Modrinth project and version, or a whole Maven coordinate as it stands. */
+fun modJar(named: String) = if (named.count { it == ':' } == 2) named else "maven.modrinth:$named"
 
 val sourceSets = the<SourceSetContainer>()
 val compileConfiguration = extra["integrationCompile"].toString()
@@ -28,9 +45,9 @@ for (mod in integrations) {
         continue
     }
     dependencies {
-        add(compileConfiguration, "maven.modrinth:$jar") { isTransitive = false }
+        add(compileConfiguration, modJar(jar)) { isTransitive = false }
         if (findProperty("deps.$mod.runs")?.toString() == "true") {
-            add(runtimeConfiguration, "maven.modrinth:$jar") { isTransitive = false }
+            add(runtimeConfiguration, modJar(jar)) { isTransitive = false }
         }
     }
 }
@@ -63,11 +80,12 @@ if (luminelNode && luminelApiHere) {
 
 // Other mods to run beside Glowline in a node's development runs for a while: Embeddium and Oculus for a look under
 // shaders, say, or Luminel's jar for the node, built locally, for its integration's play test.
-// -Pglowline.runMods=<Modrinth project>:<version> or <a jar's whole path>,... (tools/playtest.mjs --mods) names them;
-// nothing names them otherwise, so they never reach a build. Taken this way, a mod is remapped where the loader's
-// development runs need it, as on 1.20.1 Forge and Fabric up to 1.21.11, a local jar served from its own folder as a
-// module, since legacyforge's remapping takes modules, not files. On NeoForge a mod that carries itself inside its own
-// jar, as Sodium does, does not start from here: its jar goes in the node's run/mods instead.
+// -Pglowline.runMods=<Modrinth project>:<version>, a whole Maven coordinate from `mavens` or <a jar's whole path>,...
+// (tools/playtest.mjs --mods) names them; nothing names them otherwise, so they never reach a build. Taken this way, a
+// mod is remapped where the loader's development runs need it, as on 1.20.1 Forge and Fabric up to 1.21.11, a local
+// jar served from its own folder as a module, since legacyforge's remapping takes modules, not files. On NeoForge a mod
+// that carries itself inside its own jar, as Sodium does, does not start from here: its jar goes in the node's run/mods
+// instead.
 val runMods = findProperty("glowline.runMods")?.toString().orEmpty().split(",").map { it.trim() }
     .filter { it.isNotEmpty() }
 val localMods = runMods.filter { it.endsWith(".jar") }.map { file(it) }
@@ -86,6 +104,6 @@ if (localMods.isNotEmpty()) {
 }
 for (mod in runMods) {
     val notation = if (mod.endsWith(".jar")) "glowline.local:${file(mod).nameWithoutExtension}:local"
-        else "maven.modrinth:$mod"
+        else modJar(mod)
     dependencies { add(runtimeConfiguration, notation) { isTransitive = false } }
 }

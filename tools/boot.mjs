@@ -3,10 +3,10 @@
 // faults of remapping, mixin refmaps and access wideners show only in a jar as it ships (docs/plan.md 9). Each node's
 // jar in build/libs boots on the loader version its node names (Fabric on the oldest loader the jar accepts, with
 // Fabric API), and the 1.20.1 Forge jar also on NeoForge 47.1; and again beside every mod it integrates with on that
-// node (its deps.<mod> builds, from Modrinth; on Fabric with the loader it is built with and the newest Fabric API, as
-// those mods may need newer ones than Glowline does), so an integration that never runs in development still loads. A
-// boot holds when the server logs "Glowline loaded on" the jar's loader, finishes starting and stops cleanly when told
-// to.
+// node (its deps.<mod> builds, from Modrinth or another Maven repository; on Fabric with the loader it is built with
+// and the newest Fabric API, as those mods may need newer ones than Glowline does), so an integration that never runs
+// in development still loads. A boot holds when the server logs "Glowline loaded on" the jar's loader, finishes
+// starting and stops cleanly when told to.
 //
 //   node tools/boot.mjs [node...]
 //   node tools/boot.mjs --matrix
@@ -22,7 +22,8 @@ import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, 
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
-import { jarOf, LOADED_ON, LOADER_NAMES, loaderOf, nodeProperties, nodes as allNodes, ROOT } from "./nodes.mjs";
+import { jarOf, LOADED_ON, LOADER_NAMES, loaderOf, nodeProperties, nodes as allNodes, ROOT, treeProperties }
+  from "./nodes.mjs";
 
 const BOOTS = join(ROOT, "build", "boot");
 // How long a server may take to start, the first time with the game and its libraries to fetch, in seconds.
@@ -109,7 +110,7 @@ const SERVERS = {
     `${node.minecraft_version}-${node.boot_neoforge_version}`),
 };
 
-// Where a mod's builds come from by their Modrinth project and version, as deps.<mod> names them.
+// Where a mod's builds come from by their Modrinth project and version, as most deps.<mod> name them.
 const MODRINTH_MAVEN = "https://api.modrinth.com/maven/maven/modrinth";
 
 /**
@@ -135,15 +136,25 @@ function bootsOf(name) {
   return boots;
 }
 
-/** Where the builds of the mods a node integrates with download from: each deps.<mod> project:version on Modrinth. */
+/** Where the builds of the mods a node integrates with download from: each deps.<mod>, as modJar has it. */
 function integrationJars(node) {
   return Object.entries(node).filter(([key]) => /^deps\.[^.]+$/.test(key))
-    .map(([, coordinate]) => modrinthJar(coordinate));
+    .map(([, coordinate]) => modJar(coordinate));
 }
 
-/** Where a mod's build downloads from, by its Modrinth project and version, as project:version. */
-function modrinthJar(coordinate) {
-  const [project, version] = coordinate.split(":");
+/**
+ * Where a mod's build downloads from: by its Modrinth project and version, project:version; or, published elsewhere,
+ * by its whole Maven coordinate, group:artifact:version, from the repository glowline/gradle.properties names for its
+ * group (maven.<group>), as integrations.gradle.kts takes it.
+ */
+function modJar(coordinate) {
+  const parts = coordinate.split(":");
+  if (parts.length === 3) {
+    const [group, artifact, version] = parts;
+    const repository = treeProperties()[`maven.${group}`];
+    return `${repository}/${group.replaceAll(".", "/")}/${artifact}/${version}/${artifact}-${version}.jar`;
+  }
+  const [project, version] = parts;
   return `${MODRINTH_MAVEN}/${project}/${version}/${project}-${version}.jar`;
 }
 
