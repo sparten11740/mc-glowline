@@ -36,10 +36,10 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Glowline's GameTests, the same on every node. Each loader's glue ({@code GlowlineGameTests} in
  * {@code dev.glowline.platform.<loader>}, in this source set too) hands the game one GameTest, {@link #all}, the way
- * its Minecraft version runs GameTests; it plays every test of {@link #TESTS} on a freshly cleared site and fails
- * saying each that failed. A test added there runs on every node with no glue changed. They run on a headless GameTest
- * server, so they also show that nothing of the client's loads on a dedicated server. This source set never reaches
- * the jar.
+ * its Minecraft version runs GameTests; it plays every test of {@link #TESTS}, and then any of the loader's own its
+ * glue hands it, each on a freshly cleared site, and fails saying each that failed. A test added there runs on every
+ * node with no glue changed. They run on a headless GameTest server, so they also show that nothing of the client's
+ * loads on a dedicated server. This source set never reaches the jar.
  */
 public final class GlowlineTests {
     /** The empty site the GameTest stands in, in Glowline's namespace: tools/generate_resources.mjs writes it. */
@@ -116,6 +116,9 @@ public final class GlowlineTests {
         tests.put("alarm_sees_monsters", RedstoneGameTests::alarmSeesMonsters);
         tests.put("reel_lays_and_picks_up", ReelGameTests::laysAndPicksUp);
         tests.put("reel_marks_every_eighth_strip", ReelGameTests::marksEveryEighthStrip);
+        tests.put("power_dark_without_energy", PowerGameTests.withPower(PowerGameTests::darkWithoutEnergy));
+        tests.put("power_lights_again_given_energy", PowerGameTests.withPower(PowerGameTests::lightsAgainGivenEnergy));
+        tests.put("power_off_changes_nothing", PowerGameTests.withoutPower(PowerGameTests::offChangesNothing));
         tests.put("save_fixture_recorded", SaveFixtures::record);
         tests.put("saved_strips_load", SaveFixtures::loadAll);
         return tests;
@@ -127,11 +130,21 @@ public final class GlowlineTests {
      * player on the server takes one of (see {@link GameTestKit#serverPlayer}).
      */
     public static void all(GameTestHelper helper, Function<ServerLevel, ServerPlayer> serverPlayers) {
+        all(helper, serverPlayers, Map.of());
+    }
+
+    /**
+     * Plays every test and then the loader's own, by name, as each loader's glue hands them (its energy API's, say),
+     * as {@link #all(GameTestHelper, Function)} plays every test.
+     */
+    public static void all(GameTestHelper helper, Function<ServerLevel, ServerPlayer> serverPlayers,
+        Map<String, Consumer<GameTestHelper>> loaderTests) {
         GameTestKit.serverPlayers = serverPlayers;
         List<String> failed = new ArrayList<>();
         TESTS.forEach((name, test) -> play(helper, name, test, failed));
+        loaderTests.forEach((name, test) -> play(helper, name, test, failed));
         clearSite(helper);
-        markPlayed(TESTS.size());
+        markPlayed(TESTS.size() + loaderTests.size());
         if (failed.isEmpty()) {
             helper.succeed();
             return;

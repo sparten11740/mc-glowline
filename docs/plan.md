@@ -193,7 +193,8 @@ in the world, with no screen opening, every control a picture.
   and redstone's pages, with a tab for each and the lamp, so no tab shows twice (decision 14).
 - A wave flows along each run the controller drives when it is placed and after every change, with a rising chime.
 - The panel's lamp, a corner of its face, says why a run is dark, by picture and sound: an unlit redstone torch (Switch
-  with no signal), a strip with a gap (touching no run), a grey blink (another controller owns it).
+  with no signal), a strip with a gap (touching no run), a grey blink (another controller owns it), a slower red blink
+  (it cannot pay for its light, where the server has panels take energy, section 8).
 - The setting lives in the controller's block entity and reaches clients through its update packet.
 - A contraption that turns a panel round turns its face with it, and sets it down so: on a wall, by quarter turns from
   upright kept in its block state (`turn`, which nothing else sets), so a wheel stopped sideways leaves its face as it
@@ -372,7 +373,7 @@ Luminel's, whose API is 0.x (decision 15).
 | CC:Tweaked | One `GenericPeripheral` from common code: colour, mode, brightness, scenes, and a bulk `setPixels` for the run; a program's changes show at most once a second and keep the flash limits (decision 11) | all twelve nodes (alpha and beta builds on some) | M6, done |
 | Create | Display Link target: Create's progress-bar sources send a bar of `█` and `▒` as long as the run, which lights that share; most gauges need no code at all (Threshold Switch, the analog Redstone Link, the Smart Observer feed Dimmer and Gauge) | 1.20.1 Forge and Fabric, 1.21.1 NeoForge; nothing official on 26.x | M6, done |
 | Create contraptions | Strips carried keep their colour, and a panel carried with its runs keeps them moving in its mode (15 Nov 2026, the play test `aboard`): Create draws a carried block entity's renderer in a copy of the world where blocks keep their places in the contraption, while each strip names its controller by its place in the world, so there the panel's renderer lights every strip its runs reach | as Create | done |
-| Energy | Server switch: the controller takes Forge Energy (three different APIs on Forge 1.20.1, NeoForge 1.21.1 and NeoForge 26.x) or Team Reborn Energy on Fabric, a set cost per lit strip a second; unpowered, its lamp blinks slow red. Redstone is never power | all, by loader | after 1.0, if asked |
+| Energy | A server switch, `power` in config/glowline.json: `auto` (the default) has panels take energy where an energy mod is installed, found once as the game starts and logged with why: on NeoForge and Forge one of `powerMods` (Mekanism and its generators, Thermal Expansion, Powah, Immersive Engineering, Create Crafts & Additions, Industrial Foregoing, Ender IO, Extreme Reactors, RFTools Power, Solar Flux, Actually Additions), as Forge Energy itself is always there; on Fabric Team Reborn Energy, its energy API; `on` and `off` whatever is installed. A panel taking energy keeps a store of a minute of a full 256-strip run (saved as `energy`; none saved means empty) and pays once a second `powerPerStrip` (default 4, so a full run costs 1,024 a second, about 51 a tick, under one early generator's output) for each strip it lights while its run's glow is not dark. Unable to pay, it is unpowered: its runs go dark as the dark sun makes them, their light following as redstone's does (at most every two seconds), its lamp blinks slow red and a touch gets the low note; it lights again only with two seconds' cost in store, so it never flickers. The store is filled through Forge Energy (`ForgeCapabilities.ENERGY` attached on Forge 1.20.1, `Capabilities.EnergyStorage.BLOCK` on NeoForge 1.21.1, the transfer API's `Capabilities.Energy.BLOCK` from NeoForge 1.21.11) or Team Reborn Energy's `EnergyStorage.SIDED` on Fabric, offered through `Platform` and answering nothing where power is off. Redstone is never power; with power off nothing about a panel changes | all, by loader | done (asked for, 15 Nov 2026; decision 16) |
 | Luminel | Real coloured light cast by a panel's runs, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from the local Maven repository, so CI's jars leave it out | 1.21.1, 1.21.11 and 26.x, Fabric and NeoForge (Luminel draws on 1.21.11 for now) | done |
 | Sable | One play test: a run aboard a ship, moved off, its chase drawn in place | 1.21.1 NeoForge | M6, done |
 
@@ -393,10 +394,11 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   `scenarios` check read the same files. The play test puts the player where their eye looks as the step says onto the
   point clicked and clicks for real, so a step's look must be one a player standing clear within reach can have.
 - **GameTests on all twelve nodes**, headless, on every push: joining, drops, losing support, run walking and ownership,
-  every redstone setting, the comparator, the alarm, recipes, and each integration on the node whose development runs
-  carry its mod (1.21.1 NeoForge; elsewhere the production boots load it, below). They also
-  prove no client class loads on a server. Annotation-style glue for 1.20.1 and 1.21.1, data-driven for 26.x, in a
-  `gametest` source set that never reaches the jar.
+  every redstone setting, the comparator, the alarm, power (each test requiring it or not itself, the development runs
+  taking none) and the energy capability on NeoForge and Forge, recipes, and each integration on the node whose
+  development runs carry its mod (1.21.1 NeoForge; elsewhere the production boots load it, below). They also prove no
+  client class loads on a server. Annotation-style glue for 1.20.1 and 1.21.1, data-driven for 26.x, in a `gametest`
+  source set that never reaches the jar.
 - **Production jars**: every built jar boots a dedicated server (a client, through `mc-runtime-test` under xvfb, is
   still to come) bare and with every integration its node has; the 1.20.1 Forge jar also on NeoForge 47.1.106.
   Remapping, refmap and access-transformer faults only show here.
@@ -465,7 +467,7 @@ release checklist and this plan. Commits are atomic Conventional Commits, each r
 | M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
 | M6 Mod interop | CC:Tweaked, Create Display Link, Sable play test | GameTests with each mod present |
 | M7 Forge after 1.20.1 | ForgeGradle 7 nodes, no integrations there | when players ask |
-| Later | Power, coloured light on contraptions and ships (the light reel and animation aboard Create came early, sections 6 and 8) | each its own milestone |
+| Later | Coloured light on contraptions and ships (the light reel, animation aboard Create and power came early, sections 6 and 8, decision 16) | each its own milestone |
 
 Every milestone: docs updated, version bumped, save fixture recorded, released on both sites from M2. M0 stands but
 for its nightly tier, not set up yet; its trial prerelease was made and, at Jan's word, deleted again.
@@ -576,6 +578,24 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     player's. Glowline compiles the integration against `dev.luminel:luminel-api` from the local Maven repository
     (`-Pglowline.requireLuminel` refuses a build without it); CI has no Luminel there, so CI's jars leave it out until
     the API is published where CI can reach it.
+
+Jan's ask on power (15 Nov 2026): "Can we enable power automatically when the energy mod is detected? Should be off
+switchable via config". What was chosen within it, for him to confirm or overturn:
+
+16. Power is `auto` by default, `on` and `off` overriding it, in the server's config/glowline.json, found once as the
+    game starts. As Forge Energy is part of NeoForge and Forge, "an energy mod is installed" there means one of a
+    curated list of mods that make energy (`powerMods`, which a server can edit), none of those the development runs
+    load, so the GameTests and play tests run unpowered; on Fabric it means Team Reborn Energy, the energy API mods
+    share there, an optional integration compiled against its jar from Fabric's Maven (so `integrations.gradle.kts`
+    takes a whole Maven coordinate beside a Modrinth one), declared in `suggests`. Unlike the other integrations it
+    names its loader's API (Fabric API's transfer transactions), as that mod is Fabric's alone. A strip lit costs
+    `powerPerStrip`, 4 a second by default, whatever its glow, and none while the run is dark; a store holds a minute
+    of a full run. An unpowered panel's runs go dark as the dark sun makes them, the alarm still showing over them as
+    it does over a dark run; it lights again only with two seconds' cost in store, and its light follows as
+    redstone's does, so it never flashes. The store is offered to every loader's energy API always, answering nothing
+    while power is off, so the GameTests can require power without the file and check each loader's capability
+    (NeoForge and Forge; Team Reborn Energy is not in the Fabric development runs, so its adapter is compiled and
+    loaded beside the mod by the production boots, which take a Maven coordinate too, but not played).
 
 ## 14. Risks
 

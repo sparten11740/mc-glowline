@@ -606,7 +606,8 @@ final class ControllerGameTests {
         expectStatus(alone, PanelStatus.NO_RUN, "a panel touching no strip");
     }
 
-    private static void expectStatus(PanelBlockEntity panel, PanelStatus status, String which) {
+    /** Fails unless a panel says a status, its lamp showing it, saying which panel. */
+    static void expectStatus(PanelBlockEntity panel, PanelStatus status, String which) {
         if (panel.status() != status) {
             throw new IllegalStateException(which + " says " + panel.status() + ", not " + status);
         }

@@ -184,10 +184,13 @@ public final class RunLights {
         return new Frame(settled ? List.of() : lit, halos, shown.glow(), walked.castBy(shown), lights);
     }
 
-    /** How a frame lights a controller's bars, as {@link Look} has it. */
+    /**
+     * How a frame lights a controller's bars, as {@link Look} has it: as bright as a dimmer's signal, unless the
+     * controller cannot pay for its light, else as its glow looks.
+     */
     private static Look look(PanelBlockEntity panel, LightSetting shown, Walked walked, double waved, double ticks) {
-        float looks = shown.redstone() == RedstoneSetting.DIMMER
-            ? panel.signal() / (float) RedstoneSetting.STRONGEST : shown.glow().looks();
+        boolean dimmed = shown.redstone() == RedstoneSetting.DIMMER && panel.status() != PanelStatus.UNPOWERED;
+        float looks = dimmed ? panel.signal() / (float) RedstoneSetting.STRONGEST : shown.glow().looks();
         double gauge = shown.redstone() == RedstoneSetting.GAUGE ? panel.gaugeShare() * (walked.length() + 1)
             : Double.MAX_VALUE;
         return new Look(ticks + Math.floorMod(panel.getBlockPos().hashCode(), PHASES), waved, walked.length(), shown,

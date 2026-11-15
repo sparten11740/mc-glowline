@@ -51,8 +51,9 @@ Run these and treat any failure as a finding:
 - **Java 17 where the 1.20.1 nodes compile:** this prints nothing, or each hit is in a tree only newer nodes compile:
   `git grep -nE 'getFirst\(\)|getLast\(\)|\.reversed\(\)|Math\.clamp|case [A-Z][A-Za-z]* [a-z][A-Za-z]* ->' -- glowline/src/main glowline/src/1.20.1 glowline/src/test glowline/src/gametest`.
 - **Boundaries:** the build's `BoundariesTest` fails naming each file and import that crosses a layer: each feature's
-  rules know no level, loader or version tree; loaders are reached only from their own halves under `platform/`; and
-  nothing outside a `client/` folder loads a client class.
+  rules know no level, loader or version tree; loaders are reached only from their own halves under `platform/`, and
+  from an integration with a mod made for one loader alone, which names that loader's API as the mod does (Team Reborn
+  Energy's, on Fabric, in `compat/rebornenergy/`); and nothing outside a `client/` folder loads a client class.
 - **Width:** no comment line passes 120 columns, and code lines stay within it too:
   `git diff HEAD --name-only --diff-filter=d | grep -E '\.(java|kts|mjs)$' | xargs awk 'length > 120 {print FILENAME": "FNR}'`
   (add untracked files to the list).

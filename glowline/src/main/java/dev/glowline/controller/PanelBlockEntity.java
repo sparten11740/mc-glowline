@@ -1,5 +1,6 @@
 package dev.glowline.controller;
 
+import dev.glowline.Platform;
 import dev.glowline.config.GlowlineConfig;
 import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.strip.StripColour;
@@ -43,7 +44,9 @@ import net.minecraft.world.phys.AABB;
  * server allows, in what its setting shows now as redstone has it; it walks its runs again whenever strips near them
  * change, and sets the glow of at most so many strips a tick, so relighting a long run is spread over ticks. The light
  * its runs give off follows redstone at once after a quiet spell, then at most once every two seconds, so a lever
- * answers at once but a fast clock never relights the area each tick; a touch on its face changes it at once. Gone, it
+ * answers at once but a fast clock never relights the area each tick; a touch on its face changes it at once. Where its
+ * server has controllers take energy ({@link PowerSwitch}), it pays for its strips' light once a second, and its runs
+ * go dark while it cannot ({@link PanelPower}), that change of light following as redstone's do. Gone, it
  * hands its strips back to their own colours, glowing full. Each version's {@link LedPanelBlockEntity} only saves and
  * loads it in that version's terms, every part a string under its key ({@link #saved}). Clients are sent it with the
  * chunk and whenever it changes, and draw anew.
@@ -124,6 +127,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
     /** The most strips its server lights in one run, as a client hears from it, so it walks them as far. */
     private int runLength = GlowlineConfig.get().runLength();
     private final PanelRedstone redstone = new PanelRedstone();
+    private final PanelPower power = new PanelPower(this::setChanged);
     private final PanelRemote<Asked> remote = new PanelRemote<>();
     /** How many times its face has been touched, or a dye taken, so a client sends a wave along the run for each. */
     private int touches;
@@ -183,14 +187,31 @@ public abstract class PanelBlockEntity extends BlockEntity {
         return PanelPart.RIGHT.shown(secondPage);
     }
 
-    /** What its runs show now: its setting as redstone has it (see {@link PanelRedstone#shown}). */
+    /**
+     * What its runs show now: its setting as redstone has it (see {@link PanelRedstone#shown}), dark while it cannot
+     * pay for their light.
+     */
     public LightSetting shown() {
-        return redstone.shown(setting);
+        return poweredOrDark(redstone.shown(setting));
     }
 
-    /** What a setting would show now, as redstone has it, as a look before touching previews it. */
+    /** What a setting would show now, as redstone and power have it, as a look before touching previews it. */
     public LightSetting shownWith(LightSetting another) {
-        return redstone.shown(another);
+        return poweredOrDark(redstone.shown(another));
+    }
+
+    /** What its runs show of a setting: the setting, or dark, as the dark sun makes them, while it is unpowered. */
+    private LightSetting poweredOrDark(LightSetting shown) {
+        return status == PanelStatus.UNPOWERED ? shown.withGlow(Glow.DARK) : shown;
+    }
+
+    /**
+     * Its energy store, which other mods' cables and generators fill, while its server has controllers take energy;
+     * else none.
+     */
+    @Nullable
+    public Platform.EnergyStore energy() {
+        return PowerSwitch.required() ? power : null;
     }
 
     /** The signal redstone gives it, as clients were last told, 0 to 15. */
@@ -498,8 +519,9 @@ public abstract class PanelBlockEntity extends BlockEntity {
 
     /**
      * Its tick on the server: redstone heard; a change asked from afar given, once due; what its runs show followed,
-     * the light they give off once redstone's ask has held; its runs walked again where they may have changed; and some
-     * strips' glow set. Its block's ticker ticks it; the GameTests, which play in a single tick, tick it themselves.
+     * the light they give off once redstone's ask has held; its runs walked again where they may have changed; their
+     * light paid for once a second, where its server takes energy; and some strips' glow set. Its block's ticker ticks
+     * it; the GameTests, which play in a single tick, tick it themselves.
      */
     public void serverTick(ServerLevel level) {
         int signal = redstone.signal();
@@ -514,6 +536,9 @@ public abstract class PanelBlockEntity extends BlockEntity {
         if (walk) {
             walk = false;
             walk(level);
+        }
+        if (PowerSwitch.required() && power.due()) {
+            payForLight(level);
         }
         for (int glowed = 0; glowed < GLOWS_PER_TICK && !unglowed.isEmpty(); glowed++) {
             StripLights.glow(level, unglowed.removeFirst(), litGlow);
@@ -562,6 +587,18 @@ public abstract class PanelBlockEntity extends BlockEntity {
             walk = true;
         }
         lightAtOnce = false;
+    }
+
+    /**
+     * Pays a second of its strips' light, at what the strips it lights cost glowing as redstone would have them: where
+     * it is powered no longer, or again, its lamp says so and its runs follow, as they follow redstone.
+     */
+    private void payForLight(ServerLevel level) {
+        Glow asked = redstone.shown(setting).glow().capped(GlowlineConfig.get().brightestGlow());
+        if (power.pay(PanelRuns.of(level).litBy(worldPosition).size(), asked)) {
+            status = status.powered(power.powered());
+            changed();
+        }
     }
 
     /**
@@ -649,7 +686,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
         runStarts().forEach(start -> addRun(level, start, bound, mine));
         boolean touching = !mine.isEmpty();
         mine.keySet().removeIf(strip -> litByEarlier(level, runs, strip));
-        PanelStatus now = PanelStatus.of(touching, !mine.isEmpty());
+        PanelStatus now = PanelStatus.of(touching, !mine.isEmpty()).powered(power.powered());
         if (now != status) {
             status = now;
             changed();
@@ -743,6 +780,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
         saved.put(LINKS, String.join(LINK_LIST, links.stream().map(link -> link.getX() + LINK_PARTS + link.getY()
             + LINK_PARTS + link.getZ()).toList()));
         redstone.saveTo(saved);
+        power.saveTo(saved);
         return saved;
     }
 
@@ -765,6 +803,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
         secondPage = page(saved.apply(SECOND_PAGE), PanelControls.Page.LIGHT);
         placed = placedTime(saved.apply(PLACED));
         status = PanelStatus.named(saved.apply(STATUS));
+        power.loadFrom(saved, status != PanelStatus.UNPOWERED);
         calmWorld = Boolean.parseBoolean(saved.apply(CALM));
         int told = count(saved.apply(RUN_LENGTH));
         runLength = told > 0 ? told : GlowlineConfig.get().runLength();

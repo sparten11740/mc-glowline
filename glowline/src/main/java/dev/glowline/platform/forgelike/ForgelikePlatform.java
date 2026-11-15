@@ -5,7 +5,9 @@ import dev.glowline.GlowlineTab;
 import dev.glowline.Platform;
 import dev.glowline.mc.Mc;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 //? if neoforge {
+import dev.glowline.platform.neoforge.NeoForgeEnergy;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -31,7 +34,8 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.registries.DeferredRegister;
 //?} else {
-/*import net.minecraftforge.common.MinecraftForge;
+/*import dev.glowline.platform.forge.ForgeEnergy;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
@@ -42,7 +46,8 @@ import net.minecraftforge.registries.DeferredRegister;
 /**
  * Glowline's platform on NeoForge and on Forge, which register alike: through deferred registers the mod's event bus
  * fills when the game is ready, Glowline's own creative menu tab among them. Only their package names differ,
- * which the imports above switch between.
+ * which the imports above switch between, and how each offers an energy store as Forge Energy, which each loader's
+ * half does in its own way.
  */
 public final class ForgelikePlatform implements Platform {
     private final String name;
@@ -123,6 +128,21 @@ public final class ForgelikePlatform implements Platform {
     @Override
     public void list(Supplier<? extends ItemLike> item) {
         tab.list(item);
+    }
+
+    /** The first of the energy mods named that is loaded: Forge Energy itself is always there. */
+    @Override
+    public Optional<String> energyMod(List<String> energyMods) {
+        return energyMods.stream().filter(this::isModLoaded).findFirst();
+    }
+
+    /** Offers the stores as Forge Energy, as each loader's own capabilities take it. */
+    @Override
+    public void offerEnergy(EnergyOffer<?> offer) {
+        //? if neoforge {
+        NeoForgeEnergy.offer(modBus, offer);
+        //?} else
+        /*ForgeEnergy.offer(offer);*/
     }
 
     @Override

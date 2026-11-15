@@ -42,7 +42,8 @@ plan and its milestones; `README.md` is for players and stays short.
   the features; each registers what it brings through `Platform`, and its client half what it draws by through
   `dev/glowline/client/ClientPlatform`, listed in `GlowlineClient.FEATURES`. The features are the strip (`strip/`)
   and the controller (`controller/`: the LED panel, `PanelControls` laying out its face, `PanelBlockEntity` lighting
-  its runs, `PanelRuns` keeping which controller lights which strip, `rules/Mode` the modes as pure functions, and in
+  its runs, `PanelRuns` keeping which controller lights which strip, `PanelPower` paying for its light where the
+  server's `PowerSwitch` has panels take energy (`rules/PowerStore`), `rules/Mode` the modes as pure functions, and in
   `client/` the face's art drawn through `Shapes`, `RunLights`, a moving mode drawn over the run's bars, and
   `GlowLights`, the one sink a panel's renderer hands its runs' light to, as straight pieces (`RunStretches`), drawing
   the halo only where the sink casts none), and the light reel (`reel/`: `rules/ReelTrail` the trail as its player
@@ -58,18 +59,21 @@ plan and its milestones; `README.md` is for players and stays short.
   (the strip's `LedStripBlock`) sits in that feature's package in every tree, keeping only its version's signatures and
   handing the work to shared code; `dev/glowline/mc/Mc` names things and sets up properties as the version wants. A
   plain rename between versions goes in the rename rules instead.
-- `dev/glowline/platform/`: one loader each in `fabric/`, `neoforge/` and `forge/` (entry points and GameTest glue),
-  and `forgelike/` for what NeoForge and Forge do alike (`ForgelikePlatform`), whose imports `//? if neoforge` switches;
-  each with what only a client runs in its own `client/`, which the entry point starts only on a client.
-  Nothing outside these names a loader. `dev/glowline/compat/<mod>/` holds the optional integrations (Create's
-  `CreateCompat`, CC:Tweaked's `PanelPeripheral`, and on a client only Luminel's `LuminelSink`), each entered by name
-  from `compat/Compat`'s tables only when its mod is loaded, or found by the mod itself where it looks for plugins
-  (Jade's `JadePlugin`, by its annotation and the `jade` entry point), and left out of a node whose `gradle.properties`
-  names no build of it (`deps.<mod>=<Modrinth project>:<version>`, which `integrations.gradle.kts` compiles against;
-  `deps.<mod>.runs=true` runs it beside Glowline in development too). Luminel's API is in no public repository yet:
-  a node saying `luminel=true` compiles against `dev.luminel:luminel-api` from the local Maven repository where it is
-  there (`./gradlew :luminel-api:publishToMavenLocal` in Luminel's repository), else leaves the integration out, as
-  CI does; `-Pglowline.requireLuminel` makes a missing API fail the build.
+- `dev/glowline/platform/`: one loader each in `fabric/`, `neoforge/` and `forge/` (entry points, the energy
+  capability, `NeoForgeEnergy` and `ForgeEnergy`, and GameTest glue), and `forgelike/` for what NeoForge and Forge do
+  alike (`ForgelikePlatform`), whose imports `//? if neoforge` switches; each with what only a client runs in its own
+  `client/`, which the entry point starts only on a client. Nothing outside these names a loader, but an integration
+  with a mod made for one loader alone, which names that loader's API as the mod does (Team Reborn Energy's, Fabric
+  API's transactions). `dev/glowline/compat/<mod>/` holds the optional integrations (Create's `CreateCompat`,
+  CC:Tweaked's `PanelPeripheral`, on a client only Luminel's `LuminelSink`, and on Fabric, entered with each energy
+  store offered, Team Reborn Energy's `RebornEnergy`), each entered by name from `compat/Compat`'s tables only when
+  its mod is loaded, or found by the mod itself where it looks for plugins (Jade's `JadePlugin`, by its annotation and
+  the `jade` entry point), and left out of a node whose `gradle.properties` names no build of it
+  (`deps.<mod>=<Modrinth project>:<version>`, or a whole Maven coordinate from a repository `integrations.gradle.kts`
+  names, which it compiles against; `deps.<mod>.runs=true` runs it beside Glowline in development too). Luminel's API
+  is in no public repository yet: a node saying `luminel=true` compiles against `dev.luminel:luminel-api` from the
+  local Maven repository where it is there (`./gradlew :luminel-api:publishToMavenLocal` in Luminel's repository),
+  else leaves the integration out, as CI does; `-Pglowline.requireLuminel` makes a missing API fail the build.
 - `glowline/src/gametest`: the GameTests, a source set every node runs in development and none puts in its jar. The
   tests are in `dev/glowline/gametest/`, the same on every node: `GlowlineTests.TESTS` lists them (the scenarios, played
   through the game, among them), and each loader's `GlowlineGameTests` hands the game one GameTest, `all`, that plays

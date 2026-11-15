@@ -16,8 +16,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /**
  * The controller feature (docs/plan.md 4): the LED panel, its block entity and its item, registered through the
- * loader's platform and listed beside the strips; and its watch on the strips, so a change to strips has the
- * controllers whose runs it may touch walk them again, and a dye used on a strip a controller lights sets its colour.
+ * loader's platform and listed beside the strips; its watch on the strips, so a change to strips has the controllers
+ * whose runs it may touch walk them again, and a dye used on a strip a controller lights sets its colour; and its
+ * energy store, offered to the loader's energy API for where panels take energy (docs/plan.md 8, Energy).
  */
 public final class Controllers {
     /** How long a panel takes to break by hand, as a block's strength. */
@@ -29,10 +30,15 @@ public final class Controllers {
     private Controllers() {
     }
 
-    /** Registers the panel's block, block entity and item, lists the item, and watches the strips. */
+    /**
+     * Registers the panel's block, block entity and item, lists the item, watches the strips, and finds out whether
+     * panels take energy here, offering their energy stores to the loader's energy API.
+     */
     public static void register(Platform platform) {
         block = platform.block("led_panel", LedPanelBlock::new, Controllers::properties);
         blockEntityType = platform.blockEntity("led_panel", LedPanelBlockEntity::new, block);
+        PowerSwitch.resolve(platform);
+        platform.offerEnergy(new Platform.EnergyOffer<>(blockEntityType, PanelBlockEntity::energy));
         Supplier<Item> item = platform.item("led_panel", properties -> new PanelItem(block.get(), properties));
         platform.list(item);
         Supplier<Item> wide = platform.item("led_panel_wide", properties -> new WidePanelItem(block.get(), properties));

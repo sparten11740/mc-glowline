@@ -75,6 +75,12 @@ public final class PanelArt {
     private static final double TORCH_STICK = 0.06;
     private static final double TORCH_HEAD = 0.1;
     private static final double LAMP_BLINK_TICKS = 40;
+    /**
+     * The red of a panel that cannot pay for its light, a redstone lamp's, and how long its blink takes, in ticks: a
+     * third of a cycle a second, so its red changes less than once a second, as plan 4.5 asks of red.
+     */
+    private static final int UNPOWERED_RED = 0xFFE0322A;
+    private static final double UNPOWERED_BLINK_TICKS = 60;
     /** How many pieces a round shape is drawn of. */
     private static final int ROUND = 16;
     /**
@@ -97,11 +103,19 @@ public final class PanelArt {
         PanelControls.Tab.class, PanelArt::tab);
     /** Each redstone setting's picture, drawn round a tile's middle, so big. */
     private static final Map<RedstoneSetting, Picture> REDSTONE_PICTURES = redstonePictures();
+    /** How the lamp shows each status. */
+    private static final Map<PanelStatus, Lamp> LAMPS = lamps();
 
     /** A picture drawn round a point of a face, so big, at a time by the drawing clock. */
     @FunctionalInterface
     private interface Picture {
         void draw(Shapes shapes, double x, double y, double size, double ticks);
+    }
+
+    /** How the lamp is drawn on its tile for a status, as a frame sees the panel. */
+    @FunctionalInterface
+    private interface Lamp {
+        void draw(Shapes shapes, PanelTiles.Tile lamp, View view);
     }
 
     /** How a control is drawn on its tile, set as it is and looked at or not. */
@@ -167,31 +181,56 @@ public final class PanelArt {
     }
 
     /**
-     * The lamp at the end of the bottom row, saying whether the panel lights a run, and if not, why not: a dot in the
-     * colour the run shows, as bright, while it does; an unlit redstone torch while redstone keeps the run dark; a
-     * strip broken by a gap while it touches none; a grey dot slowly blinking while another panel lights it; a
-     * monster's face while its alarm rings.
+     * The lamp at the end of the bottom row, saying whether the panel lights a run, and if not, why not, by its status
+     * ({@link #LAMPS}); a monster's face while its alarm rings.
      */
     private static void lamp(Shapes shapes, PanelTiles.Tile lamp, View view) {
+        if (view.alarmed()) {
+            monsterFace(shapes, lamp.middleX(), lamp.middleY(), lamp.side() * MONSTER_FACE);
+            return;
+        }
+        LAMPS.get(view.status()).draw(shapes, lamp, view);
+    }
+
+    /**
+     * How the lamp shows each status: lighting a run, a dot in the colour the run shows, as bright, or an unlit
+     * redstone torch while redstone keeps the run dark; touching no strip, a strip broken by a gap; another panel
+     * lighting it, a grey dot slowly blinking; unable to pay for its light, a red dot blinking more slowly still.
+     */
+    private static Map<PanelStatus, Lamp> lamps() {
+        Map<PanelStatus, Lamp> lamps = new EnumMap<>(PanelStatus.class);
+        lamps.put(PanelStatus.LIT, PanelArt::litLamp);
+        lamps.put(PanelStatus.NO_RUN, PanelArt::gapLamp);
+        lamps.put(PanelStatus.TAKEN, (shapes, lamp, view) -> blinkingLamp(shapes, lamp, WHITE,
+            blink(view.ticks(), LAMP_BLINK_TICKS)));
+        lamps.put(PanelStatus.UNPOWERED, (shapes, lamp, view) -> blinkingLamp(shapes, lamp, UNPOWERED_RED,
+            blink(view.ticks(), UNPOWERED_BLINK_TICKS)));
+        return lamps;
+    }
+
+    /** The lamp of a panel lighting a run: a dot as its run shows, or an unlit torch while redstone keeps it dark. */
+    private static void litLamp(Shapes shapes, PanelTiles.Tile lamp, View view) {
+        if (darkByRedstone(view)) {
+            unlitTorch(shapes, lamp.middleX(), lamp.middleY(), lamp.side());
+            return;
+        }
+        shapes.disc(lamp.middleX(), lamp.middleY(), LAMP_SIZE * lamp.side(), ROUND, 3 * LAYER,
+            scaled(shownColour(view.shown()), view.shown().glow().looks()));
+    }
+
+    /** The lamp of a panel touching no strip: a strip broken by a gap. */
+    private static void gapLamp(Shapes shapes, PanelTiles.Tile lamp, View view) {
         double x = lamp.middleX();
         double y = lamp.middleY();
         double size = lamp.side();
-        if (view.alarmed()) {
-            monsterFace(shapes, x, y, size * MONSTER_FACE);
-            return;
-        }
-        if (view.status() == PanelStatus.NO_RUN) {
-            shapes.rect(lamp.left(), y - 0.08 * size, x - 0.12 * size, y + 0.08 * size, 3 * LAYER, DARK_ICON);
-            shapes.rect(x + 0.12 * size, y - 0.08 * size, lamp.right(), y + 0.08 * size, 3 * LAYER, DARK_ICON);
-            return;
-        }
-        if (view.status() == PanelStatus.LIT && darkByRedstone(view)) {
-            unlitTorch(shapes, x, y, size);
-            return;
-        }
-        int colour = view.status() == PanelStatus.LIT ? scaled(shownColour(view.shown()), view.shown().glow()
-            .looks()) : scaled(WHITE, (float) (LAMP_DIM + (1 - LAMP_DIM) * blink(view.ticks())));
-        shapes.disc(x, y, LAMP_SIZE * size, ROUND, 3 * LAYER, colour);
+        shapes.rect(lamp.left(), y - 0.08 * size, x - 0.12 * size, y + 0.08 * size, 3 * LAYER, DARK_ICON);
+        shapes.rect(x + 0.12 * size, y - 0.08 * size, lamp.right(), y + 0.08 * size, 3 * LAYER, DARK_ICON);
+    }
+
+    /** The lamp as a dot of a colour, dimmed as far as a blink has it, 0 dim to 1 bright. */
+    private static void blinkingLamp(Shapes shapes, PanelTiles.Tile lamp, int colour, double blink) {
+        shapes.disc(lamp.middleX(), lamp.middleY(), LAMP_SIZE * lamp.side(), ROUND, 3 * LAYER,
+            scaled(colour, (float) (LAMP_DIM + (1 - LAMP_DIM) * blink)));
     }
 
     /** Whether redstone keeps the runs dark though the panel is set to light them (plan 4.3). */
@@ -207,9 +246,9 @@ public final class PanelArt {
             UNLIT_RED);
     }
 
-    /** A slow blink, from 0 to 1 and back, once in {@link #LAMP_BLINK_TICKS}, smooth so it never flashes. */
-    private static double blink(double ticks) {
-        return 0.5 - 0.5 * Math.cos(2 * Math.PI * ticks / LAMP_BLINK_TICKS);
+    /** A slow blink, from 0 to 1 and back, once in so many ticks, smooth so it never flashes. */
+    private static double blink(double ticks, double blinkTicks) {
+        return 0.5 - 0.5 * Math.cos(2 * Math.PI * ticks / blinkTicks);
     }
 
 

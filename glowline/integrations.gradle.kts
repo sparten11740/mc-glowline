@@ -9,7 +9,7 @@
 // A node naming none leaves the integration's sources out of its build, so nothing there names the mod's classes.
 // Applied by every loader's build after it sets extra["integrationCompile"] and extra["integrationRuntime"], the
 // configurations that remap a mod's jar to the development names where its loader needs it.
-val integrations = listOf("create", "jade", "computercraft", "sable")
+val integrations = listOf("create", "jade", "computercraft", "sable", "rebornenergy")
 // The repositories of mods not on Modrinth, by the group of their coordinates, as the tree's gradle.properties names
 // them.
 val mavens = parent!!.properties.filterKeys { it.startsWith("maven.") }

@@ -21,6 +21,7 @@
     "create": "*",
     "jade": "*",
     "computercraft": "*",
+    "team_reborn_energy": "*",
     "luminel": ">=0.1.0-"
   },
   "breaks": {

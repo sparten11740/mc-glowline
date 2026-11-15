@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,11 @@ class BoundariesTest {
     private static final Pattern LOADER =
         Pattern.compile("import (static )?(net\\.neoforged|net\\.minecraftforge|net\\.fabricmc)\\.");
     private static final Pattern CLIENT = Pattern.compile("import (static )?net\\.minecraft\\.client\\.");
+    /**
+     * The integrations with a mod made for one loader alone, which name that loader's API as the mod does, by their
+     * folders under compat: Team Reborn Energy, built on Fabric API's transactions.
+     */
+    private static final Set<String> ONE_LOADER_INTEGRATIONS = Set.of("rebornenergy");
 
     /** The rules are the same on every version and unit-tested without a game, so they touch only their own world. */
     @Test
@@ -31,11 +37,19 @@ class BoundariesTest {
             file -> inFolder(file, "rules"), LEVEL_LOADER_OR_VERSION);
     }
 
-    /** Shared code compiles on every loader's nodes, each knowing only its own loader and that loader's platform. */
+    /**
+     * Shared code compiles on every loader's nodes, each knowing only its own loader and that loader's platform; an
+     * integration with a mod made for one loader alone, which only that loader's nodes compile, names its API too.
+     */
     @Test
     void onlyPlatformImportsALoader() throws IOException {
         assertImportsNone("A loader is imported outside platform", Sources.trees(),
-            file -> !inFolder(file, "platform"), LOADER);
+            file -> !inFolder(file, "platform") && !inOneLoaderIntegration(file), LOADER);
+    }
+
+    /** Whether a file is in an integration with a mod made for one loader alone. */
+    private static boolean inOneLoaderIntegration(Path file) {
+        return ONE_LOADER_INTEGRATIONS.stream().anyMatch(mod -> inFolder(file, mod));
     }
 
     /** A dedicated server has no client classes, so loading one from shared or server code crashes it. */

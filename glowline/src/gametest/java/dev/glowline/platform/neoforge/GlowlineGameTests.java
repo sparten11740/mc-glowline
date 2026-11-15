@@ -22,9 +22,9 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 *///?}
 
 /**
- * Glowline's GameTests on NeoForge, run on its GameTest server, each standing in Glowline's empty site. Up to 1.21.4
- * NeoForge finds them by their holder; from 1.21.5, where a GameTest is a test function and a test instance in the
- * game's registries, they are registered as each.
+ * Glowline's GameTests on NeoForge, run on its GameTest server, each standing in Glowline's empty site, NeoForge's own
+ * energy tests after the rest. Up to 1.21.4 NeoForge finds them by their holder; from 1.21.5, where a GameTest is a
+ * test function and a test instance in the game's registries, they are registered as each.
  */
 //? if <1.21.5 {
 @GameTestHolder(Glowline.MOD_ID)
@@ -38,7 +38,7 @@ public final class GlowlineGameTests {
     //? if <1.21.5 {
     @GameTest(template = GlowlineTests.SITE, timeoutTicks = GlowlineTests.MAX_TICKS)
     public static void all(GameTestHelper helper) {
-        GlowlineTests.all(helper, FakePlayerFactory::getMinecraft);
+        GlowlineTests.all(helper, FakePlayerFactory::getMinecraft, EnergyGameTests.TESTS);
     }
     //?} else {
     /*/^* The test's name, and its function's. ^/
@@ -54,7 +54,7 @@ public final class GlowlineGameTests {
 
     /^* Plays every test, with NeoForge's make-believe server players. ^/
     private static void all(GameTestHelper helper) {
-        GlowlineTests.all(helper, FakePlayerFactory::getMinecraft);
+        GlowlineTests.all(helper, FakePlayerFactory::getMinecraft, EnergyGameTests.TESTS);
     }
 
     /^* Registers a test for each function, in an environment that changes nothing, on the empty site. ^/

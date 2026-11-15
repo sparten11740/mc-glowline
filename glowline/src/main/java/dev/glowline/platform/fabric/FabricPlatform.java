@@ -2,8 +2,11 @@ package dev.glowline.platform.fabric;
 
 import dev.glowline.GlowlineTab;
 import dev.glowline.Platform;
+import dev.glowline.compat.Compat;
 import dev.glowline.mc.Mc;
 import net.fabricmc.loader.api.FabricLoader;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -92,5 +95,17 @@ final class FabricPlatform implements Platform {
     public void usedOnBlock(UsedOnBlock heard) {
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> heard.used(level, player, hand, hit)
             ? InteractionResult.SUCCESS : InteractionResult.PASS);
+    }
+
+    /** Team Reborn Energy, where it is loaded: Fabric has no energy API of its own, and that is the one mods use. */
+    @Override
+    public Optional<String> energyMod(List<String> energyMods) {
+        return Optional.of(Compat.REBORN_ENERGY).filter(this::isModLoaded);
+    }
+
+    /** Offers the stores through Team Reborn Energy's integration, where it is loaded; nowhere else. */
+    @Override
+    public void offerEnergy(EnergyOffer<?> offer) {
+        Compat.offerEnergy(offer, this::isModLoaded);
     }
 }

@@ -10,7 +10,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Glowline's GameTests on Forge, which finds them by their holder and runs them on its GameTest server, each standing
- * in Glowline's empty site.
+ * in Glowline's empty site, Forge's own energy tests after the rest.
  */
 @GameTestHolder(Glowline.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -20,6 +20,6 @@ public final class GlowlineGameTests {
 
     @GameTest(template = GlowlineTests.SITE, timeoutTicks = GlowlineTests.MAX_TICKS)
     public static void all(GameTestHelper helper) {
-        GlowlineTests.all(helper, FakePlayerFactory::getMinecraft);
+        GlowlineTests.all(helper, FakePlayerFactory::getMinecraft, EnergyGameTests.TESTS);
     }
 }

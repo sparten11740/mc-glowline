@@ -12,9 +12,13 @@ import java.util.function.Predicate;
  * built without the mod (its integration's sources left out, see integrations.gradle.kts) and a game without it never
  * load a class that names the mod's. An integration that the mod present does not fit, as an older version with other
  * classes would not, is skipped with a warning rather than stopping the game. Those of the client half are entered by
- * it, on a client only, with the client's platform.
+ * it, on a client only, with the client's platform; those of an energy API, by a loader with none of its own, with
+ * each energy store offered.
  */
 public final class Compat {
+    /** Team Reborn Energy's mod id: the energy API mods use on Fabric, which has none of its own. */
+    public static final String REBORN_ENERGY = "team_reborn_energy";
+
     /**
      * An integration: the mod's id, and the class that enters it, which has a constructor taking nothing and takes the
      * platform, to register what it adds.
@@ -29,6 +33,12 @@ public final class Compat {
     /** Every integration of the client half, entered on a client only with the client's platform. */
     private static final List<Integration> CLIENT_INTEGRATIONS = List.of(
         new Integration("luminel", "dev.glowline.compat.luminel.client.LuminelSink"));
+    /**
+     * Every integration of an energy API, entered with each energy store offered, by a loader with no energy API of
+     * its own (Fabric).
+     */
+    private static final List<Integration> ENERGY_INTEGRATIONS = List.of(
+        new Integration(REBORN_ENERGY, "dev.glowline.compat.rebornenergy.RebornEnergy"));
 
     private Compat() {
     }
@@ -44,6 +54,14 @@ public final class Compat {
      */
     public static <P> void initClient(P clientPlatform, Predicate<String> loaded) {
         enterLoaded(CLIENT_INTEGRATIONS, loaded, clientPlatform);
+    }
+
+    /**
+     * Enters every energy API's integration whose mod is loaded, as the {@link Consumer} of an energy store offered,
+     * for a loader with no energy API of its own, which says what is loaded.
+     */
+    public static void offerEnergy(Platform.EnergyOffer<?> offer, Predicate<String> loaded) {
+        enterLoaded(ENERGY_INTEGRATIONS, loaded, offer);
     }
 
     private static <P> void enterLoaded(List<Integration> integrations, Predicate<String> loaded, P platform) {
