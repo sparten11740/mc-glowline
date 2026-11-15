@@ -166,11 +166,16 @@ public final class StripLaying {
         return ends;
     }
 
-    /** The way between one joint wanted and any later one, lying on the face laid against, if there is one. */
+    /**
+     * The way between one joint wanted and any later one to another strip, lying on the face laid against, if there is
+     * one. Two joints to one strip are never both taken: beside a wall, the strip before could otherwise turn up it to
+     * meet the new one a second time, closing the two in a ring of their own.
+     */
     @Nullable
     private static StripPath firstPairWith(List<StripPath.Joint> joins, int one, Direction face) {
         for (int other = one + 1; other < joins.size(); other++) {
-            StripPath path = StripPath.between(joins.get(one).meeting(), joins.get(other).meeting());
+            boolean sameStrip = joins.get(one).at().equals(joins.get(other).at());
+            StripPath path = sameStrip ? null : StripPath.between(joins.get(one).meeting(), joins.get(other).meeting());
             if (path != null && path.faces().contains(face)) {
                 return path;
             }
