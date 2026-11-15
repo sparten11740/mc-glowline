@@ -1,0 +1,18 @@
+{
+  "about": "Strips laid one after another along the floor and on over a step one block high, as a player walks, join up: the last below the step turns up its face, and the first on top goes on round its edge.",
+  "steps": [
+    {"fill": [[2, 0, 0], [2, 0, 5]], "block": "minecraft:stone"},
+    {"fill": [[2, 1, 3], [2, 1, 5]], "block": "minecraft:stone"},
+    {"lay": {"click": [2, 0, 0], "face": "up", "hit": [0.5, 1, 0.5], "yaw": 0, "pitch": 40}},
+    {"lay": {"click": [2, 0, 1], "face": "up", "hit": [0.5, 1, 0.5], "yaw": 0, "pitch": 40}},
+    {"lay": {"click": [2, 0, 2], "face": "up", "hit": [0.5, 1, 0.5], "yaw": 0, "pitch": 40}},
+    {"lay": {"click": [2, 1, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": 0, "pitch": 40}},
+    {"lay": {"click": [2, 1, 4], "face": "up", "hit": [0.5, 1, 0.5], "yaw": 0, "pitch": 40}}
+  ],
+  "expect": [
+    {"at": [2, 1, 1], "path": "down:north down:south"},
+    {"at": [2, 1, 2], "path": "down:north south:up"},
+    {"at": [2, 2, 3], "path": "down:north down:south", "wraps": ["down:north"]},
+    {"at": [2, 2, 4], "path": "down:north down:south"}
+  ]
+}
