@@ -32,14 +32,15 @@ import java.util.function.Function;
 public record GlowlineConfig(int runLength, Glow brightestGlow, boolean calmWorld, Power power, int powerPerStrip,
     List<String> powerMods) {
     /**
-     * Well-known mods that make Forge Energy, by their ids: Mekanism and its generators, Thermal Expansion's dynamos,
-     * Powah, Immersive Engineering, Create Crafts &amp; Additions, Industrial Foregoing, Ender IO, Extreme Reactors,
-     * RFTools Power, Solar Flux and Actually Additions. Forge Energy itself is part of NeoForge and Forge, so a mod
-     * that makes it is what says a world has energy to give.
+     * Well-known mods that make Forge Energy, by the ids their own jars declare (checked 15 Nov 2026): Mekanism
+     * Generators (Mekanism alone makes none, so it is not one), Thermal Expansion's dynamos, Powah, Immersive
+     * Engineering, Create Crafts &amp; Additions, Industrial Foregoing, Ender IO, Extreme Reactors, RFTools Power,
+     * Solar Flux and Actually Additions. Forge Energy itself is part of NeoForge and Forge, so a mod that makes it is
+     * what says a world has energy to give.
      */
-    private static final List<String> ENERGY_MODS = List.of("mekanism", "mekanismgenerators", "thermal_expansion",
-        "powah", "immersiveengineering", "createaddition", "industrialforegoing", "enderio", "bigreactors",
-        "rftoolspower", "solarflux", "actuallyadditions");
+    private static final List<String> ENERGY_MODS = List.of("mekanismgenerators", "thermal_expansion", "powah",
+        "immersiveengineering", "createaddition", "industrialforegoing", "enderio", "bigreactors", "rftoolspower",
+        "solarflux", "actuallyadditions");
     /**
      * What each strip lit costs a second by default: 4, so a full run of 256 strips takes 1,024 a second, about 51 a
      * tick, less than one early generator makes, and a dozen strips next to nothing, as LEDs cost little.
