@@ -493,6 +493,52 @@ function lampOf(node, column, y, panelAt) {
   return replies.find((reply) => reply.lamp).lamp;
 }
 
+// How long a panel set on endless energy is given to light its run again, in ticks: past the two seconds' cost it must
+// store before it lights again and the two seconds a change of the light then waits, with time to spare; how many
+// times its lamp is looked at while it is unpowered, and how many ticks apart, to see its slow red blink (a 60-tick
+// cycle) both lit and dark; and how much redder than green, 0-255, the lamp must be drawn to show red.
+const POWER_RETURN_TICKS = 140;
+const LAMP_FRAMES = 7;
+const LAMP_FRAME_TICKS = 10;
+const LAMP_RED = 80;
+// The endless energy each mod the power check plays with brings, by the mod's id: Create Crafts & Additions' creative
+// energy block on NeoForge, Tech Reborn's creative solar panel on Fabric.
+const ENDLESS_ENERGY = {
+  createaddition: "createaddition:creative_energy", techreborn: "techreborn:creative_solar_panel",
+};
+
+// With a mod that makes energy installed, an LED Panel needs energy for the strips it lights (docs/plan.md 8, Energy):
+// with Create Crafts & Additions in the game on NeoForge, or Tech Reborn on Fabric, a panel lighting a run from nothing
+// leaves it dark, its strips giving no light, and its lamp blinks slowly red, as a player sees; with the mod's endless
+// energy set beside it (not under it, as a panel cannot hang on Crafts & Additions' block), it lights the run again
+// within seconds, its strips glowing. Only this check plays in a game with an energy mod, which has every panel there
+// take energy.
+function checkPower(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, panelAt] = [x - CONTROLLER_WEST, z - 6];
+  const { run, panel } = layLitRun(node, column, y, panelAt);
+  const glowOf = () => must(node, `block ${column},${y},${run[1]}`).props?.glow;
+  const statusOf = () => must(node, `nbt ${panel} path=status`).value;
+  must(node, `use ${panel} at ${RED_SWATCH}; wait 60t`);
+  const [darkGlow, darkStatus] = [glowOf(), statusOf()];
+  const middle = `${column + 1.875},${y + 0.07},${panelAt + 0.895}`;
+  const looks = Array.from({ length: LAMP_FRAMES }, () => `pixels lamp=@${middle} r=0.02`)
+    .join(`; wait ${LAMP_FRAME_TICKS}t; `);
+  const lamps = send(node, `camera at ${column + 1.875},${y + 0.9},${panelAt + 1.1} look ${middle}; wait 10t; `
+    + `${looks}; camera reset`).filter((reply) => reply.lamp).map((reply) => reply.lamp);
+  const redness = (lamp) => lamp.r - lamp.g;
+  const blinkedRed = lamps.some((lamp) => redness(lamp) >= LAMP_RED) && lamps.some((lamp) => redness(lamp) < LAMP_RED);
+  const endless = Object.values(ENDLESS_ENERGY)
+    .map((block) => `?server setblock ${column + 2} ${y} ${panelAt} ${block}`);
+  send(node, `${endless.join("; ")}; wait ${POWER_RETURN_TICKS}t`, REPLY_SECONDS + POWER_RETURN_TICKS / 20);
+  const [litGlow, litStatus] = [glowOf(), statusOf()];
+  expect(darkStatus === "unpowered" && darkGlow === "dark" && blinkedRed && litStatus !== "unpowered"
+    && litGlow === "full",
+    "a panel with no energy leaves its run dark and blinks red, and given energy lights it",
+    `with none: ${darkStatus}, strips ${darkGlow}, lamp ${lamps.map(rgb).join(" ")}; on creative energy: `
+      + `${litStatus}, strips ${litGlow}`);
+}
+
 // Redstone dust used on a strip makes it its own indicator: dark until a lever on the block it lies on is pulled, then
 // glowing full, as a player sees by its light. Its site, south of the start, lies farther from every other check's lit
 // strips than their light reaches.
@@ -1289,8 +1335,9 @@ function scenarioCorner([x, y, z], number) {
 }
 
 // Each check: what it plays, whether it is a smoke check (one that says a node starts and the mod works at all), the
-// mod it needs beside Glowline, where it needs one (it plays on the nodes whose development clients run with that mod,
-// those marked deps.<mod>.runs=true: see integrations.gradle.kts), and what it says held.
+// mod it needs beside Glowline, or the mods any one of which will do, where it needs one (it plays on the nodes whose
+// development clients run with that mod, those marked deps.<mod>.runs=true: see integrations.gradle.kts, or where
+// --mods brings it), and what it says held.
 const CHECKS = {
   loads: { run: checkLoads, smoke: true, about: "the game starts with Glowline loaded on the node's loader" },
   "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
@@ -1356,6 +1403,10 @@ const CHECKS = {
   aboard: {
     run: checkAboard, smoke: false, needs: "create", about: "a chasing run a Create piston pushes goes on chasing",
   },
+  power: {
+    run: checkPower, smoke: false, needs: Object.keys(ENDLESS_ENERGY),
+    about: "with an energy mod, a panel with no energy stays dark and blinks red, and given energy lights",
+  },
   luminel: {
     run: checkLuminel, smoke: false, needs: "luminel",
     about: "with Luminel, a red run on a ceiling lights the floor three blocks below it red",
@@ -1399,12 +1450,13 @@ function postStatus(node, held) {
 }
 
 /**
- * Whether a check plays on a node: when the node's client runs with the mod it needs, where it needs one, or the mods
- * brought beside Glowline, by their ids, hold it.
+ * Whether a check plays on a node: when the node's client runs with the mod it needs, or one of the mods, where it
+ * needs one, or the mods brought beside Glowline, by their ids, hold it.
  */
 function playsOn(name, node, brought) {
   const needs = CHECKS[name].needs;
-  return !needs || nodeProperties(node)[`deps.${needs}.runs`] === "true" || brought.includes(needs);
+  const present = (mod) => nodeProperties(node)[`deps.${mod}.runs`] === "true" || brought.includes(mod);
+  return !needs || [].concat(needs).some(present);
 }
 
 /** The ids of the mods --mods brings: a Modrinth project's name, or a jar's up to its version (luminel-0.1.0.jar). */
