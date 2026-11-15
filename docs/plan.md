@@ -130,7 +130,10 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   `#glowline:holds_strips` for pack makers. Refused: no item used, a dull thunk and a puff of grey smoke.
 - Goes when what holds it goes, and gives one strip back; registered with Create as attached to each face it lies on
   (`compat/create/CreateCompat`, Create 6 on its three nodes) and tagged `#create:brittle`, so a contraption carries it
-  with its block and sets it down after it. `PushReaction.DESTROY`, so pistons are not blocked.
+  with its block and sets it down after it, turned as the contraption turned it round any axis (Create's own turning
+  knows a strip's path only round the upright one, so its transformer for strips and panels is registered too: a
+  bearing's wheel stopped sideways otherwise left them lying as they lay). `PushReaction.DESTROY`, so pistons are not
+  blocked.
 - A glow in its block state: dark, low, mid or full, giving light 0, 5, 9 or 12 (full keeps mobs from spawning along
   a path, even in the Nether); laid, a strip glows full. The controller picks it for its run, in M2 (Jan, 14 Nov 2026;
   decision 9).
@@ -192,6 +195,9 @@ in the world, with no screen opening, every control a picture.
 - The panel's lamp, a corner of its face, says why a run is dark, by picture and sound: an unlit redstone torch (Switch
   with no signal), a strip with a gap (touching no run), a grey blink (another controller owns it).
 - The setting lives in the controller's block entity and reaches clients through its update packet.
+- A contraption that turns a panel round turns its face with it, and sets it down so: on a wall, by quarter turns from
+  upright kept in its block state (`turn`, which nothing else sets), so a wheel stopped sideways leaves its face as it
+  was drawn turning, not snapped upright.
 - Built so far (14 Nov 2026): the panel a block square on a wall, floor or ceiling; the paint drop's page (the
   swatches round the colour wheel, then brown, the whites and greys, and own colours, ordered from the colour table)
   and the sun's page (four suns setting the glow, the dark one with two eyes in its ring); its tiles lit under the

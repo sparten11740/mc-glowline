@@ -38,3 +38,20 @@ for them, to ship as Blockpilot 1.3.1.
 |---|---|---|---|
 | 1.21.1-neoforge | 15.10.6 | a strip of a run a panel lights red, set to chase | the strip's name and picture; beside a strip, "Strips: 4"; beside the panel, a red swatch and "Chase" |
 | 1.21.1-neoforge, 1.20.1-forge, 26.3-fabric | 15.10.6, 11.13.3, 26.3.5 | the same, the panel red then blue | the play test `jade` finds the swatch red, then blue, on each |
+
+## Create bearings, 15 Nov 2026
+
+The scene, built by commands in the play tests' flat world at midnight: a wheel of white concrete five blocks square,
+held together by Create's super glue, on a mechanical bearing facing north that a creative motor turns at 4 rpm, a
+loop of strips round its face in the colours of the rainbow and an LED Panel on the middle of its face. The motor is
+taken away after a quarter turn, so the bearing sets the wheel down, and put back to turn it on.
+
+| Node | How | Seen |
+|---|---|---|
+| 1.21.1-neoforge | dev client, Create 6.0.10 | the loop still runs round the wheel once it is set down and as it turns on, and the panel's face is turned the quarter with it (before the fix: every strip lay across the loop, and the panel's face stood upright, a quarter turn off the wheel's) |
+| 1.20.1-forge, 1.20.1-fabric | dedicated server of `tools/boot.mjs` beside Create 6.0.8 and 6.0.8.1, the play test `bearing`'s wheels built and turned through its console, what they set down read with `execute if block` | the strip across the face after a quarter turn, along the block's top after a half, the panel from its top hanging under it facing south and the one on its face upside down (`turn=2`); before the fix the strip stayed up the face and the panel hung facing east |
+| 1.20.1-forge, 26.3-fabric | dev client, panels set with each `turn` on a wall | each casing drawn whole and each face turned a further quarter clockwise |
+
+Not checked: a windmill bearing, a gantry, minecarts and trains carrying strips (their turns go through the same
+transformer, a gantry's turning nothing, a train's only round the upright axis), and the play test itself on 1.20.1,
+where Create runs only as players have it, not in development.

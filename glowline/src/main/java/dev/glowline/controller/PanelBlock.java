@@ -18,6 +18,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -25,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -44,16 +47,22 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
     private static final PanelControls.Note PLACED_CHIME = new PanelControls.Note(SoundEvents.BEACON_ACTIVATE, 1.6F);
     /** Which part of a panel a block is: a single panel, or a wide panel's left or right half. */
     public static final EnumProperty<PanelPart> PART = EnumProperty.create("part", PanelPart.class);
+    /**
+     * How many quarter turns its face is turned clockwise from upright, as seen from in front: none as a player hangs
+     * it, and as many as a contraption that turned it round left it with ({@link PanelFace#turned}), so its face stays
+     * as it was drawn while it turned. A world saved before panels turned holds none.
+     */
+    public static final IntegerProperty TURN = IntegerProperty.create("turn", 0, 3);
 
     protected PanelBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACE, AttachFace.WALL).setValue(FACING, Direction.NORTH)
-            .setValue(PART, PanelPart.SINGLE));
+            .setValue(PART, PanelPart.SINGLE).setValue(TURN, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACE, FACING, PART);
+        builder.add(FACE, FACING, PART, TURN);
     }
 
     /** Where the other half of a wide panel is, from one half: right of the left half, left of the right half. */
@@ -78,12 +87,12 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
         return !paired(state, there);
     }
 
-    /** Whether a block is the other half of a wide panel's half: its other part, hung the same way. */
+    /** Whether a block is the other half of a wide panel's half: its other part, hung and turned the same way. */
     private static boolean paired(BlockState half, BlockState there) {
         PanelPart wanted = half.getValue(PART) == PanelPart.LEFT ? PanelPart.RIGHT : PanelPart.LEFT;
         return half.getValue(PART) != PanelPart.SINGLE && there.getBlock() instanceof PanelBlock
             && there.getValue(PART) == wanted && there.getValue(FACE) == half.getValue(FACE)
-            && there.getValue(FACING) == half.getValue(FACING);
+            && there.getValue(FACING) == half.getValue(FACING) && there.getValue(TURN).equals(half.getValue(TURN));
     }
 
     /**
@@ -124,6 +133,16 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return Shapes.create(PanelFace.of(state).box());
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return PanelFace.turned(state, rotation::rotate);
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return PanelFace.turned(state, mirror::mirror);
     }
 
     /** A wide panel's right half has none: its left half is the controller. */

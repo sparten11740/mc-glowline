@@ -65,8 +65,11 @@ public final class StripStates {
             .setValue(SECOND_END, strip.second());
     }
 
-    /** A strip's state turned or mirrored, as a structure is placed: its path, and each end's kind kept at its end. */
-    static BlockState turned(BlockState state, UnaryOperator<Direction> turn) {
+    /**
+     * A strip's state turned or mirrored, as a structure is placed or a contraption that turned it sets it down: its
+     * path, and each end's kind kept at its end.
+     */
+    public static BlockState turned(BlockState state, UnaryOperator<Direction> turn) {
         Strip strip = strip(state);
         StripPath now = strip.path().turned(turn);
         boolean kept = now.first().equals(strip.path().first().turned(turn));

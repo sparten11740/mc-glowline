@@ -18,8 +18,10 @@ import dev.glowline.strip.StripColours;
 import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
 import dev.glowline.strip.rules.Glow;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -434,6 +436,33 @@ final class ControllerGameTests {
         expectHung(helper, hang(helper, player, PANEL_ON_CEILING, Direction.DOWN, false), AttachFace.CEILING, null);
         expectHung(helper, hang(helper, player, WIDE_ON_CEILING, Direction.DOWN, true), AttachFace.CEILING,
             WIDE_ON_CEILING.west());
+    }
+
+    /**
+     * A panel turned a quarter round any axis, as a contraption turns it, hangs so its face looks out and runs up the
+     * ways the turn takes them, however it hung and was turned before: a wheel stopped sideways leaves its face as it
+     * was drawn turning, on a wall as on a floor or a ceiling.
+     */
+    static void panelTurnsRoundAnyAxis(GameTestHelper helper) {
+        List<String> wrong = new ArrayList<>();
+        for (BlockState state : Controllers.block().getStateDefinition().getPossibleStates()) {
+            for (Direction.Axis axis : Direction.Axis.values()) {
+                expectTurned(state, side -> side.getClockWise(axis), wrong);
+            }
+        }
+        if (!wrong.isEmpty()) {
+            throw new IllegalStateException(wrong.size() + " panels turned a quarter hang otherwise, as "
+                + wrong.get(0));
+        }
+    }
+
+    /** Notes a panel's state that, turned, does not face and run the ways the turn takes its face's. */
+    private static void expectTurned(BlockState state, UnaryOperator<Direction> turn, List<String> wrong) {
+        PanelFace before = PanelFace.of(state);
+        PanelFace after = PanelFace.of(PanelFace.turned(state, turn));
+        if (after.out() != turn.apply(before.out()) || after.up() != turn.apply(before.up())) {
+            wrong.add(state + " to " + after);
+        }
     }
 
     /**

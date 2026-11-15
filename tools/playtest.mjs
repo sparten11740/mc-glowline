@@ -602,6 +602,87 @@ function checkCreate(node) {
     `left behind ${left}, carried ${carried} in ${colour}`);
 }
 
+// How fast the creative motors turn the bearings, in revolutions a minute: slowly, so a wheel stopped by the tick stops
+// well within the eighth of a turn either side of a quarter that a bearing rounds to as it sets its blocks down; and
+// how long a bearing takes to turn a quarter at that speed, in ticks, as it turns 0.3 degrees a tick for each
+// revolution a minute.
+const BEARING_RPM = 4;
+const QUARTER_TURN_TICKS = 75;
+// The paths of a strip lying up a block's north face and across it, and of one lying north to south along a block's top
+// and its bottom and east to west across its top, by their numbers in the frozen path table.
+const UP_THE_FACE = stripPaths().indexOf("south:down south:up");
+const ACROSS_THE_FACE = stripPaths().indexOf("south:west south:east");
+const ALONG_THE_TOP = stripPaths().indexOf("down:north down:south");
+const ALONG_THE_BOTTOM = stripPaths().indexOf("up:north up:south");
+const ACROSS_THE_TOP = stripPaths().indexOf("down:west down:east");
+// Where a panel's red swatch is on its face, from the face's top left corner, across and down, in blocks, as RED_SWATCH
+// touches it; and how far its face stands out from what it hangs on, in blocks (PanelFace.THICKNESS).
+const SWATCH = [0.123, 0.172];
+const PANEL_THICKNESS = 1 / 16;
+
+// A strip and a panel on a wheel that a Create bearing turns round a level axis lie as the wheel turned them once it
+// stops and sets them down, as on a turntable. Before two bearings facing north, each turning a white concrete block:
+// a red strip running up the first block's face runs across it after a quarter turn, as a player in front sees; after
+// a half turn of the second, the red strip that lay along its bottom lies along its top, the panel that lay on its top
+// hangs under it, and the panel on its face is upside down, each panel's red swatch where the wheel took it, as a
+// player below and one in front see. And on a bearing facing up, a red strip lying north to south over its block runs
+// east to west after a quarter turn. Each bearing stops as its motor is taken away.
+function checkBearing(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const row = z - 32;
+  const [quarter, half, turntable] = [x, x + 3, x + 6];
+  const wheel = (column) => `server setblock ${column} ${y + 2} ${row} create:mechanical_bearing[facing=north]; `
+    + `server setblock ${column} ${y + 2} ${row - 1} minecraft:white_concrete`;
+  const red = (at, path) => `server setblock ${at.join(" ")} ${STRIP}[path=${path}]{colour:"red"}`;
+  const panel = (at, face) => `server setblock ${at.join(" ")} ${MOD_ID}:led_panel[face=${face},facing=north]`;
+  const motor = (at, facing) => `server setblock ${at} create:creative_motor[facing=${facing}]`
+    + `{ScrollValue:${BEARING_RPM}}`;
+  const [quarterMotor, halfMotor, turntableMotor] = [`${quarter} ${y + 2} ${row + 1}`, `${half} ${y + 2} ${row + 1}`,
+    `${turntable} ${y} ${row}`];
+  const [onTop, onFace] = [[half, y + 3, row - 1], [half, y + 2, row - 2]];
+  must(node, `${wheel(quarter)}; ${red([quarter, y + 2, row - 2], UP_THE_FACE)}; ${wheel(half)}; `
+    + `${red([half, y + 1, row - 1], ALONG_THE_BOTTOM)}; ${panel(onTop, "floor")}; ${panel(onFace, "wall")}; `
+    + `server setblock ${turntable} ${y + 1} ${row} create:mechanical_bearing[facing=up]; `
+    + `server setblock ${turntable} ${y + 2} ${row} minecraft:white_concrete; `
+    + `${red([turntable, y + 3, row], ALONG_THE_TOP)}; wait 5t; `
+    + `${motor(quarterMotor, "north")}; ${motor(halfMotor, "north")}; ${motor(turntableMotor, "up")}; `
+    + `wait ${QUARTER_TURN_TICKS}t; server setblock ${quarterMotor} minecraft:air; `
+    + `server setblock ${turntableMotor} minecraft:air; wait ${QUARTER_TURN_TICKS}t; `
+    + `server setblock ${halfMotor} minecraft:air; wait 20t`);
+  const paths = [[quarter, y + 2, row - 2], [half, y + 3, row - 1], [turntable, y + 3, row]]
+    .map((at) => stripAt(node, at));
+  const hanging = [[half, y + 1, row - 1], onFace].map((at) => must(node, `block ${at.join(",")}`).props ?? {})
+    .map((props) => `${props.face} facing ${props.facing} turned ${props.turn ?? "never"}`);
+  const face = (across, up) => `@${quarter + across},${y + 2 + up},${row - 1.05} r=0.03`;
+  const quartered = must(node, `camera at ${quarter + 0.5},${y + 2.5},${row - 4} look ${quarter + 0.5},${y + 2.5},`
+    + `${row - 1.05}; wait 20t; pixels west=${face(0.2, 0.5)} east=${face(0.8, 0.5)} up=${face(0.5, 0.8)}`);
+  // A half turn round the wheel's axis, north to south through the block's middle, takes a point in a block on it,
+  // given before the turn from the block's corner, to as far from the east as it lay from the west, and from the
+  // bottom as it lay from the top.
+  const halfTurned = ([column, height, along], [fromWest, fromBottom, fromNorth]) => `@${column + 1 - fromWest},`
+    + `${height + 1 - fromBottom},${along + fromNorth} r=0.03`;
+  const underneath = halfTurned([half, y + 1, row - 1], [SWATCH[0], PANEL_THICKNESS, SWATCH[1]]);
+  const upsideDown = halfTurned(onFace, [1 - SWATCH[0], 1 - SWATCH[1], 1 - PANEL_THICKNESS]);
+  const below = must(node, `camera at ${half + 0.5},${y + 0.2},${row - 0.5} look ${half + 0.5},${y + 2},`
+    + `${row - 0.5}; wait 20t; pixels swatch=${underneath}`);
+  const front = must(node, `camera at ${half + 0.5},${y + 2.5},${row - 4} look ${half + 0.5},${y + 2.5},`
+    + `${row - 1}; wait 20t; pixels swatch=${upsideDown}`);
+  const top = (across, along) => `@${turntable + across},${y + 3.05},${row + along} r=0.03`;
+  const above = must(node, `camera at ${turntable + 0.5},${y + 5},${row + 1.5} look ${turntable + 0.5},${y + 3.05},`
+    + `${row + 0.5}; wait 20t; pixels west=${top(0.2, 0.5)} east=${top(0.8, 0.5)} north=${top(0.5, 0.2)}`);
+  must(node, "camera reset");
+  const wanted = [ACROSS_THE_FACE, ALONG_THE_TOP, ACROSS_THE_TOP].map((number) => stripPaths()[number]);
+  expect(paths.every((path, i) => path === wanted[i]) && hanging[0] === "ceiling facing south turned 0"
+    && hanging[1] === "wall facing north turned 2" && shows(quartered.west, "r") && shows(quartered.east, "r")
+    && !shows(quartered.up, "r") && shows(below.swatch, "r") && shows(front.swatch, "r") && shows(above.west, "r")
+    && shows(above.east, "r") && !shows(above.north, "r"),
+    "a strip and a panel on a wheel a Create bearing turns round a level axis lie as it turned them, as on a turntable",
+    `quarter turn: strip ${paths[0]}, drawn ${rgb(quartered.west)} and ${rgb(quartered.east)} across, `
+      + `${rgb(quartered.up)} up; half turn: strip ${paths[1]}, panels ${hanging.join(" and ")}, their red swatches `
+      + `drawn ${rgb(below.swatch)} and ${rgb(front.swatch)}; turntable: strip ${paths[2]}, drawn ${rgb(above.west)} `
+      + `and ${rgb(above.east)} across, ${rgb(above.north)} along`);
+}
+
 // A strip and a panel are picked up whole by a player sneaking with Create's wrench, as Create's own blocks are: each
 // stands on a stone in a row of its own, the panel lying on it, and a player in survival, who keeps what the wrench
 // picks up, uses the wrench on each from arm's length while sneaking.
@@ -1031,6 +1112,10 @@ const CHECKS = {
   create: {
     run: checkCreate, smoke: false, needs: "create",
     about: "a strip goes along with a block a Create contraption moves",
+  },
+  bearing: {
+    run: checkBearing, smoke: false, needs: "create",
+    about: "a strip and a panel on a wheel a Create bearing turns lie as it turned them",
   },
   wrench: {
     run: checkWrench, smoke: false, needs: "create", about: "Create's wrench picks up a strip and a panel, sneaking",
