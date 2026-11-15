@@ -1,7 +1,7 @@
 name: release
 
 # A tag v<mod_version> releases that build (docs/plan.md 10): the tag must match mod_version; the tagged commit passes
-# everything a push to main does (build.yml: the generator rerun, every node built with its GameTests, the jars
+# everything the build workflow checks (build.yml: the generator rerun, every node built with its GameTests, the jars
 # audited, every jar booted), and its jars are the ones released; a release, not an alpha or beta, has its save
 # fixtures frozen for every node; every Blockpilot node was played green on the tagged commit (node tools/playtest.mjs
 # --nodes all --status); and then a GitHub release takes the jars, a prerelease for an alpha or beta. Its notes are

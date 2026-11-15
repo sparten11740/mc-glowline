@@ -126,9 +126,11 @@ plan and its milestones; `README.md` is for players and stays short.
   without skills follow that file as a checklist), and fix what it finds first: open/closed, the layers, simplicity,
   consistency and no duplication as much as correctness. In Claude Code, a Stop hook (`.claude/settings.json`) asks for
   the review whenever a session stops with changes not yet reviewed.
-- **CI.** GitHub Actions (`.github/workflows/build.yml`) checks every push to `main` and every pull request: the
-  generator rerun leaves nothing changed, `./gradlew build` with every node's GameTests, `tools/audit.mjs`, and a boot
-  of each jar (`tools/boot.mjs`, one job per node). A red build is fixed before anything else lands.
+- **CI.** Local checks gate every push: the generator rerun leaves nothing changed, `./gradlew build` with every
+  node's GameTests passes, and `node tools/audit.mjs` holds, with `node tools/boot.mjs` too where a change touches what
+  is registered, a loader's build or metadata. GitHub Actions (`.github/workflows/build.yml`, the same checks with a
+  boot of each jar, one job per node) runs only when Jan asks for it (`gh workflow run build.yml`), as its minutes cost
+  money; the release workflow still runs on a release tag. A red build is fixed before anything else lands.
 - **Test in game with Blockpilot** on the nodes it runs on: `node tools/playtest.mjs --node <node> --smoke` checks a
   node starts and the mod works at all; `node tools/playtest.mjs --node <node> [checks...]` plays what has gone wrong
   before, and `--nodes all` every Blockpilot node. With no client of the node running, the script starts one with

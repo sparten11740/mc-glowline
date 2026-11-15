@@ -393,12 +393,12 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   position and a path by its ends (`down:north down:south`). JUnit, the GameTest adapter and the play tests'
   `scenarios` check read the same files. The play test puts the player where their eye looks as the step says onto the
   point clicked and clicks for real, so a step's look must be one a player standing clear within reach can have.
-- **GameTests on all twelve nodes**, headless, on every push: joining, drops, losing support, run walking and ownership,
-  every redstone setting, the comparator, the alarm, power (each test requiring it or not itself, the development runs
-  taking none) and the energy capability on NeoForge and Forge, recipes, and each integration on the node whose
-  development runs carry its mod (1.21.1 NeoForge; elsewhere the production boots load it, below). They also prove no
-  client class loads on a server. Annotation-style glue for 1.20.1 and 1.21.1, data-driven for 26.x, in a `gametest`
-  source set that never reaches the jar.
+- **GameTests on all twelve nodes**, headless, before every push: joining, drops, losing support, run walking and
+  ownership, every redstone setting, the comparator, the alarm, power (each test requiring it or not itself, the
+  development runs taking none) and the energy capability on NeoForge and Forge, recipes, and each integration on the
+  node whose development runs carry its mod (1.21.1 NeoForge; elsewhere the production boots load it, below). They also
+  prove no client class loads on a server. Annotation-style glue for 1.20.1 and 1.21.1, data-driven for 26.x, in a
+  `gametest` source set that never reaches the jar.
 - **Production jars**: every built jar boots a dedicated server (a client, through `mc-runtime-test` under xvfb, is
   still to come) bare and with every integration its node has; the 1.20.1 Forge jar also on NeoForge 47.1.106.
   Remapping, refmap and access-transformer faults only show here.
@@ -423,10 +423,13 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 
 ## 10. CI and releases
 
-- On every push and pull request (GitHub's Ubuntu runners): a generator check; one build job with JDK 17, 21 and 25
-  (`-Porg.gradle.java.installations.fromEnv=...`) building every node with unit tests, the jar audit (only its own
-  loader's classes, metadata pins its game version), and every
-  node's GameTest server; the production-boot matrix. Pushes to `main` write the Gradle cache.
+- Run by hand, when Jan asks (`gh workflow run build.yml`), and by the release workflow for each release tag; not on
+  every push or pull request, as GitHub's Actions minutes for a private repository cost money (they ran out on 15 Nov
+  2026, Glowline having used about 1,390 of them that month). On GitHub's Ubuntu runners: a generator check; one build
+  job with JDK 17, 21 and 25 (`-Porg.gradle.java.installations.fromEnv=...`) building every node with unit tests, the
+  jar audit (only its own loader's classes, metadata pins its game version), and every node's GameTest server; the
+  production-boot matrix. A run on `main` writes the Gradle cache. Every push is gated locally instead: the generator
+  check, `./gradlew build` and the jar audit, and the production boots where a change touches what they start.
 - Nightly, not blocking at first, and not set up yet: headless clients and the Blockpilot smoke on its twelve nodes
   under xvfb (26.x under xvfb is an M0 spike).
 - Before each alpha, locally: `playtest.mjs --nodes all --status`, which posts a `playtest/<node>` commit status per

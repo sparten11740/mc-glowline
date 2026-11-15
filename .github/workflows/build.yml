@@ -1,12 +1,11 @@
 name: build
 
-# Every push to main and every pull request (docs/plan.md 10), and every release tag through release.yml: the
-# generated resources are what the generator writes, every node builds and passes its GameTests, every jar holds only
-# its own loader's and game version's, and every jar boots a real dedicated server of its loader.
+# Run by hand only, when Jan asks (Actions minutes cost money; local checks gate every push, docs/plan.md 10), and for
+# every release tag through release.yml: the generated resources are what the generator writes, every node builds and
+# passes its GameTests, every jar holds only its own loader's and game version's, and every jar boots a real dedicated
+# server of its loader.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
   workflow_call:
 
 permissions:
@@ -37,8 +36,8 @@ jobs:
             exit 1
           fi
 
-  # Every node built and its GameTests run on a headless GameTest server, then its jar audited. Pushes to main write
-  # the Gradle cache; pull requests only read it.
+  # Every node built and its GameTests run on a headless GameTest server, then its jar audited. A run on main writes
+  # the Gradle cache; a run on any other branch only reads it.
   build:
     runs-on: ubuntu-latest
     outputs:
