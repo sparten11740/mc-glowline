@@ -138,7 +138,7 @@ plan and its milestones; `README.md` is for players and stays short.
   locally and not yet released, and closes it at the end unless `--keep`; it plays in a fresh flat world,
   `glowline-test`, which stays to be looked at when a check fails. A check needing another mod plays where the node's
   client runs it, or where `--mods` brings it from Modrinth or as a local jar: `luminel` takes Luminel's jar for the
-  node (`--mods <luminel>/build/libs/luminel-<version>+1.21.11-neoforge.jar`), as Luminel draws on 1.21.11 for now.
+  node (`--mods <luminel>/build/libs/luminel-<version>+<node>.jar`), as Luminel draws on every node it has a jar for.
   Close a dev client with Blockpilot's `quit`, which saves its world. GameTests run the same scenarios headless on all
   twelve nodes. A bug
   found in play gets a check with its fix, seen to fail without it on the node where it was found (the commit body says
