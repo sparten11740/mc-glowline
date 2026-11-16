@@ -51,11 +51,11 @@ final class PanelPower implements Platform.EnergyStore {
     }
 
     /**
-     * Pays a second's cost of so many strips, glowing so, where it can. Whether it was powered and is not now, or the
-     * other way round.
+     * Pays a second's cost of so many strips, glowing so, where it can, or nothing while they glow dark, then checking
+     * it could light them again. Whether it was powered and is not now, or the other way round.
      */
     boolean pay(int strips, Glow glow) {
-        PowerStore paid = store.paid(PowerStore.cost(strips, glow, PowerSwitch.perStrip()));
+        PowerStore paid = store.paid(PowerStore.cost(strips, PowerSwitch.perStrip()), glow);
         boolean flipped = paid.powered() != store.powered();
         if (filled || paid.stored() != store.stored()) {
             unsaved.run();

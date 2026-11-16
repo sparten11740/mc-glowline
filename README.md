@@ -74,7 +74,8 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   (Mekanism Generators, Thermal, Powah, Immersive Engineering and others on NeoForge and Forge, which `powerMods` lists;
   Team Reborn Energy on Fabric), so panels never need energy nothing can make. Then connect a cable or a generator to a
   panel. Each lit strip costs 4 energy a second (`powerPerStrip`); a dark run costs nothing. Out of energy, its runs go
-  dark and its lamp blinks slowly red until it has some again. Redstone is never energy.
+  dark and its lamp blinks slowly red, even while they are switched off, until it has enough again. Redstone is never
+  energy.
 - **Calm lights**: if moving light is hard for you, set `calmLights` to `on` in `config/glowline-client.json` (it
   follows the game's "Hide Lightning Flashes" by default): every run moves slowly and softly, never flashing. A server
   can set `calmWorld` in `config/glowline.json` to make it so for everyone.

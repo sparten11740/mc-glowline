@@ -6,11 +6,13 @@ import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.PanelStatus;
 import dev.glowline.controller.PowerSwitch;
+import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripColours;
 import dev.glowline.strip.rules.Glow;
 import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * Power for the controller in the game (docs/plan.md 8, Energy), each test playing with power required or not by hand
@@ -94,6 +96,42 @@ public final class PowerGameTests {
         ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL, new PanelControls.Swatch(RED));
         ControllerGameTests.tick(helper, panel);
         ControllerGameTests.expectRun(helper, RED, Glow.FULL, "a panel given energy, touched");
+    }
+
+    /**
+     * With power required and no energy, a panel whose lever leaves its run dark says it is unpowered, and the lever
+     * turned on leaves the run dark, not lit for a moment only to go dark again; given energy, it is powered, and its
+     * run lights, at once when touched.
+     */
+    static void darkRunWaitsForEnergy(GameTestHelper helper) {
+        ControllerGameTests.layRun(helper);
+        PanelBlockEntity panel = ControllerGameTests.placePanel(helper, ControllerGameTests.SOUTH_PANEL);
+        RedstoneGameTests.redstone(helper, RedstoneSetting.SWITCH);
+        tickASecond(helper, panel);
+        ControllerGameTests.expectStatus(panel, PanelStatus.UNPOWERED, "a panel with no energy, its lever off");
+        leverOn(helper, panel);
+        ControllerGameTests.expectRun(helper, StripColours.WARM_WHITE, Glow.DARK,
+            "a panel with no energy, its lever turned on");
+        Platform.EnergyStore store = panel.energy();
+        if (store == null) {
+            throw new IllegalStateException("a panel taking energy offers no energy store");
+        }
+        store.receive(store.capacity(), false);
+        tickASecond(helper, panel);
+        ControllerGameTests.expectStatus(panel, PanelStatus.LIT, "a panel given energy, its lever on");
+        ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL,
+            new PanelControls.RedstoneTile(RedstoneSetting.SWITCH));
+        ControllerGameTests.tick(helper, panel);
+        ControllerGameTests.expectRun(helper, StripColours.WARM_WHITE, Glow.FULL,
+            "a panel given energy, its lever on, touched");
+    }
+
+    /** Powers the panel as a lever turned on would, its switch touched so its run follows at once. */
+    private static void leverOn(GameTestHelper helper, PanelBlockEntity panel) {
+        helper.setBlock(RedstoneGameTests.POWER, Blocks.REDSTONE_BLOCK);
+        ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL,
+            new PanelControls.RedstoneTile(RedstoneSetting.SWITCH));
+        ControllerGameTests.tick(helper, panel);
     }
 
     /** With power off, a panel lights its run as ever, a second on, and offers no energy store. */

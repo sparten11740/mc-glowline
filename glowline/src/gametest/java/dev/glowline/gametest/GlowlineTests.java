@@ -124,6 +124,7 @@ public final class GlowlineTests {
         tests.put("reel_marks_every_eighth_strip", ReelGameTests::marksEveryEighthStrip);
         tests.put("power_dark_without_energy", PowerGameTests.withPower(PowerGameTests::darkWithoutEnergy));
         tests.put("power_lights_again_given_energy", PowerGameTests.withPower(PowerGameTests::lightsAgainGivenEnergy));
+        tests.put("power_dark_run_waits_for_energy", PowerGameTests.withPower(PowerGameTests::darkRunWaitsForEnergy));
         tests.put("power_off_changes_nothing", PowerGameTests.withoutPower(PowerGameTests::offChangesNothing));
         tests.put("save_fixture_recorded", SaveFixtures::record);
         tests.put("saved_strips_load", SaveFixtures::loadAll);

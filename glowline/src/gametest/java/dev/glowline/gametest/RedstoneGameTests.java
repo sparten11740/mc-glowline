@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.Blocks;
  */
 final class RedstoneGameTests {
     /** Where a block of redstone powers the panel beside the run's south end. */
-    private static final BlockPos POWER = new BlockPos(4, 1, 3);
+    static final BlockPos POWER = new BlockPos(4, 1, 3);
 
     private RedstoneGameTests() {
     }
@@ -121,7 +121,7 @@ final class RedstoneGameTests {
     }
 
     /** Turns the panel's face to its redstone page and touches a setting there. */
-    private static void redstone(GameTestHelper helper, RedstoneSetting setting) {
+    static void redstone(GameTestHelper helper, RedstoneSetting setting) {
         ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL,
             new PanelControls.Tab(PanelControls.Page.REDSTONE));
         ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL, new PanelControls.RedstoneTile(setting));
