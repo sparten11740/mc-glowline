@@ -15,12 +15,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 /**
  * The light reel's GameTests: a player walking with it lays strips behind them, joined, and walking back picks them up
- * into their inventory.
+ * into their inventory, as their bare hand would.
  */
 final class ReelGameTests {
     /** How many blocks long the floor walked is, south from the site's corner, and how many strips are carried. */
@@ -83,6 +84,28 @@ final class ReelGameTests {
                 throw new IllegalStateException("the strip laid " + (z + 1) + "th carries the chevron " + found
                     + ", not " + wanted);
             }
+        }
+    }
+
+    /**
+     * A survival player with a laying reel in their off hand and a sword in their main hand walks south and back: the
+     * strips come up again as their bare hand would break them, and the sword is not worn.
+     */
+    static void wearsNoTool(GameTestHelper helper) {
+        IntStream.range(0, FLOOR).forEach(z -> helper.setBlock(new BlockPos(1, 0, z), Blocks.STONE));
+        ServerPlayer player = GameTestKit.serverPlayer(helper);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        ItemStack reel = new ItemStack(Reels.item());
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        player.setItemInHand(InteractionHand.OFF_HAND, reel);
+        player.getInventory().setItem(1, new ItemStack(Strips.item(), CARRIED));
+        Reeling.used(helper.getLevel(), player, InteractionHand.OFF_HAND);
+        walk(helper, player, reel, 0, 1, 2, 3);
+        walk(helper, player, reel, 2, 1, 0);
+        expectCarried(player, CARRIED - 1, "having picked two up with a sword in hand");
+        if (player.getMainHandItem() != sword || sword.getDamageValue() != 0) {
+            throw new IllegalStateException("picking strips up with a reel left the sword in hand worn by "
+                + sword.getDamageValue() + ", now holding " + player.getMainHandItem());
         }
     }
 

@@ -122,6 +122,7 @@ public final class GlowlineTests {
         tests.put("alarm_sees_monsters", RedstoneGameTests::alarmSeesMonsters);
         tests.put("reel_lays_and_picks_up", ReelGameTests::laysAndPicksUp);
         tests.put("reel_marks_every_eighth_strip", ReelGameTests::marksEveryEighthStrip);
+        tests.put("reel_wears_no_tool", ReelGameTests::wearsNoTool);
         tests.put("power_dark_without_energy", PowerGameTests.withPower(PowerGameTests::darkWithoutEnergy));
         tests.put("power_lights_again_given_energy", PowerGameTests.withPower(PowerGameTests::lightsAgainGivenEnergy));
         tests.put("power_dark_run_waits_for_energy", PowerGameTests.withPower(PowerGameTests::darkRunWaitsForEnergy));

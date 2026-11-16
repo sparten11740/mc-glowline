@@ -398,7 +398,8 @@ telling clients at most four times a second, and the tick time measured.
   beside both as well, and a jump or a fall leaves a gap. The strips come from the player's inventory, the off hand's
   first, dyed ones in their colour (Jan's choice, 15 Nov 2026), and never run out in creative. Walking back along the
   trail picks the strips up again, the newest first, into the inventory. Each is laid through the strip item's own
-  placing and picked up through the player's own breaking, so whatever refuses a player's strips refuses the reel's:
+  placing and picked up through the player's own breaking, as their bare hand breaks a block, so no tool they hold
+  wears or brings its enchantments, and whatever refuses a player's strips refuses the reel's:
   NeoForge's and Forge's place and break events, Fabric API's break events, and anything hooking vanilla's block item,
   besides spawn protection and adventure mode. A reel's whirr as each strip goes down, pitched up as one comes up, and
   a dispenser's dry click, at most once a second, for an empty spool. Every eighth strip carries a chevron pointing

@@ -22,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -32,9 +33,9 @@ import net.minecraft.world.phys.Vec3;
  * so does it leaving its player's hands. While it lays, a strip from its player's inventory goes down behind each step
  * they take on the ground (see {@link ReelTrail}), laid as their own hand lays one, so whatever refuses their strips
  * (a claim, spawn protection, adventure mode) refuses these; and walking back along the trail picks the strips up
- * again, broken as their own hand breaks one, back into their inventory. In creative it never runs out. It glints
- * while it lays; a cast starts it and a click stops it, each strip goes down with a reel's whirr and comes up with the
- * whirr pitched up, and an empty spool clicks dry.
+ * again, broken as their own bare hand breaks one, wearing no tool they hold, back into their inventory. In creative it
+ * never runs out. It glints while it lays; a cast starts it and a click stops it, each strip goes down with a reel's
+ * whirr and comes up with the whirr pitched up, and an empty spool clicks dry.
  */
 public final class Reeling {
     /** The key a reel keeps under Glowline's name while it lays. */
@@ -193,17 +194,43 @@ public final class Reeling {
     }
 
     /**
-     * Picks up the newest strip of the trail, broken as its player's hand would break it, and hands what it drops
+     * Picks up the newest strip of the trail, broken as its player's bare hand would break it, and hands what it drops
      * straight to them, with a whirr pitched up; refused, it stays, forgotten by the trail.
      */
     private static void pickUp(ServerLevel level, ServerPlayer player, Walk walk, BlockPos at) {
         walk.trail.pickedUp(at);
-        if (!StripLights.isStrip(level, at) || !player.gameMode.destroyBlock(at)) {
+        if (!StripLights.isStrip(level, at) || !breakByHand(level, player, at)) {
             return;
         }
         level.getEntitiesOfClass(ItemEntity.class, new AABB(at), dropped -> Strips.lays(dropped.getItem().getItem()))
             .forEach(dropped -> handOver(dropped, player));
         play(level, player, SoundEvents.FISHING_BOBBER_RETRIEVE, PICKING_UP_PITCH);
+    }
+
+    /**
+     * Breaks the block a strip lies in as its player's bare hand would, through their own breaking, so whatever refuses
+     * their hand refuses it: what they hold in their main hand is set aside meanwhile, as the game breaks a block with
+     * whatever that is, so a reel worked from the off hand wears no tool they hold and brings no tool's enchantments to
+     * the strip. Anything put in that hand meanwhile goes into their inventory, or drops at their feet. Whether it
+     * broke.
+     */
+    private static boolean breakByHand(ServerLevel level, ServerPlayer player, BlockPos at) {
+        ItemStack held = player.getMainHandItem();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        try {
+            return player.gameMode.destroyBlock(at);
+        } finally {
+            ItemStack meanwhile = player.getMainHandItem();
+            player.setItemInHand(InteractionHand.MAIN_HAND, held);
+            giveBack(level, player, meanwhile);
+        }
+    }
+
+    /** Something put in a player's hand while a strip was broken goes into their inventory, or drops at their feet. */
+    private static void giveBack(ServerLevel level, Player player, ItemStack stack) {
+        if (!stack.isEmpty() && !player.getInventory().add(stack)) {
+            Block.popResource(level, player.blockPosition(), stack);
+        }
     }
 
     /** A strip dropped where one was picked up goes to the player at once, as one they walk over does. */
