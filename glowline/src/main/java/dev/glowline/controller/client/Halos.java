@@ -30,7 +30,8 @@ public final class Halos {
     /**
      * The two quads of a bar's halo, each as its four corners' x, y and z, the two at the bar's side first: one quad
      * either side of the bar, on the face it lies on, from the face's middle to the edge the bar runs to, so the halos
-     * of a strip's two bars, which overlap at its middle, meet there without doubling.
+     * of a strip's two bars, which overlap at its middle, meet there without doubling. Each quad's corners wind round
+     * it facing out of the face, so where the game draws only a quad's front, as from 1.21.11, both sides show.
      */
     public static List<float[]> beside(AABB bar, Direction face, Direction edge) {
         Direction.Axis across = across(face, edge);
@@ -41,8 +42,33 @@ public final class Halos {
         double to = toLow ? bar.min(edge.getAxis()) + HALF : bar.max(edge.getAxis());
         double low = bar.min(across);
         double high = bar.max(across);
-        return List.of(quad(face.getAxis(), edge.getAxis(), across, plane, from, to, low, low - REACH),
-            quad(face.getAxis(), edge.getAxis(), across, plane, from, to, high, high + REACH));
+        Direction out = face.getOpposite();
+        return List.of(facing(quad(face.getAxis(), edge.getAxis(), across, plane, from, to, low, low - REACH), out),
+            facing(quad(face.getAxis(), edge.getAxis(), across, plane, from, to, high, high + REACH), out));
+    }
+
+    /**
+     * A quad facing a way: its corners as they are where they wind round it counterclockwise seen from that way, else
+     * each pair swapped, the two at the bar's side still first.
+     */
+    static float[] facing(float[] quad, Direction way) {
+        if (faces(quad, way)) {
+            return quad;
+        }
+        float[] turned = new float[quad.length];
+        int[] order = {1, 0, 3, 2};
+        for (int corner = 0; corner < CORNERS; corner++) {
+            System.arraycopy(quad, order[corner] * COORDINATES, turned, corner * COORDINATES, COORDINATES);
+        }
+        return turned;
+    }
+
+    /** Whether a quad's corners wind round it counterclockwise seen from a way, so its front faces that way. */
+    static boolean faces(float[] quad, Direction way) {
+        Vector3f first = new Vector3f(quad[3] - quad[0], quad[4] - quad[1], quad[5] - quad[2]);
+        Vector3f second = new Vector3f(quad[6] - quad[3], quad[7] - quad[4], quad[8] - quad[5]);
+        Vector3f normal = first.cross(second);
+        return normal.dot(way.getStepX(), way.getStepY(), way.getStepZ()) > 0;
     }
 
     /** The axis across a bar lying on a face and running to one of its edges: neither the face's nor the edge's. */

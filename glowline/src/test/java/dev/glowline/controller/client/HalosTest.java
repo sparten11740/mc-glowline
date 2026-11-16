@@ -2,7 +2,11 @@ package dev.glowline.controller.client;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.glowline.strip.StripLights;
+import dev.glowline.strip.rules.Strip;
+import dev.glowline.strip.rules.StripPath;
 import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
@@ -23,8 +27,8 @@ class HalosTest {
         List<float[]> halos = Halos.beside(bar, Direction.DOWN, Direction.NORTH);
         assertEquals(2, halos.size());
         float lift = 0.002f;
-        assertArrayEquals(new float[] {7 * PIXEL, lift, 0, 7 * PIXEL, lift, 8 * PIXEL, 4 * PIXEL, lift, 8 * PIXEL,
-            4 * PIXEL, lift, 0}, halos.get(0), DELTA);
+        assertArrayEquals(new float[] {7 * PIXEL, lift, 8 * PIXEL, 7 * PIXEL, lift, 0, 4 * PIXEL, lift, 0,
+            4 * PIXEL, lift, 8 * PIXEL}, halos.get(0), DELTA);
         assertArrayEquals(new float[] {9 * PIXEL, lift, 0, 9 * PIXEL, lift, 8 * PIXEL, 12 * PIXEL, lift, 8 * PIXEL,
             12 * PIXEL, lift, 0}, halos.get(1), DELTA);
     }
@@ -35,7 +39,27 @@ class HalosTest {
         AABB bar = new AABB(7 * PIXEL, 15 * PIXEL, 7 * PIXEL, 1, 1, 9 * PIXEL);
         float[] halo = Halos.beside(bar, Direction.UP, Direction.EAST).get(0);
         assertEquals(1 - 0.002f, halo[1], DELTA);
-        assertEquals(0.5f, halo[0], DELTA);
-        assertEquals(1f, halo[3], DELTA);
+        assertEquals(0.5f, Math.min(halo[0], halo[3]), DELTA);
+        assertEquals(1f, Math.max(halo[0], halo[3]), DELTA);
+    }
+
+    /**
+     * Every quad of every bar's halo, on any face toward any edge, faces out of the face it lies on, so it shows where
+     * the game draws only a quad's front; its first two corners, which carry the colour, lie at the bar's side.
+     */
+    @Test
+    void everyHaloFacesOutOfItsFace() {
+        for (StripPath path : StripPath.ALL) {
+            for (StripLights.Bar bar : StripLights.bars(Strip.plain(path))) {
+                for (float[] quad : Halos.beside(bar.box(), bar.face(), bar.edge())) {
+                    assertTrue(Halos.faces(quad, bar.face().getOpposite()), path + " " + bar.face() + ":" + bar.edge());
+                    Direction.Axis across = Halos.across(bar.face(), bar.edge());
+                    int at = across.ordinal();
+                    boolean sideFirst = quad[at] == quad[3 + at] && (quad[at] == (float) bar.box().min(across)
+                        || quad[at] == (float) bar.box().max(across));
+                    assertTrue(sideFirst, path + ": the colour's corners lie at the bar's side");
+                }
+            }
+        }
     }
 }

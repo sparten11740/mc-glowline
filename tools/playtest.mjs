@@ -1133,22 +1133,34 @@ function checkChevron(node) {
 // its end, for its halo to show.
 const HALO_REDDER = 15;
 
+// How far above a floor's surface a spot read on it lies, in blocks: a hair, as Blockpilot takes a whole coordinate for
+// the middle of its block, and the floor's top is a whole coordinate; and where the floor beside a north to south strip
+// is read either side of it, in blocks from its block's west side: a pixel out from its bar, which spans 7 to 9.
+const ON_FLOOR = 0.01;
+const BESIDE_STRIP = [6 / 16, 10 / 16];
+// How high over the floor the halo check looks straight down from, in blocks, over the middle of the spots it reads:
+// high enough to see them all, the farthest a block off.
+const HALO_CAMERA_HEIGHT = 3;
+
 // A run a panel lights casts a soft halo of its colour on the floor round it (docs/plan.md 4.6): a red run at midnight
-// on grey concrete, and the floor a pixel beside a strip is drawn redder than the floor a block past the run's end.
+// on grey concrete, looked straight down on, and the floor a pixel either side of a strip, west and east alike, is
+// drawn redder than the floor half a block past the run's end.
 function checkHalo(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x + 8, z + 20];
   const { run, panel } = layLitRun(node, column, y, panelAt);
   must(node, `server fill ${column - 1} ${y - 1} ${panelAt - 1} ${column + 3} ${y - 1} ${run[0] + 1} `
     + `minecraft:gray_concrete; use ${panel} at ${RED_SWATCH}; wait 10t; server time set 18000; wait 20t`);
-  const floor = (at) => `@${column + 6 / 16},${y},${at + 0.5} r=0.02`;
-  const pixels = must(node, `camera at ${column + 0.5},${y + 2},${run[0] + 1.5} look ${column + 0.5},${y},`
-    + `${panelAt}; wait 20t; pixels near=${floor(run[2])} far=${floor(panelAt - 1)}`);
+  const floor = (across, along) => `@${column + across},${y + ON_FLOOR},${along} r=0.02`;
+  const [west, east] = BESIDE_STRIP.map((across) => floor(across, run[2] + 0.5));
+  const between = panelAt + 0.5;
+  const pixels = must(node, `camera at ${column + 0.5},${y + HALO_CAMERA_HEIGHT},${between} look ${column + 0.5},${y},`
+    + `${between}; wait 20t; pixels west=${west} east=${east} far=${floor(BESIDE_STRIP[0], panelAt - 0.5)}`);
   must(node, "camera reset; server time set 1000");
   const redness = (region) => region.r - region.g;
-  expect(redness(pixels.near) >= redness(pixels.far) + HALO_REDDER,
-    "a red run a panel lights casts a red halo on the floor beside it",
-    `floor beside a strip drawn ${rgb(pixels.near)}, past the run's end ${rgb(pixels.far)}`);
+  const lit = (side) => redness(side) >= redness(pixels.far) + HALO_REDDER;
+  expect(lit(pixels.west) && lit(pixels.east), "a red run a panel lights casts a red halo on the floor either side",
+    `floor west of a strip drawn ${rgb(pixels.west)}, east ${rgb(pixels.east)}, past the run's end ${rgb(pixels.far)}`);
 }
 
 // How far west of the player the Luminel check's room lies, in blocks: beyond every other check's light, which reaches
@@ -1232,15 +1244,14 @@ function checkLuminel(node) {
 // places, how far apart they hang, in blocks, and how far each reaches, so that each ranks above the run's light; how
 // far under the floor the player stands to place them, in blocks, so they hang inside the ground, where they light
 // nothing the camera sees; how high over the run the camera looks straight down, in blocks, near enough for a strip's
-// halo to cover many pixels and far enough for the lights in the ground to outrank the run's; and how far over the
-// floor the spots read lie, in blocks: a hair, as a whole coordinate would name the middle of the block above instead.
+// halo to cover many pixels and far enough for the lights in the ground to outrank the run's. Its spots lie ON_FLOOR
+// over the floor, as the halo check's do.
 const CAPPED_SOUTH = 16;
 const CAP_FILLERS = 1024;
 const CAP_FILLER_SPACING = 0.5;
 const CAP_FILLER_REACH = 32;
 const CAP_FILLERS_UNDER = 3;
 const CAPPED_CAMERA_HEIGHT = 3;
-const ON_FLOOR = 0.01;
 // How much redder, 0-255 of red over green, the grey floor a block beside the run must be drawn while Luminel draws the
 // run's light than once Luminel leaves it out: Luminel lights a grey surface in the surface's own colour, more weakly
 // than white, so there its red light reads about 36 redder than none (16 Nov 2026), short of LIT_REDDER on white.
