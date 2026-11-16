@@ -272,13 +272,13 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
 - A soft halo: the panel's renderer adds a faint wash of the run's colour on the face each strip lies on, either side
   of each bar, fading out three pixels off, in a translucent layer of its own, for most of the look of coloured light
   at almost no cost and on a Mac (decision 12).
-- Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12
-  and 15): each frame a panel is drawn, its renderer hands the sink the light its runs give and draws their halo only
-  where the sink cast none. That light is the straight pieces of the runs, worked out once a walk (`RunStretches`:
-  each straight stretch of bars on one face, cut into pieces of at most four strips where the runs are lit strip by
-  strip, no more than 32 a panel), each in the average of its bars' light this frame. Glowline's own sink casts none;
-  Luminel's, an optional integration (section 8), casts Luminel's segment lights. Glowline draws no light of its own:
-  Luminel, a library mod of its own, is that renderer, as one in Glowline would cost weeks per version.
+- Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
+  15): each frame a panel is drawn, its renderer hands the sink the light its runs give and draws the halo round each
+  piece of it whose light the sink does not show. That light is the straight pieces of the runs, worked out once a walk
+  (`RunStretches`: each straight stretch of bars on one face, cut into pieces of at most four strips where the runs are
+  lit strip by strip, no more than 32 a panel), each in the average of its bars' light this frame. Glowline's own sink
+  casts none; Luminel's, an optional integration (section 8), casts Luminel's segment lights. Glowline draws no light of
+  its own: Luminel, a library mod of its own, is that renderer, as one in Glowline would cost weeks per version.
 
 ## 5. Redstone (milestone M3)
 
@@ -582,10 +582,13 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     leave out. At most 32 lights a panel; beyond that, pieces lying near each other are joined in ever larger cells.
     Each piece's colour is the average of its bars' light this frame, so the flashing limits and calm lights hold in the
     light it casts, given as its true colour, which carries the glow's looks (and a dimmer's signal) and by whose
-    brightness Luminel ranks it at its cap; its reach is the glow's light level. A dark run casts none and keeps its
-    faint halo, as do runs on a Create contraption, whose world is not the player's. Glowline compiles the integration
-    against `dev.luminel:luminel-api` from the local Maven repository (`-Pglowline.requireLuminel` refuses a build
-    without it); CI has no Luminel there, so CI's jars leave it out until the API is published where CI can reach it.
+    brightness Luminel ranks it at its cap; its reach is the glow's light level. A piece whose light Luminel did not
+    draw in the last frame (`drawn`: past its cap, or waiting for its shadow) keeps its halo, so every strip shows its
+    light one way or the other; where Luminel draws nothing at all, every piece does. A dark run casts none and keeps
+    its faint halo, as do runs on a Create contraption, whose world is not the player's. Glowline compiles the
+    integration against `dev.luminel:luminel-api` from the local Maven repository (`-Pglowline.requireLuminel` refuses a
+    build without it); CI has no Luminel there, so CI's jars leave it out until the API is published where CI can reach
+    it.
 
 Jan's ask on power (15 Nov 2026): "Can we enable power automatically when the energy mod is detected? Should be off
 switchable via config". What was chosen within it, for him to confirm or overturn:

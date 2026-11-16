@@ -63,6 +63,21 @@ public final class RunLights {
             return pieces.stream().map(piece -> new Shine(piece.from(), piece.to(), piece.face(),
                 RunStretches.colour(piece, lights))).toList();
         }
+
+        /**
+         * The halo of each bar whose light a sink does not show: round every bar of the pieces whose light it leaves
+         * out, so each bar shows its light one way or the other.
+         */
+        public List<Halo> uncastHalos(GlowLights.Cast cast) {
+            boolean[] shown = new boolean[lights.length];
+            for (int piece = 0; piece < pieces.size(); piece++) {
+                boolean shows = cast.shows(piece);
+                for (int bar : pieces.get(piece).bars()) {
+                    shown[bar] = shows;
+                }
+            }
+            return halos.stream().filter(halo -> !shown[halo.bar()]).toList();
+        }
     }
 
     /**
@@ -72,8 +87,11 @@ public final class RunLights {
     public record Shine(Vec3 from, Vec3 to, @Nullable Direction face, int rgb) {
     }
 
-    /** A quad of a bar's halo, as {@link Halos} lays it out from the controller's corner, and its colour at the bar. */
-    public record Halo(float[] quad, int argb) {
+    /**
+     * A quad of a bar's halo, as {@link Halos} lays it out from the controller's corner, its colour at the bar, and the
+     * bar's place among the bars walked.
+     */
+    public record Halo(float[] quad, int argb, int bar) {
     }
 
     /**
@@ -179,7 +197,9 @@ public final class RunLights {
             int rgb = look.light(bar);
             lights[at] = rgb;
             lit.add(new Lit(bar.box(), 0xFF000000 | rgb));
-            bar.halo().forEach(quad -> halos.add(new Halo(quad, haloColour(rgb))));
+            for (float[] quad : bar.halo()) {
+                halos.add(new Halo(quad, haloColour(rgb), at));
+            }
         }
         return new Frame(settled ? List.of() : lit, halos, shown.glow(), walked.castBy(shown), lights);
     }

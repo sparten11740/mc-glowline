@@ -1201,6 +1201,56 @@ function checkLuminel(node) {
     `floor drawn ${rgb(red.down)} by the red run, ${rgb(white.down)} by the white one`);
 }
 
+// How far south of the player the capped check's run lies, in blocks, beside the Luminel check's room and beyond its
+// run's light, which reaches 12 blocks; how many of Luminel's test lights fill Luminel's cap, as many as its command
+// places, how far apart they hang, in blocks, and how far each reaches, so that each ranks above the run's light; how
+// far under the floor the player stands to place them, in blocks, so they hang inside the ground, where they light
+// nothing the camera sees; how high over the run the camera looks straight down, in blocks, near enough for a strip's
+// halo to cover many pixels and far enough for the lights in the ground to outrank the run's; and how far over the
+// floor the spots read lie, in blocks: a hair, as a whole coordinate would name the middle of the block above instead.
+const CAPPED_SOUTH = 16;
+const CAP_FILLERS = 1024;
+const CAP_FILLER_SPACING = 0.5;
+const CAP_FILLER_REACH = 32;
+const CAP_FILLERS_UNDER = 3;
+const CAPPED_CAMERA_HEIGHT = 3;
+const ON_FLOOR = 0.01;
+
+// With Luminel installed, a run whose light Luminel leaves out keeps its halo (docs/plan.md 4.6, decision 15): a red
+// run on grey concrete at midnight, lit by Luminel, is then pushed past Luminel's cap by a grid of its test lights
+// hung in the ground round the camera, every one ranking above the run's light though none lights anything in view;
+// the floor a block beside the run, lit red while Luminel drew the run, goes dark, and the floor two pixels east of a
+// strip is drawn redder than it, the run's halo back, where it first showed neither light nor halo.
+function checkCapped(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - LUMINEL_WEST, z + CAPPED_SOUTH];
+  const end = row + 3;
+  const away = `server tp @p ${column + 0.5} ${y} ${end + 5.5} 180 30`;
+  must(node, `server fill ${column - 4} ${y - 1} ${row - 1} ${column + 4} ${y - 1} ${end + 4} `
+    + `minecraft:gray_concrete; server fill ${column} ${y} ${row} ${column} ${y} ${end} ${STRIP}[path=0]; `
+    + `server setblock ${column + 1} ${y} ${row} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}; `
+    + `${away}; server time set 18000; wait 40t`);
+  const middle = row + 2.5;
+  const floor = (across, r) => `@${across},${y + ON_FLOOR},${middle} r=${r}`;
+  const look = `camera at ${column + 0.5},${y + CAPPED_CAMERA_HEIGHT},${middle} look ${column + 0.5},${y},`
+    + `${middle - 0.01}; wait 20t; pixels near=${floor(column + 11 / 16, 0.01)} beside=${floor(column - 0.5, 0.1)}`;
+  const redness = (region) => region.r - region.g;
+  try {
+    const drawn = must(node, look);
+    must(node, `server tp @p ${column + 0.5} ${y - CAP_FILLERS_UNDER} ${middle}; wait 5t; `
+      + `cmd luminel grid ${CAP_FILLERS} ${CAP_FILLER_SPACING} ${CAP_FILLER_REACH}; wait 5t; ${away}; wait 40t`);
+    const capped = must(node, look);
+    expect(redness(drawn.beside) >= redness(capped.beside) + LIT_REDDER,
+      "a red run's light, drawn by Luminel, goes out once Luminel's cap is filled with lights ranking above it",
+      `floor a block beside the run drawn ${rgb(drawn.beside)} before, ${rgb(capped.beside)} past the cap`);
+    expect(redness(capped.near) >= redness(capped.beside) + HALO_REDDER,
+      "a run whose light Luminel leaves out past its cap casts its red halo on the floor beside it again",
+      `floor two pixels east of a strip drawn ${rgb(capped.near)}, a block beside it ${rgb(capped.beside)}`);
+  } finally {
+    send(node, "?cmd luminel clear; ?camera reset; ?server time set 1000");
+  }
+}
+
 // How far east of a panel's run the run linked to it lies, in blocks.
 const LINKED_EAST = 7;
 
@@ -1426,6 +1476,10 @@ const CHECKS = {
   luminel: {
     run: checkLuminel, smoke: false, needs: "luminel",
     about: "with Luminel, a red run on a ceiling lights the floor below it red, even with the run out of view",
+  },
+  capped: {
+    run: checkCapped, smoke: false, needs: "luminel",
+    about: "with Luminel, a run whose light Luminel leaves out past its cap keeps its halo",
   },
 };
 
