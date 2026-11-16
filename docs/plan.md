@@ -673,9 +673,11 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     (the play test `crossfade`; section 4.6 has the moment on each version). A dark run casts none and keeps its faint
     halo, as do runs on a Create contraption, whose world is not the player's. Glowline compiles the integration against
     `dev.luminel:luminel-api` from the local Maven repository (`-Pglowline.requireLuminel` refuses a build without it);
-    CI has no Luminel there, so CI's jars leave it out until the API is published where CI can reach it.  Jan's ask on
-    power (15 Nov 2026): "Can we enable power automatically when the energy mod is detected? Should be off switchable
-    via config". What was chosen within it, for him to confirm or overturn:
+    CI has no Luminel there, so CI's jars leave it out until the API is published where CI can reach it.
+
+Jan's ask on power (15 Nov 2026): "Can we enable power automatically when the energy mod is detected? Should be off
+switchable via config". What was chosen within it, for him to confirm or overturn:
+
 16. Power is off by default, in the server's config/glowline.json (`"power": false`), and panels take energy only where
     it is turned on and an energy mod is installed to give it, found once as the game starts (first `auto` by default,
     taking energy wherever an energy mod was installed; off by default from 15 Nov 2026, at Jan's word, so no pack finds
