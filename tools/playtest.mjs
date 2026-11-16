@@ -1028,8 +1028,10 @@ const FADES_STEEPEST = 0.5;
 // A panel set to switch on a fast clock fades its run rather than switching it in a frame (docs/plan.md 4.5): a red run
 // whose panel is set to switch, fed by an observer clock through redstone dust, watched from above every tick for three
 // seconds, and its strip, lit and dark by turns, never changes by more than half its swing in a tick. Read by day, so
-// the light the strips give off, which follows the clock by steps every two seconds, does not show on the strip. The
-// clock is taken away after.
+// the light the strips give off, which follows the clock by steps every two seconds, does not show on the strip; a key
+// pressed first, as a game that has had no key or click for ten minutes draws ten frames a second, too few to see a
+// fade of four ticks in (on a 26.3-fabric client kept that long, it read 108 to 111 a tick, each frame shown for two
+// ticks, and 55 to 59 once a key was pressed, 16 Nov 2026). The clock is taken away after.
 function checkFades(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - FADES_WEST, z - FADES_NORTH];
@@ -1046,7 +1048,7 @@ function checkFades(node) {
   try {
     const strip = `pixels strip=@${column + 0.5},${y + 0.05},${middle} r=0.03`;
     const reds = must(node, `camera at ${column + 0.5},${y + HALO_CAMERA_HEIGHT},${middle} look ${column + 0.5},${y},`
-      + `${middle - 0.01}; wait 20t; sample ${strip} every 1t x${FADES_TICKS} clock=client`,
+      + `${middle - 0.01}; key press left_shift; wait 20t; sample ${strip} every 1t x${FADES_TICKS} clock=client`,
     REPLY_SECONDS + FADES_TICKS / 20).rows.map((tick) => tick.strip.r);
     const swing = Math.max(...reds) - Math.min(...reds);
     const steepest = Math.max(...reds.slice(1).map((red, at) => Math.abs(red - reds[at])));
