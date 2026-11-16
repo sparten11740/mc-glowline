@@ -1164,12 +1164,33 @@ const LIT_REDDER = 40;
 // enough for the run's light, and low enough that the run on the ceiling and its panel are out of its view.
 const BESIDE_RUN = 2;
 const LOOKING_DOWN = 1.2;
+// How far north of the Luminel check's room its light-blue run lies, in blocks, beyond the light of the room's run,
+// which reaches 12 blocks; and how blue, 0-255 of blue over the mean of red and green, the white floor a block beside
+// that run must be drawn at midnight: before the run's light stood in for its strips' own warm white game light, that
+// light washed it pale cyan (191.8,213.7,226.4, +24, on 1.21.1-neoforge, 16 Nov 2026), where standing in it reads +74
+// to +83 (105-107,156-162,204-218 on 1.21.1-, 1.21.11- and 26.3-neoforge).
+const BLUE_RUN_NORTH = 24;
+const STANDING_IN_BLUE = 50;
+
+// A light-blue run of four strips lying on white concrete at midnight, lit by its panel, laid with its first strip at
+// that column and row: the floor a block west of its strips' middle, seen from three blocks over the run, looking
+// straight down.
+function besideLightBlueRun(node, column, y, row) {
+  must(node, `server fill ${column - 4} ${y - 1} ${row - 2} ${column + 4} ${y - 1} ${row + 5} `
+    + `minecraft:white_concrete; server fill ${column} ${y} ${row} ${column} ${y} ${row + 3} ${STRIP}[path=0]; `
+    + `server setblock ${column + 1} ${y} ${row} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"light_blue"}; `
+    + "wait 40t");
+  const middle = row + 2;
+  return must(node, `camera at ${column + 0.5},${y + 3},${middle} look ${column + 0.5},${y},${middle - 0.01}; `
+    + `wait 20t; pixels floor=@${column - 0.5},${y + ON_FLOOR},${middle} r=0.1`).floor;
+}
 
 // With Luminel installed, a run casts real coloured light on its surroundings, far beyond its halo (docs/plan.md 4.6,
 // decision 15): at midnight, under a stone ceiling, a run of strips lying on the ceiling, lit red by its panel, lights
 // the white concrete floor three blocks below it red, as a player sees it there, and lit white, white; and so it does
 // seen looking down at the floor beside the run, the run and its panel out of view overhead, where the light first went
-// out with the panel no longer drawn.
+// out with the panel no longer drawn. A light-blue run lying on the floor in the open lights the floor beside it blue,
+// its light standing in for the warm white game light its strips give off, which washed it pale cyan.
 function checkLuminel(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - LUMINEL_WEST, z - 8];
@@ -1191,14 +1212,19 @@ function checkLuminel(node) {
   const red = { aside: look(aside), down: look(down) };
   must(node, `server data merge block ${panel} {colour:"white"}; wait 40t`);
   const white = { aside: look(aside), down: look(down) };
+  const lightBlue = besideLightBlueRun(node, column, y, row - BLUE_RUN_NORTH);
   must(node, "camera reset; server time set 1000");
   const redness = (region) => region.r - region.g;
+  const blueness = (region) => region.b - (region.r + region.g) / 2;
   expect(redness(red.aside) >= redness(white.aside) + LIT_REDDER,
     "a red run on a ceiling lights the floor three blocks below it red, where the run lit white does not",
     `floor drawn ${rgb(red.aside)} under the red run, ${rgb(white.aside)} under the white one`);
   expect(redness(red.down) >= redness(white.down) + LIT_REDDER,
     "looking down at the floor beside the run, the run and its panel out of view overhead, it is still lit red",
     `floor drawn ${rgb(red.down)} by the red run, ${rgb(white.down)} by the white one`);
+  expect(blueness(lightBlue) >= STANDING_IN_BLUE,
+    "a light-blue run lights the floor beside it blue, not pale cyan under its strips' own warm game light",
+    `floor a block beside the run drawn ${rgb(lightBlue)}`);
 }
 
 // How far south of the player the capped check's run lies, in blocks, beside the Luminel check's room and beyond its

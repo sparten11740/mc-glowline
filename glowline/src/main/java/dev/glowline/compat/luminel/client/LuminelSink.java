@@ -15,6 +15,7 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Glowline with Luminel (docs/plan.md 4.6, decision 15): while Luminel draws, a panel's runs cast real coloured light
@@ -25,16 +26,29 @@ import net.minecraft.core.Direction;
  * to the next, frame by frame, so the modes move in it as smoothly as on the strips. One segment light along each
  * straight piece of its runs ({@link RunLights.Shine}), facing out of the face its strips lie on, so a strip on a wall
  * lights the room and not the far side of the wall; in its piece's light this tick, its true colour, so the modes'
- * flashing limits and calm lights hold in the light cast as well; reaching as far as the run's glow lights blocks. A
- * piece keeps its halo as strongly as Luminel did not draw its light in the last frame ({@link LightGroup#shown}), so
- * the halo of a piece left out past Luminel's cap, or waiting for its shadow, fades back as its light fades out, and
- * out as it fades in. Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or
- * has no strips, and on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by
+ * flashing limits and calm lights hold in the light cast as well; reaching as far as the run's glow lights blocks; and
+ * standing in for the game light its strips give off ({@link Light#standingIn}), so the floor beside a light-blue run
+ * reads blue rather than pale cyan under the strips' own warm white, though the world keeps their light for mob
+ * spawning. Every piece stands in: a run casts light only while it glows, its strips then giving off game light, and
+ * Luminel reads each block's light from the world and passes over one giving none (a dark run's, while a brighter sun
+ * is previewed on it), so asking strip by strip would change nothing seen. Each piece stops just short of its strips'
+ * ends, so it stands in for its own strips alone and not for a torch or a lamp just past a run's end. A piece keeps its
+ * halo as strongly as Luminel did not draw its light in the last frame ({@link LightGroup#shown}), so the halo of a
+ * piece left out past Luminel's cap, or waiting for its shadow, fades back as its light fades out, and out as it fades
+ * in. Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips,
+ * and on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by
  * {@link dev.glowline.compat.Compat}'s client table where Luminel is loaded.
  */
 public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatform> {
     /** How long a panel's lights outlast its last client tick, in client ticks, should nothing take them away. */
     private static final int LEASE_TICKS = 10;
+    /**
+     * How far short of its strips' ends a piece's light stops, in blocks: half a pixel, past the sixty-fourth of a
+     * block within which Luminel has a light touch a block and stand in for it too, so a piece ending where its last
+     * strip ends stands in for that strip's block alone and not the one beyond, a torch or the block a run turns up a
+     * wall against; far too little to see in its light.
+     */
+    private static final double SHORT_OF_ENDS = 1 / 32.0;
 
     /** Each panel's lights, kept no longer than the panel, which they hold nothing of. */
     private final Map<PanelBlockEntity, LightGroup> groups = new WeakHashMap<>();
@@ -75,14 +89,19 @@ public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatfo
     }
 
     /**
-     * A piece of a run's light as Luminel's, in world blocks from the panel's corner: in the piece's light now, which
-     * carries the glow's looks and the mode's own rise and fall, facing out of the face its strips lie on, where they
-     * lie on one.
+     * A piece of a run's light as Luminel's, in world blocks from the panel's corner, stopping just short of its ends:
+     * in the piece's light now, which carries the glow's looks and the mode's own rise and fall, standing in for its
+     * strips' game light, facing out of the face its strips lie on, where they lie on one.
      */
     private static SegmentLight light(BlockPos origin, RunLights.Shine shine, float reach) {
-        SegmentLight light = SegmentLight.between(origin.getX() + shine.from().x, origin.getY() + shine.from().y,
-            origin.getZ() + shine.from().z, origin.getX() + shine.to().x, origin.getY() + shine.to().y,
-            origin.getZ() + shine.to().z).colour(shine.rgb()).reach(reach);
+        Vec3 corner = Vec3.atLowerCornerOf(origin);
+        Vec3 along = shine.to().subtract(shine.from());
+        double length = along.length();
+        Vec3 inset = length > 2 * SHORT_OF_ENDS ? along.scale(SHORT_OF_ENDS / length) : Vec3.ZERO;
+        Vec3 from = corner.add(shine.from()).add(inset);
+        Vec3 to = corner.add(shine.to()).subtract(inset);
+        SegmentLight light = SegmentLight.between(from.x, from.y, from.z, to.x, to.y, to.z).colour(shine.rgb())
+            .reach(reach).standingIn(true);
         Direction face = shine.face();
         return face == null ? light : light.facing(-face.getStepX(), -face.getStepY(), -face.getStepZ());
     }

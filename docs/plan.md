@@ -586,7 +586,13 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     panel; beyond that, pieces lying near each other are joined in ever larger cells. Each piece's colour is the average
     of its bars' light at that tick, so the flashing limits and calm lights hold in the light it casts, given as its
     true colour, which carries the glow's looks (and a dimmer's signal) and by whose brightness Luminel ranks it at its
-    cap; its reach is the glow's light level. A piece keeps its halo as strongly as Luminel did not draw its light in
+    cap; its reach is the glow's light level. Each piece stands in for the game light its strips give off
+    (`Light.standingIn`, 16 Nov 2026): that warm white light, which keeps monsters away, washed the coloured light pale
+    (a light-blue run's white floor a block off read 192,214,227), so Luminel takes it out of the picture where the
+    piece's own light is as strong and turns the rest to the piece's hue, the world's light untouched (106,161,215).
+    Every piece stands in, as a run casts light only while it glows and Luminel passes over a block giving none; each
+    stops half a pixel short of its strips' ends, so it stands in for its own strips and not a torch just past them,
+    as Luminel counts a light touching a block. A piece keeps its halo as strongly as Luminel did not draw its light in
     the last frame (`shown`, 0 to 1 by the light's fade: 0 past its cap, or waiting for its shadow), so every strip
     shows its light one way or the other, the halo cross-fading with the light as Luminel fades it in and out over three
     ticks, with no dark gap and no pop; where Luminel draws nothing at all, every piece keeps its whole halo. A dark run
