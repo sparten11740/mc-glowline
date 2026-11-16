@@ -1246,31 +1246,36 @@ function checkCorner(node) {
 
 // Beside a corner strip, a player holding a red strip and looking at the middle of the next block's ceiling sees a red
 // ghost of the corner strip that a click would lay there, tucked into the corner, gone holding nothing; clicked, it
-// lays that corner strip, joined on with a snap and a glint; and a click on its underside by its free end lays the next
-// one on past it, along the edge, where the block under it takes nothing.
+// lays that corner strip, joined on with a snap and a glint; and with a block put under it, looking at its underside
+// by its free end shows the ghost of the next one on past it, along the edge, and a click there lays it, though the
+// block under the one clicked is taken.
 function checkCornerSnap(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x + CORNER_SNAP_EAST, z + CORNER_SOUTH];
   const { ceiling, cove } = coveRoom(node, column, y, row);
-  const spot = `@${column + 1.5},${cove + 1 - CORNER_DEPTH - 0.005},${row + CORNER_DEPTH / 2} r=0.02`;
+  const spot = (at) => `@${at + 0.5},${cove + 1 - CORNER_DEPTH - 0.005},${row + CORNER_DEPTH / 2} r=0.02`;
   must(node, `use ${column},${cove},${row - 1} at ${ON_THE_WALL}; wait ${USE_DELAY}; select 1; `
     + `face ${column + 1},${ceiling},${row} at ${CEILING_MIDDLE}; wait 10t`);
-  const held = must(node, `pixels spot=${spot}`).spot;
-  const empty = must(node, `select 8; wait 10t; pixels spot=${spot}`).spot;
+  const held = must(node, `pixels spot=${spot(column + 1)}`).spot;
+  const empty = must(node, `select 8; wait 10t; pixels spot=${spot(column + 1)}`).spot;
   const since = now(node);
   must(node, `select 1; use ${column + 1},${ceiling},${row} at ${CEILING_MIDDLE}; wait 10t`);
   const [snaps, glints] = [played(node, SNAP, since).length, drawn(node, GLINT, since)];
   const snapped = cornerAt(node, [column + 1, cove, row]);
-  must(node, `use ${column + 1},${cove},${row} at ${BY_THE_FREE_END}; wait 10t`);
+  must(node, `server setblock ${column + 1} ${cove - 1} ${row} minecraft:stone; wait 5t; `
+    + `face ${column + 1},${cove},${row} at ${BY_THE_FREE_END}; wait 10t`);
+  const heldPast = must(node, `pixels spot=${spot(column + 2)}`).spot;
+  const emptyPast = must(node, `select 8; wait 10t; pixels spot=${spot(column + 2)}`).spot;
+  must(node, `select 1; use ${column + 1},${cove},${row} at ${BY_THE_FREE_END}; wait 10t`);
   const beyond = cornerAt(node, [column + 2, cove, row]);
-  const under = cornerAt(node, [column + 1, cove - 1, row]);
   const redness = (region) => region.r - region.g;
   expect(redness(held) >= redness(empty) + GHOST_REDDER && snapped === `corner ${ALONG_THE_WALL}` && snaps > 0
-    && glints > 0 && beyond === `corner ${ALONG_THE_WALL}` && under === "none",
+    && glints > 0 && redness(heldPast) >= redness(emptyPast) + GHOST_REDDER && beyond === `corner ${ALONG_THE_WALL}`,
     "beside a corner strip, a click on the next block's ceiling shows its ghost, lays the next corner strip with a "
-      + "snap, and a click on its free end lays the one past it",
+      + "snap, and on its free end, over a block, shows and lays the one past it",
     `the corner drawn ${rgb(held)} holding a red strip, ${rgb(empty)} holding nothing; laid ${snapped} with `
-      + `${snaps} snaps and ${glints} sparks, then past its end ${beyond}, under it ${under}`);
+      + `${snaps} snaps and ${glints} sparks; past its end drawn ${rgb(heldPast)} holding a red strip, `
+      + `${rgb(emptyPast)} holding nothing, and laid ${beyond}`);
 }
 
 // How far west of the player the Luminel check's room lies, in blocks: beyond every other check's light, which reaches

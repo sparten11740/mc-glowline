@@ -1,0 +1,22 @@
+{
+  "about": "A click on a corner strip by its free end lays the next one past that end only into a free block: with a strip on the wall under the cove's first corner strip, a click on its underside still lays the next one on; at the room's end, where the last, laid sneaking, runs straight into the end wall, a click by that end lays nothing, neither under it nor past the wall in the next room.",
+  "steps": [
+    {"fill": [[0, 0, 0], [7, 0, 7]], "block": "minecraft:stone"},
+    {"fill": [[0, 1, 1], [7, 3, 1]], "block": "minecraft:stone"},
+    {"fill": [[0, 4, 1], [7, 4, 7]], "block": "minecraft:stone"},
+    {"fill": [[5, 1, 2], [5, 3, 7]], "block": "minecraft:stone"},
+    {"lay": {"click": [2, 4, 2], "face": "down", "hit": [0.5, 0, 0.06], "yaw": 180, "pitch": -25}},
+    {"lay": {"click": [4, 4, 2], "face": "down", "hit": [0.5, 0, 0.06], "yaw": 180, "pitch": -25, "sneak": true}},
+    {"lay": {"click": [2, 2, 1], "face": "south", "hit": [0.5, 0.5, 1], "yaw": 180, "pitch": 10}},
+    {"lay": {"click": [2, 3, 2], "face": "down", "hit": [0.9, 0.875, 0.06], "yaw": 180, "pitch": -20}},
+    {"lay": {"click": [4, 3, 2], "face": "down", "hit": [0.9, 0.875, 0.06], "yaw": -160, "pitch": -30}}
+  ],
+  "expect": [
+    {"at": [2, 3, 2], "corner": "up-north:west up-north:east"},
+    {"at": [3, 3, 2], "corner": "up-north:west up-north:east"},
+    {"at": [4, 3, 2], "corner": "up-north:west up-north:east"},
+    {"at": [2, 2, 2], "path": "north:west north:east"},
+    {"at": [4, 2, 2], "path": "none"},
+    {"at": [6, 3, 2], "path": "none"}
+  ]
+}

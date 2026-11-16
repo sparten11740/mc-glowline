@@ -1,7 +1,5 @@
 package dev.glowline.strip;
 
-import dev.glowline.strip.rules.CornerLaying;
-import dev.glowline.strip.rules.CornerPath;
 import dev.glowline.strip.rules.Glow;
 import dev.glowline.strip.rules.HandLaying;
 import dev.glowline.strip.rules.Laid;
@@ -16,6 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -57,22 +56,27 @@ final class StripBehaviour {
 
     /**
      * Where a click with a strip's item lays it, as the game places a block: past the free end of a corner strip it
-     * lands on, nearest the point clicked, as the next corner strip along its edge, where that block is free and the
-     * player is not sneaking (see {@link CornerLaying#freeEndNear}); else where the game would, beside the face
-     * clicked.
+     * lands on, nearest the point clicked, as the next corner strip along its edge, where the block past that end is
+     * itself free and the player is not sneaking (see {@link HandLaying#pastCornerEnd}); else where the game would,
+     * beside the face clicked.
      */
     static BlockPlaceContext placing(BlockPlaceContext context) {
         Player player = context.getPlayer();
         BlockPos clicked = context.replacingClickedOnBlock() ? context.getClickedPos()
             : context.getClickedPos().relative(context.getClickedFace().getOpposite());
         Vec3 point = context.getClickLocation().subtract(Vec3.atLowerCornerOf(clicked));
-        CornerPath.End free = player != null && player.isShiftKeyDown() ? null
-            : CornerLaying.freeEndNear(new LevelStrips(context.getLevel()), clicked, point.x, point.y, point.z);
-        if (free == null) {
-            return context;
-        }
-        BlockPlaceContext beyond = BlockPlaceContext.at(context, clicked.relative(free.toward()), free.toward());
-        return beyond.canPlace() ? beyond : context;
+        Direction past = HandLaying.pastCornerEnd(new LevelStrips(context.getLevel()), clicked, point.x, point.y,
+            point.z, toward -> movedOn(context, clicked, toward).replacingClickedOnBlock(),
+            player != null && player.isShiftKeyDown());
+        return past == null ? context : movedOn(context, clicked, past);
+    }
+
+    /**
+     * A click moved on from the block clicked into the block beside it one way, as on the middle of that block's face
+     * beyond: the game lays a strip in that block itself only where it is free, and in the block past it where not.
+     */
+    private static BlockPlaceContext movedOn(BlockPlaceContext context, BlockPos clicked, Direction toward) {
+        return BlockPlaceContext.at(context, clicked.relative(toward), toward);
     }
 
     /** A click with a strip's item where the space it would lay it in is taken: a thunk and a puff of smoke there. */

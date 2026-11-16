@@ -150,8 +150,10 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   clicked whose other face holds a strip too, on either face at the line, so a player three blocks off looking up at
   where a ceiling meets a wall has about 4.4 degrees of view to hit (3.0 on the wall, 1.4 on the ceiling) and one
   aiming at a face's middle quarter never does; else a strip on the face, as before. A click on a corner strip itself
-  lays the next one past its free end nearest the click (`CornerLaying.freeEndNear`, through the item's own placing
-  context), so a player clicking ahead along a wall lays a whole cove without precise aim. Sneaking lays by look and
+  lays the next one past its free end nearest the click, where the block past that end is free itself
+  (`HandLaying.pastCornerEnd`, which the item's own placing, the ghost and the unit tests all read; the scenario
+  `corner-end-against-a-wall`), so a player clicking ahead along a wall lays a whole cove without precise aim, and an
+  end against a wall lays nothing past it, never a strip beyond the wall. Sneaking lays by look and
   aim alone, turning nothing, so it still gives a strip on the face beside a corner run. Of the ways a corner strip
   could run it takes one along the edge aimed at, then one whose ends both lead on rather than into what holds it, so
   in a room's corner it turns round the corner by itself, then straight, then as the frozen table lists them, which

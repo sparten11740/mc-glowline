@@ -135,11 +135,12 @@ public final class StripLights {
     /**
      * What a click with a strip's item would change, placed as the item places it, as the laying ghost shows it before
      * the click: the strip of whichever kind the click lays, where it lays it, first, then each strip it joins, each as
-     * the state it would have; nothing where the click places nothing, its space taken, or is refused.
+     * the state it would have; nothing where the click places nothing, the space where it lays taken, or is refused.
      */
     @Nullable
     public static Map<BlockPos, BlockState> laying(BlockPlaceContext clicked) {
-        return clicked.canPlace() ? StripBehaviour.laying(StripBehaviour.placing(clicked)) : null;
+        BlockPlaceContext placing = StripBehaviour.placing(clicked);
+        return placing.canPlace() ? StripBehaviour.laying(placing) : null;
     }
 
     /**

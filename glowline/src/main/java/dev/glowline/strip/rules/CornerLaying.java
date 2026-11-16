@@ -24,7 +24,8 @@ import net.minecraft.core.Direction;
  * that ran elsewhere then turn to meet it. Laid alone (sneaking), it joins nothing it was not aimed at: it lies only
  * where aimed near an edge, straight along it, and turns nothing. A corner strip cut at an end joins nothing there, and
  * is not turned from it. A click on a corner strip itself, not sneaking, lays the next one past its free end nearest
- * the click (see {@link #freeEndNear}), so a player can lay a cove clicking ahead along it.
+ * the click (see {@link #freeEndNear}), where the block there is free (see {@link HandLaying#pastCornerEnd}), so a
+ * player can lay a cove clicking ahead along it.
  *
  * <p>Everything here reads a {@link StripWorld} and answers with the corner strips that change, as laying strips does.
  */

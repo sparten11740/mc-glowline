@@ -124,6 +124,20 @@ class CornerLayingTest {
     }
 
     /**
+     * A click on a corner strip by its free end moves on into the block past that end only where that block is free,
+     * so never past a wall there, and never sneaking.
+     */
+    @Test
+    void aClickByAFreeEndMovesOnOnlyIntoAFreeBlock() {
+        Room room = new Room();
+        room.place(room.lay(at(0), NEAR_NORTH, false));
+        assertEquals(Direction.EAST, HandLaying.pastCornerEnd(room, at(0), 0.9, 0.9, 0.1, toward -> true, false));
+        assertNull(HandLaying.pastCornerEnd(room, at(0), 0.9, 0.9, 0.1, toward -> toward != Direction.EAST, false));
+        assertNull(HandLaying.pastCornerEnd(room, at(0), 0.9, 0.9, 0.1, toward -> true, true));
+        assertNull(HandLaying.pastCornerEnd(room, at(1), 0.9, 0.9, 0.1, toward -> true, false));
+    }
+
+    /**
      * In a room's corner a corner strip turns round the corner by itself rather than stop at the wall: laid alone
      * there, on from a cove along one wall, and joining coves along both walls.
      */

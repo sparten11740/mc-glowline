@@ -97,7 +97,7 @@ class ScenarioTest {
         @Override
         public void lay(Scenario.Lay lay) {
             HandLaying.Click click = clickOf(lay);
-            if (click == null || blocks.contains(click.pos()) || strips.containsKey(click.pos())) {
+            if (click == null || !free(click.pos())) {
                 return;
             }
             Map<BlockPos, ? extends Laid> changed = HandLaying.lay(this, click);
@@ -107,22 +107,27 @@ class ScenarioTest {
         }
 
         /**
-         * The click a lay makes, as a strip's item places it: past the free end of a corner strip it lands on, not
-         * sneaking, at the middle of the far face of the block there, as the game moves a click; else beside the whole
-         * block clicked; nothing where it lands on neither.
+         * The click a lay makes, as a strip's item places it: past the free end of a corner strip it lands on, where
+         * the rule laying keeps moves it on (see {@link HandLaying#pastCornerEnd}), at the middle of the far face of
+         * the block there, as the game moves a click; else beside the whole block or strip clicked; nothing where it
+         * lands on neither.
          */
         @Nullable
         private HandLaying.Click clickOf(Scenario.Lay lay) {
             double[] hit = lay.hit();
-            CornerPath.End free = lay.sneak() ? null : CornerLaying.freeEndNear(this, lay.click(), hit[0], hit[1],
-                hit[2]);
-            if (free == null) {
-                return blocks.contains(lay.click()) ? lay.asClick() : null;
+            Direction past = HandLaying.pastCornerEnd(this, lay.click(), hit[0], hit[1], hit[2],
+                toward -> free(lay.click().relative(toward)), lay.sneak());
+            if (past == null) {
+                return free(lay.click()) ? null : lay.asClick();
             }
-            Direction toward = free.toward();
-            return new HandLaying.Click(lay.click().relative(toward), toward.getOpposite(),
-                FACE_MIDDLE + toward.getStepX() * FACE_MIDDLE, FACE_MIDDLE + toward.getStepY() * FACE_MIDDLE,
-                FACE_MIDDLE + toward.getStepZ() * FACE_MIDDLE, lay.facing(), lay.pitch(), false);
+            return new HandLaying.Click(lay.click().relative(past), past.getOpposite(),
+                FACE_MIDDLE + past.getStepX() * FACE_MIDDLE, FACE_MIDDLE + past.getStepY() * FACE_MIDDLE,
+                FACE_MIDDLE + past.getStepZ() * FACE_MIDDLE, lay.facing(), lay.pitch(), false);
+        }
+
+        /** Whether a block is free to lay a strip in: neither a whole block nor a strip fills it. */
+        private boolean free(BlockPos pos) {
+            return !blocks.contains(pos) && !strips.containsKey(pos);
         }
 
         /** Takes away the strip in a block, if one lies there, and has those round it look again at their corners. */
