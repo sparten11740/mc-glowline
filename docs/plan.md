@@ -668,8 +668,11 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     (a light-blue run's white floor a block off read 192,214,227), so Luminel takes it out of the picture where the
     piece's own light is as strong and turns the rest to the piece's hue, the world's light untouched (106,161,215).
     Every piece stands in, as a run casts light only while it glows and Luminel passes over a block giving none; each
-    stops half a pixel short of its strips' ends, so it stands in for its own strips and not a torch just past them, as
-    Luminel counts a light touching a block. A piece keeps its halo as strongly as Luminel did not draw its light in
+    reaches right to its strips' ends, as Luminel stands a segment in for none of the blocks it only ends against, so a
+    torch just past a run's end keeps its own light. Each stopped half a pixel short of its ends before, as Luminel
+    counted a block a light touched; dropped once Glowline took Luminel from 0.1.0-alpha.5 (16 Nov 2026), it changed
+    the floor just past a red run's end by at most 3.4 of 255, and the floor beside a torch there by at most 2.4.
+    A piece keeps its halo as strongly as Luminel did not draw its light in
     each frame (`shown`, 0 to 1 by the light's fade: 0 past its cap, or waiting for its shadow), so every strip shows
     its light one way or the other, the halo cross-fading with the light as Luminel fades it in and out over three
     ticks, with no dark gap and no pop; where Luminel draws nothing at all, every piece keeps its whole halo. The halo
