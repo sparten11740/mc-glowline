@@ -5,7 +5,6 @@ import dev.glowline.client.ClientPlatform;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.client.GlowLights;
 import dev.glowline.controller.client.RunLights;
-import dev.glowline.strip.rules.Glow;
 import dev.luminel.api.Light;
 import dev.luminel.api.LightGroup;
 import dev.luminel.api.LuminelApi;
@@ -64,12 +63,6 @@ public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatfo
     public GlowLights.Cast shown(PanelBlockEntity panel) {
         LightGroup group = groups.get(panel);
         return group == null ? GlowLights.Cast.NONE : group::drawn;
-    }
-
-    /** As far as the brightest glow's light reaches while Luminel draws, so a lit floor stays lit looked down at. */
-    @Override
-    public double reach() {
-        return LuminelApi.drawing() ? Light.reachOfLevel(Glow.FULL.light()) : 0;
     }
 
     @Override

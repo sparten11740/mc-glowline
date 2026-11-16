@@ -22,14 +22,6 @@ public final class GlowLights {
 
         /** Takes the light of a panel's runs away, the panel gone from the client's level. */
         void gone(PanelBlockEntity panel);
-
-        /**
-         * How far beyond a panel's runs the light it casts may fall, in blocks, so the panel goes on being drawn, and
-         * its light cast, while any of that light may be seen, though the runs themselves are out of view.
-         */
-        default double reach() {
-            return 0;
-        }
     }
 
     /**
@@ -87,11 +79,6 @@ public final class GlowLights {
     /** Which pieces of the light cast for a panel's runs showed in the last frame drawn. */
     static Cast shown(PanelBlockEntity panel) {
         return sink.shown(panel);
-    }
-
-    /** How far beyond a panel's runs the light cast for them may fall, in blocks; none where none is cast. */
-    static double reach() {
-        return sink.reach();
     }
 
     /** Takes the light of a panel's runs away, the panel gone from the client's level. */

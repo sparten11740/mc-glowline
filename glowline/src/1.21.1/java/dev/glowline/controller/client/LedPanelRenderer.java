@@ -65,10 +65,10 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
 
     /**
      * The box the game culls it by, where the loader asks the renderer for one (its default is the panel's block,
-     * which the game's own loop never asks for): round everything it draws and the light cast for its runs.
+     * which the game's own loop never asks for): round everything it draws.
      */
     public AABB getRenderBoundingBox(LedPanelBlockEntity panel) {
-        return PanelSight.bounds(panel);
+        return panel.drawnBounds();
     }
 
     /** As far as the client's render distance reaches, in blocks, so a long run is drawn the whole way out. */

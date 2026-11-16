@@ -2,7 +2,6 @@ package dev.glowline.controller.client;
 
 import dev.glowline.controller.PanelBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -10,10 +9,9 @@ import net.minecraft.world.phys.Vec3;
  * is near enough and, on some loaders, while a box of it is in view, and asks the renderer for both; left to the
  * game's answers, the panel's own block and 64 blocks, a run's moving light and halos vanished whenever the panel
  * itself left the view or the player walked along a long run. A controller's renderer answers with the box round
- * everything it draws ({@link PanelBlockEntity#drawnBounds}), grown by as far as the light cast for its runs reaches
- * ({@link GlowLights}), and with the client's render distance, measured to the box of what it draws, so a run shows
- * wherever any of it may be seen and its light wherever any of that may be: a floor lit by strips on the ceiling stays
- * lit while the player looks down at it.
+ * everything it draws ({@link PanelBlockEntity#drawnBounds}), and with the client's render distance, measured to that
+ * box, so a run shows wherever any of it may be seen. The light cast for its runs needs neither, as it is cast from the
+ * panel's client tick, drawn or not ({@link GlowLights}).
  */
 public final class PanelSight {
     /** How many blocks a chunk is across, the unit the client's render distance is set in. */
@@ -25,11 +23,6 @@ public final class PanelSight {
     /** As far as the client's render distance reaches, in blocks: beyond it nothing is loaded to draw over. */
     public static int viewDistance() {
         return Minecraft.getInstance().options.getEffectiveRenderDistance() * BLOCKS_PER_CHUNK;
-    }
-
-    /** The box a controller is drawn while any of it is in view: round all it draws and the light cast for it. */
-    public static AABB bounds(PanelBlockEntity panel) {
-        return panel.drawnBounds().inflate(GlowLights.reach());
     }
 
     /** Whether any of what a controller draws lies within the view distance of a camera. */

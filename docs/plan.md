@@ -259,9 +259,8 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
   strips whose server named this controller as lighting them; in such a copy of the world, whose blocks keep their
   places in the contraption while each strip names its controller by its place in the world, every strip its runs
   reach.
-- The renderer draws over the whole run: its render bounds are the run's box, grown by as far as the light cast for
-  it reaches where a sink casts real light (`GlowLights`), so a floor lit by strips overhead stays lit while the player
-  looks down at it, `shouldRenderOffScreen` is true, its distance is measured to the run's box, its view distance is the client's render distance (`PanelSight`); Forge 1.20.1
+- The renderer draws over the whole run: its render bounds are the run's box, `shouldRenderOffScreen` is true, its
+  distance is measured to the run's box, its view distance is the client's render distance (`PanelSight`); Forge 1.20.1
   takes the box from the block entity, NeoForge from the renderer, and Fabric culls global block entities by distance
   alone. It skips quads with nothing to add; culling the run in segments itself waits until a measurement asks for it
   (vanilla's own global renderers, beacons and end gateways, do not).
