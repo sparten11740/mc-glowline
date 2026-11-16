@@ -1214,10 +1214,10 @@ function checkLuminel(node) {
     + `server fill ${column} ${ceiling - 1} ${row} ${column} ${ceiling - 1} ${row + 3} ${STRIP}[path=${CEILING_PATH}]; `
     + `server setblock ${panel} ${MOD_ID}:led_panel[face=ceiling,facing=north]{colour:"red"}; `
     + `server tp @p ${column + 2.5} ${y} ${row + 5.5} 180 30; server time set 18000; wait 40t`);
-  const floor = `@${column + 0.5},${y},${row + 2} r=0.1`;
+  const floor = `@${column + 0.5},${y + ON_FLOOR},${row + 2.5} r=0.1`;
   const besideAt = column + BESIDE_RUN + 0.5;
   const down = `camera at ${besideAt},${y + LOOKING_DOWN},${row + 2.3} look ${besideAt},${y},${row + 2}; wait 20t; `
-    + `pixels floor=@${besideAt},${y},${row + 2} r=0.1`;
+    + `pixels floor=@${besideAt},${y + ON_FLOOR},${row + 2.5} r=0.1`;
   const look = (camera) => must(node, camera).floor;
   const aside = `camera at ${column + 2.5},${y + 1.5},${row + 4.5} look ${column + 0.5},${y},${row + 2}; wait 20t; `
     + `pixels floor=${floor}`;
@@ -1443,8 +1443,9 @@ function scenarioCorner([x, y, z], number) {
 // Each check: what it plays, whether it is a smoke check (one that says a node starts and the mod works at all), the
 // mod it needs beside Glowline, or the mods any one of which will do, where it needs one (it plays on the nodes whose
 // development clients run with that mod, those marked deps.<mod>.runs=true: see integrations.gradle.kts, or where
-// --mods brings it), the server settings it needs in config/glowline.json, which the client it plays in starts with,
-// and what it says held.
+// --mods brings it), whether it reads Luminel's light (so skips under a shader pack, which Luminel leaves the light
+// to), the server settings it needs in config/glowline.json, which the client it plays in starts with, and what it
+// says held. A check that does not play on a node says so, and why.
 const CHECKS = {
   loads: { run: checkLoads, smoke: true, about: "the game starts with Glowline loaded on the node's loader" },
   "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
@@ -1515,11 +1516,11 @@ const CHECKS = {
     about: "with power on and an energy mod, a panel with no energy stays dark and blinks red, given energy lights",
   },
   luminel: {
-    run: checkLuminel, smoke: false, needs: "luminel",
+    run: checkLuminel, smoke: false, readsLuminel: true, needs: "luminel",
     about: "with Luminel, a red run on a ceiling lights the floor below it red, even with the run out of view",
   },
   capped: {
-    run: checkCapped, smoke: false, needs: "luminel",
+    run: checkCapped, smoke: false, readsLuminel: true, needs: "luminel",
     about: "with Luminel, a run whose light Luminel leaves out past its cap keeps its halo",
   },
 };
@@ -1565,9 +1566,25 @@ function postStatus(node, held) {
  * needs one, or the mods brought beside Glowline, by their ids, hold it.
  */
 function playsOn(name, node, brought) {
-  const needs = CHECKS[name].needs;
+  return whyNot(name, node, brought) === null;
+}
+
+// The mods that bring shader packs, whose light Luminel leaves to the pack.
+const SHADER_MODS = ["iris", "oculus"];
+
+/**
+ * Why a check does not play on a node, or nothing where it does: the mod it needs is neither in the node's client nor
+ * brought; or it reads Luminel's light and a mod bringing shader packs is brought, under which Luminel leaves the light
+ * to the pack.
+ */
+function whyNot(name, node, brought) {
+  const { needs, readsLuminel } = CHECKS[name];
   const present = (mod) => nodeProperties(node)[`deps.${mod}.runs`] === "true" || brought.includes(mod);
-  return !needs || [].concat(needs).some(present);
+  if (needs && ![].concat(needs).some(present)) {
+    return `needs ${[].concat(needs).join(" or ")}, which ${node}'s client runs without`;
+  }
+  const shader = readsLuminel && SHADER_MODS.find((mod) => brought.includes(mod));
+  return shader ? `reads Luminel's light, which Luminel leaves to ${shader}'s shader pack` : null;
 }
 
 /** The ids of the mods --mods brings: a Modrinth project's name, or a jar's up to its version (luminel-0.1.0.jar). */
@@ -1618,6 +1635,11 @@ function playNode(node, chosen, clientProperties, keep, brought) {
   let reached = true;
   const failedBefore = failures.length;
   const playing = chosen.filter((name) => playsOn(name, node, brought));
+  chosen.filter((name) => !playing.includes(name))
+    .forEach((name) => console.log(`  skip ${name}: ${whyNot(name, node, brought)}`));
+  if (playing.length === 0) {
+    return { reached: true, held: true };
+  }
   try {
     started = reachGameWith(node, clientProperties, serverSettings(playing));
     const start = freshWorld(node);
