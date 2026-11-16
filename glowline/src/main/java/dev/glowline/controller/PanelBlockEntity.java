@@ -208,6 +208,15 @@ public abstract class PanelBlockEntity extends BlockEntity {
     }
 
     /**
+     * How long after what a controller's runs show changes the light its strips give off has surely followed, in
+     * ticks, for so many strips: the least time between two changes redstone makes to it, and the ticks it takes to
+     * set that many strips' glow, so many a tick. A client draws the runs over their strips until then.
+     */
+    public static long glowFollowsTicks(int strips) {
+        return GLOW_GAP_TICKS + (strips + GLOWS_PER_TICK - 1) / GLOWS_PER_TICK;
+    }
+
+    /**
      * Its energy store, which other mods' cables and generators fill, while its server has controllers take energy;
      * else none.
      */

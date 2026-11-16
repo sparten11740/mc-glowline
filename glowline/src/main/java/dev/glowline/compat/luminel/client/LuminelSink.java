@@ -24,8 +24,9 @@ import net.minecraft.world.phys.Vec3;
  * is cleared once the panel leaves the client's level. Luminel eases each light's colour and brightness from one tick
  * to the next, frame by frame, so the modes move in it as smoothly as on the strips. One segment light along each
  * straight piece of its runs ({@link RunLights.Shine}), facing out of its strips' face or corner, so a strip on a wall
- * lights the room and not the far side of the wall; in its piece's light this tick, its true colour, so the modes'
- * flashing limits and calm lights hold in the light cast as well; reaching as far as the run's glow lights blocks; and
+ * lights the room and not the far side of the wall; in its piece's light this tick, its true colour, which fades over
+ * a few ticks whatever changes it, so the modes' flashing limits and calm lights hold in the light cast as well;
+ * reaching as far as the run's glow lights blocks, the brighter look's while one fades into another; and
  * standing in for the game light its strips give off ({@link Light#standingIn}), so the floor beside a light-blue run
  * reads blue rather than pale cyan under the strips' own warm white, though the world keeps their light for mob
  * spawning. Every piece stands in: a run casts light only while it glows, its strips then giving off game light, and

@@ -371,12 +371,16 @@ brightness.
 Per strip: redstone dust used on a strip makes that one strip light only while the block it lies on is powered, as
 bright as the signal, a strip that is its own indicator. It reads only its own support and passes nothing along.
 
-Cost rules: what redstone changes is the tint and the overlay, at most four visible changes a second per run, the latest
-winning; Gauge is drawn by the overlay alone. The brightness state, which sets the light the strips give off, follows
-at once after a quiet spell and then at most once every two seconds, the latest asked winning, applied at most 64
-strips a tick, so a lever answers at once and a fast clock on a long run never relights the area each tick. A play
-test, `clock`, runs an observer clock on a 256-strip run: no strip relit more often than every two seconds, the panel
-telling clients at most four times a second, and the tick time measured.
+Cost rules: what redstone changes is the tint and the overlay, clients told at most four times a second, the latest
+winning, and each client fading what it draws from one look to the next over four ticks, a fade beginning at most every
+half second, so with a moving mode's own rise and fall a run still flashes at most twice a second (4.5; `LookFade`, the
+flash-budget test playing a switch on a clock, a dimmer's jumps, power lost and back and the alarm through it, and the
+play test `fades`); Gauge is drawn by the overlay alone. The brightness state, which sets the light the strips give
+off, follows at once after a quiet spell and then at most once every two seconds, the latest asked winning, applied at
+most 64 strips a tick, so a lever answers at once and a fast clock on a long run never relights the area each tick; a
+client draws the overlay over the strips until then, so their meshes' change is never seen. A play test, `clock`, runs
+an observer clock on a 256-strip run: no strip relit more often than every two seconds, the panel telling clients at
+most four times a second, and the tick time measured.
 
 ## 6. Survival and play (milestone M4)
 

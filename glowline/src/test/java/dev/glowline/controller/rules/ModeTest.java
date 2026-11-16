@@ -3,12 +3,15 @@ package dev.glowline.controller.rules;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import dev.glowline.strip.rules.Glow;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +19,10 @@ import org.junit.jupiter.api.Test;
  * The modes keep the flashing limits (docs/plan.md 4.5) in every colour: every strip of a short run and of a long one
  * is sampled twice a tick for a minute of play, and in every second no strip flashes more than twice, by relative
  * luminance as WCAG counts flashes, nor changes to or from a saturated red more than once; a single-colour moving mode
- * takes at least 3 ticks over every rise and fall and never drops below 35% of its peak.
+ * takes at least 3 ticks over every rise and fall and never drops below 35% of its peak. So does what changes the
+ * light, as a client draws it through its fade ({@link LookFade}): a switch on a redstone clock, a dimmer's jumps,
+ * power lost and back, and the alarm, each as often as a controller tells its clients, never switch a run in a tick nor
+ * flash it too often.
  */
 class ModeTest {
     /** How long each mode is watched, and how many samples a tick, and how many ticks a second. */
@@ -38,6 +44,18 @@ class ModeTest {
     /** The modes with one colour, whose brightness alone moves. */
     private static final List<Mode> ONE_COLOUR = List.of(Mode.BREATHE, Mode.CHASE, Mode.SPARKLE, Mode.FLICKER,
         Mode.FILL);
+    /** How often a controller tells its clients of a change redstone makes, in ticks: four times a second at most. */
+    private static final int TOLD_TICKS = 5;
+    /** How many ticks every rise and fall takes at least, so a light changes by at most a share of its range a tick. */
+    private static final int RISE_TICKS = 3;
+    /** The strip of a still run watched, so many joints along it, which it lights as the rest. */
+    private static final int WATCHED = 5;
+    /**
+     * What changes the light a client draws, as often as a controller tells it: a switch on a clock, lit and dark by
+     * turns; a dimmer whose signal jumps between none and the strongest; and, once a second, as a controller pays for
+     * its light and looks for monsters, power lost and back and the alarm coming and going.
+     */
+    private static final Map<String, Cause> CAUSES = causes();
 
     @Test
     void noModeFlashesTooOften() throws IOException {
@@ -63,6 +81,158 @@ class ModeTest {
         for (int tick = 0; tick < TICKS; tick++) {
             assertTrue(brightest(Alarm.light(tick, false)) >= 0.45 * brightest(Alarm.COLOUR) - 1, "dims too far");
             assertTrue(Alarm.light(tick, true) == Alarm.COLOUR, "calm, the alarm stays steady");
+        }
+    }
+
+    /**
+     * Whatever changes the light, a client draws every change of it fading over at least 3 ticks, never switching it in
+     * one, in every colour, as a still run shows it, which nothing else moves.
+     */
+    @Test
+    void causesNeverSwitchInATick() throws IOException {
+        List<String> faults = new ArrayList<>();
+        for (Map.Entry<String, Cause> cause : CAUSES.entrySet()) {
+            for (int colour : colours()) {
+                faults.addAll(causeSwitches(cause.getKey(), cause.getValue(), colour));
+            }
+        }
+        assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
+    }
+
+    /** What switches in a tick as a cause changes a still run's light in a colour. */
+    private static List<String> causeSwitches(String name, Cause cause, int colour) {
+        int sudden = suddenest(new Drawn(cause, Mode.STILL, colour), colour);
+        return sudden == 0 ? List.of() : List.of(String.format(
+            "%s in %06X: a channel changes %d past a third of its range in a tick", name, colour, sudden));
+    }
+
+    /**
+     * Whatever changes the light, a client draws no more than two flashes a second nor a change to or from red more
+     * than once, on any strip of a short run, in every mode and colour, its changes and the mode's own movement
+     * together.
+     */
+    @Test
+    void causesNeverFlashTooOften() throws IOException {
+        List<Integer> colours = colours();
+        List<String> faults = new ArrayList<>();
+        for (Map.Entry<String, Cause> cause : CAUSES.entrySet()) {
+            for (Mode mode : Mode.values()) {
+                colours.forEach(colour -> faults.addAll(causeFlashes(cause.getKey(), cause.getValue(), mode, colour)));
+            }
+        }
+        assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
+    }
+
+    /** What flashes too often as a cause changes a run's light in a mode and a colour, the first strip found. */
+    private static List<String> causeFlashes(String name, Cause cause, Mode mode, int colour) {
+        int length = LENGTHS[0];
+        for (int step = 0; step <= length; step++) {
+            List<Integer> turns = new ArrayList<>();
+            List<Integer> reds = new ArrayList<>();
+            watch(new Drawn(cause, mode, colour), colour, partnerOf(colour), length, step, turns, reds);
+            if (worstSecond(turns) > 2 * FLASHES || worstSecond(reds) > RED_CHANGES) {
+                return List.of(String.format("%s with %s in %06X, strip %d: %d swings, %d red changes a second", name,
+                    mode, colour, step, worstSecond(turns), worstSecond(reds)));
+            }
+        }
+        return List.of();
+    }
+
+    /**
+     * How far past a third of its whole range, 0-255, any channel of what a client draws changes from one tick to the
+     * next, sampled twice a tick for a minute: not at all where every rise and fall takes at least 3 ticks.
+     */
+    private static int suddenest(Lights lights, int colour) {
+        int[] drawn = new int[TICKS * SAMPLES_PER_TICK + 1];
+        for (int sample = 0; sample < drawn.length; sample++) {
+            drawn[sample] = lights.light(sample / (double) SAMPLES_PER_TICK, WATCHED, LENGTHS[0], colour,
+                partnerOf(colour));
+        }
+        int worst = 0;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            worst = Math.max(worst, suddenest(drawn, shift));
+        }
+        return worst;
+    }
+
+    /** How far past a third of its range one channel of a light sampled changes in a tick, 0-255. */
+    private static int suddenest(int[] drawn, int shift) {
+        int low = 255;
+        int high = 0;
+        int steepest = 0;
+        for (int sample = 0; sample < drawn.length; sample++) {
+            int now = drawn[sample] >> shift & 0xFF;
+            low = Math.min(low, now);
+            high = Math.max(high, now);
+            int tickAgo = Math.max(0, sample - SAMPLES_PER_TICK);
+            steepest = Math.max(steepest, Math.abs(now - (drawn[tickAgo] >> shift & 0xFF)));
+        }
+        return Math.max(0, steepest - (high - low) / RISE_TICKS - 1);
+    }
+
+    /**
+     * A cause changing the light a client draws: the look a controller has told it of at a moment, for a run in a mode
+     * and a colour.
+     */
+    @FunctionalInterface
+    private interface Cause {
+        RunLook told(double tick, Mode mode, int colour);
+    }
+
+    /** The causes watched, by name. */
+    private static Map<String, Cause> causes() {
+        Map<String, Cause> causes = new LinkedHashMap<>();
+        causes.put("a switch on a clock", (tick, mode, colour) -> turn(tick, TOLD_TICKS) ? glowing(mode, colour,
+            Glow.FULL) : glowing(mode, colour, Glow.DARK));
+        causes.put("a dimmer's jumps", (tick, mode, colour) -> turn(tick, TOLD_TICKS) ? dimmed(mode, colour,
+            RedstoneSetting.STRONGEST) : dimmed(mode, colour, 0));
+        causes.put("power lost and back", (tick, mode, colour) -> turn(tick, SECOND) ? glowing(mode, colour,
+            Glow.FULL) : glowing(mode, colour, Glow.DARK));
+        causes.put("the alarm", (tick, mode, colour) -> turn(tick, SECOND) ? glowing(mode, colour, Glow.FULL)
+            : alarmed(mode, colour));
+        return causes;
+    }
+
+    /** Whether a cause changing every so many ticks is in its first state at a moment, rather than its second. */
+    private static boolean turn(double tick, int ticks) {
+        return Math.floorMod((long) Math.floor(tick / ticks), 2) == 0;
+    }
+
+    /** A run in a mode and a colour, glowing so: dark as a switch or a lack of power leaves it, or lit. */
+    private static RunLook glowing(Mode mode, int colour, Glow glow) {
+        return new RunLook(colour, mode, partnerOf(colour), glow, glow.looks(), RunLook.NO_GAUGE, false, false);
+    }
+
+    /** A run in a mode and a colour, as bright as a dimmer's signal makes it. */
+    private static RunLook dimmed(Mode mode, int colour, int signal) {
+        return new RunLook(colour, mode, partnerOf(colour), Glow.forSignal(signal),
+            signal / (double) RedstoneSetting.STRONGEST, RunLook.NO_GAUGE, false, false);
+    }
+
+    /** A run in a mode and a colour while its alarm sees a monster. */
+    private static RunLook alarmed(Mode mode, int colour) {
+        return new RunLook(colour, mode, partnerOf(colour), Glow.FULL, 1, RunLook.NO_GAUGE, false, true);
+    }
+
+    /**
+     * What a client draws of a strip as a cause changes what it is told of a run in a mode and a colour, through the
+     * fade it draws by, from the look it is told at first; asked for moments in order, as a client draws them.
+     */
+    private static final class Drawn implements Lights {
+        private final Cause cause;
+        private final Mode mode;
+        private LookFade<RunLook> fade;
+
+        Drawn(Cause cause, Mode mode, int colour) {
+            this.cause = cause;
+            this.mode = mode;
+            this.fade = LookFade.showing(cause.told(0, mode, colour));
+        }
+
+        @Override
+        public int light(double tick, int step, int length, int colour, int partner) {
+            fade = fade.asked(cause.told(tick, mode, colour), tick);
+            return RunLook.light(fade, fade.share(tick), tick, step, length, colour);
         }
     }
 

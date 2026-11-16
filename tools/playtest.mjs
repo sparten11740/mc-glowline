@@ -1015,6 +1015,50 @@ function changesPerSecond(summary, block) {
   return summary.server.block_changes.find((change) => change.block === block)?.per_s ?? 0;
 }
 
+// How far west and north of the player the fading check's run lies, in blocks, beyond every other check's light, which
+// reaches 12 blocks; how many client ticks it reads the run for, once a tick; the least a strip's red must swing over
+// that time, 0-255, to be seen changing at all; and the most of its swing it may change by in a tick, as a share.
+// Fading over four ticks, it changes by about a quarter of its swing a tick; switched in a frame, by all of it.
+const FADES_WEST = 40;
+const FADES_NORTH = 20;
+const FADES_TICKS = 60;
+const FADES_SWING = 40;
+const FADES_STEEPEST = 0.5;
+
+// A panel set to switch on a fast clock fades its run rather than switching it in a frame (docs/plan.md 4.5): a red run
+// whose panel is set to switch, fed by an observer clock through redstone dust, watched from above every tick for three
+// seconds, and its strip, lit and dark by turns, never changes by more than half its swing in a tick. Read by day, so
+// the light the strips give off, which follows the clock by steps every two seconds, does not show on the strip. The
+// clock is taken away after.
+function checkFades(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - FADES_WEST, z - FADES_NORTH];
+  const end = row + 3;
+  const middle = row + 2.5;
+  const clock = [column + 3, column + 4].map((at) => `${at} ${y} ${row}`);
+  must(node, `server fill ${column - 2} ${y - 1} ${row - 1} ${column + 5} ${y - 1} ${end + 1} `
+    + `minecraft:gray_concrete; server fill ${column} ${y} ${row} ${column} ${y} ${end} ${STRIP}[path=0]; `
+    + `server setblock ${column + 1} ${y} ${row} `
+    + `${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red",redstone:"switch"}; `
+    + `server setblock ${column + 2} ${y} ${row} minecraft:redstone_wire; `
+    + `server setblock ${clock[0]} minecraft:observer[facing=east]; `
+    + `server setblock ${clock[1]} minecraft:observer[facing=west]; wait 40t`);
+  try {
+    const strip = `pixels strip=@${column + 0.5},${y + 0.05},${middle} r=0.03`;
+    const reds = must(node, `camera at ${column + 0.5},${y + HALO_CAMERA_HEIGHT},${middle} look ${column + 0.5},${y},`
+      + `${middle - 0.01}; wait 20t; sample ${strip} every 1t x${FADES_TICKS} clock=client`,
+    REPLY_SECONDS + FADES_TICKS / 20).rows.map((tick) => tick.strip.r);
+    const swing = Math.max(...reds) - Math.min(...reds);
+    const steepest = Math.max(...reds.slice(1).map((red, at) => Math.abs(red - reds[at])));
+    expect(swing >= FADES_SWING && steepest <= FADES_STEEPEST * swing,
+      "a panel set to switch on a fast clock fades its run in and out, never switching it in a frame",
+      `the strip's red drawn between ${Math.min(...reds)} and ${Math.max(...reds)} over ${reds.length} ticks, `
+        + `changing by at most ${steepest.toFixed(1)} a tick`);
+  } finally {
+    send(node, `?camera reset; ?server setblock ${clock[0]} minecraft:air; ?server setblock ${clock[1]} minecraft:air`);
+  }
+}
+
 // How far east and south of the player the Rainbow run lies, in blocks, beyond the light of every other check's
 // strips; how long its cost is measured, in seconds; the most it may add to the server's 99th-percentile tick, in
 // milliseconds (docs/plan.md 9); and where the camera looks down on the whole run from, beside and above its middle.
@@ -1669,6 +1713,9 @@ const CHECKS = {
     run: checkController, smoke: false, about: "a controller lights its run in the colour and glow touched",
   },
   clock: { run: checkClock, smoke: false, about: "a fast clock on a panel's long run costs next to nothing" },
+  fades: {
+    run: checkFades, smoke: false, about: "a panel set to switch on a fast clock fades its run, never switching it",
+  },
   perf: {
     run: checkPerf, smoke: false, about: "a moving mode on a long run costs the server nothing and remeshes nothing",
   },

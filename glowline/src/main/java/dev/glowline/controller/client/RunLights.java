@@ -6,9 +6,10 @@ import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.PanelStatus;
 import dev.glowline.controller.RunPixels;
-import dev.glowline.controller.rules.Alarm;
+import dev.glowline.controller.rules.LookFade;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.RedstoneSetting;
+import dev.glowline.controller.rules.RunLook;
 import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.Glow;
@@ -30,11 +31,13 @@ import net.minecraft.world.phys.Vec3;
  * strip's own mesh, which therefore never changes: while its mode moves; while a wave of light runs out along its runs
  * from the panel, as it is placed and after every change, so a player sees what it drives; and while the player's
  * crosshair has rested a moment on a swatch, a sun or a mode, previewing it on the run for that player alone, until a
- * touch sets it. The client walks the runs itself, from the strips beside the controller, on its own level, again every
- * second, so a strip laid or broken joins in; each strip is known by how far along its run from the controller it lies,
- * as modes and waves count. Each frame also carries the light the runs cast, from straight pieces of them worked out
- * once a walk ({@link RunStretches}), for a sink of real coloured light ({@link GlowLights}). What it watches of each
- * controller is kept while the controller is.
+ * touch sets it; and after any change to what the run shows, whatever made it (a touch, redstone, a computer, power or
+ * the alarm), which fades in over a few ticks ({@link LookFade}) rather than switching in a frame (plan 4.5), until the
+ * strips' own meshes have surely followed it from the server. The client walks the runs itself, from the strips beside
+ * the controller, on its own level, again every second, so a strip laid or broken joins in; each strip is known by how
+ * far along its run from the controller it lies, as modes and waves count. Each frame also carries the light the runs
+ * cast, from straight pieces of them worked out once a walk ({@link RunStretches}), for a sink of real coloured light
+ * ({@link GlowLights}), fading as the bars do. What it watches of each controller is kept while the controller is.
  */
 public final class RunLights {
     /** A bar lit, as a box in blocks from the controller's corner, and its colour now, opaque. */
@@ -50,8 +53,9 @@ public final class RunLights {
 
     /**
      * What a frame draws of a controller's runs: the bars lit over its strips, and the halo round each bar; and for a
-     * sink of real coloured light, how brightly the runs glow, the straight pieces of them their light comes from, and
-     * each bar's light now, as red, green and blue, by its place among the bars walked.
+     * sink of real coloured light, how brightly the runs glow (the brighter look's glow while one fades into another),
+     * the straight pieces of them their light comes from, and each bar's light now, as red, green and blue, by its
+     * place among the bars walked.
      */
     public record Frame(List<Lit> lit, List<Halo> halos, Glow glow, List<RunStretches.Piece> pieces, int[] lights) {
         /** A frame of no runs at all. */
@@ -110,18 +114,13 @@ public final class RunLights {
     }
 
     /**
-     * How a frame lights a controller's bars: by the drawing clock and the controller's phase, how long ago its last
-     * wave set out, its longest run, what it shows, its partner colour, how brightly it glows, how far its gauge
-     * reaches along the run, and whether calm lights or its alarm hold.
+     * How a frame lights a controller's bars: the look it fades into from the one before, so far through, by the
+     * drawing clock and the controller's phase, how long ago its last wave set out, and its longest run.
      */
-    private record Look(double time, double waved, int length, LightSetting shown, int partner, float looks,
-        double gauge, boolean calm, boolean alarmed) {
+    private record Look(LookFade<RunLook> fade, double share, double time, double waved, int length) {
         /** A bar's light now, as red, green and blue, a passing wave mixed in. */
         int light(Bar bar) {
-            int colour = shown.colour() == null ? bar.own() : shown.colour().rgb();
-            double gauged = bar.step() < gauge ? 1 : Mode.FLOOR;
-            int rgb = alarmed ? Alarm.light(time, calm)
-                : Mode.scaled(shown.mode().light(time, bar.step(), length, colour, partner, calm), looks * gauged);
+            int rgb = RunLook.light(fade, share, time, bar.step(), length, bar.own());
             return Mode.mixed(rgb, 0xFFFFFF, WAVE_WHITE * band(waved, bar.step(), length));
         }
     }
@@ -134,12 +133,12 @@ public final class RunLights {
     private record Walked(List<Bar> bars, int length, double at, RunPixels pixels, PanelStatus status,
         List<RunStretches.Piece> stretches, List<RunStretches.Piece> pieces, boolean ownColoursDiffer) {
         /**
-         * The pieces the runs' light comes from as they show a setting: short where it lights them strip by strip, so
-         * what moves along them moves in their light too; their own colours where those differ, or a gauge's share.
+         * The pieces the runs' light comes from as a look fades into another, so far through: short where either lights
+         * them strip by strip until the fade is done, so what moves along them moves in their light too; else whole.
          */
-        List<RunStretches.Piece> castBy(LightSetting shown) {
-            boolean stripByStrip = shown.mode().stripByStrip() || shown.redstone() == RedstoneSetting.GAUGE
-                || shown.colour() == null && ownColoursDiffer;
+        List<RunStretches.Piece> castBy(LookFade<RunLook> fade, double share) {
+            boolean stripByStrip = fade.to().stripByStrip(ownColoursDiffer)
+                || share < 1 && fade.from().stripByStrip(ownColoursDiffer);
             return stripByStrip ? pieces : stretches;
         }
     }
@@ -179,9 +178,15 @@ public final class RunLights {
      */
     private static final int MOST_LIGHTS = 32;
     private static final int PIECE_STRIPS = 4;
+    /**
+     * How long after the server has given strips their light their meshes are drawn anew in it, in ticks: the update
+     * on its way and the strips' sections rebuilt, with time to spare.
+     */
+    private static final double REMESH_TICKS = 10;
 
     private static final Map<PanelBlockEntity, Walked> WALKED = new WeakHashMap<>();
     private static final Map<PanelBlockEntity, Watch> WATCHED = new WeakHashMap<>();
+    private static final Map<PanelBlockEntity, LookFade<RunLook>> FADES = new WeakHashMap<>();
 
     private RunLights() {
     }
@@ -189,7 +194,8 @@ public final class RunLights {
     /**
      * What a controller draws of its runs now, at so many ticks of the drawing clock, the player's crosshair resting on
      * one of its controls (or nothing): its bars lit, none while its run is still and settled, its own mesh showing it;
-     * the halo round each bar, and the light the runs cast, always.
+     * the halo round each bar, and the light the runs cast, always. Settled means its look has not changed for long
+     * enough that its strips' meshes, which the server relights as it may, show it as the bars would.
      */
     public static Frame of(PanelBlockEntity panel, @Nullable PanelControls.Control looked, double ticks) {
         Level level = panel.getLevel();
@@ -199,11 +205,14 @@ public final class RunLights {
         Watch watch = watch(panel, level, looked, ticks);
         LightSetting shown = previewed(panel, watch, ticks);
         Walked walked = walked(panel, level, ticks);
+        LookFade<RunLook> fade = faded(panel, look(panel, shown), ticks);
+        double share = fade.share(ticks);
         double waved = ticks - watch.waveFrom();
         boolean drawnOver = shown.redstone() == RedstoneSetting.GAUGE || shown.redstone() == RedstoneSetting.DIMMER;
         boolean settled = !shown.mode().moving() && shown.equals(panel.shown()) && !drawnOver && !panel.alarmed()
-            && waved > waveTicks(walked.length());
-        Look look = look(panel, shown, walked, waved, ticks);
+            && waved > waveTicks(walked.length()) && fade.since(ticks) > meshesFollowTicks(walked);
+        Look look = new Look(fade, share, ticks + Math.floorMod(panel.getBlockPos().hashCode(), PHASES), waved,
+            walked.length());
         int[] lights = new int[walked.bars().size()];
         List<Lit> lit = new ArrayList<>(lights.length);
         List<Halo> halos = new ArrayList<>(lights.length * 2);
@@ -216,21 +225,40 @@ public final class RunLights {
                 halos.add(new Halo(quad, haloColour(rgb), at));
             }
         }
-        return new Frame(settled ? List.of() : lit, halos, shown.glow(), walked.castBy(shown), lights);
+        return new Frame(settled ? List.of() : lit, halos, RunLook.glow(fade, share), walked.castBy(fade, share),
+            lights);
     }
 
     /**
-     * How a frame lights a controller's bars, as {@link Look} has it: as bright as a dimmer's signal, unless the
-     * controller cannot pay for its light, else as its glow looks.
+     * How a controller lights its runs as it shows a setting, as {@link RunLook} has it: as bright as a dimmer's
+     * signal, unless the controller cannot pay for its light, else as its glow looks.
      */
-    private static Look look(PanelBlockEntity panel, LightSetting shown, Walked walked, double waved, double ticks) {
+    private static RunLook look(PanelBlockEntity panel, LightSetting shown) {
         boolean dimmed = shown.redstone() == RedstoneSetting.DIMMER && panel.status() != PanelStatus.UNPOWERED;
-        float looks = dimmed ? panel.signal() / (float) RedstoneSetting.STRONGEST : shown.glow().looks();
-        double gauge = shown.redstone() == RedstoneSetting.GAUGE ? panel.gaugeShare() * (walked.length() + 1)
-            : Double.MAX_VALUE;
-        return new Look(ticks + Math.floorMod(panel.getBlockPos().hashCode(), PHASES), waved, walked.length(), shown,
-            PanelControls.partner(shown.colour()).rgb(), looks, gauge, CalmLights.on() || panel.calmWorld(),
-            panel.alarmed());
+        double looks = dimmed ? panel.signal() / (double) RedstoneSetting.STRONGEST : shown.glow().looks();
+        double gauge = shown.redstone() == RedstoneSetting.GAUGE ? panel.gaugeShare() : RunLook.NO_GAUGE;
+        int colour = shown.colour() == null ? RunLook.OWN_COLOURS : shown.colour().rgb();
+        return new RunLook(colour, shown.mode(), PanelControls.partner(shown.colour()).rgb(), shown.glow(), looks,
+            gauge, CalmLights.on() || panel.calmWorld(), panel.alarmed());
+    }
+
+    /**
+     * The fade a controller's runs are drawn by, brought up to now as they show a look: the look shown whole where this
+     * client first sees the controller.
+     */
+    private static LookFade<RunLook> faded(PanelBlockEntity panel, RunLook look, double ticks) {
+        LookFade<RunLook> fade = FADES.getOrDefault(panel, LookFade.showing(look)).asked(look, ticks);
+        FADES.put(panel, fade);
+        return fade;
+    }
+
+    /**
+     * How long after a change to what a controller's runs show their strips' own meshes surely show it too, in ticks:
+     * as long as the server may take to give every strip its light, counting each bar as a strip, and then for their
+     * meshes to be drawn anew.
+     */
+    private static double meshesFollowTicks(Walked walked) {
+        return PanelBlockEntity.glowFollowsTicks(walked.bars().size()) + REMESH_TICKS;
     }
 
     /** A halo's colour at the bar: the bar's light, as clear as it is dim, so a dark run casts none. */
