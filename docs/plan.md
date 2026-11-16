@@ -638,13 +638,17 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the minor Glowline compiles against, as Luminel asks of its consumers during 0.x, whose minors may change the API:
-    NeoForge's `[0.1.0-alpha.4,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
-    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.4,0.2)` would take 0.2's
-    alphas); Fabric `suggests` it from `0.1.0-alpha.4` below `0.2.0-` and `breaks` it from `0.2.0-`. Luminel raises its
+    NeoForge's `[0.1.0-alpha.5,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
+    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.5,0.2)` would take 0.2's
+    alphas); Fabric `suggests` it from `0.1.0-alpha.5` below `0.2.0-` and `breaks` it from `0.2.0-`. Luminel raises its
     version with every change to its API (from 0.1.0-alpha.1, 16 Nov 2026), and Glowline raises both with it: to
     0.1.0-alpha.4 the same day, the API Luminel settled on, whose groups take their lights as a list (`set(List)`, the
-    `set(Collection)` before it to be removed). The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x; it
-    was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
+    `set(Collection)` before it to be removed); and to 0.1.0-alpha.5 the same day, whose API adds only what mods never
+    call (`LightEngine.hasLights`), for what its renderer now does that Glowline's light needs: a light standing in
+    leaves every face of its own block alone (Luminel's 0c8e081), a light standing in for the blocks a segment reaches
+    stands in for none past its end, and a dim room keeps its textures at every brightness setting, a surface Luminel
+    cannot read taken for mid grey, never white. The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x;
+    it was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
     the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its lights given
     whole (`set`) each client tick of the panel, whether or not it is drawn, which renews the lease, so its light goes
     soon after the panel stops ticking, and cleared once the panel leaves the client's level; one segment light per
