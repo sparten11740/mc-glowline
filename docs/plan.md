@@ -169,9 +169,9 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   box of its own, which would show round one. Everything else is a strip's: the block entity, drops, dyes, redstone
   indicators, Create and structures turning it, its tags, Jade, and being lit by panels in runs of its own kind,
   walked as one with strips' (`Laid`, `StripRuns`), its halo on both faces at its edge and the light Luminel casts
-  facing out of the corner between them. The light reel lays strips on the floor only; corner strips carry no
-  chevrons. Play tests `corner` and `corner-snap`; screenshots of a cove, a skirting and a room's corner turning down,
-  lit red at midnight, were taken on 1.21.11 NeoForge (16 Nov 2026).
+  facing out of the corner between them, from a quarter block out of it (4.6). The light reel lays strips on the floor
+  only; corner strips carry no chevrons. Play tests `corner`, `corner-snap` and `corner-fades`; screenshots of a cove, a
+  skirting and a room's corner turning down, lit red at midnight, were taken on 1.21.11 NeoForge (16 Nov 2026).
 
 ## 4. Colour, the controller and modes (milestone M2)
 
@@ -338,6 +338,19 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   out once a walk (`RunStretches`: each straight stretch of bars on one face, or in one corner for corner strips, cut
   into pieces of at most four strips where the runs are lit strip by strip, no more than 32 a panel), each in the
   average of its bars' light at that tick, facing out of its face, or out of its corner, half out of each face there.
+  A piece of corner strips is cast from a quarter block out of their corner that way (`RunStretches.OUT_OF_CORNER`),
+  still within their blocks (decision 17). Cast from the middle of their bars, a sixteenth of a block out of each face,
+  its light lit the wall and the ceiling beside a cove brightest against the bars and reached the rest at a grazing
+  angle, colouring it weakly: by day, with Luminel, the stone a block under a red cove and a block out from it read 78
+  and 81 redder (red over green), saturated (chroma over the brightest channel) 0.49 and 0.58; cast a quarter block out,
+  115 to 120 and 122 to 124 redder, saturated 0.53 to 0.58 and 0.62 to 0.65 by the hour (the play test `corner`,
+  26.3-fabric and 1.21.11-neoforge, Luminel 0.1.0-alpha.4, 16 Nov 2026), and a cyan cove's alike. In a dark white room,
+  where nothing else lights the walls and every spot lit takes the light's own hue, its brightest band moves from
+  against the bars to half a block out, and it lights farther: red on the wall a fifth, a half and a whole block under
+  the ceiling 246, 182 and 149 before, 154, 237 and 166 after; on the ceiling as far out, 222, 181 and 110, then 145,
+  231 and 162. From 3/16 to 5/16 of a block out the wall and the ceiling read alike, their mean saturation over the
+  first block and a half by day within 0.01; nearer, less of them gains, and from 3/8 a dark line opens along the
+  corner.
   Glowline's own sink casts none; Luminel's, an optional integration (section 8), casts Luminel's segment lights.
   Glowline draws no light of its own: Luminel, a library mod of its own, is that renderer, as one in Glowline would cost
   weeks per version. With Luminel, a dim room lit by a run at a low glow keeps its textures under the run's light: at
@@ -726,7 +739,22 @@ Jan's ask for corner strips (16 Nov 2026), "build it fully", and what was chosen
     light, with no branch on kinds; a kind joins only its own, since its ends lie elsewhere in the block. Named "Corner
     LED Strip" in lang, its own name rather than the strip's, so Jade tells a player which kind they look at. Its bars
     carry both faces they lie against, so its halo washes both, and the light a sink casts for it faces out of the
-    corner, half out of each (as Luminel asked, 16 Nov 2026).
+    corner, half out of each (as Luminel asked, 16 Nov 2026), coming from a quarter block out of the corner that way
+    rather than from the middle of its bars, so the wall and the ceiling either side take its colour more fully
+    (section 4.6). There the light still lies within the strip's block, so Luminel still stands it in for the strip's
+    own game light; and Luminel says that since its 0c8e081 a light standing in leaves every face of its own block
+    alone, telling them by stepping each pixel a sixteenth of a block back into its surface, so the bar's faces turned
+    to the room, two pixels out, which the light now lies in front of, are not lit by it, while the wall and the
+    ceiling are. Luminel 0.1.0-alpha.4, older, lit them: a lit corner strip's underside read 140,25,35 by day from
+    the corner and 203,25,36 from a quarter block out on 26.3-fabric, and 250,14,28 and 162,11,21 in a dark room on
+    1.21.11-neoforge. Glowline takes Luminel from 0.1.0-alpha.5 (decision 15), with which the bar's face turned to the
+    room reads as with the light in the corner, by day and in a dark room alike (202,38,51 on 26.3-fabric, 250,48,63
+    on 1.21.11-neoforge). A run switched on and off faster than a second, by a fast clock, still lights its bars as it
+    fades, most likely as each light Luminel places anew, each time the run lights, stands in for nothing until it
+    settles: a corner run's fade read at most 55 to 63 a tick with its light in the corner and 66 to 92 a quarter block
+    out on 26.3-fabric and 1.21.11-neoforge with either alpha, within the half of its swing of 214 allowed (the play
+    test `corner-fades`); and a cyan corner run switched on once read 53,250,241 a moment at the end of its fade in,
+    against 48,224,208 lit, where with its light in the corner it rose straight to that (16 Nov 2026).
 18. A strip that is its own redstone indicator (redstone dust used on it, section 5) follows its signal at once, as a
     redstone lamp does, however fast the signal changes, outside the limits of 4.5 (Jan's call, 16 Nov 2026: "Someone
     who's doing that, empowering, utilizing Redstone in that way, wants it to flash that way"). A player builds the

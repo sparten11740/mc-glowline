@@ -20,9 +20,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * A panel's runs give their light from straight pieces (docs/plan.md 4.6): a straight run is one piece along its
- * middle, on its face, facing out of it, or a corner run's out of its corner; where it is lit strip by strip, pieces of
- * four strips; a turn starts a new stretch, and a run beside it stays its own; and however many pieces a panel's runs
- * make, no more than allowed are left, each bar in exactly one, each piece in the average of its bars' light.
+ * middle, on its face, facing out of it, or a corner run's a quarter block out of its corner, facing out of it; where
+ * it is lit strip by strip, pieces of four strips; a turn starts a new stretch, and a run beside it stays its own; and
+ * however many pieces a panel's runs make, no more than allowed are left, each bar in exactly one, each piece in the
+ * average of its bars' light.
  */
 class RunStretchesTest {
     private static final double DELTA = 1e-9;
@@ -33,6 +34,8 @@ class RunStretchesTest {
     private static final int PIECE_STRIPS = 4;
     /** How far a corner strip's bar stands out of each face meeting at its edge, in blocks: two pixels. */
     private static final double CORNER_DEPTH = 2 / 16.0;
+    /** How far a corner run's light comes from out of its corner, in blocks, along the way it faces. */
+    private static final double OUT_OF_CORNER = 0.25;
     /** No limit to the strips a piece covers: each stretch whole. */
     private static final int WHOLE = Integer.MAX_VALUE;
 
@@ -51,9 +54,9 @@ class RunStretchesTest {
     }
 
     /**
-     * A run of three corner strips tucked into the edge where a ceiling meets a north wall is one piece along the
-     * middle of their bars, lying against both faces, its light facing straight out of the corner: down out of the
-     * ceiling and south out of the wall, half each.
+     * A run of three corner strips tucked into the edge where a ceiling meets a north wall is one piece lying against
+     * both faces, its light facing straight out of the corner, down out of the ceiling and south out of the wall, half
+     * each, and coming from a quarter block that way out of the middle of their bars, still within their blocks.
      */
     @Test
     void cornerRunFacesOutOfItsCorner() {
@@ -62,8 +65,10 @@ class RunStretchesTest {
         List<RunStretches.Piece> pieces = RunStretches.of(bars, WHOLE, MOST_PIECES);
         assertEquals(1, pieces.size());
         RunStretches.Piece piece = pieces.get(0);
-        assertVec(new Vec3(0, 1 - CORNER_DEPTH / 2, CORNER_DEPTH / 2), piece.from());
-        assertVec(new Vec3(3, 1 - CORNER_DEPTH / 2, CORNER_DEPTH / 2), piece.to());
+        double out = OUT_OF_CORNER * Math.sqrt(0.5);
+        assertVec(new Vec3(0, 1 - CORNER_DEPTH / 2 - out, CORNER_DEPTH / 2 + out), piece.from());
+        assertVec(new Vec3(3, 1 - CORNER_DEPTH / 2 - out, CORNER_DEPTH / 2 + out), piece.to());
+        assertTrue(piece.from().y > 0 && piece.from().z < 1, "within the strips' blocks: " + piece.from());
         assertEquals(List.of(Direction.UP, Direction.NORTH), piece.faces());
         assertVec(new Vec3(0, -Math.sqrt(0.5), Math.sqrt(0.5)), piece.facing());
     }

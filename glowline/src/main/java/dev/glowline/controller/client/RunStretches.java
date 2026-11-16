@@ -39,9 +39,9 @@ public final class RunStretches {
 
     /**
      * A straight piece of a run's light: its two ends, in blocks from the controller's corner, along the middle of its
-     * bars; the faces its strips lie against, the one of strips on a face or the two at corner strips' edge, or none
-     * where it joins strips lying otherwise; and the bars it covers, by their places in the list it was worked out
-     * from.
+     * bars, or for corner strips a little way out of their corner ({@link #OUT_OF_CORNER}); the faces its strips lie
+     * against, the one of strips on a face or the two at corner strips' edge, or none where it joins strips lying
+     * otherwise; and the bars it covers, by their places in the list it was worked out from.
      */
     public record Piece(Vec3 from, Vec3 to, List<Direction> faces, int[] bars) {
         /**
@@ -51,11 +51,7 @@ public final class RunStretches {
          */
         @Nullable
         public Vec3 facing() {
-            Vec3 out = Vec3.ZERO;
-            for (Direction face : faces) {
-                out = out.subtract(face.getStepX(), face.getStepY(), face.getStepZ());
-            }
-            return faces.isEmpty() ? null : out.normalize();
+            return faces.isEmpty() ? null : outOf(faces);
         }
     }
 
@@ -74,6 +70,14 @@ public final class RunStretches {
     private static final double GRAIN = 1 / 1024.0;
     /** The smallest cell pieces are joined in, in blocks; each cell after it is twice as wide. */
     private static final double FIRST_CELL = 1;
+    /**
+     * How far corner strips' light comes from out of their corner, in blocks, along the way it faces. From the middle
+     * of their bars, a sixteenth of a block out of each face, it lit the wall and the ceiling either side brightest
+     * against the bars and reached them farther off at a grazing angle, colouring them weakly; from a quarter block
+     * out it lights them most half a block from the corner and more fully on from there (docs/plan.md 4.6), and still
+     * lies within the strips' own blocks, so a light renderer still takes it for theirs.
+     */
+    private static final double OUT_OF_CORNER = 0.25;
 
     private RunStretches() {
     }
@@ -169,15 +173,39 @@ public final class RunStretches {
         return pieces;
     }
 
-    /** A piece over bars along one line, from the nearest end of any to the farthest, along their middle. */
+    /**
+     * A piece over bars along one line, from the nearest end of any to the farthest, along their middle, or out of
+     * their corner where they lie against two faces.
+     */
     private static Piece piece(List<Integer> piece, List<Bar> bars) {
         Bar first = bars.get(piece.get(0));
         Direction.Axis along = first.edge().getAxis();
         double from = piece.stream().mapToDouble(bar -> bars.get(bar).box().min(along)).min().orElseThrow();
         double to = piece.stream().mapToDouble(bar -> bars.get(bar).box().max(along)).max().orElseThrow();
-        Vec3 middle = first.box().getCenter();
-        return new Piece(middle.with(along, from), middle.with(along, to), first.faces(),
+        Vec3 line = lineThrough(first);
+        return new Piece(line.with(along, from), line.with(along, to), first.faces(),
             piece.stream().mapToInt(Integer::intValue).toArray());
+    }
+
+    /**
+     * Where the light of bars lying along one line runs, across that line: along their middle on a face; out of the
+     * corner two faces meet at, along the way their light faces, so far ({@link #OUT_OF_CORNER}).
+     */
+    private static Vec3 lineThrough(Bar bar) {
+        Vec3 middle = bar.box().getCenter();
+        return bar.faces().size() < 2 ? middle : middle.add(outOf(bar.faces()).scale(OUT_OF_CORNER));
+    }
+
+    /**
+     * The way out of faces a strip lies against, one block long: out of the face, or straight out of the corner where
+     * two meet, half out of each.
+     */
+    private static Vec3 outOf(List<Direction> faces) {
+        Vec3 out = Vec3.ZERO;
+        for (Direction face : faces) {
+            out = out.subtract(face.getStepX(), face.getStepY(), face.getStepZ());
+        }
+        return out.normalize();
     }
 
     /** Pieces joined, those whose middles lie in one cell so many blocks wide becoming one, in the order they came. */

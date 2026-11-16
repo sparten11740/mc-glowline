@@ -22,7 +22,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { basename, dirname, join, resolve } from "node:path";
 import { answers, GameGone, launcher, must, mustAll, REPLY_SECONDS, send, USE_DELAY } from "./blockpilot.mjs";
 import {
-  checkedIn, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, STRIP, stripPaths, treeProperties,
+  checkedIn, CORNER, cornerPaths, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, STRIP,
+  stripPaths, treeProperties,
 } from "./nodes.mjs";
 import { playScenario, readyPlayer, scenarios, stripIn } from "./scenarios.mjs";
 
@@ -128,13 +129,13 @@ function leaveWorld(node, held) {
 }
 
 /**
- * Plays a check from where every check starts: one that throws has failed, but the others still play; only losing the
- * game ends the node.
+ * Plays a check from where every check starts, telling it the mods brought beside Glowline, by their ids: one that
+ * throws has failed, but the others still play; only losing the game ends the node.
  */
-function runCheck(name, node, start) {
+function runCheck(name, node, start, brought) {
   try {
     backToStart(node, start);
-    CHECKS[name].run(node);
+    CHECKS[name].run(node, brought);
   } catch (error) {
     if (error instanceof GameGone) {
       throw error;
@@ -1025,35 +1026,63 @@ const FADES_TICKS = 60;
 const FADES_SWING = 40;
 const FADES_STEEPEST = 0.5;
 
+// How far south of the player the corner fading check's run lies, in blocks, as far west as the fading check's and
+// beyond every other check's light; and the path of a corner strip lying straight along the edge where a floor meets a
+// west wall.
+const CORNER_FADES_SOUTH = 4;
+const ALONG_THE_FOOT = "down-west:north down-west:south";
+
 // A panel set to switch on a fast clock fades its run rather than switching it in a frame (docs/plan.md 4.5): a red run
-// whose panel is set to switch, fed by an observer clock through redstone dust, watched from above every tick for three
-// seconds, and its strip, lit and dark by turns, never changes by more than half its swing in a tick. Read by day, so
-// the light the strips give off, which follows the clock by steps every two seconds, does not show on the strip; a key
-// pressed first, as a game that has had no key or click for ten minutes draws ten frames a second, too few to see a
-// fade of four ticks in (on a 26.3-fabric client kept that long, it read 108 to 111 a tick, each frame shown for two
-// ticks, and 55 to 59 once a key was pressed, 16 Nov 2026). The clock is taken away after.
+// of strips on the floor, its strip, lit and dark by turns, never changing by more than half its swing in a tick.
 function checkFades(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - FADES_WEST, z - FADES_NORTH];
+  const run = `server fill ${column} ${y} ${row} ${column} ${y} ${row + 3} ${STRIP}[path=0]`;
+  expectFades(node, column, y, row, run, [column + 0.5, y + 0.05],
+    "a panel set to switch on a fast clock fades its run in and out, never switching it in a frame");
+}
+
+// So it fades a run of corner strips (docs/plan.md 3, 4.5): a red run of them tucked into the edge where the floor
+// meets a stone wall west of them, the top of a bar, lit and dark by turns, never changing by more than half its swing
+// in a tick, as it would where the run's own light, cast a little way out of its corner, lit the bar too.
+function checkCornerFades(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - FADES_WEST, z + CORNER_FADES_SOUTH];
+  const run = `server fill ${column - 1} ${y} ${row} ${column - 1} ${y + 1} ${row + 3} minecraft:stone; `
+    + `server fill ${column} ${y} ${row} ${column} ${y} ${row + 3} `
+    + `${CORNER}[path=${cornerPaths().indexOf(ALONG_THE_FOOT)}]`;
+  expectFades(node, column, y, row, run, [column + CORNER_DEPTH / 2, y + CORNER_DEPTH - 0.005],
+    "a panel set to switch on a fast clock fades a run of corner strips in and out, never switching it in a frame");
+}
+
+/**
+ * Has a red run of four, laid north from a row in a column by a script, faded by a panel set to switch, lying on the
+ * floor east of the run's north end, fed by an observer clock through redstone dust; watches a spot on its middle, so
+ * far across and so high, from above, every tick for three seconds; and expects it, lit and dark by turns, never to
+ * change by more than half its swing in a tick. Read by day, so the light the strips give off, which follows the clock
+ * by steps every two seconds, does not show on them; a key pressed first, as a game that has had no key or click for
+ * ten minutes draws ten frames a second, too few to see a fade of four ticks in (on a 26.3-fabric client kept that
+ * long, these checks alone read 108 to 111 a tick, each frame shown for two ticks, and 55 to 59 once a key was
+ * pressed, 16 Nov 2026). The clock is taken away after.
+ */
+function expectFades(node, column, y, row, run, [across, height], what) {
   const end = row + 3;
   const middle = row + 2.5;
   const clock = [column + 3, column + 4].map((at) => `${at} ${y} ${row}`);
   must(node, `server fill ${column - 2} ${y - 1} ${row - 1} ${column + 5} ${y - 1} ${end + 1} `
-    + `minecraft:gray_concrete; server fill ${column} ${y} ${row} ${column} ${y} ${end} ${STRIP}[path=0]; `
-    + `server setblock ${column + 1} ${y} ${row} `
+    + `minecraft:gray_concrete; ${run}; server setblock ${column + 1} ${y} ${row} `
     + `${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red",redstone:"switch"}; `
     + `server setblock ${column + 2} ${y} ${row} minecraft:redstone_wire; `
     + `server setblock ${clock[0]} minecraft:observer[facing=east]; `
     + `server setblock ${clock[1]} minecraft:observer[facing=west]; wait 40t`);
   try {
-    const strip = `pixels strip=@${column + 0.5},${y + 0.05},${middle} r=0.03`;
-    const reds = must(node, `camera at ${column + 0.5},${y + HALO_CAMERA_HEIGHT},${middle} look ${column + 0.5},${y},`
+    const strip = `pixels strip=@${across},${height},${middle} r=0.03`;
+    const reds = must(node, `camera at ${column + 0.5},${y + HALO_CAMERA_HEIGHT},${middle} look ${across},${y},`
       + `${middle - 0.01}; key press left_shift; wait 20t; sample ${strip} every 1t x${FADES_TICKS} clock=client`,
     REPLY_SECONDS + FADES_TICKS / 20).rows.map((tick) => tick.strip.r);
     const swing = Math.max(...reds) - Math.min(...reds);
     const steepest = Math.max(...reds.slice(1).map((red, at) => Math.abs(red - reds[at])));
-    expect(swing >= FADES_SWING && steepest <= FADES_STEEPEST * swing,
-      "a panel set to switch on a fast clock fades its run in and out, never switching it in a frame",
+    expect(swing >= FADES_SWING && steepest <= FADES_STEEPEST * swing, what,
       `the strip's red drawn between ${Math.min(...reds)} and ${Math.max(...reds)} over ${reds.length} ticks, `
         + `changing by at most ${steepest.toFixed(1)} a tick`);
   } finally {
@@ -1235,6 +1264,16 @@ const CORNER_DEPTH = 2 / 16;
 const CORNER_ASIDE = 6.5;
 // The path of a corner strip lying straight along the edge where a ceiling meets a north wall.
 const ALONG_THE_WALL = "up-north:west up-north:east";
+// How far from a cove the wall under it and the ceiling beside it are read, each a hair off its surface (ON_FLOOR), in
+// blocks: a hair short of a block, as Blockpilot takes a whole coordinate for the middle of its block; and with
+// Luminel, how much redder, 0-255 of red over green, each must be drawn by day while the cove is lit red. Cast from the
+// middle of its bars, a sixteenth of a block out of each face, its light reached them at a grazing angle, drawing the
+// wall 78 redder and the ceiling 81; cast a quarter block out of the corner, 115 to 120 and 122 to 124, in a fresh
+// world's early morning and at the hour the other checks leave alike, where the wall's saturation (chroma over the
+// brightest channel) swung with the hour from 0.58 to 0.53 (26.3-fabric and 1.21.11-neoforge, Luminel 0.1.0-alpha.4,
+// 16 Nov 2026).
+const BESIDE_COVE = 1 - ON_FLOOR;
+const COVE_LIT_REDDER = 100;
 
 /**
  * Builds a corner check's room, a stone wall and a stone ceiling over it reaching out over the ground south of it, the
@@ -1262,8 +1301,11 @@ function cornerAt(node, [x, y, z]) {
 // strips tucked into it (docs/plan.md 3): the first clicked on the wall a pixel under the ceiling, the third on the
 // ceiling a pixel off the wall, and the second and fourth anywhere on the ceiling, in its middle, each running on from
 // the corner strips beside it, all four one run lying straight along the edge; a red LED panel on the ceiling at the
-// cove's end lights them red, as a player sees them in the corner, where they showed their own warm white before.
-function checkCorner(node) {
+// cove's end lights them red, as a player sees them in the corner, where they showed their own warm white before. With
+// Luminel, the cove's red light, cast a little way out of its corner (docs/plan.md 4.6, decision 17), colours the
+// wall a block under it and the ceiling a block out from it, which a light cast from the corner itself reached at a
+// grazing angle.
+function checkCorner(node, brought) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x + CORNER_EAST, z + CORNER_SOUTH];
   const { ceiling, cove } = coveRoom(node, column, y, row);
@@ -1276,8 +1318,11 @@ function checkCorner(node) {
     + `server tp @p ${column + 1.5} ${y} ${row + CORNER_ASIDE} 180 0; wait 5t`);
   const laid = strips.map((at) => cornerAt(node, [at, cove, row]));
   const underside = (at) => `@${at + 0.5},${cove + 1 - CORNER_DEPTH - 0.005},${row + CORNER_DEPTH / 2} r=0.02`;
+  const beside = strips[1] + 0.5;
   const look = `camera at ${column + 1.5},${y + 1},${row + 2.5} look ${column + 1.5},${cove + 0.9},${row + 0.06}; `
-    + `wait 20t; pixels near=${underside(strips[1])} far=${underside(strips[COVE_STRIPS - 1])}`;
+    + `wait 20t; pixels near=${underside(strips[1])} far=${underside(strips[COVE_STRIPS - 1])} `
+    + `wall=@${beside},${ceiling - BESIDE_COVE},${row + ON_FLOOR} r=0.04 `
+    + `ceiling=@${beside},${ceiling - ON_FLOOR},${row + BESIDE_COVE} r=0.04`;
   const own = must(node, look);
   must(node, `camera reset; server setblock ${column - 1} ${cove} ${row} `
     + `${MOD_ID}:led_panel[face=ceiling,facing=north]{colour:"red"}; wait 40t`);
@@ -1288,6 +1333,12 @@ function checkCorner(node) {
     "clicks from the floor at a ceiling's edge by a wall, on either face, and beside the cove lay a cove of corner "
       + "strips there, which a panel lights red",
     `laid ${laid.join(", ")}; drawn ${rgb(own.near)} on their own, ${rgb(lit.near)} and ${rgb(lit.far)} lit`);
+  const redness = (region) => region.r - region.g;
+  if (luminelDraws(node, brought)) {
+    expect(redness(lit.wall) >= COVE_LIT_REDDER && redness(lit.ceiling) >= COVE_LIT_REDDER,
+      "with Luminel, a red cove's light colours the wall a block under it and the ceiling a block out from it",
+      `the wall drawn ${rgb(lit.wall)}, the ceiling ${rgb(lit.ceiling)}`);
+  }
 }
 
 // Beside a corner strip, a player holding a red strip and looking at the middle of the next block's ceiling sees a red
@@ -1760,6 +1811,10 @@ const CHECKS = {
   fades: {
     run: checkFades, smoke: false, about: "a panel set to switch on a fast clock fades its run, never switching it",
   },
+  "corner-fades": {
+    run: checkCornerFades, smoke: false,
+    about: "a panel set to switch on a fast clock fades a run of corner strips, never switching it",
+  },
   perf: {
     run: checkPerf, smoke: false, about: "a moving mode on a long run costs the server nothing and remeshes nothing",
   },
@@ -1770,7 +1825,8 @@ const CHECKS = {
   },
   corner: {
     run: checkCorner, smoke: false,
-    about: "clicks from the floor at a ceiling's edge, either face, lay a cove of corner strips, which a panel lights",
+    about: "clicks from the floor at a ceiling's edge, either face, lay a cove of corner strips, which a panel lights "
+      + "and, with Luminel, whose light colours the wall and ceiling beside it",
   },
   "corner-snap": {
     run: checkCornerSnap, smoke: false,
@@ -1882,6 +1938,19 @@ function playsOn(name, node, brought) {
 // The mods that bring shader packs, whose light Luminel leaves to the pack.
 const SHADER_MODS = ["iris", "oculus"];
 
+/** Whether a node's client runs a mod beside Glowline: its development runs have it, or it is brought, by its id. */
+function runsWith(node, mod, brought) {
+  return nodeProperties(node)[`deps.${mod}.runs`] === "true" || brought.includes(mod);
+}
+
+/**
+ * Whether Luminel draws its light in a node's client: the client runs it, and no mod bringing shader packs is brought,
+ * under which Luminel leaves the light to the pack.
+ */
+function luminelDraws(node, brought) {
+  return runsWith(node, "luminel", brought) && !SHADER_MODS.some((mod) => brought.includes(mod));
+}
+
 /**
  * Why a check does not play on a node, or nothing where it does: the node's Minecraft version comes before the first it
  * plays on, by the nodes' order; the mod it needs is neither in the node's client nor brought, or the mod it must play
@@ -1893,7 +1962,7 @@ function whyNot(name, node, brought) {
   if (since && nodes().indexOf(node) < nodes().findIndex((other) => other.startsWith(`${since}-`))) {
     return `plays from Minecraft ${since} on, where what it reads is first drawn`;
   }
-  const present = (mod) => nodeProperties(node)[`deps.${mod}.runs`] === "true" || brought.includes(mod);
+  const present = (mod) => runsWith(node, mod, brought);
   if (needs && ![].concat(needs).some(present)) {
     return `needs ${[].concat(needs).join(" or ")}, which ${node}'s client runs without`;
   }
@@ -1960,7 +2029,7 @@ function playNode(node, chosen, clientProperties, keep, brought) {
   try {
     started = reachGameWith(node, clientProperties, serverSettings(playing));
     const start = freshWorld(node);
-    playing.forEach((name) => runCheck(name, node, start));
+    playing.forEach((name) => runCheck(name, node, start, brought));
     leaveWorld(node, failures.length === failedBefore);
   } catch (error) {
     if (!(error instanceof GameGone)) {
