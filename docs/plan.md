@@ -567,30 +567,33 @@ Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
 Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what was chosen within them:
 
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
-    optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). NeoForge's
-    range is `[0.1.0-alpha,1)`, Jan's `[0.1,1)` started at an alpha, as Maven counts `0.1.0-alpha.0` before 0.1, and as
-    Luminel's plan asks of its consumers; Fabric `suggests` it from `0.1.0-` and `breaks` it from `1.0.0-`. Each panel
-    keeps one Luminel group, leased, its lights given whole (`set`) each client tick of the panel, whether or not it is
-    drawn, which renews the lease, so its light goes soon after the panel stops ticking, and cleared once the panel
-    leaves the client's level; one segment light per straight piece of its runs, facing out of the face its strips lie
-    on. The lights were first given from the panel's renderer, as the modes move them frame by frame with the drawing
-    clock and from a tick they would have stepped twenty times a second; but the game skips a renderer whose box is out
-    of view, and the light falling on what was in view went out with it. Since Luminel eases each light's colour and
-    brightness from one tick to the next, frame by frame (16 Nov 2026), they are given from the client tick, as Luminel
-    asks. Runs lit strip by strip are cut into pieces of at most four strips: those in a mode whose light differs strip
-    to strip (`Mode.stripByStrip`: chase, rainbow, sparkle, flicker, fill and alternate), in their own colours where
-    those differ, or showing a gauge; so a comet moves in the light as well, which Luminel's plan's "multi-colour modes"
-    would leave out. At most 32 lights a panel; beyond that, pieces lying near each other are joined in ever larger
-    cells. Each piece's colour is the average of its bars' light at that tick, so the flashing limits and calm lights
-    hold in the light it casts, given as its true colour, which carries the glow's looks (and a dimmer's signal) and by
-    whose brightness Luminel ranks it at its cap; its reach is the glow's light level. A piece keeps its halo as
-    strongly as Luminel did not draw its light in the last frame (`shown`, 0 to 1 by the light's fade: 0 past its cap,
-    or waiting for its shadow), so every strip shows its light one way or the other, the halo cross-fading with the
-    light as Luminel fades it in and out over three ticks, with no dark gap and no pop; where Luminel draws nothing at
-    all, every piece keeps its whole halo. A dark run casts none and keeps its faint halo, as do runs on a Create
-    contraption, whose world is not the player's. Glowline compiles the integration against `dev.luminel:luminel-api`
-    from the local Maven repository (`-Pglowline.requireLuminel` refuses a build without it); CI has no Luminel there,
-    so CI's jars leave it out until the API is published where CI can reach it.
+    optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
+    the minor Glowline compiles against, as Luminel asks of its consumers during 0.x, whose minors may change the API:
+    NeoForge's `[0.1.0-alpha,0.2-alpha)`, each bound below its version's first alpha, as Maven counts a version's alphas
+    before it (`[0.1.0-alpha,0.2)` would take 0.2's alphas); Fabric `suggests` it from `0.1.0-` below `0.2.0-` and
+    `breaks` it from `0.2.0-`. The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x; it was narrowed to
+    the minor on 16 Nov 2026, as Luminel's guide now asks. Each panel keeps one Luminel group, leased, its lights given
+    whole (`set`) each client tick of the panel, whether or not it is drawn, which renews the lease, so its light goes
+    soon after the panel stops ticking, and cleared once the panel leaves the client's level; one segment light per
+    straight piece of its runs, facing out of the face its strips lie on. The lights were first given from the panel's
+    renderer, as the modes move them frame by frame with the drawing clock and from a tick they would have stepped
+    twenty times a second; but the game skips a renderer whose box is out of view, and the light falling on what was in
+    view went out with it. Since Luminel eases each light's colour and brightness from one tick to the next, frame by
+    frame (16 Nov 2026), they are given from the client tick, as Luminel asks. Runs lit strip by strip are cut into
+    pieces of at most four strips: those in a mode whose light differs strip to strip (`Mode.stripByStrip`: chase,
+    rainbow, sparkle, flicker, fill and alternate), in their own colours where those differ, or showing a gauge; so a
+    comet moves in the light as well, which Luminel's plan's "multi-colour modes" would leave out. At most 32 lights a
+    panel; beyond that, pieces lying near each other are joined in ever larger cells. Each piece's colour is the average
+    of its bars' light at that tick, so the flashing limits and calm lights hold in the light it casts, given as its
+    true colour, which carries the glow's looks (and a dimmer's signal) and by whose brightness Luminel ranks it at its
+    cap; its reach is the glow's light level. A piece keeps its halo as strongly as Luminel did not draw its light in
+    the last frame (`shown`, 0 to 1 by the light's fade: 0 past its cap, or waiting for its shadow), so every strip
+    shows its light one way or the other, the halo cross-fading with the light as Luminel fades it in and out over three
+    ticks, with no dark gap and no pop; where Luminel draws nothing at all, every piece keeps its whole halo. A dark run
+    casts none and keeps its faint halo, as do runs on a Create contraption, whose world is not the player's. Glowline
+    compiles the integration against `dev.luminel:luminel-api` from the local Maven repository
+    (`-Pglowline.requireLuminel` refuses a build without it); CI has no Luminel there, so CI's jars leave it out until
+    the API is published where CI can reach it.
 
 Jan's ask on power (15 Nov 2026): "Can we enable power automatically when the energy mod is detected? Should be off
 switchable via config". What was chosen within it, for him to confirm or overturn:
