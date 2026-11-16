@@ -1163,6 +1163,116 @@ function checkHalo(node) {
     `floor west of a strip drawn ${rgb(pixels.west)}, east ${rgb(pixels.east)}, past the run's end ${rgb(pixels.far)}`);
 }
 
+// Where the corner checks' rooms lie, in blocks east and south of the player's start, the snapping one east of the
+// other; how high their stone ceilings hang over the ground, so a cove under one is in reach of a player standing on
+// the ground three blocks off; how far the ceiling reaches out from the wall, over where they stand; and how many
+// corner strips a cove has.
+const CORNER_EAST = 24;
+const CORNER_SNAP_EAST = 32;
+const CORNER_SOUTH = 30;
+const CORNER_CEILING = 3;
+const CORNER_REACH = 4;
+const COVE_STRIPS = 4;
+// Where a player stands to lay a cove, south of the wall, in blocks: three blocks off it, under the ceiling.
+const COVE_STANCE = 3.5;
+// Where on a block a click lands, from its corner, laying a corner strip: on the wall a pixel under the ceiling, on
+// the ceiling a pixel off the wall, both within the 3 pixels a click tucks a corner strip into an edge by; in the
+// ceiling's middle, beside a corner run; and on a corner strip's underside by its free east end.
+const ON_THE_WALL = "0.5,0.94,1";
+const ON_THE_CEILING = "0.5,0,0.06";
+const CEILING_MIDDLE = "0.5,0,0.5";
+const BY_THE_FREE_END = "0.9,0.875,0.06";
+// How far a corner strip's bar stands out of each face at its edge, in blocks, so a spot on its underside is read.
+const CORNER_DEPTH = 2 / 16;
+// How far south of the cove the player steps once it is laid, in blocks, out of the room and out of the camera's way,
+// as a camera placed in a player looks out through their own body.
+const CORNER_ASIDE = 6.5;
+// The path of a corner strip lying straight along the edge where a ceiling meets a north wall.
+const ALONG_THE_WALL = "up-north:west up-north:east";
+
+/**
+ * Builds a corner check's room, a stone wall and a stone ceiling over it reaching out over the ground south of it, the
+ * cove's blocks under the ceiling along the wall from a column; puts the player on the ground three blocks off, facing
+ * the wall, with undyed strips in their first slot and red ones in their second; and gives back the ceiling's height
+ * and the cove's.
+ */
+function coveRoom(node, column, y, row) {
+  const ceiling = y + CORNER_CEILING;
+  must(node, `server fill ${column - 1} ${y} ${row - 1} ${column + COVE_STRIPS} ${ceiling - 1} ${row - 1} `
+    + `minecraft:stone; server fill ${column - 1} ${ceiling} ${row - 1} ${column + COVE_STRIPS} ${ceiling} `
+    + `${row + CORNER_REACH} minecraft:stone; server give @p ${STRIP} ${COVE_STRIPS}; `
+    + `server give @p ${MOD_ID}:red_led_strip ${COVE_STRIPS}; wait 5t; select 0; `
+    + `server tp @p ${column + 1.5} ${y} ${row + COVE_STANCE} 180 -25; wait 5t`);
+  return { ceiling, cove: ceiling - 1 };
+}
+
+/** A corner strip's block, as the play tests read it: its kind's key and its path, or "none". */
+function cornerAt(node, [x, y, z]) {
+  const strip = stripIn(must(node, `block ${x},${y},${z}`));
+  return strip ? `${strip.key} ${strip.path}` : "none";
+}
+
+// A player on the ground three blocks off, looking up at the line where a ceiling meets a wall, lays a cove of corner
+// strips tucked into it (docs/plan.md 3): the first clicked on the wall a pixel under the ceiling, the third on the
+// ceiling a pixel off the wall, and the second and fourth anywhere on the ceiling, in its middle, each running on from
+// the corner strips beside it, all four one run lying straight along the edge; a red LED panel on the ceiling at the
+// cove's end lights them red, as a player sees them in the corner, where they showed their own warm white before.
+function checkCorner(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x + CORNER_EAST, z + CORNER_SOUTH];
+  const { ceiling, cove } = coveRoom(node, column, y, row);
+  const strips = Array.from({ length: COVE_STRIPS }, (_, at) => column + at);
+  const clicks = [`use ${strips[0]},${cove},${row - 1} at ${ON_THE_WALL}`,
+    `use ${strips[2]},${ceiling},${row} at ${ON_THE_CEILING}`,
+    `use ${strips[1]},${ceiling},${row} at ${CEILING_MIDDLE}`,
+    `use ${strips[3]},${ceiling},${row} at ${CEILING_MIDDLE}`];
+  must(node, `${clicks.join(`; wait ${USE_DELAY}; `)}; wait 10t; `
+    + `server tp @p ${column + 1.5} ${y} ${row + CORNER_ASIDE} 180 0; wait 5t`);
+  const laid = strips.map((at) => cornerAt(node, [at, cove, row]));
+  const underside = (at) => `@${at + 0.5},${cove + 1 - CORNER_DEPTH - 0.005},${row + CORNER_DEPTH / 2} r=0.02`;
+  const look = `camera at ${column + 1.5},${y + 1},${row + 2.5} look ${column + 1.5},${cove + 0.9},${row + 0.06}; `
+    + `wait 20t; pixels near=${underside(strips[1])} far=${underside(strips[COVE_STRIPS - 1])}`;
+  const own = must(node, look);
+  must(node, `camera reset; server setblock ${column - 1} ${cove} ${row} `
+    + `${MOD_ID}:led_panel[face=ceiling,facing=north]{colour:"red"}; wait 40t`);
+  const lit = must(node, look);
+  must(node, "camera reset");
+  expect(laid.every((strip) => strip === `corner ${ALONG_THE_WALL}`) && !shows(own.near, "r")
+    && shows(lit.near, "r") && shows(lit.far, "r"),
+    "clicks from the floor at a ceiling's edge by a wall, on either face, and beside the cove lay a cove of corner "
+      + "strips there, which a panel lights red",
+    `laid ${laid.join(", ")}; drawn ${rgb(own.near)} on their own, ${rgb(lit.near)} and ${rgb(lit.far)} lit`);
+}
+
+// Beside a corner strip, a player holding a red strip and looking at the middle of the next block's ceiling sees a red
+// ghost of the corner strip that a click would lay there, tucked into the corner, gone holding nothing; clicked, it
+// lays that corner strip, joined on with a snap and a glint; and a click on its underside by its free end lays the next
+// one on past it, along the edge, where the block under it takes nothing.
+function checkCornerSnap(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x + CORNER_SNAP_EAST, z + CORNER_SOUTH];
+  const { ceiling, cove } = coveRoom(node, column, y, row);
+  const spot = `@${column + 1.5},${cove + 1 - CORNER_DEPTH - 0.005},${row + CORNER_DEPTH / 2} r=0.02`;
+  must(node, `use ${column},${cove},${row - 1} at ${ON_THE_WALL}; wait ${USE_DELAY}; select 1; `
+    + `face ${column + 1},${ceiling},${row} at ${CEILING_MIDDLE}; wait 10t`);
+  const held = must(node, `pixels spot=${spot}`).spot;
+  const empty = must(node, `select 8; wait 10t; pixels spot=${spot}`).spot;
+  const since = now(node);
+  must(node, `select 1; use ${column + 1},${ceiling},${row} at ${CEILING_MIDDLE}; wait 10t`);
+  const [snaps, glints] = [played(node, SNAP, since).length, drawn(node, GLINT, since)];
+  const snapped = cornerAt(node, [column + 1, cove, row]);
+  must(node, `use ${column + 1},${cove},${row} at ${BY_THE_FREE_END}; wait 10t`);
+  const beyond = cornerAt(node, [column + 2, cove, row]);
+  const under = cornerAt(node, [column + 1, cove - 1, row]);
+  const redness = (region) => region.r - region.g;
+  expect(redness(held) >= redness(empty) + GHOST_REDDER && snapped === `corner ${ALONG_THE_WALL}` && snaps > 0
+    && glints > 0 && beyond === `corner ${ALONG_THE_WALL}` && under === "none",
+    "beside a corner strip, a click on the next block's ceiling shows its ghost, lays the next corner strip with a "
+      + "snap, and a click on its free end lays the one past it",
+    `the corner drawn ${rgb(held)} holding a red strip, ${rgb(empty)} holding nothing; laid ${snapped} with `
+      + `${snaps} snaps and ${glints} sparks, then past its end ${beyond}, under it ${under}`);
+}
+
 // How far west of the player the Luminel check's room lies, in blocks: beyond every other check's light, which reaches
 // 12 blocks; how high its stone ceiling is over its floor, so the run lying under it is three blocks above the floor;
 // and the path of a strip lying on a ceiling, running north and south, by its number in the frozen path table.
@@ -1561,6 +1671,14 @@ const CHECKS = {
   underwater: {
     run: checkUnderwater, smoke: false, without: "luminel", since: "26.3",
     about: "a run laid in water casts its halo through the water, where no light renderer draws",
+  },
+  corner: {
+    run: checkCorner, smoke: false,
+    about: "clicks from the floor at a ceiling's edge, either face, lay a cove of corner strips, which a panel lights",
+  },
+  "corner-snap": {
+    run: checkCornerSnap, smoke: false,
+    about: "beside a corner strip a click anywhere shows its ghost and lays the next, with a snap, and on its end too",
   },
   link: { run: checkLink, smoke: false, about: "a panel's item links a run from afar and copies the panel" },
   ghost: { run: checkGhost, smoke: false, about: "a player holding a strip sees a ghost where it would lie" },
