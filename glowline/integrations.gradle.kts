@@ -85,9 +85,12 @@ if (luminelNode && luminelApiHere) {
 // mod is remapped where the loader's development runs need it, as on 1.20.1 Forge and Fabric up to 1.21.11, a local
 // jar served from its own folder as a module, since legacyforge's remapping takes modules, not files. On NeoForge a mod
 // that carries itself inside its own jar, as Sodium does, does not start from here: its jar goes in the node's run/mods
-// instead.
+// instead. Only the node whose task the run names takes them (:glowline:<node>:runClient): every node is set up on
+// every run, and a jar made for another loader or version would fail another node's setup, as 1.20.1 Fabric remaps the
+// mods its runs take as it is set up.
+val runModsHere = gradle.startParameter.taskNames.any { it.startsWith("${project.path}:") }
 val runMods = findProperty("glowline.runMods")?.toString().orEmpty().split(",").map { it.trim() }
-    .filter { it.isNotEmpty() }
+    .filter { it.isNotEmpty() && runModsHere }
 val localMods = runMods.filter { it.endsWith(".jar") }.map { file(it) }
 if (localMods.isNotEmpty()) {
     repositories {
