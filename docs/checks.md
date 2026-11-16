@@ -32,6 +32,24 @@ How: Sodium and Iris in the node's run/mods on NeoForge and 26.x Fabric, Embeddi
 on Forge) and switched with Iris's reload key. Blockpilot ran beside Sodium and Embeddium from a local build of its fix
 for them, to ship as Blockpilot 1.3.1.
 
+## Luminel, 16 Nov 2026
+
+With Luminel 0.1.0-alpha.0's jar of 16 Nov 2026 for each node beside Glowline (`--mods`), in a fresh flat world at
+midnight: a run's light cast from its panel's client tick and eased by Luminel between ticks, its halo cross-faded
+with it. Readings are 0-255 means of a spot, or of a band of a 60 fps video of the game for what moves.
+
+| Node | Scene | Seen |
+|---|---|---|
+| 1.21.1-, 1.21.11-, 26.3-neoforge | two grey rooms with white floors through a doorway, warm-white strips along the tops of room A's north and south walls | room A's floor 224-227 looking straight down at it, both strips and panels out of view, the same as with them in view; room B dark (20-22) but for the light through the doorway (47-67) |
+| the same | a wall run in rainbow, then breathing | the floor's light changes in nearly every frame (19-34% of frame-to-frame steps under a tenth of a level); with smoothing off, in a build made only to compare (1.21.11), 52-63% are, each change landing every third frame |
+| the same | a 40-strip corridor run chasing | its light on the floor changes by under a level a tick, so hard steps could not be told from eased ones; smoothing kept |
+| the same | twelve 128-strip floor runs in rainbow, 367 lights, past the cap of 256 | the floor washed nearly white between runs two blocks apart, in bursts a tick apart no pop; the halos of pieces left out not to be told in the wash |
+| the same | a red run on grey concrete seen from three blocks over it, Luminel's cap filled and cleared, as the play test capped does | past the cap, 2-8 pixels beside the strip, the light fades and the halo comes up with it (1.21.11: 127, 106, 90, 56, 68), where before (6764db3) it fell to 4 and the halo popped back to 75; as the light comes back the halo fades, though on 1.21.11 and 26.3 the strip's edge brightens for about three ticks first (72, 107, 147, 175, 133, 127), where before it fell from 80 to 34 |
+| 1.21.1-, 1.21.11-neoforge | Sodium and Iris with Complementary Reimagined r5.9.3; a red and a light-blue run on grey concrete | Luminel draws nothing (backend none); both runs keep their whole halo |
+
+Not checked: 26.3 under a shader pack (no Iris for NeoForge 26.3 at hand), the Fabric nodes, and a run moving on a
+Create contraption.
+
 ## Jade, 14 Nov 2026
 
 | Node | Jade | Looked at | Seen |
