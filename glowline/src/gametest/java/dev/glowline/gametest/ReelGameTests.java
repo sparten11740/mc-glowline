@@ -3,14 +3,16 @@ package dev.glowline.gametest;
 import dev.glowline.reel.Reeling;
 import dev.glowline.reel.Reels;
 import dev.glowline.reel.rules.ReelTrail;
+import dev.glowline.strip.CornerStates;
 import dev.glowline.strip.StripBlockEntity;
-import dev.glowline.strip.StripLights;
 import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
+import dev.glowline.strip.rules.CornerPath;
 import dev.glowline.strip.rules.StripPath;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -18,10 +20,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The light reel's GameTests: a player walking with it lays strips behind them, joined, and walking back picks them up
- * into their inventory, as their bare hand would.
+ * The light reel's GameTests: a player walking with it lays strips behind them on the floor, joined and running the way
+ * they walk, and walking back picks them up into their inventory, as their bare hand would.
  */
 final class ReelGameTests {
     /** How many blocks long the floor walked is, south from the site's corner, and how many strips are carried. */
@@ -32,6 +35,10 @@ final class ReelGameTests {
     private static final String BACK = "down:north";
     /** How many blocks long the floor walked with a reel that never runs out is: past its eighth strip. */
     private static final int MARKED_FLOOR = ReelTrail.CHEVRON_EVERY + 2;
+    /** The way a player faces looking east, in Minecraft's degrees. */
+    private static final float FACING_EAST = -90;
+    /** How many corner strips lie along the foot of the wall, from the floor's start, before the reel walks past. */
+    private static final int CORNER_RUN = 2;
 
     private ReelGameTests() {
     }
@@ -109,6 +116,50 @@ final class ReelGameTests {
         }
     }
 
+    /**
+     * A player looking east walks south with a laying reel: the first strip, with nothing to join, runs north to south,
+     * the way they walk, not the way they look; and those after it run on along the floor.
+     */
+    static void laysTheWayWalked(GameTestHelper helper) {
+        IntStream.range(0, FLOOR).forEach(z -> helper.setBlock(new BlockPos(1, 0, z), Blocks.STONE));
+        ServerPlayer player = GameTestKit.serverPlayer(helper);
+        player.setGameMode(GameType.CREATIVE);
+        player.setYRot(FACING_EAST);
+        ItemStack reel = new ItemStack(Reels.item());
+        player.setItemInHand(InteractionHand.MAIN_HAND, reel);
+        Reeling.used(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        walk(helper, player, reel, 0, 1);
+        expectStrips(helper, List.of(0), "looking east, having walked a block south");
+        walk(helper, player, reel, 2, 3);
+        expectStrips(helper, List.of(0, 1, 2), "looking east, walking on south");
+    }
+
+    /**
+     * A player walks south along the foot of a wall with a laying reel, on past the end of a run of corner strips
+     * tucked into the edge there, whose free end runs on into the blocks they leave: the reel lays strips on the
+     * floor, as it always does, not corner strips running the corner run on.
+     */
+    static void laysFloorStripsPastACornerRun(GameTestHelper helper) {
+        IntStream.range(0, FLOOR).forEach(z -> helper.setBlock(new BlockPos(1, 0, z), Blocks.STONE));
+        IntStream.range(0, FLOOR).forEach(z -> helper.setBlock(new BlockPos(0, 1, z), Blocks.STONE));
+        CornerPath skirting = CornerPath.along(CornerPath.Edge.of(Direction.DOWN, Direction.WEST));
+        BlockState corner = Strips.cornerBlock().defaultBlockState().setValue(CornerStates.PATH, skirting.number());
+        IntStream.range(0, CORNER_RUN).forEach(z -> helper.setBlock(new BlockPos(1, 1, z), corner));
+        ServerPlayer player = GameTestKit.serverPlayer(helper);
+        player.setGameMode(GameType.CREATIVE);
+        ItemStack reel = new ItemStack(Reels.item());
+        player.setItemInHand(InteractionHand.MAIN_HAND, reel);
+        Reeling.used(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        walk(helper, player, reel, IntStream.range(CORNER_RUN, FLOOR).toArray());
+        for (int z = CORNER_RUN; z < FLOOR - 1; z++) {
+            String laid = laidAt(helper, z);
+            if (!ALONG.equals(laid)) {
+                throw new IllegalStateException("walking past the end of a corner run along a wall, the strip laid "
+                    + z + " blocks along is " + laid + ", not " + ALONG);
+            }
+        }
+    }
+
     /** Has a player stand on the floor in each block along it in turn, so many south of its start, the reel ticking. */
     private static void walk(GameTestHelper helper, ServerPlayer player, ItemStack reel, int... blocksSouth) {
         for (int z : blocksSouth) {
@@ -122,15 +173,25 @@ final class ReelGameTests {
     /** Fails unless strips lie along the floor in just the blocks so many south of its start, running along it. */
     private static void expectStrips(GameTestHelper helper, List<Integer> blocksSouth, String when) {
         for (int z = 0; z < FLOOR; z++) {
-            BlockPos at = helper.absolutePos(new BlockPos(1, 1, z));
-            boolean strip = StripLights.isStrip(helper.getLevel(), at);
-            String path = strip ? StripStates.path(helper.getLevel().getBlockState(at)).toString() : "none";
-            boolean wanted = blocksSouth.contains(z);
-            if (strip != wanted || (strip && !ALONG.equals(path))) {
-                throw new IllegalStateException(when + ", the strip " + z + " blocks along is " + path + ", not "
-                    + (wanted ? ALONG : "none"));
+            String laid = laidAt(helper, z);
+            String wanted = blocksSouth.contains(z) ? ALONG : "none";
+            if (!wanted.equals(laid)) {
+                throw new IllegalStateException(when + ", the strip " + z + " blocks along is " + laid + ", not "
+                    + wanted);
             }
         }
+    }
+
+    /**
+     * What lies on the floor walked so many blocks south of its start: a strip, by its path; a corner strip, by its
+     * path after "corner"; or "none".
+     */
+    private static String laidAt(GameTestHelper helper, int blocksSouth) {
+        BlockState state = helper.getBlockState(new BlockPos(1, 1, blocksSouth));
+        if (state.is(Strips.cornerBlock())) {
+            return "corner " + CornerStates.path(state);
+        }
+        return state.is(Strips.block()) ? StripStates.path(state).toString() : "none";
     }
 
     /** Fails unless a player carries so many strips. */

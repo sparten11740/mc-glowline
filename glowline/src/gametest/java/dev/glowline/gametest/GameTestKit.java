@@ -51,13 +51,15 @@ final class GameTestKit {
 
     /**
      * The loader's make-believe player on the test's level, as a test plays as a player on the server with: in
-     * survival, carrying nothing, on the ground.
+     * survival, carrying nothing, on the ground, facing south and looking level, whatever a test before left it doing.
      */
     static ServerPlayer serverPlayer(GameTestHelper helper) {
         ServerPlayer player = serverPlayers.apply(helper.getLevel());
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         player.setOnGround(true);
+        player.setYRot(0);
+        player.setXRot(0);
         return player;
     }
 

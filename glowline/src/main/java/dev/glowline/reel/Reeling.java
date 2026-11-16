@@ -20,22 +20,20 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * What the light reel does in the game, the same on every Minecraft version (docs/plan.md 6); each version's
  * {@link LightReelItem} hands its use and its ticks here. Used, it starts laying, or stops; sneaking stops it too, and
  * so does it leaving its player's hands. While it lays, a strip from its player's inventory goes down behind each step
- * they take on the ground (see {@link ReelTrail}), laid as their own hand lays one, so whatever refuses their strips
- * (a claim, spawn protection, adventure mode) refuses these; and walking back along the trail picks the strips up
- * again, broken as their own bare hand breaks one, wearing no tool they hold, back into their inventory. In creative it
- * never runs out. It glints while it lays; a cast starts it and a click stops it, each strip goes down with a reel's
- * whirr and comes up with the whirr pitched up, and an empty spool clicks dry.
+ * they take on the ground (see {@link ReelTrail}), on its floor, never a corner strip, running the way they walk, and
+ * laid as their own hand lays one, so whatever refuses their strips (a claim, spawn protection, adventure mode)
+ * refuses these; and walking back along the trail picks the strips up again, broken as their own bare hand breaks
+ * one, wearing no tool they hold, back into their inventory. In creative it never runs out. It glints while it lays; a
+ * cast starts it and a click stops it, each strip goes down with a reel's whirr and comes up with the whirr pitched
+ * up, and an empty spool clicks dry.
  */
 public final class Reeling {
     /** The key a reel keeps under Glowline's name while it lays. */
@@ -143,9 +141,9 @@ public final class Reeling {
     }
 
     /**
-     * Lays a strip as the trail asks, from its player's inventory, as their hand would lay it on the floor there, and
-     * whirrs, every eighth with a chevron pointing back along the trail; refused, nothing is laid; with no strip to
-     * lay, the spool clicks dry.
+     * Lays a strip on the floor as the trail asks, from its player's inventory, as their hand would lay one there but
+     * never a corner strip, running the way they walk (see {@link StripLights#onFloor}), and whirrs, every eighth with
+     * a chevron pointing back along the trail; refused, nothing is laid; with no strip to lay, the spool clicks dry.
      */
     private static void lay(ServerLevel level, ServerPlayer player, Walk walk, ReelTrail.Lay lay) {
         ItemStack strips = stripsOf(player);
@@ -157,8 +155,7 @@ public final class Reeling {
         if (StripLights.isStrip(level, at) || !level.mayInteract(player, at)) {
             return;
         }
-        BlockHitResult floor = new BlockHitResult(Vec3.atBottomCenterOf(at), Direction.UP, at.below(), false);
-        strips.useOn(new Laying(level, player, strips, floor, lay.facing()));
+        strips.useOn(StripLights.onFloor(level, player, strips, at, lay.facing()));
         if (!StripLights.isStrip(level, at)) {
             return;
         }
@@ -241,23 +238,5 @@ public final class Reeling {
 
     private static void play(ServerLevel level, Player player, SoundEvent sound, float pitch) {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, VOLUME, pitch);
-    }
-
-    /**
-     * A strip laid by a reel, as its player's hand lays one on the floor clicked, but running the way they walk rather
-     * than the way they look.
-     */
-    private static final class Laying extends BlockPlaceContext {
-        private final Direction walking;
-
-        private Laying(Level level, Player player, ItemStack strips, BlockHitResult floor, Direction walking) {
-            super(level, player, InteractionHand.MAIN_HAND, strips, floor);
-            this.walking = walking;
-        }
-
-        @Override
-        public Direction getHorizontalDirection() {
-            return walking;
-        }
     }
 }

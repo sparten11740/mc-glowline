@@ -13,7 +13,10 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -130,6 +133,16 @@ public final class StripLights {
     public static Map<BlockPos, Strip> laying(Level level, BlockPos pos, Direction face, Direction facing, float pitch,
         boolean alone) {
         return StripLaying.lay(new LevelStrips(level), pos, face, facing, pitch, alone);
+    }
+
+    /**
+     * A strip's item laying a strip on the floor of a block for a player, as a light reel lays one behind each of their
+     * steps: handed to the item's own use ({@link ItemStack#useOn}), so whatever refuses that player's strips refuses
+     * it, it lays a strip as their hand would on that floor, joining and turning the strips it meets, but never a
+     * corner strip, and running the way given where it has nothing to join, not the way they look.
+     */
+    public static UseOnContext onFloor(Level level, Player player, ItemStack strips, BlockPos at, Direction running) {
+        return new FloorLaying(level, player, strips, at, running);
     }
 
     /**

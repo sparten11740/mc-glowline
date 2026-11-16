@@ -87,7 +87,7 @@ final class StripBehaviour {
     }
 
     /**
-     * The state of a strip laid by a click with a strip's item, of the kind the click lays (see {@link HandLaying});
+     * The state of a strip laid by a click with a strip's item, of the kind the click lays (see {@link #laying});
      * nothing where none can lie there, with a thunk and a puff of smoke.
      */
     @Nullable
@@ -105,9 +105,10 @@ final class StripBehaviour {
     }
 
     /**
-     * What a click with a strip's item, where it places a block, would change, by the rule laying keeps (see
-     * {@link HandLaying}): the strip laid first, of whichever kind, then each strip it joins, as the state each would
-     * have; nothing where none can be laid.
+     * What a click with a strip's item, where it places a block, would change, by the rule laying keeps: of whichever
+     * kind the click lays (see {@link HandLaying}), or, laid on a floor for a player by something laying strips for
+     * them, a strip on that floor alone (see {@link FloorLaying}); the strip laid first, then each strip it joins, as
+     * the state each would have; nothing where none can be laid.
      */
     @Nullable
     static Map<BlockPos, BlockState> laying(BlockPlaceContext context) {
@@ -117,7 +118,10 @@ final class StripBehaviour {
         HandLaying.Click click = new HandLaying.Click(pos, context.getClickedFace().getOpposite(), point.x, point.y,
             point.z, context.getHorizontalDirection(), player == null ? 0 : player.getXRot(),
             player != null && player.isShiftKeyDown());
-        Map<BlockPos, ? extends Laid> laid = HandLaying.lay(new LevelStrips(context.getLevel()), click);
+        LevelStrips strips = new LevelStrips(context.getLevel());
+        Map<BlockPos, ? extends Laid> laid = context instanceof FloorLaying
+            ? StripLaying.lay(strips, pos, click.face(), click.facing(), click.pitch(), click.alone())
+            : HandLaying.lay(strips, click);
         if (laid == null) {
             return null;
         }

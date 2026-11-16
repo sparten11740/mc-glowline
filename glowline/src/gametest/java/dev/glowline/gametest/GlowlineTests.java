@@ -123,6 +123,8 @@ public final class GlowlineTests {
         tests.put("reel_lays_and_picks_up", ReelGameTests::laysAndPicksUp);
         tests.put("reel_marks_every_eighth_strip", ReelGameTests::marksEveryEighthStrip);
         tests.put("reel_wears_no_tool", ReelGameTests::wearsNoTool);
+        tests.put("reel_lays_the_way_walked", ReelGameTests::laysTheWayWalked);
+        tests.put("reel_lays_floor_strips_past_a_corner_run", ReelGameTests::laysFloorStripsPastACornerRun);
         tests.put("power_dark_without_energy", PowerGameTests.withPower(PowerGameTests::darkWithoutEnergy));
         tests.put("power_lights_again_given_energy", PowerGameTests.withPower(PowerGameTests::lightsAgainGivenEnergy));
         tests.put("power_dark_run_waits_for_energy", PowerGameTests.withPower(PowerGameTests::darkRunWaitsForEnergy));
