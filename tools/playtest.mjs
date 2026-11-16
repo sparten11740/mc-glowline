@@ -1499,6 +1499,48 @@ function checkCrossfade(node) {
   }
 }
 
+// How far south of the player the haze check's closed room lies, in blocks, as far west as the Luminel check's room and
+// beyond the cross-fade check's run and its light; the brightness setting it plays at, Moody, the darkest; and the most
+// red the black concrete a block beside a red run at a low glow may be drawn, as a share of the white's a block beside
+// it on the other side, for the floor to keep its texture: 0.09 with Luminel 0.1.0-alpha.5 (5.3 against 57.6 on
+// 26.3-fabric), where alpha.4 drew the black 0.86 as red, 49.8 against 57.6 (16 Nov 2026).
+const HAZE_SOUTH = 52;
+const MOODY = 0;
+const HAZE_DARKER = 0.5;
+
+// With Luminel installed, a dim room keeps its textures under a run's light (docs/plan.md 4.6, decision 15): in a
+// closed stone room at midnight, at the Moody brightness, a red run on the floor at a low glow, giving off light of
+// level 5, lights the black concrete a block west of it and the white a block east, and the black is drawn far darker
+// than the white, where a light kept its own colour and strength on every surface of a dim room and drew both alike, a
+// flat red fog. The brightness setting is put back after.
+function checkHaze(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - LUMINEL_WEST, z + HAZE_SOUTH];
+  const end = row + 3;
+  const middle = row + 2.5;
+  const gamma = must(node, "option gamma").value;
+  try {
+    must(node, `server fill ${column - 3} ${y - 1} ${row - 2} ${column + 4} ${y + 3} ${end + 2} minecraft:stone; `
+      + `server fill ${column - 2} ${y} ${row - 1} ${column + 3} ${y + 2} ${end + 1} minecraft:air; `
+      + `server fill ${column - 1} ${y - 1} ${row} ${column - 1} ${y - 1} ${end} minecraft:black_concrete; `
+      + `server fill ${column + 1} ${y - 1} ${row} ${column + 1} ${y - 1} ${end} minecraft:white_concrete; `
+      + `server fill ${column} ${y} ${row} ${column} ${y} ${end} ${STRIP}[path=0]; `
+      + `server setblock ${column + 1} ${y} ${row} `
+      + `${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red",glow:"low"}; `
+      + `server tp @p ${column + 0.5} ${y} ${end + 6.5} 180 0; server time set 18000; `
+      + `option gamma ${MOODY}; wait 40t`);
+    const floor = (across) => `@${across},${y + ON_FLOOR},${middle} r=0.1`;
+    const pixels = must(node, `camera at ${column + 0.5},${y + 2.5},${middle} look ${column + 0.5},${y},`
+      + `${middle - 0.01}; wait 20t; pixels black=${floor(column - 0.5)} white=${floor(column + 1.5)}`);
+    expect(pixels.black.r <= HAZE_DARKER * pixels.white.r,
+      "with Luminel, a red run at a low glow in a dark room at Moody brightness leaves the floor beside it its "
+        + "texture",
+      `black concrete a block west of it drawn ${rgb(pixels.black)}, white a block east ${rgb(pixels.white)}`);
+  } finally {
+    send(node, `?option gamma ${gamma}; ?camera reset; ?server time set 1000`);
+  }
+}
+
 // How far west and south of the player the underwater check's pool lies, in blocks, beyond every other check's light,
 // which reaches 12 blocks; and how much redder, 0-255 of red over green, the water over the floor a pixel east of a
 // red run's strip must be drawn than beside a white run's, for the red halo to show through it: 18 where it shows,
@@ -1786,6 +1828,10 @@ const CHECKS = {
   crossfade: {
     run: checkCrossfade, smoke: false, readsLuminel: true, needs: "luminel",
     about: "with Luminel, a run's halo and its light returning past Luminel's cap cross-fade without a flash",
+  },
+  haze: {
+    run: checkHaze, smoke: false, readsLuminel: true, needs: "luminel",
+    about: "with Luminel, a run at a low glow in a dark room at Moody brightness leaves the floor its texture",
   },
 };
 

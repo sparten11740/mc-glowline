@@ -340,7 +340,10 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   average of its bars' light at that tick, facing out of its face, or out of its corner, half out of each face there.
   Glowline's own sink casts none; Luminel's, an optional integration (section 8), casts Luminel's segment lights.
   Glowline draws no light of its own: Luminel, a library mod of its own, is that renderer, as one in Glowline would cost
-  weeks per version.
+  weeks per version. With Luminel, a dim room lit by a run at a low glow keeps its textures under the run's light: at
+  the Moody brightness, the black concrete a block beside a red run giving off light of level 5 reads 5 of red against
+  the white's 58 with Luminel 0.1.0-alpha.5, where alpha.4 drew it 50, a flat red fog (the play test `haze`, 16 Nov
+  2026).
 
 ## 5. Redstone (milestone M3)
 
