@@ -50,6 +50,27 @@ with it. Readings are 0-255 means of a spot, or of a band of a 60 fps video of t
 Not checked: 26.3 under a shader pack (no Iris for NeoForge 26.3 at hand), the Fabric nodes, and a run moving on a
 Create contraption.
 
+## Luminel standing in, 16 Nov 2026
+
+The same jars of Luminel 0.1.0-alpha.0, rebuilt with `Light.standingIn`, each run's light standing in for its strips'
+own game light (level 12 at full glow), in a fresh flat world at midnight. Readings are 0-255 means of a spot, before
+standing in on 1.21.1-neoforge and after it on 1.21.1-, 1.21.11- and 26.3-neoforge; `/luminel status` said in each
+scene that the runs' lights stood in for exactly their strips (1 light for 4 blocks, then 2 for 8, 4 for 20, 6 for 32),
+none for none while the camera was near them.
+
+| Scene | Before | After |
+|---|---|---|
+| a light-blue run of four strips on the floor, white concrete on one side, grey on the other; the floor a block off | white 192,214,227, pale cyan, near-white three blocks off (155,156,162); grey 61,80,96 | white 105-106,155-161,203-216, blue across the whole pad (93-94,130-136,178-195 three blocks off); grey 35,58-60,84-90 |
+| the same with a red run | white 228,175,177, pink near the strip, white beyond; grey 88,53,58 | white 175-180,84-85,126-138, the pad red-pink, as the red light mixes with the moonlight left; grey 66-68,26-27,42-46 |
+| two grey rooms with white floors through a doorway, warm-white strips along the tops of room A's north and south walls | room A's floor 225,210,175 looking down; room B by the door 64,54,41, deep in it 24 | room A's floor 173-174,163-164,138-139, dimmer, as the run's light now takes the place of the strips' own light where it added to it; room B by the door 61-67,58-63,50-54, deep 23-24 |
+| the same rooms lit light blue | room A's floor 161,199,207; room B by the door 62,54,43 | room A's floor 87,150-151,177-178, light blue on floor and walls; room B by the door 34-36,53-57,63-69, the light round the doorway blue too |
+| a nine-strip wall run in rainbow over a white floor | the floor a block out near white, tinted (185,218,251 to 254,185,255) | the floor in the colours above it (1.21.11: 211,137,142 / 229,215,152 / 203,238,145 at three places), moving with them |
+| a light-blue run ending at a torch in line with it | | the blocks stood in for the same with the torch as without it; the floor past the torch neutral (181-190 each channel), its light its own |
+| Sodium and Iris with Complementary Reimagined r5.9.3 (1.21.1- and 1.21.11-neoforge); a red and a light-blue run on grey concrete | | Luminel draws nothing (backend none, standing in not drawn), Glowline places no lights; both runs keep their halo, faint on 1.21.1 (two pixels off the red strip 77,40,42) and stronger on 1.21.11 (115,45,50) |
+
+Not checked: 26.3 under a shader pack (no Iris for NeoForge 26.3), the Fabric nodes, and the blocks a light stands in
+for past 60 blocks from the camera, which `/luminel status` counts as standing in for none.
+
 ## Jade, 14 Nov 2026
 
 | Node | Jade | Looked at | Seen |
