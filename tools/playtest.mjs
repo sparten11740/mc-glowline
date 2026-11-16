@@ -1215,6 +1215,10 @@ const CAP_FILLER_REACH = 32;
 const CAP_FILLERS_UNDER = 3;
 const CAPPED_CAMERA_HEIGHT = 3;
 const ON_FLOOR = 0.01;
+// How much redder, 0-255 of red over green, the grey floor a block beside the run must be drawn while Luminel draws the
+// run's light than once Luminel leaves it out: Luminel lights a grey surface in the surface's own colour, more weakly
+// than white, so there its red light reads about 36 redder than none (16 Nov 2026), short of LIT_REDDER on white.
+const CAPPED_LIT_REDDER = 20;
 
 // With Luminel installed, a run whose light Luminel leaves out keeps its halo (docs/plan.md 4.6, decision 15): a red
 // run on grey concrete at midnight, lit by Luminel, is then pushed past Luminel's cap by a grid of its test lights
@@ -1240,7 +1244,7 @@ function checkCapped(node) {
     must(node, `server tp @p ${column + 0.5} ${y - CAP_FILLERS_UNDER} ${middle}; wait 5t; `
       + `cmd luminel grid ${CAP_FILLERS} ${CAP_FILLER_SPACING} ${CAP_FILLER_REACH}; wait 5t; ${away}; wait 40t`);
     const capped = must(node, look);
-    expect(redness(drawn.beside) >= redness(capped.beside) + LIT_REDDER,
+    expect(redness(drawn.beside) >= redness(capped.beside) + CAPPED_LIT_REDDER,
       "a red run's light, drawn by Luminel, goes out once Luminel's cap is filled with lights ranking above it",
       `floor a block beside the run drawn ${rgb(drawn.beside)} before, ${rgb(capped.beside)} past the cap`);
     expect(redness(capped.near) >= redness(capped.beside) + HALO_REDDER,
