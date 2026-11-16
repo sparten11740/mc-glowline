@@ -348,7 +348,7 @@ telling clients at most four times a second, and the tick time measured.
   has one), not its block state: the strip's states are already as many as memory allows on 1.20.1 and 1.21.1
   without FerriteCore, and a property pointing either way would triple them. So the client draws the chevrons each
   frame over the strips it knows carry one, as their block entities arrive and leave (`StripChevrons`,
-  `ChevronDrawing`), within 64 blocks of the player, by the same means as the laying ghost (`LitBoxDrawing`): its
+  `ChevronDrawing`), within 64 blocks of the player, by the same means as the laying ghost (`LitDrawing`): its
   cost is the chevrons in sight, never the strips.
 
 ## 7. Children, discovery and feedback

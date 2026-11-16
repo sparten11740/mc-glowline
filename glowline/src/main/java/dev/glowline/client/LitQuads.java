@@ -1,0 +1,20 @@
+package dev.glowline.client;
+
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+
+/**
+ * Light drawn into the level in a frame, as flat quads at full brightness, each corner in a colour of its own: the
+ * laying ghost's and the chevrons' boxes ({@link Boxes}). What each version's {@code LitDrawing} draws, laid out the
+ * same on every version and written into that version's way of writing vertices.
+ */
+public interface LitQuads {
+    /** Whether there is nothing to draw, so nothing is asked of the game. */
+    boolean isEmpty();
+
+    /**
+     * Writes the quads' corners into a sink, by the pose the level is drawn in, with where the camera is in the level,
+     * in blocks, for what is laid out in the level to be drawn from the camera, as precision on screen needs.
+     */
+    void draw(VertexSink sink, Matrix4f pose, Vec3 camera);
+}

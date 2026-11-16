@@ -2,7 +2,7 @@ package dev.glowline.strip.client;
 
 import dev.glowline.client.Boxes;
 import dev.glowline.client.ClientPlatform;
-import dev.glowline.client.LitBoxDrawing;
+import dev.glowline.client.LitDrawing;
 import dev.glowline.strip.StripBlockEntity;
 import dev.glowline.strip.StripChevrons;
 import dev.glowline.strip.StripStates;
@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Draws the chevrons strips carry ({@link StripChevrons}) each frame, after the level's translucent blocks, by each
- * version's {@link LitBoxDrawing}: over each strip carrying one within sight, a little arrowhead toward the end it
+ * version's {@link LitDrawing}: over each strip carrying one within sight, a little arrowhead toward the end it
  * points to, in the colour the strip shows, as bright as it glows.
  */
 public final class ChevronDrawing {
@@ -28,7 +28,7 @@ public final class ChevronDrawing {
 
     /** Has the chevrons drawn after the level's translucent blocks each frame. */
     public static void register(ClientPlatform platform) {
-        platform.worldDrawing(LitBoxDrawing.drawing(ChevronDrawing::now));
+        platform.worldDrawing(LitDrawing.drawing(() -> Boxes.inLevel(now())));
     }
 
     /** The chevrons' boxes now, in the level, within sight of this client's player. */

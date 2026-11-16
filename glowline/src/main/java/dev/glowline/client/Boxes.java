@@ -1,6 +1,8 @@
 package dev.glowline.client;
 
+import java.util.List;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -12,12 +14,30 @@ import org.joml.Vector3f;
 public final class Boxes {
     /**
      * A box of light to draw in the level: where it is, in blocks, and its colour, as alpha, red, green and blue, as
-     * the laying ghost and the chevrons are drawn (each version's {@code LitBoxDrawing}).
+     * the laying ghost and the chevrons are drawn (each version's {@code LitDrawing}).
      */
     public record Lit(AABB box, int argb) {
     }
 
+    /** Boxes of light in the level, drawn as quads, each from the camera. */
+    private record InLevel(List<Lit> boxes) implements LitQuads {
+        @Override
+        public boolean isEmpty() {
+            return boxes.isEmpty();
+        }
+
+        @Override
+        public void draw(VertexSink sink, Matrix4f pose, Vec3 camera) {
+            boxes.forEach(lit -> Boxes.draw(sink, pose, lit.box().move(-camera.x, -camera.y, -camera.z), lit.argb()));
+        }
+    }
+
     private Boxes() {
+    }
+
+    /** Boxes of light to draw in the level, as what each version's {@code LitDrawing} draws. */
+    public static LitQuads inLevel(List<Lit> boxes) {
+        return new InLevel(boxes);
     }
 
     /** Draws a box, in blocks from the pose's origin, in a colour. */

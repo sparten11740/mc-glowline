@@ -2,7 +2,7 @@ package dev.glowline.strip.client;
 
 import dev.glowline.client.Boxes;
 import dev.glowline.client.ClientPlatform;
-import dev.glowline.client.LitBoxDrawing;
+import dev.glowline.client.LitDrawing;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.Strips;
 import dev.glowline.strip.rules.Strip;
@@ -24,7 +24,7 @@ import net.minecraft.world.phys.HitResult;
  * The laying ghost (docs/plan.md 3, decision 8): while a player holds a strip and looks where it could be laid, a faint
  * strip there in the colour held, lying as it would, and the strips it joins as they would turn to meet it, fainter, so
  * a player sees what laying it will do before they do. Worked out on the client by the rule laying keeps, sneaking
- * too, and drawn after the level's translucent blocks each frame by each version's {@link LitBoxDrawing}.
+ * too, and drawn after the level's translucent blocks each frame by each version's {@link LitDrawing}.
  */
 public final class StripGhost {
     /** How strongly the strip laid shows, and the strips it turns, as alpha, 0 to 255. */
@@ -42,7 +42,7 @@ public final class StripGhost {
 
     /** Has the ghost drawn after the level's translucent blocks each frame. */
     public static void register(ClientPlatform platform) {
-        platform.worldDrawing(LitBoxDrawing.drawing(StripGhost::now));
+        platform.worldDrawing(LitDrawing.drawing(() -> Boxes.inLevel(now())));
     }
 
     /** The ghost's boxes now, for this client's player; none while they hold no strip or look where none could lie. */

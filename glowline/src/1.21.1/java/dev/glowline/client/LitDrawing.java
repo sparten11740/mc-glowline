@@ -3,7 +3,6 @@ package dev.glowline.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.glowline.mc.Mc;
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
@@ -15,27 +14,27 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Draws boxes of light into the level ({@link Boxes.Lit}), as the laying ghost and the chevrons are, in Minecraft
- * 1.21.1's terms: from the camera, as flat quads on a white texture at full brightness through a translucent layer,
- * drawn at once after the level's translucent blocks.
+ * Draws light into the level ({@link LitQuads}), as the laying ghost and the chevrons are, in Minecraft 1.21.1's
+ * terms: as flat quads on a white texture at full brightness through a translucent layer, drawn at once wherever the
+ * client platform has them drawn.
  */
-public final class LitBoxDrawing {
+public final class LitDrawing {
     private static final ResourceLocation WHITE = Mc.id("textures/misc/white.png");
 
-    private LitBoxDrawing() {
+    private LitDrawing() {
     }
 
     /**
-     * What draws the boxes a supplier gives each frame, by the pose the level is drawn in, as {@link
+     * What draws the light a supplier gives each frame, by the pose the level is drawn in, as {@link
      * ClientPlatform#worldDrawing} takes it.
      */
-    public static Consumer<PoseStack> drawing(Supplier<List<Boxes.Lit>> boxes) {
-        return pose -> draw(pose, boxes.get());
+    public static Consumer<PoseStack> drawing(Supplier<? extends LitQuads> light) {
+        return pose -> draw(pose, light.get());
     }
 
-    /** Draws boxes of light, by the pose the level is drawn in. */
-    private static void draw(PoseStack pose, List<Boxes.Lit> boxes) {
-        if (boxes.isEmpty()) {
+    /** Draws light into the level, by the pose the level is drawn in. */
+    private static void draw(PoseStack pose, LitQuads light) {
+        if (light.isEmpty()) {
             return;
         }
         Minecraft game = Minecraft.getInstance();
@@ -43,9 +42,7 @@ public final class LitBoxDrawing {
         MultiBufferSource.BufferSource buffers = game.renderBuffers().bufferSource();
         RenderType layer = RenderType.entityTranslucentEmissive(WHITE);
         VertexConsumer consumer = buffers.getBuffer(layer);
-        VertexSink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
-        boxes.forEach(lit -> Boxes.draw(sink, pose.last().pose(), lit.box().move(-camera.x, -camera.y, -camera.z),
-            lit.argb()));
+        light.draw((x, y, z, argb) -> vertex(consumer, x, y, z, argb), pose.last().pose(), camera);
         buffers.endBatch(layer);
     }
 
