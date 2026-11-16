@@ -35,8 +35,10 @@ import net.minecraft.world.phys.Vec3;
  * ends, so it stands in for its own strips alone and not for a torch or a lamp just past a run's end. A piece keeps its
  * halo as strongly as Luminel did not draw its light in the frame drawn ({@link LightGroup#shown}), so the halo of a
  * piece left out past Luminel's cap, or waiting for its shadow, fades back as its light fades out, and out as it fades
- * in. Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips,
- * and on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by
+ * in; the halos are drawn at Luminel's moment once it has laid its light on the picture ({@link
+ * LuminelApi#afterLights}), over that light, while Luminel says it will call it, else within the frame's pass, as
+ * without Luminel. Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has
+ * no strips, and on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by
  * {@link dev.glowline.compat.Compat}'s client table where Luminel is loaded.
  */
 public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatform> {
@@ -88,10 +90,19 @@ public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatfo
         }
     }
 
-    /** While Luminel draws at all: not under a shader pack it leaves alone, say. */
+    /**
+     * While Luminel's own renderer lays its light on the picture, and so calls what is drawn after it: not with no
+     * backend, under Veil, or where a shader pack draws the light or none is drawn.
+     */
     @Override
-    public boolean casting() {
-        return LuminelApi.drawing();
+    public boolean drawsOverLight() {
+        return LuminelApi.status().afterLights();
+    }
+
+    /** At Luminel's moment once its light is laid on the picture, the game's model-view holding the level's view. */
+    @Override
+    public void drawingOverLight(Runnable drawing) {
+        LuminelApi.afterLights(frame -> drawing.run());
     }
 
     /**

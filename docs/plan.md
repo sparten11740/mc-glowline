@@ -306,30 +306,31 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   either side of each bar, fading out three pixels off, in a translucent layer of its own, for most of the look of
   coloured light at almost no cost and on a Mac (decision 12). The panel's renderer hands over its runs each frame with
   the pose it draws the panel in (`HaloDrawing`), and every panel's halos are drawn together over the light a light
-  renderer lays on the picture (`ClientPlatform.worldDrawingOverLight`, through each tree's `LitDrawing`, which draws
-  the laying ghost and the chevrons too), each faded then by how strongly that light showed in the frame. Luminel reads
-  each surface's colour off the picture as it stands when its pass runs, so a halo drawn before it was taken for the
-  floor's own colour and lit as well; and Luminel knows how strongly it draws a light only once it has chosen the
-  frame's lights, so a halo faded as the panel was drawn lagged a frame behind a light coming back past Luminel's cap,
-  which at a low frame rate is most of its fade. Either way, as the light faded in and the halo out, the floor at a
-  strip's edge read 104 red with the halo alone, 175 with the light alone and up to 194 a tick as they crossed, a flash
-  (the play test `crossfade`, on 1.21.11- and 26.3-neoforge, and 1.21.1-fabric, where the renderer's halo was often
-  drawn after Luminel's pass already but faded a frame late, 16 Nov 2026); now it rises smoothly, never 3 above the
-  light alone. The moment is the first after Luminel's pass on each version, as Luminel's guide lists it (its section
-  7): once the block entities are drawn, before translucent terrain, on 1.20.1 and 1.21.1 (Forge's and NeoForge's
-  `AFTER_BLOCK_ENTITIES` at a low priority, Fabric's `BEFORE_DEBUG_RENDER` in a later phase); once the entities are,
-  before translucent terrain, on 1.21.11 (NeoForge's `AfterEntities`, Fabric's `BEFORE_TRANSLUCENT`, likewise); with the
-  frame's other submits on 26.1 and 26.2, whose translucent geometry is drawn after the solid features, where Luminel
-  draws (as the renderer's own halo already was there); and once the whole level is drawn on 26.3 (NeoForge's
-  `AfterLevel`, its view set again for it, and Fabric's `END_MAIN`, likewise after Luminel's own listener), where
-  Luminel draws only once the game's one main pass has closed, so the halo is drawn at once in a pass of its own, after
-  translucent terrain and against the level's depth, where water and stained glass in front of it hide it. So that
-  moment is taken only while a light renderer draws any light (`GlowLights.casting`, asked each frame by `HaloDrawing`);
-  where none draws, Luminel not installed or drawing nothing, the halos are drawn within the frame's pass
-  (`ClientPlatform.worldDrawingInPass`: the frame's collector from 26.1, before translucent terrain, as the panel's own
-  were; up to 1.21.11 the moment over the light, before translucent terrain there already), and look as they always did:
-  on 26.3 water and stained glass show them through (the play test `underwater`); before 26.3, water hides a halo under
-  it, and always did.
+  renderer lays on the picture, at the moment it names once that light is laid (`GlowLights.Sink.drawingOverLight`:
+  Luminel's `afterLights`), through each tree's `LitDrawing`, which draws the laying ghost and the chevrons too, each
+  faded then by how strongly that light showed in the frame. Luminel reads each surface's colour off the picture as it
+  stands when its pass runs, so a halo drawn before it was taken for the floor's own colour and lit as well; and Luminel
+  knows how strongly it draws a light only once it has chosen the frame's lights, so a halo faded as the panel was drawn
+  lagged a frame behind a light coming back past Luminel's cap, which at a low frame rate is most of its fade. Either
+  way, as the light faded in and the halo out, the floor at a strip's edge read 104 red with the halo alone, 175 with
+  the light alone and up to 194 a tick as they crossed, a flash (the play test `crossfade`, on 1.21.11- and
+  26.3-neoforge, and 1.21.1-fabric, where the renderer's halo was often drawn after Luminel's pass already but faded a
+  frame late, 16 Nov 2026); now it rises smoothly, never 3 above the light alone. Luminel calls that moment every frame
+  its own renderer lays its light, whether or not a light is placed, on the client's main thread, the game's model-view
+  holding the level's view as while block entities are drawn, so each panel's halos are drawn there by the pose its
+  renderer drew the panel in; at once, by each version's own drawing: through the game's buffers up to 26.1, staged and
+  drawn by the layer's own pipeline on 26.2, and in a pass of their own on 26.3, where Luminel lays its light only once
+  the whole level is drawn, so there the halos are drawn after translucent terrain, against the level's depth, where
+  water and stained glass in front of them hide them. Glowline first found that moment itself, on each loader and
+  version, in the game's drawing events just after Luminel's own listener (by a lower priority or a later phase), as
+  Luminel's guide listed them; since Luminel 0.1.0-alpha.2 names the moment itself (16 Nov 2026), that table is gone
+  from Glowline. The moment is taken only while Luminel says it will call it (`LightStatus.afterLights`, asked each
+  frame by `HaloDrawing` through `GlowLights.drawsOverLight`), which it does not with no backend, under Veil, or where a
+  shader pack draws its lights or none are drawn; otherwise, and without Luminel, the halos are drawn within the frame's
+  pass (`ClientPlatform.worldDrawingInPass`: before translucent terrain, once the block entities are drawn, up to
+  1.21.11; with the frame's collector from 26.1, as the panel's own were), and look as they always did: on 26.3 water
+  and stained glass show them through (the play test `underwater`); before 26.3, water hides a halo under it, and always
+  did.
 - Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
   15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
   frame the panel is drawn, the halo is drawn round each piece of it as strongly as the sink did not show its
@@ -611,8 +612,9 @@ Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
     strip into the translucent layer, with its sorting and its own look under each shader pack, on twelve nodes, or
     draw every strip each frame. So a strip no panel lights casts none: the halo comes with a panel, as the modes do.
     `GlowLights` waits for real coloured light, its first sink, rather than being built now for the halo alone. Since
-    16 Nov 2026 the renderer works the halo out and hands it over, and it is drawn once the frame's real light is
-    (section 4.6), not with the panel, which put it in the picture that light is laid over.
+    16 Nov 2026 the renderer works the halo out and hands it over, and it is drawn once the frame's real light is, at
+    the moment the light renderer names (section 4.6), not with the panel, which put it in the picture that light is
+    laid over.
 13. Linking and copying share one gesture: sneak-using a placed panel with a panel's item takes that panel's
     settings (its setting, its runs' own colours and its scenes) onto the item, which glints, and has the item
     remember the panel. Placed, the item makes a panel with those settings; sneak-used on a strip, it links that
@@ -667,15 +669,16 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     each frame (`shown`, 0 to 1 by the light's fade: 0 past its cap, or waiting for its shadow), so every strip shows
     its light one way or the other, the halo cross-fading with the light as Luminel fades it in and out over three
     ticks, with no dark gap and no pop; where Luminel draws nothing at all, every piece keeps its whole halo. The halo
-    is drawn after Luminel's pass, as Luminel's guide asks, and faded by `shown` asked then (16 Nov 2026): drawn before
-    it, as the panel's renderer drew it, it was taken for the colour of the floor beneath and lit; and faded by `shown`
-    asked as the panel was drawn, before Luminel chose the frame's lights, it lagged a frame behind a light coming back
-    past the cap, which at a low frame rate is most of its fade; either way the floor at a strip's edge flashed brighter
-    than either as they crossed (the play test `crossfade`; section 4.6 has the moment on each version). A dark run
-    casts none and keeps its faint halo, as do runs on a Create contraption, whose world is not the player's. Glowline
-    compiles the integration against `dev.luminel:luminel-api` from the local Maven repository
-    (`-Pglowline.requireLuminel` refuses a build without it); CI has no Luminel there, so CI's jars leave it out until
-    the API is published where CI can reach it.
+    is drawn over Luminel's light, at the moment Luminel calls once it has laid that light (`afterLights`, while
+    `LightStatus.afterLights` says it will), as Luminel's guide asks, and faded by `shown` asked then (16 Nov 2026):
+    drawn before it, as the panel's renderer drew it, it was taken for the colour of the floor beneath and lit; and
+    faded by `shown` asked as the panel was drawn, before Luminel chose the frame's lights, it lagged a frame behind a
+    light coming back past the cap, which at a low frame rate is most of its fade; either way the floor at a strip's
+    edge flashed brighter than either as they crossed (the play test `crossfade`; section 4.6). A dark run casts none
+    and keeps its faint halo, as do runs on a Create contraption, whose world is not the player's. Glowline compiles the
+    integration against `dev.luminel:luminel-api` from the local Maven repository (`-Pglowline.requireLuminel` refuses a
+    build without it); CI has no Luminel there, so CI's jars leave it out until the API is published where CI can reach
+    it.
 
 Jan's ask on power (15 Nov 2026): "Can we enable power automatically when the energy mod is detected? Should be off
 switchable via config". What was chosen within it, for him to confirm or overturn:

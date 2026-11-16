@@ -51,24 +51,9 @@ public interface ClientPlatform {
     void worldDrawing(java.util.function.Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing);
 
     /**
-     * Has something drawn into the level each frame over the light a light renderer lays on its picture (Luminel's,
-     * docs/plan.md 4.6), by the pose the level is drawn in, with the game's view as its block entities are drawn in:
-     * up to 1.21.11 at once, once its block entities are drawn and that light after them, before translucent terrain;
-     * from 26.1 to 26.2 submitted to the frame's collector, whose translucent geometry is drawn after that light; on
-     * 26.3, which lays that light once the whole level is drawn, at once after it. Drawn sooner, it would be in the
-     * picture as the light is laid over it, which would take it for the colour of the surface beneath and light it.
-     */
-    //? if >=26.1 && <26.3 {
-    /*void worldDrawingOverLight(java.util.function.BiConsumer<com.mojang.blaze3d.vertex.PoseStack,
-        net.minecraft.client.renderer.SubmitNodeCollector> drawing);
-    *///?} else
-    void worldDrawingOverLight(java.util.function.Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing);
-
-    /**
      * Has something drawn into the level each frame within the frame's pass, with the level's own translucent things,
-     * before translucent terrain, by the pose the level is drawn in: up to 1.21.11 at once, at the moment {@link
-     * #worldDrawingOverLight} has things drawn, which comes before translucent terrain there; from 26.1 submitted to
-     * the frame's collector, as {@link #worldDrawing} has things drawn.
+     * before translucent terrain, by the pose the level is drawn in: up to 1.21.11 at once, once its block entities are
+     * drawn; from 26.1 submitted to the frame's collector, as {@link #worldDrawing} has things drawn.
      */
     //? if >=26.1 {
     /*void worldDrawingInPass(java.util.function.BiConsumer<com.mojang.blaze3d.vertex.PoseStack,

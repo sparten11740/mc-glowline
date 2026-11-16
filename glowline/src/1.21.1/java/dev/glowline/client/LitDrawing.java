@@ -33,11 +33,11 @@ public final class LitDrawing {
     }
 
     /**
-     * What draws the light a supplier gives each frame over a light renderer's, as {@link
-     * ClientPlatform#worldDrawingOverLight} takes it: at once, as {@link #drawing} does.
+     * What draws the light a supplier gives at once each time it runs, by no pose of its own, the game's model-view
+     * holding the level's view: as a light renderer has things drawn over the light it lays on the picture.
      */
-    public static Consumer<PoseStack> overLight(Supplier<? extends LitQuads> light) {
-        return drawing(light);
+    public static Runnable atOnce(Supplier<? extends LitQuads> light) {
+        return () -> draw(new PoseStack(), light.get());
     }
 
     /** Draws light into the level, by the pose the level is drawn in. */

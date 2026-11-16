@@ -14,22 +14,23 @@ import org.joml.Matrix4f;
  * Draws the soft halos round runs (docs/plan.md 4.6, decision 12) each frame, by each version's {@link LitDrawing}:
  * each panel's renderer hands over its runs as it draws them, with the pose it draws the panel in, and their halos are
  * all drawn together, each as strongly as a light renderer did not show its piece's light in that frame. While a light
- * renderer draws any light (Luminel's, decision 15), they are drawn once that light is. Drawn with the panel, a halo
- * was in the picture as the light was laid over it, which took the halo for the colour of the floor beneath and lit it
- * too; and faded by how strongly the light was to show, asked before the frame's light was chosen, it lagged a frame
- * behind the light coming back past Luminel's cap. Either way, the floor at a strip's edge flared brighter than the
- * halo or the light alone as the two crossed. Where none draws, they are drawn within the frame's pass as the panel's
- * own were, before translucent terrain, and look as they did: on 26.3, where that light is drawn only once the whole
- * level is, drawn then they would lie hidden under water and stained glass, which show them through. Each panel's halos
- * are drawn once a frame, as it was last handed over in that frame ({@link FrameHandOvers}): a shader pack's shadow
- * pass, which calls the panel's renderer before the main pass does, with the pose of the sun's or the moon's view, had
- * them drawn twice, once out of place; and what a renderer hands over once that moment has passed, in a screen or a
- * preview, is dropped as the next frame begins, never drawn a frame late from where the camera was. While a light
- * renderer draws, each panel's bars are drawn again here, over its light and exactly over the renderer's own: those
- * were in the picture as Luminel laid the run's own light over it, which lit them too, a sixteenth of a block from that
- * light, so a strip fading in or out took on most of the change in a tick as its light and its bar crossed (the play
- * test `fades`, 16 Nov 2026). The renderer's own are kept beneath, for where this copy lies hidden: under water and
- * stained glass on 26.3, which draws it once the whole level is.
+ * renderer lays its light on the picture (Luminel's, decision 15), they are drawn at the moment it names once it has
+ * ({@link GlowLights.Sink#drawingOverLight}). Drawn with the panel, a halo was in the picture as the light was laid
+ * over it, which took the halo for the colour of the floor beneath and lit it too; and faded by how strongly the light
+ * was to show, asked before the frame's light was chosen, it lagged a frame behind the light coming back past
+ * Luminel's cap. Either way, the floor at a strip's edge flared brighter than the halo or the light alone as the two
+ * crossed. Where none lays any, they are drawn within the frame's pass as the panel's own were, before translucent
+ * terrain, and look as they did: on 26.3, where that light is laid only once the whole level is drawn, drawn then they
+ * would lie hidden under water and stained glass, which show them through. Each panel's halos are drawn once a frame,
+ * as it was last handed over in that frame ({@link FrameHandOvers}): a shader pack's shadow pass, which calls the
+ * panel's renderer before the main pass does, with the pose of the sun's or the moon's view, had them drawn twice,
+ * once out of place; and what a renderer hands over once that moment has passed, in a screen or a preview, is dropped
+ * as the next frame begins, never drawn a frame late from where the camera was. While a light renderer lays its light,
+ * each panel's bars are drawn again here, over its light and exactly over the renderer's own: those were in the
+ * picture as Luminel laid the run's own light over it, which lit them too, a sixteenth of a block from that light, so
+ * a strip fading in or out took on most of the change in a tick as its light and its bar crossed (the play test
+ * `fades`, 16 Nov 2026). The renderer's own are kept beneath, for where this copy lies hidden: under water and stained
+ * glass on 26.3, where it is drawn once the whole level is.
  */
 public final class HaloDrawing {
     /**
@@ -75,19 +76,19 @@ public final class HaloDrawing {
     }
 
     /**
-     * Has the halos drawn each frame, within the frame's pass where no light renderer draws any light, else over that
+     * Has the halos drawn each frame, within the frame's pass where no light renderer lays any light, else over that
      * light with the bars again; and whatever waits from the frame before dropped as each frame begins.
      */
     public static void register(ClientPlatform platform) {
         platform.frameBeginning(WAITING::newFrame);
         platform.worldDrawingInPass(LitDrawing.drawing(HaloDrawing::takeInPass));
-        platform.worldDrawingOverLight(LitDrawing.overLight(HaloDrawing::take));
+        GlowLights.drawingOverLight(LitDrawing.atOnce(HaloDrawing::takeOverLight));
     }
 
     /**
      * Hands over a panel's runs as drawn in this frame, by the pose its renderer draws the panel in, for their halos to
      * be drawn later in the frame, as strongly as the light of each of their pieces does not show then, and their bars
-     * again over a light renderer's light while one draws any; in place of however it was handed over before in the
+     * again over a light renderer's light while one lays any; in place of however it was handed over before in the
      * frame.
      */
     static void handOver(PanelBlockEntity panel, Matrix4f pose, RunLights.Frame lights, GlowLights.Shown shown) {
@@ -97,18 +98,18 @@ public final class HaloDrawing {
     }
 
     /**
-     * The runs of the panels handed over this frame, to draw within the frame's pass where no light renderer draws any
+     * The halos of the panels handed over this frame, to draw within the frame's pass where no light renderer lays any
      * light, as the panel's own were; else none, as they wait for that light, to be drawn over it.
      */
     private static LitQuads takeInPass() {
-        return GlowLights.casting() ? NOTHING : take();
+        return GlowLights.drawsOverLight() ? NOTHING : new FrameRuns(WAITING.take(), false);
     }
 
     /**
-     * The runs of the panels handed over this frame and not drawn yet, to draw now, none kept: their bars too, over the
-     * light, while a light renderer draws any.
+     * The runs of the panels handed over this frame and not drawn yet, to draw now over a light renderer's light, none
+     * kept: their halos and their bars.
      */
-    private static LitQuads take() {
-        return new FrameRuns(WAITING.take(), GlowLights.casting());
+    private static LitQuads takeOverLight() {
+        return new FrameRuns(WAITING.take(), true);
     }
 }
