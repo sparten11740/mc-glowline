@@ -195,9 +195,7 @@ public final class RunLights {
      * What a controller draws of its runs now, at so many ticks of the drawing clock, the player's crosshair resting on
      * one of its controls (or nothing): its bars lit, none while its run is still and settled, its own mesh showing it;
      * the halo round each bar, and the light the runs cast, always. Settled means its look has not changed for long
-     * enough that its strips' meshes, which the server relights as it may, show it as the bars would; and never while
-     * a light renderer lays its light on the picture, which lights the meshes with the run's own light, while the bars
-     * are drawn again over it ({@link HaloDrawing}) in their own colours.
+     * enough that its strips' meshes, which the server relights as it may, show it as the bars would.
      */
     public static Frame of(PanelBlockEntity panel, @Nullable PanelControls.Control looked, double ticks) {
         Level level = panel.getLevel();
@@ -212,8 +210,7 @@ public final class RunLights {
         double waved = ticks - watch.waveFrom();
         boolean drawnOver = shown.redstone() == RedstoneSetting.GAUGE || shown.redstone() == RedstoneSetting.DIMMER;
         boolean settled = !shown.mode().moving() && shown.equals(panel.shown()) && !drawnOver && !panel.alarmed()
-            && waved > waveTicks(walked.length()) && fade.since(ticks) > meshesFollowTicks(walked)
-            && !GlowLights.drawsOverLight();
+            && waved > waveTicks(walked.length()) && fade.since(ticks) > meshesFollowTicks(walked);
         Look look = new Look(fade, share, ticks + Math.floorMod(panel.getBlockPos().hashCode(), PHASES), waved,
             walked.length());
         int[] lights = new int[walked.bars().size()];
