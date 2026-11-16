@@ -1,0 +1,14 @@
+{
+  "about": "Away from corner runs, a click lays a corner strip only within 3 pixels of an inside edge: in the open middle of a ceiling, and 4 pixels off the wall, it lays a strip on the ceiling as ever.",
+  "steps": [
+    {"fill": [[0, 0, 0], [7, 0, 7]], "block": "minecraft:stone"},
+    {"fill": [[0, 1, 1], [7, 3, 1]], "block": "minecraft:stone"},
+    {"fill": [[0, 4, 1], [7, 4, 7]], "block": "minecraft:stone"},
+    {"lay": {"click": [4, 4, 4], "face": "down", "hit": [0.5, 0, 0.5], "yaw": 180, "pitch": -40}},
+    {"lay": {"click": [2, 4, 2], "face": "down", "hit": [0.5, 0, 0.25], "yaw": 180, "pitch": -40}}
+  ],
+  "expect": [
+    {"at": [4, 3, 4], "path": "up:north up:south"},
+    {"at": [2, 3, 2], "path": "up:north up:south"}
+  ]
+}

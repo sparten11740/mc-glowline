@@ -1,0 +1,18 @@
+{
+  "about": "Under a ceiling, clicks near the top of the north wall lay a cove of corner strips along it into the room's corner; one laid near the top of the east wall turns the strip in the corner round from one wall to the other.",
+  "steps": [
+    {"fill": [[1, 4, 1], [5, 4, 4]], "block": "minecraft:stone"},
+    {"fill": [[1, 1, 1], [5, 3, 1]], "block": "minecraft:stone"},
+    {"fill": [[5, 1, 2], [5, 3, 4]], "block": "minecraft:stone"},
+    {"lay": {"click": [2, 4, 2], "face": "down", "hit": [0.5, 0, 0.06], "yaw": 180, "pitch": -45}},
+    {"lay": {"click": [3, 4, 2], "face": "down", "hit": [0.5, 0, 0.06], "yaw": 180, "pitch": -45}},
+    {"lay": {"click": [4, 4, 2], "face": "down", "hit": [0.5, 0, 0.06], "yaw": 180, "pitch": -45}},
+    {"lay": {"click": [4, 4, 3], "face": "down", "hit": [0.94, 0, 0.5], "yaw": -90, "pitch": -45}}
+  ],
+  "expect": [
+    {"at": [2, 3, 2], "corner": "up-north:west up-north:east"},
+    {"at": [3, 3, 2], "corner": "up-north:west up-north:east"},
+    {"at": [4, 3, 2], "corner": "up-north:west up-east:south"},
+    {"at": [4, 3, 3], "corner": "up-east:north up-east:south"}
+  ]
+}

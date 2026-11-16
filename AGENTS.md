@@ -37,9 +37,13 @@ plan and its milestones; `README.md` is for players and stays short.
   same on every version, touching only `BlockPos`, `Direction`, `BlockState` and its own small world interface (the
   strip's `StripWorld`), and unit-tested; and beside them, in `glowline/src/main`, its game-facing code that is the same
   on every version (the strip's states, shapes, behaviour and registration in `Strips`), with what only a client runs
-  in its `client/` (the strip's tint, its laying ghost, its chevrons). A feature's tables that the generator reads too
-  sit in `glowline/src/main/resources/glowline/` (the strip's colours, `strip_colours.json`). `Glowline.FEATURES` lists
-  the features; each registers what it brings through `Platform`, and its client half what it draws by through
+  in its `client/` (the strip's tint, its laying ghost, its chevrons). The strip comes in two kinds, the strip on a
+  face and the corner strip tucked into an edge, each a block with its own state, shapes and rules (`StripKind`:
+  `FaceKind` and `CornerKind`, `CornerStripBlock` extending each tree's `LedStripBlock`), sharing what joins, walks
+  runs, cuts and holds through `rules/Laid`, so no code outside a kind branches on kinds; which kind a click lays is
+  `rules/HandLaying`, read by placing, the ghost and the unit tests alike. A feature's tables that the generator reads
+  too sit in `glowline/src/main/resources/glowline/` (the strip's colours, `strip_colours.json`). `Glowline.FEATURES`
+  lists the features; each registers what it brings through `Platform`, and its client half what it draws by through
   `dev/glowline/client/ClientPlatform`, listed in `GlowlineClient.FEATURES`. The features are the strip (`strip/`)
   and the controller (`controller/`: the LED panel, `PanelControls` laying out its face, `PanelBlockEntity` lighting
   its runs, `PanelRuns` keeping which controller lights which strip, `PanelPower` paying for its light where the
@@ -91,8 +95,8 @@ plan and its milestones; `README.md` is for players and stays short.
 - **Sides.** Game logic runs on the server. Client-only classes live in `client/` and are never loaded by shared or
   server code.
 - **Saves.** What the last release saved still loads: a missing key gets a sensible default, enums go by name with a
-  fallback, a block state property is never removed or renamed, and the strip path table (`strip_paths.json`) is
-  frozen, a number never changing its ends. Each release's save fixture
+  fallback, a block state property is never removed or renamed, and the path tables (`strip_paths.json`,
+  `corner_paths.json`) are frozen, a number never changing its ends. Each release's save fixture
   (`src/test/resources/fixtures/<version>/<node>/`, never recorded over) loads as it was saved on its node and on every
   newer Minecraft version's, as the GameTest `SaveFixtures` checks.
 - **Network.** No custom packets: the controller is a touch panel worked in the world, as Skyliners' LED panel is (a

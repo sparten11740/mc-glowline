@@ -14,14 +14,15 @@ import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 /**
  * A panel's runs give their light from straight pieces (docs/plan.md 4.6): a straight run is one piece along its
- * middle, on its face; where it is lit strip by strip, pieces of four strips; a turn starts a new stretch, and a run
- * beside it stays its own; and however many pieces a panel's runs make, no more than allowed are left, each bar in
- * exactly one, each piece in the average of its bars' light.
+ * middle, on its face, facing out of it, or a corner run's out of its corner; where it is lit strip by strip, pieces of
+ * four strips; a turn starts a new stretch, and a run beside it stays its own; and however many pieces a panel's runs
+ * make, no more than allowed are left, each bar in exactly one, each piece in the average of its bars' light.
  */
 class RunStretchesTest {
     private static final double DELTA = 1e-9;
@@ -30,6 +31,8 @@ class RunStretchesTest {
     /** The most pieces a panel casts, and the most strips a piece covers lit strip by strip, as RunLights asks. */
     private static final int MOST_PIECES = 32;
     private static final int PIECE_STRIPS = 4;
+    /** How far a corner strip's bar stands out of each face meeting at its edge, in blocks: two pixels. */
+    private static final double CORNER_DEPTH = 2 / 16.0;
     /** No limit to the strips a piece covers: each stretch whole. */
     private static final int WHOLE = Integer.MAX_VALUE;
 
@@ -42,8 +45,27 @@ class RunStretchesTest {
         RunStretches.Piece piece = pieces.get(0);
         assertVec(new Vec3(0.5, HALF_PIXEL, 0), piece.from());
         assertVec(new Vec3(0.5, HALF_PIXEL, 5), piece.to());
-        assertEquals(Direction.DOWN, piece.face());
+        assertEquals(List.of(Direction.DOWN), piece.faces());
+        assertVec(new Vec3(0, 1, 0), piece.facing());
         assertEquals(bars.size(), piece.bars().length);
+    }
+
+    /**
+     * A run of three corner strips tucked into the edge where a ceiling meets a north wall is one piece along the
+     * middle of their bars, lying against both faces, its light facing straight out of the corner: down out of the
+     * ceiling and south out of the wall, half each.
+     */
+    @Test
+    void cornerRunFacesOutOfItsCorner() {
+        List<RunStretches.Bar> bars = new ArrayList<>();
+        IntStream.range(0, 3).forEach(x -> bars.addAll(underCeilingByNorthWall(new BlockPos(x, 0, 0))));
+        List<RunStretches.Piece> pieces = RunStretches.of(bars, WHOLE, MOST_PIECES);
+        assertEquals(1, pieces.size());
+        RunStretches.Piece piece = pieces.get(0);
+        assertVec(new Vec3(0, 1 - CORNER_DEPTH / 2, CORNER_DEPTH / 2), piece.from());
+        assertVec(new Vec3(3, 1 - CORNER_DEPTH / 2, CORNER_DEPTH / 2), piece.to());
+        assertEquals(List.of(Direction.UP, Direction.NORTH), piece.faces());
+        assertVec(new Vec3(0, -Math.sqrt(0.5), Math.sqrt(0.5)), piece.facing());
     }
 
     /** Lit strip by strip, the same run is cut into four strips and the one left over. */
@@ -88,7 +110,7 @@ class RunStretchesTest {
         List<RunStretches.Bar> bars = northward(0, 200);
         List<RunStretches.Piece> pieces = RunStretches.of(bars, PIECE_STRIPS, MOST_PIECES);
         assertTrue(pieces.size() <= MOST_PIECES, pieces.size() + " pieces");
-        pieces.forEach(piece -> assertEquals(Direction.DOWN, piece.face()));
+        pieces.forEach(piece -> assertEquals(List.of(Direction.DOWN), piece.faces()));
         pieces.forEach(piece -> assertEquals(0.5, piece.from().x, DELTA));
         pieces.forEach(piece -> assertEquals(0.5, piece.to().x, DELTA));
         assertEquals(0, pieces.stream().mapToDouble(piece -> piece.from().z).min().orElseThrow(), DELTA);
@@ -107,20 +129,22 @@ class RunStretchesTest {
             new BlockPos(2 * (at % 10), 0, 2 * (at / 10)))));
         List<RunStretches.Piece> pieces = RunStretches.of(bars, WHOLE, MOST_PIECES);
         assertTrue(pieces.size() <= MOST_PIECES, pieces.size() + " pieces");
-        pieces.forEach(piece -> assertEquals(Direction.DOWN, piece.face()));
+        pieces.forEach(piece -> assertEquals(List.of(Direction.DOWN), piece.faces()));
         assertEveryBarOnce(bars, pieces);
 
         List<RunStretches.Bar> floorAndWall = new ArrayList<>(strip("down:north down:south", BlockPos.ZERO));
         floorAndWall.addAll(strip("north:down north:up", new BlockPos(0, 1, 0)));
         List<RunStretches.Piece> one = RunStretches.of(floorAndWall, WHOLE, 1);
         assertEquals(1, one.size());
-        assertNull(one.get(0).face());
+        assertTrue(one.get(0).faces().isEmpty());
+        assertNull(one.get(0).facing());
     }
 
     /** A piece's light is the average of its bars': half red and half blue make purple. */
     @Test
     void pieceLightIsItsBarsAverage() {
-        RunStretches.Piece piece = new RunStretches.Piece(Vec3.ZERO, Vec3.ZERO, Direction.DOWN, new int[] {0, 2});
+        RunStretches.Piece piece = new RunStretches.Piece(Vec3.ZERO, Vec3.ZERO, List.of(Direction.DOWN),
+            new int[] {0, 2});
         assertEquals(0x800080, RunStretches.colour(piece, new int[] {0xFF0000, 0x00FF00, 0x0000FF}));
     }
 
@@ -136,7 +160,20 @@ class RunStretchesTest {
         String[] end = ends.split(" ");
         StripPath path = StripPath.between(StripPath.End.parse(end[0]), StripPath.End.parse(end[1]));
         return StripLights.bars(Strip.plain(path)).stream().map(bar -> new RunStretches.Bar(
-            bar.box().move(at.getX(), at.getY(), at.getZ()), bar.face(), bar.edge(), at)).toList();
+            bar.box().move(at.getX(), at.getY(), at.getZ()), bar.faces(), bar.edge(), at)).toList();
+    }
+
+    /**
+     * The two bars of a corner strip lying straight along the edge where a ceiling meets a north wall, in the block at
+     * a position: tucked into that edge, from its middle out to its west end and to its east end.
+     */
+    private static List<RunStretches.Bar> underCeilingByNorthWall(BlockPos at) {
+        double overMiddle = CORNER_DEPTH / 2;
+        List<Direction> corner = List.of(Direction.UP, Direction.NORTH);
+        AABB west = new AABB(0, 1 - CORNER_DEPTH, 0, 0.5 + overMiddle, 1, CORNER_DEPTH);
+        AABB east = new AABB(0.5 - overMiddle, 1 - CORNER_DEPTH, 0, 1, 1, CORNER_DEPTH);
+        return List.of(new RunStretches.Bar(west.move(at.getX(), at.getY(), at.getZ()), corner, Direction.WEST, at),
+            new RunStretches.Bar(east.move(at.getX(), at.getY(), at.getZ()), corner, Direction.EAST, at));
     }
 
     private static void assertEveryBarOnce(List<RunStretches.Bar> bars, List<RunStretches.Piece> pieces) {

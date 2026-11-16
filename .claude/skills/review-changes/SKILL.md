@@ -46,8 +46,9 @@ Run these and treat any failure as a finding:
 - **Generated files are reproducible:** if `tools/generate_resources.mjs` or anything it writes changed, rerun it, then
   `git status --short` again. A file that changes means a generated file was edited by hand, or the script and its
   output disagree. Leave the regenerated files in place and report it.
-- **The path table is frozen:** `git diff HEAD -- glowline/src/test/resources/strip_paths.json` prints nothing. A path
-  number that changes its ends breaks every saved world (the unit test says so too; never rewrite the table to pass).
+- **The path tables are frozen:** `git diff HEAD -- glowline/src/test/resources/strip_paths.json
+  glowline/src/test/resources/corner_paths.json` prints nothing. A path number that changes its ends breaks every
+  saved world (the unit tests say so too; never rewrite a table to pass).
 - **Java 17 where the 1.20.1 nodes compile:** this prints nothing, or each hit is in a tree only newer nodes compile:
   `git grep -nE 'getFirst\(\)|getLast\(\)|\.reversed\(\)|Math\.clamp|case [A-Z][A-Za-z]* [a-z][A-Za-z]* ->' -- glowline/src/main glowline/src/1.20.1 glowline/src/test glowline/src/gametest`.
 - **Boundaries:** the build's `BoundariesTest` fails naming each file and import that crosses a layer: each feature's

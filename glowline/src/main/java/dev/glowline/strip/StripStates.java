@@ -4,7 +4,6 @@ import dev.glowline.strip.rules.EndKind;
 import dev.glowline.strip.rules.Glow;
 import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripPath;
-import java.util.function.UnaryOperator;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -63,17 +62,5 @@ public final class StripStates {
     static BlockState with(BlockState state, Strip strip) {
         return state.setValue(PATH, strip.path().number()).setValue(FIRST_END, strip.first())
             .setValue(SECOND_END, strip.second());
-    }
-
-    /**
-     * A strip's state turned or mirrored, as a structure is placed or a contraption that turned it sets it down: its
-     * path, and each end's kind kept at its end.
-     */
-    public static BlockState turned(BlockState state, UnaryOperator<Direction> turn) {
-        Strip strip = strip(state);
-        StripPath now = strip.path().turned(turn);
-        boolean kept = now.first().equals(strip.path().first().turned(turn));
-        return with(state, kept ? new Strip(now, strip.first(), strip.second()) : new Strip(now, strip.second(),
-            strip.first()));
     }
 }

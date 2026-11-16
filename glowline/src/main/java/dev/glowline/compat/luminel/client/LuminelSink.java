@@ -14,7 +14,6 @@ import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -24,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
  * its runs are not; that renews the group's lease, so its light goes soon after the panel stops ticking, and the group
  * is cleared once the panel leaves the client's level. Luminel eases each light's colour and brightness from one tick
  * to the next, frame by frame, so the modes move in it as smoothly as on the strips. One segment light along each
- * straight piece of its runs ({@link RunLights.Shine}), facing out of the face its strips lie on, so a strip on a wall
+ * straight piece of its runs ({@link RunLights.Shine}), facing out of its strips' face or corner, so a strip on a wall
  * lights the room and not the far side of the wall; in its piece's light this tick, its true colour, so the modes'
  * flashing limits and calm lights hold in the light cast as well; reaching as far as the run's glow lights blocks; and
  * standing in for the game light its strips give off ({@link Light#standingIn}), so the floor beside a light-blue run
@@ -97,7 +96,7 @@ public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatfo
     /**
      * A piece of a run's light as Luminel's, in world blocks from the panel's corner, stopping just short of its ends:
      * in the piece's light now, which carries the glow's looks and the mode's own rise and fall, standing in for its
-     * strips' game light, facing out of the face its strips lie on, where they lie on one.
+     * strips' game light, facing as the piece faces, out of its strips' face or corner.
      */
     private static SegmentLight light(BlockPos origin, RunLights.Shine shine, float reach) {
         Vec3 corner = Vec3.atLowerCornerOf(origin);
@@ -108,7 +107,7 @@ public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatfo
         Vec3 to = corner.add(shine.to()).subtract(inset);
         SegmentLight light = SegmentLight.between(from.x, from.y, from.z, to.x, to.y, to.z).colour(shine.rgb())
             .reach(reach).standingIn(true);
-        Direction face = shine.face();
-        return face == null ? light : light.facing(-face.getStepX(), -face.getStepY(), -face.getStepZ());
+        Vec3 facing = shine.facing();
+        return facing == null ? light : light.facing(facing.x, facing.y, facing.z);
     }
 }

@@ -20,7 +20,6 @@ import java.util.WeakHashMap;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -60,7 +59,7 @@ public final class RunLights {
 
         /** The light the runs cast now: each straight piece of them, in the average of its bars' light. */
         public List<Shine> shines() {
-            return pieces.stream().map(piece -> new Shine(piece.from(), piece.to(), piece.face(),
+            return pieces.stream().map(piece -> new Shine(piece.from(), piece.to(), piece.facing(),
                 RunStretches.colour(piece, lights))).toList();
         }
 
@@ -82,10 +81,12 @@ public final class RunLights {
     }
 
     /**
-     * A straight piece of a run's light now: its two ends, in blocks from the controller's corner, the face its strips
-     * lie on, or nothing where it joins strips on several, and its light, as red, green and blue.
+     * A straight piece of a run's light now: its two ends, in blocks from the controller's corner; the way it faces,
+     * one block long, out of the face its strips lie on or straight out of the corner corner strips lie in, or nothing
+     * where it joins strips lying otherwise (see {@link RunStretches.Piece#facing}); and its light, as red, green and
+     * blue.
      */
-    public record Shine(Vec3 from, Vec3 to, @Nullable Direction face, int rgb) {
+    public record Shine(Vec3 from, Vec3 to, @Nullable Vec3 facing, int rgb) {
     }
 
     /**
@@ -328,11 +329,13 @@ public final class RunLights {
     }
 
     /**
-     * A bar of a strip so far along a run, in its own colour, moved by the strip's offset from the controller's corner.
+     * A bar of a strip so far along a run, in its own colour, moved by the strip's offset from the controller's corner,
+     * its halo on each face it lies against: a strip's on the face it lies on, a corner strip's on both at its edge.
      */
     private static Bar bar(StripLights.Bar bar, BlockPos strip, BlockPos offset, int step, int own) {
         AABB box = bar.box().move(offset.getX(), offset.getY(), offset.getZ());
-        return new Bar(box.inflate(COVER), step, own, Halos.beside(box, bar.face(), bar.edge()),
-            new RunStretches.Bar(box, bar.face(), bar.edge(), strip));
+        List<float[]> halo = bar.faces().stream().flatMap(face -> Halos.beside(box, face, bar.edge()).stream())
+            .toList();
+        return new Bar(box.inflate(COVER), step, own, halo, new RunStretches.Bar(box, bar.faces(), bar.edge(), strip));
     }
 }

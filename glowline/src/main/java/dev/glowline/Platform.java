@@ -45,11 +45,11 @@ public interface Platform {
     <T extends Item> Supplier<T> item(String name, Function<Item.Properties, T> factory);
 
     /**
-     * Registers a block entity type by its name, for the block given, its block entities made by the factory from
+     * Registers a block entity type by its name, for the blocks given, its block entities made by the factory from
      * their position and block state, when the game registers them.
      */
     <T extends BlockEntity> Supplier<BlockEntityType<T>> blockEntity(String name,
-        BiFunction<BlockPos, BlockState, T> factory, Supplier<? extends Block> block);
+        BiFunction<BlockPos, BlockState, T> factory, List<? extends Supplier<? extends Block>> blocks);
 
     /**
      * Registers something by its name in another of the game's registries, as another mod adds them (Create's display

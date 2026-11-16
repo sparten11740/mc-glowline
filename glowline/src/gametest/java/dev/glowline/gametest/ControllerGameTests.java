@@ -663,7 +663,13 @@ final class ControllerGameTests {
 
     /** Fails unless every strip of the run shows a colour and glows so, saying when. */
     static void expectRun(GameTestHelper helper, StripColour colour, Glow glow, String when) {
-        for (BlockPos at : RUN) {
+        expectStrips(helper, RUN, colour, glow, when);
+    }
+
+    /** Fails unless every strip of either kind at the blocks given shows a colour and glows so, saying when. */
+    static void expectStrips(GameTestHelper helper, List<BlockPos> strips, StripColour colour, Glow glow,
+        String when) {
+        for (BlockPos at : strips) {
             StripColour shown = StripBlockEntity.shownOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
             Glow glowing = helper.getBlockState(at).getValue(StripStates.GLOW);
             if (shown != colour || glowing != glow) {

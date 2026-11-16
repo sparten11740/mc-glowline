@@ -1,10 +1,11 @@
 // The strip's resources: its blockstate and a model for each way it can lie (each path with each pair of end kinds), an
-// item for each of its colours, their textures, what it drops, its tags and its names. Its paths come from
-// strip_paths.json, which Java writes and freezes (StripPath), so nothing here works them out again; its bars are drawn
-// by the rule StripShapes makes them solid by. Its colours come from strip_colours.json, which the mod reads too
-// (StripColours).
+// item for each of its colours, their textures, what it drops, its tags and its names; and the same for the corner
+// strip, tucked into an edge where two faces meet, which the strip's items lay and which has none of its own. Their
+// paths come from strip_paths.json and corner_paths.json, which Java writes and freezes (StripPath, CornerPath), so
+// nothing here works them out again; their bars are drawn by the rules StripShapes and CornerShapes make them solid by.
+// Its colours come from strip_colours.json, which the mod reads too (StripColours).
 import { png } from "./encoding.mjs";
-import { stripColours, stripPaths } from "../nodes.mjs";
+import { cornerPaths, stripColours, stripPaths } from "../nodes.mjs";
 
 /** An end by the name strip_paths.json gives it ("down:north"): the face it lies on and the edge it leaves that by. */
 function endNamed(name) {
@@ -67,9 +68,9 @@ function capSpan(axis, face, edge) {
   return [8 - CAP_WIDTH / 2, 8 + CAP_WIDTH / 2];
 }
 
-/** A box from its spans along each axis. */
-function box(spanOf, face, edge) {
-  const spans = [0, 1, 2].map((axis) => spanOf(axis, face, edge));
+/** A box from its spans along each axis, each as a span's rule finds it for that axis and the rest given. */
+function box(spanOf, ...lying) {
+  const spans = [0, 1, 2].map((axis) => spanOf(axis, ...lying));
   return { from: spans.map(([low]) => low), to: spans.map(([, high]) => high) };
 }
 
@@ -84,14 +85,14 @@ const lit = (glow) => ({ uv: STRIP_UV, tinted: true, element: { shade: false, ..
 const CAPPED = { uv: CHANNEL_UV, tinted: false, element: {} };
 
 /**
- * A box with the strip's texture on every face, as it looks; the face against what holds it, where it lies on one, is
- * left out when that is solid.
+ * A box with the strip's texture on every face, as it looks; each face against what holds it, of those it lies
+ * against, left out when that is solid.
  */
-function element({ from, to }, face, look) {
+function element({ from, to }, against, look) {
   const faces = {};
   for (const side of Object.keys(FACES)) {
     const tint = look.tinted ? { tintindex: 0 } : {};
-    faces[side] = { texture: "#strip", uv: look.uv, ...tint, ...(side === face ? { cullface: face } : {}) };
+    faces[side] = { texture: "#strip", uv: look.uv, ...tint, ...(against.includes(side) ? { cullface: side } : {}) };
   }
   return { from, to, ...look.element, faces };
 }
@@ -108,8 +109,8 @@ function arms([first, second]) {
 // the outside of a block, lit as the bar is; when cut, the cap.
 const PAST_ENDS = {
   plain: () => [],
-  round: (face, edge, glow) => [element(box(cornerSpan, face, edge), null, lit(glow))],
-  cut: (face, edge) => [element(box(capSpan, face, edge), face, CAPPED)],
+  round: (face, edge, glow) => [element(box(cornerSpan, face, edge), [], lit(glow))],
+  cut: (face, edge) => [element(box(capSpan, face, edge), [face], CAPPED)],
 };
 /** Each pair of kinds a strip's ends can be, its first end's first, as its block state keeps them. */
 const KIND_PAIRS = Object.keys(PAST_ENDS).flatMap((first) => Object.keys(PAST_ENDS).map((second) => [first, second]));
@@ -134,10 +135,98 @@ function stripModelName(modId, number, first, second) {
 
 /** The model of a strip lying along a path: its bars, and past each end what the end's kind draws there. */
 function stripModel(modId, ends, kinds, glow) {
-  const bars = arms(ends).map(([face, edge]) => element(box(span, face, edge), face, lit(glow)));
+  const bars = arms(ends).map(([face, edge]) => element(box(span, face, edge), [face], lit(glow)));
   const past = ends.flatMap(({ face, edge }, which) => PAST_ENDS[kinds[which]](face, edge, glow));
+  return modelOf(modId, [...bars, ...past]);
+}
+
+/** A model of the strip's elements, in its texture, with no ambient occlusion darkening its glow. */
+function modelOf(modId, elements) {
   const strip = `${modId}:block/led_strip`;
-  return { ambientocclusion: false, textures: { strip, particle: strip }, elements: [...bars, ...past] };
+  return { ambientocclusion: false, textures: { strip, particle: strip }, elements };
+}
+
+/**
+ * A corner strip's end by the name corner_paths.json gives it ("up-north:west"): the two faces meeting at its edge,
+ * and the side it leaves toward.
+ */
+function cornerEndNamed(name) {
+  const [edge, toward] = name.split(":");
+  return { faces: edge.split("-"), toward };
+}
+
+/** Every corner strip's path, by its number: its two ends. */
+const CORNER_PATHS = cornerPaths().map((path) => path.split(" ").map(cornerEndNamed));
+
+// Each side of a block, by the side across from it.
+const OPPOSITE = { down: "up", up: "down", north: "south", south: "north", west: "east", east: "west" };
+// How far a corner strip's bar stands out from each face meeting at its edge, in pixels, as CornerShapes outlines it,
+// as wide as a strip's bar; and how far the cap at a cut end does, a little proud of the bar.
+const CORNER_THICKNESS = WIDTH;
+const CORNER_CAP_THICKNESS = CORNER_THICKNESS + 0.5;
+
+/**
+ * Where a box tucked into an edge spans along an axis, in pixels: so far out from each face meeting at the edge, or
+ * else from the edge's middle out to its end toward a side (as CornerShapes.span).
+ */
+function edgeSpan(axis, faces, toward, thickness) {
+  const face = faces.find((one) => FACES[one][0] === axis);
+  if (face) {
+    return FACES[face][1] ? [16 - thickness, 16] : [0, thickness];
+  }
+  return FACES[toward][1] ? [8 - CORNER_THICKNESS / 2, 16] : [0, 8 + CORNER_THICKNESS / 2];
+}
+
+/** Where a corner strip's bar spans along an axis. */
+const cornerBarSpan = (axis, faces, toward) => edgeSpan(axis, faces, toward, CORNER_THICKNESS);
+
+/** Where the cap at a corner strip's cut end spans along an axis: tucked into the edge, at the very end. */
+function cornerCapSpan(axis, faces, toward) {
+  if (faces.some((face) => FACES[face][0] === axis)) {
+    return edgeSpan(axis, faces, toward, CORNER_CAP_THICKNESS);
+  }
+  return FACES[toward][1] ? [16 - CAP_LENGTH, 16] : [0, CAP_LENGTH];
+}
+
+/**
+ * A corner strip's bars: out from the middle of each edge it lies along to each of that edge's ends, both ends of one
+ * edge straight, and of two turning (as CornerPath.arms).
+ */
+function cornerArms(ends) {
+  const arms = ends.flatMap(({ faces, toward }) => [toward, OPPOSITE[toward]].map((side) => ({ faces, toward: side })));
+  const same = (one, other) => one.faces.join() === other.faces.join() && one.toward === other.toward;
+  return arms.filter((arm, at) => arms.findIndex((other) => same(arm, other)) === at);
+}
+
+// What each kind of a corner strip's end draws past the end of its bar: nothing when plain; when cut, the cap. It is
+// never round.
+const CORNER_PAST_ENDS = {
+  plain: () => [],
+  cut: (faces, toward) => [element(box(cornerCapSpan, faces, toward), faces, CAPPED)],
+};
+/** Each pair of kinds a corner strip's ends can be, its first end's first, as its block state keeps them. */
+const CORNER_KIND_PAIRS = Object.keys(CORNER_PAST_ENDS)
+  .flatMap((first) => Object.keys(CORNER_PAST_ENDS).map((second) => [first, second]));
+
+/** The corner strip's blockstate: one model for each path with each pair of end kinds, as the strip's. */
+function cornerBlockstate(modId) {
+  const variants = CORNER_PATHS.flatMap((ends, number) => CORNER_KIND_PAIRS.map(([first, second]) => [
+    `path=${number},first_end=${first},second_end=${second}`,
+    { model: `${modId}:block/corner_led_strip/${number}_${first}_${second}` },
+  ]));
+  return { variants: Object.fromEntries(variants) };
+}
+
+/**
+ * The model of a corner strip lying along a path: a square bar tucked into each edge it lies along, lit as a strip's
+ * bars are, its faces against the faces holding it left out where those are solid; and past each end what the end's
+ * kind draws there.
+ */
+function cornerModel(modId, ends, kinds, glow) {
+  const bars = cornerArms(ends).map(({ faces, toward }) => element(box(cornerBarSpan, faces, toward), faces,
+    lit(glow)));
+  const past = ends.flatMap(({ faces, toward }, which) => CORNER_PAST_ENDS[kinds[which]](faces, toward));
+  return modelOf(modId, [...bars, ...past]);
 }
 
 // The block texture's pale channel along its edges, and how bright its milky diffuser is at its edges and how much
@@ -188,7 +277,10 @@ function itemTexture(hex) {
   });
 }
 
-/** One strip back when it breaks, unless an explosion destroys it; the block gives it the strip's colour. */
+/**
+ * One strip back when a strip or a corner strip breaks, unless an explosion destroys it; the block gives it the strip's
+ * colour.
+ */
 function lootTable({ modId, format }) {
   const entries = [{ type: "minecraft:item", name: `${modId}:led_strip` }];
   return { type: "minecraft:block", pools: [{ rolls: 1, entries, ...format.when([["survivesExplosion"]]) }] };
@@ -207,7 +299,22 @@ export function stripResources(out) {
   // Blocks that hold a strip on any face though none is sturdy: none of its own, for packs to add to.
   out.json("main", `data/${modId}/${format.blockTags}/holds_strips.json`, { values: [] });
   out.lang({ [`block.${modId}.led_strip`]: "LED Strip" });
+  cornerResources(out);
   stripRecipes(out);
+}
+
+/**
+ * Writes the corner strip's resources for a data format: its blockstate and models, what it drops (a strip, as the
+ * strip's items lay it), and its name, its own so a player looking at one (with Jade) sees what kind it is.
+ */
+function cornerResources(out) {
+  const { modId, format } = out;
+  out.json("main", `assets/${modId}/blockstates/corner_led_strip.json`, cornerBlockstate(modId));
+  CORNER_PATHS.forEach((ends, number) => CORNER_KIND_PAIRS.forEach((kinds) => out.json("main",
+    `assets/${modId}/models/block/corner_led_strip/${number}_${kinds.join("_")}.json`,
+    cornerModel(modId, ends, kinds, format.glow))));
+  out.json("main", `data/${modId}/${format.lootTables}/blocks/corner_led_strip.json`, lootTable(out));
+  out.lang({ [`block.${modId}.corner_led_strip`]: "Corner LED Strip" });
 }
 
 // What a strip is made of, as its recipe lays them out (docs/plan.md 6): glass panes over a copper ingot, redstone

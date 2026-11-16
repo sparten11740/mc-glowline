@@ -1,0 +1,14 @@
+{
+  "about": "Sneaking, a click in the middle of the ceiling beside a corner run lays a strip on the ceiling, the way the player looks, joining and turning nothing, where not sneaking it would have laid the next corner strip.",
+  "steps": [
+    {"fill": [[0, 0, 0], [7, 0, 7]], "block": "minecraft:stone"},
+    {"fill": [[0, 1, 1], [7, 3, 1]], "block": "minecraft:stone"},
+    {"fill": [[0, 4, 1], [7, 4, 7]], "block": "minecraft:stone"},
+    {"lay": {"click": [2, 4, 2], "face": "down", "hit": [0.5, 0, 0.06], "yaw": 180, "pitch": -25}},
+    {"lay": {"click": [3, 4, 2], "face": "down", "hit": [0.5, 0, 0.5], "yaw": 180, "pitch": -40, "sneak": true}}
+  ],
+  "expect": [
+    {"at": [2, 3, 2], "corner": "up-north:west up-north:east"},
+    {"at": [3, 3, 2], "path": "up:north up:south"}
+  ]
+}

@@ -1,6 +1,7 @@
 package dev.glowline.strip;
 
 import dev.glowline.strip.rules.Glow;
+import dev.glowline.strip.rules.Laid;
 import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripLaying;
 import dev.glowline.strip.rules.StripRuns;
@@ -12,6 +13,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -86,28 +88,43 @@ public final class StripLights {
         return level.getBlockState(pos).getBlock() instanceof StripBlock;
     }
 
-    /** A bar of a strip: the box it fills, from its block's corner, the face it lies on and the edge it runs to. */
-    public record Bar(AABB box, Direction face, Direction edge) {
+    /**
+     * A bar of a strip: the box it fills, from its block's corner; the faces of its block it lies against, the one a
+     * strip lies on, or the two meeting at a corner strip's edge, each washed by its halo and its light facing out of
+     * them; and the side it runs toward, the edge of a strip's face, or the corner of a corner strip's edge.
+     */
+    public record Bar(AABB box, List<Direction> faces, Direction edge) {
+        public Bar {
+            faces = List.copyOf(faces);
+        }
+
+        /** The first face it lies against: the face a strip lies on, the first of the two at a corner strip's edge. */
+        public Direction face() {
+            return faces.get(0);
+        }
     }
 
     /**
-     * The bars of the strip in a block, as its outline has them, for drawing light over them and round them; none where
-     * no strip lies.
+     * The bars of the strip of either kind in a block, as its outline has them, for drawing light over them and round
+     * them; none where no strip lies.
      */
     public static List<Bar> bars(BlockGetter level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof StripBlock ? bars(StripStates.strip(state)) : List.of();
+        return bars(level.getBlockState(pos));
     }
 
-    /** The bars of a strip as it would lie, as its outline would have them, from its block's corner. */
+    /** The bars of a strip of either kind lying as a state says, as its outline has them; none for another block. */
+    public static List<Bar> bars(BlockState state) {
+        return state.getBlock() instanceof StripBlock block ? block.bars(state) : List.of();
+    }
+
+    /** The bars of a strip on a face as it would lie, as its outline would have them, from its block's corner. */
     public static List<Bar> bars(Strip strip) {
-        return strip.path().arms().stream()
-            .map(arm -> new Bar(StripShapes.arm(arm.face(), arm.edge()).bounds(), arm.face(), arm.edge())).toList();
+        return StripShapes.bars(strip);
     }
 
     /**
      * What laying a strip in a block against one of its faces would change, by the rule laying keeps (see {@link
-     * StripLaying#lay}), as the laying ghost shows it before the strip is laid; nothing where nothing holds one there.
+     * StripLaying#lay}), as a light reel asks before it lays one; nothing where nothing holds one there.
      */
     @Nullable
     public static Map<BlockPos, Strip> laying(Level level, BlockPos pos, Direction face, Direction facing, float pitch,
@@ -116,14 +133,25 @@ public final class StripLights {
     }
 
     /**
+     * What a click with a strip's item would change, placed as the item places it, as the laying ghost shows it before
+     * the click: the strip of whichever kind the click lays, where it lays it, first, then each strip it joins, each as
+     * the state it would have; nothing where the click places nothing, its space taken, or is refused.
+     */
+    @Nullable
+    public static Map<BlockPos, BlockState> laying(BlockPlaceContext clicked) {
+        return clicked.canPlace() ? StripBehaviour.laying(StripBehaviour.placing(clicked)) : null;
+    }
+
+    /**
      * Gives the strip in a block a chevron pointing back to a block its run goes on into, as a light reel marks its
      * trail (see {@link StripChevrons}); none where no strip lies there or no end of it goes on into that block.
      */
     public static void markBack(Level level, BlockPos pos, BlockPos back) {
-        if (!(level.getBlockEntity(pos) instanceof StripBlockEntity strip)) {
+        Strip laid = new LevelStrips(level).stripAt(pos);
+        if (laid == null || !(level.getBlockEntity(pos) instanceof StripBlockEntity strip)) {
             return;
         }
-        StripStates.path(level.getBlockState(pos)).ends().stream()
+        laid.path().ends().stream()
             .filter(end -> end.joints(pos).stream().anyMatch(joint -> joint.at().equals(back))).findFirst()
             .ifPresent(strip::setChevron);
     }
@@ -185,8 +213,8 @@ public final class StripLights {
 
         @Nullable
         @Override
-        public Strip stripAt(BlockPos pos) {
-            return level.isLoaded(pos) ? strips.stripAt(pos) : null;
+        public Laid laidAt(BlockPos pos) {
+            return level.isLoaded(pos) ? strips.laidAt(pos) : null;
         }
 
         @Override

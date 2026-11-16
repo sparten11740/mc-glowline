@@ -9,11 +9,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { must, send, USE_DELAY } from "./blockpilot.mjs";
-import { STRIP, stripPaths, TREE } from "./nodes.mjs";
+import { CORNER, cornerPaths, STRIP, stripPaths, TREE } from "./nodes.mjs";
 
 const FOLDER = join(TREE, "src", "test", "resources", "scenarios");
-// The strip's paths by their numbers, as its block state keeps them.
-const STRIP_PATHS = stripPaths();
+// Each kind of strip a block may hold, by its block's id: the key a scenario's expectation names such a strip's path
+// by, and its paths by their numbers, as its block state keeps them.
+const KINDS = {
+  [STRIP]: { key: "path", paths: stripPaths() },
+  [CORNER]: { key: "corner", paths: cornerPaths() },
+};
 // The hotbar slots the player holds a strip and shears in, as readyPlayer gives them.
 const STRIP_SLOT = 0;
 const SHEARS_SLOT = 1;
@@ -65,18 +69,29 @@ export function playScenario(node, scenario, corner) {
 }
 
 /**
- * The strip a block holds, as Blockpilot's `block` reads it: its path by its ends ("down:north down:south"), and the
- * ends at which it fills a corner round the outside of a block and those at which it is cut; nothing for no strip.
+ * The strip of either kind a block holds, as Blockpilot's `block` reads it: the key its kind's path is named by, its
+ * path by its ends ("down:north down:south", or a corner strip's "up-north:west up-north:east"), and the ends at which
+ * it fills a corner round the outside of a block and those at which it is cut; nothing for no strip.
  */
 export function stripIn(block) {
-  if (block.id !== STRIP) {
+  const kind = KINDS[block.id];
+  if (!kind) {
     return undefined;
   }
-  const path = STRIP_PATHS[Number(block.props.path)];
+  const path = kind.paths[Number(block.props.path)];
   const ends = path.split(" ");
   const kinds = [block.props.first_end, block.props.second_end];
-  const endsOf = (kind) => ends.filter((end, i) => kinds[i] === kind);
-  return { path, wraps: endsOf("round"), cuts: endsOf("cut") };
+  const endsOf = (endKind) => ends.filter((end, i) => kinds[i] === endKind);
+  return { key: kind.key, path, wraps: endsOf("round"), cuts: endsOf("cut") };
+}
+
+/**
+ * The sides an end of a strip of either kind is named by, by its name: a strip's face and the edge it leaves by
+ * ("down:north"), a corner strip's two faces at its edge and the side it leaves toward ("up-north:west"); the side it
+ * leaves toward last.
+ */
+function sidesOf(end) {
+  return end.split(/[:-]/);
 }
 
 // Each kind of step, by the key that names it in a scenario, and how a player plays it on a site.
@@ -123,7 +138,7 @@ class Site {
   breakBlock(at) {
     const strip = this.stripAt(at);
     const middle = at.map((value) => value + 0.5);
-    const out = strip ? scaled(FACES[strip.path.split(":")[0]], -1) : Object.values(FACES)
+    const out = strip ? scaled(FACES[sidesOf(strip.path)[0]], -1) : Object.values(FACES)
       .find((face) => !this.isSolid(add(at, face)));
     const eye = this.spotFor(middle, scaled(out, -1), at);
     must(this.node, `${this.standAt(eye, scaled(out, -1))}; mine ${this.world(at)}; wait ${USE_DELAY}`);
@@ -138,16 +153,17 @@ class Site {
   }
 
   /**
-   * Uses shears on a strip as its step says, at the point on it: from out of the face that the end nearest the point
-   * lies on, leaning back over the strip.
+   * Uses shears on a strip as its step says, at the point on it: from out of the faces that the end nearest the point
+   * lies against, leaning back over the strip.
    */
   shear({ at, hit }) {
     const strip = this.stripAt(at);
     if (!strip) {
       throw new Error(`no strip at ${at} to shear`);
     }
-    const [face, edge] = nearestEnd(strip.path.split(" "), hit).split(":");
-    const look = normalised(add(FACES[face], scaled(FACES[edge], SHEARS_LEAN)));
+    const sides = sidesOf(nearestEnd(strip.path.split(" "), hit));
+    const faces = sides.slice(0, -1).map((face) => FACES[face]).reduce(add);
+    const look = normalised(add(faces, scaled(FACES[sides[sides.length - 1]], SHEARS_LEAN)));
     const eye = this.spotFor(add(at, hit), look, at);
     must(this.node, `${this.standAt(eye, look)}; select ${SHEARS_SLOT}; use ${this.world(at)} at ${hit.join(",")}; `
       + `wait ${USE_DELAY}`);
@@ -210,16 +226,18 @@ class Site {
 }
 
 /**
- * What an expectation missed, as a line, when the strip found in its block, or none, is not what it asks for. A path
- * is its two ends, in either order, and the ends named for corners and cuts are as many, in any.
+ * What an expectation missed, as a line, when the strip found in its block, or none, is not what it asks for: a strip
+ * of the kind its key names, its path its two ends, in either order, and the ends named for corners and cuts as many,
+ * in any.
  */
 function missed(expected, found) {
   const sameEnds = (wanted, have) => wanted === undefined || [...wanted].sort().join() === [...have].sort().join();
-  const wanted = expected.path === "none" ? undefined : expected;
+  const key = Object.values(KINDS).map((kind) => kind.key).find((name) => name in expected);
+  const wanted = expected[key] === "none" ? undefined : { ...expected, key, path: expected[key] };
   const held = !found || !wanted
     ? !found && !wanted
-    : sameEnds(wanted.path.split(" "), found.path.split(" ")) && sameEnds(wanted.wraps, found.wraps)
-      && sameEnds(wanted.cuts, found.cuts);
+    : wanted.key === found.key && sameEnds(wanted.path.split(" "), found.path.split(" "))
+      && sameEnds(wanted.wraps, found.wraps) && sameEnds(wanted.cuts, found.cuts);
   return held ? undefined : `${expected.at.join(" ")}: wanted ${described(wanted)}, found ${described(found)}`;
 }
 
@@ -230,12 +248,15 @@ function described(strip) {
   }
   const corners = strip.wraps === undefined ? "" : `, corners at [${strip.wraps.join(", ")}]`;
   const cuts = strip.cuts === undefined ? "" : `, cut at [${strip.cuts.join(", ")}]`;
-  return `${strip.path}${corners}${cuts}`;
+  return `${strip.key} ${strip.path}${corners}${cuts}`;
 }
 
-/** Of a strip's ends, each a face and an edge of it ("down:north"), the one nearest a point on its block. */
+/**
+ * Of a strip's ends, each a face and an edge of it ("down:north") or a corner strip's two faces and a side
+ * ("up-north:west"), the one nearest a point on its block: each sits against its faces, out at the side it leaves by.
+ */
 function nearestEnd(ends, point) {
-  const where = (end) => end.split(":").map((name) => FACES[name]).reduce((at, face) => add(at, scaled(face, 0.5)),
+  const where = (end) => sidesOf(end).map((name) => FACES[name]).reduce((at, face) => add(at, scaled(face, 0.5)),
     [0.5, 0.5, 0.5]);
   const away = (end) => Math.hypot(...where(end).map((value, i) => value - point[i]));
   return ends.reduce((nearest, end) => (away(end) < away(nearest) ? end : nearest));

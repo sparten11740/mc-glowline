@@ -8,10 +8,11 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 
 /**
- * Runs: the strips joined end to end, one after another, as a controller lights them (docs/plan.md 4.1). A run is found
- * by walking its joints out from one strip both ways, never across a cut end, and no further than a bound, so a run
- * looping through a whole build never costs more than that. Each strip is known by how many joints it lies from the
- * strip the walk began at, which is where a chase starts and a gauge fills from.
+ * Runs: the strips of one kind joined end to end, one after another, as a controller lights them (docs/plan.md 4.1),
+ * along faces or along the edges where faces meet (see {@link Laid}). A run is found by walking its joints out from
+ * one strip both ways, never across a cut end, and no further than a bound, so a run looping through a whole build
+ * never costs more than that. Each strip is known by how many joints it lies from the strip the walk began at, which
+ * is where a chase starts and a gauge fills from.
  */
 public final class StripRuns {
     private StripRuns() {
@@ -45,16 +46,19 @@ public final class StripRuns {
         }
     }
 
-    /** The run of the strip in a block, walked out from it both ways, at most so many strips; none where none lies. */
+    /**
+     * The run of the strip of either kind in a block, walked out from it both ways, at most so many strips; none where
+     * none lies. A strip joins only strips of its own kind, so the run is all of the kind it starts from.
+     */
     public static Run walk(StripWorld world, BlockPos from, int bound) {
-        if (world.stripAt(from) == null) {
+        if (world.laidAt(from) == null) {
             return Run.NONE;
         }
         Walk walk = new Walk(bound);
         walk.reach(from.immutable(), 0);
         while (!walk.waiting.isEmpty()) {
             BlockPos at = walk.waiting.removeFirst();
-            StripLaying.joinedTo(world, at).forEach(next -> walk.reach(next, walk.steps.get(at) + 1));
+            world.laidAt(at).joinedTo(world, at).forEach(next -> walk.reach(next, walk.steps.get(at) + 1));
         }
         return new Run(walk.steps, walk.bounded);
     }

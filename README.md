@@ -38,6 +38,10 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 - **Lay strips** on any face. A new strip joins the strips beside it, straight on, round a turn, round a block's
   corner or up a wall, with a snap and a spark. Sneak to lay one without turning the strips beside it. Holding a strip,
   a faint ghost shows how it would lie and which strips beside it would turn.
+- **Lay a cove**: aim right at the line where a ceiling meets a wall (or a floor meets a wall, or two walls meet) and a
+  **corner strip** tucks into that edge instead. Then click anywhere on the next block, or on the last corner strip's
+  end, and the next one follows on; in a room's corner it turns round by itself, and it goes down into a corner
+  between walls when you aim there. Sneak to lay an ordinary strip beside one. A panel lights them as any run.
 - **Lay a trail** with a Light Reel: use it (it glints) and walk, and a strip from your inventory goes down behind
   each step, joined to the last, up and down steps too; every eighth carries a glowing arrow pointing back the way
   you came. Walk back along the trail to pick the strips up again. Use it again, sneak or put it away to stop. In

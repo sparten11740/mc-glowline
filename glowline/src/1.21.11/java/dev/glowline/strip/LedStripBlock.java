@@ -22,9 +22,10 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * The LED strip as a block in the terms of Minecraft 1.21.11 to 26.x: what {@link StripBlock} is on every version,
- * with the overrides whose signatures are these versions' own, each handing the work to {@link StripBehaviour}.
+ * with the overrides whose signatures are these versions' own, each handing the work to {@link StripBehaviour}. The
+ * corner strip's block extends it, lying otherwise ({@link CornerStripBlock}).
  */
-public final class LedStripBlock extends StripBlock {
+public class LedStripBlock extends StripBlock {
     //? if <26.3
     private static final MapCodec<LedStripBlock> CODEC = simpleCodec(LedStripBlock::new);
 

@@ -1,0 +1,16 @@
+{
+  "about": "A player on the floor three blocks off, looking up at the line where the ceiling meets the north wall, lays a corner strip there whether the click lands on the wall a pixel under the ceiling or on the ceiling a pixel off the wall; a click in the middle of the ceiling between them joins both.",
+  "steps": [
+    {"fill": [[0, 0, 0], [7, 0, 7]], "block": "minecraft:stone"},
+    {"fill": [[0, 1, 1], [7, 3, 1]], "block": "minecraft:stone"},
+    {"fill": [[0, 4, 1], [7, 4, 7]], "block": "minecraft:stone"},
+    {"lay": {"click": [2, 3, 1], "face": "south", "hit": [0.5, 0.94, 1], "yaw": 180, "pitch": -22}},
+    {"lay": {"click": [4, 4, 2], "face": "down", "hit": [0.5, 0, 0.06], "yaw": 180, "pitch": -26}},
+    {"lay": {"click": [3, 4, 2], "face": "down", "hit": [0.5, 0, 0.5], "yaw": 180, "pitch": -40}}
+  ],
+  "expect": [
+    {"at": [2, 3, 2], "corner": "up-north:west up-north:east"},
+    {"at": [3, 3, 2], "corner": "up-north:west up-north:east"},
+    {"at": [4, 3, 2], "corner": "up-north:west up-north:east"}
+  ]
+}

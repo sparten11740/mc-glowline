@@ -6,16 +6,18 @@ import dev.glowline.strip.StripBlockEntity;
 import dev.glowline.strip.StripColours;
 import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The colour a strip is drawn in: the colour its block entity shows (its own, or what lights it), as bright as its glow
- * looks, read from the level the game hands over (which a renderer may make a copy of the world rather than the
- * client's own); warm white at full where it names no place, as for a strip drawn on its own. Each loader's client
- * platform hands it to the game as that version takes block tints.
+ * The colour a strip of either kind is drawn in: the colour its block entity shows (its own, or what lights it), as
+ * bright as its glow looks, read from the level the game hands over (which a renderer may make a copy of the world
+ * rather than the client's own); warm white at full where it names no place, as for a strip drawn on its own. Each
+ * loader's client platform hands it to the game as that version takes block tints.
  */
 public final class StripTint {
     /** Full opacity, which tints from 1.21.4 on need in their top byte. */
@@ -24,10 +26,19 @@ public final class StripTint {
     private StripTint() {
     }
 
-    /** Hands the strip's tint to the game, and has its tinted faces glow, through the loader's client platform. */
+    /**
+     * Hands the tint of strips of either kind to the game, and has their tinted faces glow, through the loader's client
+     * platform.
+     */
     public static void register(ClientPlatform platform) {
-        platform.tint(Strips::block, StripTint::at);
-        platform.glowing(Strips::block);
+        tintGlowing(platform, Strips::block);
+        tintGlowing(platform, Strips::cornerBlock);
+    }
+
+    /** Hands the strip's tint to the game for a strip block, and has its tinted faces glow. */
+    private static void tintGlowing(ClientPlatform platform, Supplier<? extends Block> block) {
+        platform.tint(block, StripTint::at);
+        platform.glowing(block);
     }
 
     /** The colour, as opaque red, green and blue, of the strip in a block; warm white where nothing says otherwise. */

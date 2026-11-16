@@ -1,19 +1,21 @@
 package dev.glowline.strip;
 
+import dev.glowline.strip.rules.CornerLaying;
+import dev.glowline.strip.rules.CornerPath;
 import dev.glowline.strip.rules.Glow;
-import dev.glowline.strip.rules.Strip;
+import dev.glowline.strip.rules.HandLaying;
+import dev.glowline.strip.rules.Laid;
 import dev.glowline.strip.rules.StripLaying;
-import dev.glowline.strip.rules.StripPath;
 import dev.glowline.strip.rules.StripShears;
 import dev.glowline.config.GlowlineConfig;
 import dev.glowline.mc.Mc;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,36 +39,103 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What a strip does as a block, the same on every Minecraft version: each version's {@link LedStripBlock} hands its
- * block methods here, keeping only their signatures. It lies as {@link StripLaying} chooses when laid, has the strips
- * it joins turn to meet it once it is down, stays only while every face it lies on is held, and when it goes, has the
- * strips round it look again at the corners they fill. Laid in water it lies under it, as a rail does.
+ * What a strip of either kind does as a block, the same on every Minecraft version: each version's
+ * {@link LedStripBlock} hands its block methods here, keeping only their signatures. Laid by a click with a strip's
+ * item, it lies as the rules choose ({@link HandLaying}): as a corner strip running on from a corner run, or tucked
+ * into an edge where the click lands near one, else on the face clicked. Down, the strips it joins turn to meet it; it
+ * stays only while what it lies against holds it; and when it goes, the strips round it look again at the corners
+ * they fill. Laid in water it lies under it, as a rail does.
  */
 final class StripBehaviour {
     /** How loud the click of a strip made or unmade its own indicator is. */
     private static final float INDICATOR_VOLUME = 0.6F;
+    /** Every kind of strip, by which a strip the rules lay finds its block. */
+    private static final List<StripKind> KINDS = List.of(FaceKind.INSTANCE, CornerKind.INSTANCE);
 
     private StripBehaviour() {
     }
 
-    /** The state of a strip laid against the face clicked, or nothing where no face there can hold one. */
-    @Nullable
-    static BlockState placement(Block block, BlockPlaceContext context) {
+    /**
+     * Where a click with a strip's item lays it, as the game places a block: past the free end of a corner strip it
+     * lands on, nearest the point clicked, as the next corner strip along its edge, where that block is free and the
+     * player is not sneaking (see {@link CornerLaying#freeEndNear}); else where the game would, beside the face
+     * clicked.
+     */
+    static BlockPlaceContext placing(BlockPlaceContext context) {
         Player player = context.getPlayer();
-        float pitch = player == null ? 0 : player.getXRot();
-        boolean alone = player != null && player.isShiftKeyDown();
+        BlockPos clicked = context.replacingClickedOnBlock() ? context.getClickedPos()
+            : context.getClickedPos().relative(context.getClickedFace().getOpposite());
+        Vec3 point = context.getClickLocation().subtract(Vec3.atLowerCornerOf(clicked));
+        CornerPath.End free = player != null && player.isShiftKeyDown() ? null
+            : CornerLaying.freeEndNear(new LevelStrips(context.getLevel()), clicked, point.x, point.y, point.z);
+        if (free == null) {
+            return context;
+        }
+        BlockPlaceContext beyond = BlockPlaceContext.at(context, clicked.relative(free.toward()), free.toward());
+        return beyond.canPlace() ? beyond : context;
+    }
+
+    /** A click with a strip's item where the space it would lay it in is taken: a thunk and a puff of smoke there. */
+    static void taken(BlockPlaceContext context) {
+        if (context.getLevel() instanceof ServerLevel server) {
+            StripCues.refused(server, context.getClickedPos(), context.getClickedFace().getOpposite());
+        }
+    }
+
+    /**
+     * The state of a strip laid by a click with a strip's item, of the kind the click lays (see {@link HandLaying});
+     * nothing where none can lie there, with a thunk and a puff of smoke.
+     */
+    @Nullable
+    static BlockState placement(BlockPlaceContext context) {
         BlockPos pos = context.getClickedPos();
-        Direction face = context.getClickedFace().getOpposite();
-        Map<BlockPos, Strip> laid = StripLaying.lay(new LevelStrips(context.getLevel()), pos, face,
-            context.getHorizontalDirection(), pitch, alone);
+        Map<BlockPos, BlockState> laid = laying(context);
         if (laid == null) {
             if (context.getLevel() instanceof ServerLevel server) {
-                StripCues.refused(server, pos, face);
+                StripCues.refused(server, pos, context.getClickedFace().getOpposite());
             }
             return null;
         }
         boolean underWater = context.getLevel().getFluidState(pos).getType() == Fluids.WATER;
-        return StripStates.with(block.defaultBlockState(), laid.get(pos)).setValue(StripStates.WATERLOGGED, underWater);
+        return laid.get(pos).setValue(StripStates.WATERLOGGED, underWater);
+    }
+
+    /**
+     * What a click with a strip's item, where it places a block, would change, by the rule laying keeps (see
+     * {@link HandLaying}): the strip laid first, of whichever kind, then each strip it joins, as the state each would
+     * have; nothing where none can be laid.
+     */
+    @Nullable
+    static Map<BlockPos, BlockState> laying(BlockPlaceContext context) {
+        Player player = context.getPlayer();
+        BlockPos pos = context.getClickedPos();
+        Vec3 point = context.getClickLocation().subtract(Vec3.atLowerCornerOf(pos));
+        HandLaying.Click click = new HandLaying.Click(pos, context.getClickedFace().getOpposite(), point.x, point.y,
+            point.z, context.getHorizontalDirection(), player == null ? 0 : player.getXRot(),
+            player != null && player.isShiftKeyDown());
+        Map<BlockPos, ? extends Laid> laid = HandLaying.lay(new LevelStrips(context.getLevel()), click);
+        if (laid == null) {
+            return null;
+        }
+        StripKind kind = KINDS.stream().filter(one -> one.lays(laid.get(pos))).findFirst().orElseThrow();
+        return statesOf(context.getLevel(), kind, pos, laid);
+    }
+
+    /**
+     * The states of strips as a strip of a kind laid in a block would leave them: its own, from its kind's block, and
+     * each it joins, from the block it lies in now.
+     */
+    private static Map<BlockPos, BlockState> statesOf(Level level, StripKind kind, BlockPos pos,
+        Map<BlockPos, ? extends Laid> laid) {
+        Map<BlockPos, BlockState> states = new LinkedHashMap<>();
+        laid.forEach((at, strip) -> states.put(at, stateOf(at.equals(pos) ? kind.block().defaultBlockState()
+            : level.getBlockState(at), strip)));
+        return states;
+    }
+
+    /** A strip block's state set to lie as given; any other block's as it is. */
+    private static BlockState stateOf(BlockState state, Laid strip) {
+        return state.getBlock() instanceof StripBlock block ? block.with(state, strip) : state;
     }
 
     /**
@@ -78,13 +147,12 @@ final class StripBehaviour {
         if (level.getBlockEntity(pos) instanceof StripBlockEntity strip) {
             strip.setColour(Strips.colourOf(stack.getItem()));
         }
-        if (level instanceof ServerLevel server) {
+        if (level instanceof ServerLevel server && state.getBlock() instanceof StripBlock block) {
             boolean alone = placer != null && placer.isShiftKeyDown();
             LevelStrips strips = new LevelStrips(level);
-            StripPath path = StripStates.path(state);
-            Map<BlockPos, Strip> changed = StripLaying.meet(strips, pos, path, alone);
+            Map<BlockPos, ? extends Laid> changed = block.kind().meet(strips, pos, state, alone);
             set(level, changed);
-            StripCues.laid(server, pos, StripLaying.joinedEnds(strips, pos, path), changed.keySet());
+            StripCues.laid(server, pos, block.laid(level.getBlockState(pos)).joinedEnds(strips, pos), changed.keySet());
             StripLights.changed(server, pos);
         }
     }
@@ -107,12 +175,12 @@ final class StripBehaviour {
         if (!(stack.getItem() instanceof ShearsItem)) {
             return false;
         }
-        if (level instanceof ServerLevel server) {
+        if (level instanceof ServerLevel server && state.getBlock() instanceof StripBlock block) {
             double x = hit.x - pos.getX();
             double y = hit.y - pos.getY();
             double z = hit.z - pos.getZ();
-            boolean mended = StripShears.mends(StripStates.strip(state), x, y, z);
-            Map<BlockPos, Strip> changed = StripShears.shear(new LevelStrips(level), pos, x, y, z);
+            boolean mended = StripShears.mends(block.laid(state), x, y, z);
+            Map<BlockPos, Laid> changed = StripShears.shear(new LevelStrips(level), pos, x, y, z);
             set(level, changed);
             StripCues.sheared(server, pos, mended, changed.keySet());
             StripLights.changed(server, pos);
@@ -147,7 +215,7 @@ final class StripBehaviour {
         }
         StripLights.DyeTaken taken = StripLights.dyeTaken(server, pos, colour);
         if (taken == StripLights.DyeTaken.REFUSED) {
-            StripCues.refused(server, pos, StripStates.path(level.getBlockState(pos)).faces().get(0));
+            StripCues.refused(server, pos, new LevelStrips(level).laidAt(pos).faces().get(0));
             return;
         }
         if (taken == StripLights.DyeTaken.LEFT) {
@@ -188,9 +256,9 @@ final class StripBehaviour {
         }
     }
 
-    /** The strongest power reaching any block a strip lies on, 0 to 15. */
+    /** The strongest power reaching any block a strip lies against, 0 to 15. */
     private static int holderSignal(Level level, BlockPos pos) {
-        return StripStates.path(level.getBlockState(pos)).faces().stream()
+        return new LevelStrips(level).laidAt(pos).faces().stream()
             .mapToInt(face -> level.getBestNeighborSignal(pos.relative(face))).max().orElse(0);
     }
 
@@ -201,9 +269,9 @@ final class StripBehaviour {
         }
     }
 
-    /** Whether a strip stays where it is: only while every face it lies on is held. */
+    /** Whether a strip stays where it is: only while what it lies against holds it (see {@link Laid#survives}). */
     static boolean survives(BlockGetter level, BlockPos pos, BlockState state) {
-        return StripLaying.survives(new LevelStrips(level), pos, StripStates.path(state));
+        return state.getBlock() instanceof StripBlock block && block.laid(state).survives(new LevelStrips(level), pos);
     }
 
     /** What picking a strip gives, as middle-clicking it does: the item of its colour. */
@@ -247,17 +315,15 @@ final class StripBehaviour {
     }
 
     /** Sets each strip to lie as given, where it has changed. */
-    private static void set(Level level, Map<BlockPos, Strip> strips) {
+    private static void set(Level level, Map<BlockPos, ? extends Laid> strips) {
         strips.forEach((at, strip) -> set(level, at, strip));
     }
 
-    private static void set(Level level, BlockPos at, Strip strip) {
+    private static void set(Level level, BlockPos at, Laid strip) {
         BlockState there = level.getBlockState(at);
-        if (there.getBlock() instanceof LedStripBlock) {
-            BlockState now = StripStates.with(there, strip);
-            if (now != there) {
-                level.setBlock(at, now, Block.UPDATE_ALL);
-            }
+        BlockState now = stateOf(there, strip);
+        if (now != there) {
+            level.setBlock(at, now, Block.UPDATE_ALL);
         }
     }
 }

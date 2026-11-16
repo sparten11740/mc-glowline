@@ -74,8 +74,9 @@ final class FabricPlatform implements Platform {
      */
     @Override
     public <T extends BlockEntity> Supplier<BlockEntityType<T>> blockEntity(String name,
-        BiFunction<BlockPos, BlockState, T> factory, Supplier<? extends Block> block) {
-        BlockEntityType<T> type = FabricBlockEntityTypeBuilder.<T>create(factory::apply, block.get()).build();
+        BiFunction<BlockPos, BlockState, T> factory, List<? extends Supplier<? extends Block>> blocks) {
+        Block[] valid = blocks.stream().map(Supplier::get).toArray(Block[]::new);
+        BlockEntityType<T> type = FabricBlockEntityTypeBuilder.<T>create(factory::apply, valid).build();
         Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Mc.id(name), type);
         return () -> type;
     }

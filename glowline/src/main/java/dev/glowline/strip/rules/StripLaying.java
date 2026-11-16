@@ -58,14 +58,15 @@ public final class StripLaying {
      * @param alone laid sneaking: turning nothing
      */
     public static Map<BlockPos, Strip> meet(StripWorld world, BlockPos pos, StripPath path, boolean alone) {
-        Overlay after = new Overlay(world);
+        Overlay<Strip> after = new Overlay<>(world);
         after.put(pos, Strip.plain(path));
         if (!alone) {
             path.ends().forEach(end -> meetAt(after, pos, end));
         }
         Map<BlockPos, Strip> changed = new LinkedHashMap<>();
         after.laid.forEach((at, laid) -> changed.put(at, withEnds(after, at, laid)));
-        List<BlockPos> beyond = after.laid.keySet().stream().flatMap(at -> joinedTo(after, at).stream())
+        List<BlockPos> beyond = after.laid.entrySet().stream()
+            .flatMap(laid -> laid.getValue().joinedTo(after, laid.getKey()).stream())
             .filter(joined -> !after.laid.containsKey(joined)).distinct().toList();
         for (BlockPos joined : beyond) {
             Strip was = after.stripAt(joined);
@@ -76,14 +77,6 @@ public final class StripLaying {
         }
         return changed;
     }
-
-    /** The strips a strip's ends go on into, uncut: those whose corners it fills or empties. */
-    static List<BlockPos> joinedTo(StripWorld world, BlockPos at) {
-        Strip strip = world.stripAt(at);
-        return strip.path().ends().stream().filter(end -> !strip.cutAt(end)).flatMap(end -> end.joints(at).stream())
-            .filter(joint -> joinsAt(world, joint)).map(StripPath.Joint::at).toList();
-    }
-
 
     /**
      * Every strip within a block of one that is gone, each with the corners it fills by the strips beside it now: a
@@ -98,16 +91,6 @@ public final class StripLaying {
             }
         }
         return strips;
-    }
-
-    /** The ends of a strip that go on into another strip: where it is joined. */
-    public static List<StripPath.End> joinedEnds(StripWorld world, BlockPos pos, StripPath path) {
-        return path.ends().stream().filter(end -> joins(world, pos, end)).toList();
-    }
-
-    /** Whether a strip with a path stays in its block: only while every face it lies on is held. */
-    public static boolean survives(StripWorld world, BlockPos pos, StripPath path) {
-        return path.faces().stream().allMatch(face -> world.holds(pos, face));
     }
 
     /**
@@ -144,7 +127,7 @@ public final class StripLaying {
         if (there == null) {
             return;
         }
-        if (joinsAt(world, joint)) {
+        if (Laid.meetsAt(world, joint)) {
             waiting.add(joint);
         } else if (turnedToward(world, joint.at(), there, joint.end()) != null) {
             turnable.add(joint);
@@ -201,7 +184,7 @@ public final class StripLaying {
      * Has the strip one of a new strip's ends goes on into meet it there: one already running toward it, else one that
      * can turn to.
      */
-    private static void meetAt(Overlay world, BlockPos pos, StripPath.End end) {
+    private static void meetAt(Overlay<Strip> world, BlockPos pos, StripPath.End end) {
         StripPath.Joint met = firstToMeet(world, end.joints(pos));
         if (met == null) {
             return;
@@ -214,7 +197,7 @@ public final class StripLaying {
     @Nullable
     private static StripPath.Joint firstToMeet(StripWorld world, List<StripPath.Joint> joints) {
         for (StripPath.Joint joint : joints) {
-            if (joinsAt(world, joint)) {
+            if (Laid.meetsAt(world, joint)) {
                 return joint;
             }
         }
@@ -256,13 +239,7 @@ public final class StripLaying {
         if (own != null && own.cutAt(end)) {
             return false;
         }
-        return end.joints(at).stream().anyMatch(joint -> joinsAt(world, joint));
-    }
-
-    /** Whether the strip at a joint, if one lies there, runs out toward it, uncut. */
-    private static boolean joinsAt(StripWorld world, StripPath.Joint joint) {
-        Strip there = world.stripAt(joint.at());
-        return there != null && there.path().has(joint.end()) && !there.cutAt(joint.end());
+        return end.joints(at).stream().anyMatch(joint -> Laid.meetsAt(world, joint));
     }
 
     /**
@@ -284,36 +261,6 @@ public final class StripLaying {
 
     /** Whether a strip leaving its block at an end goes on round the outside of what it lies on, into another strip. */
     private static boolean wraps(StripWorld world, BlockPos at, StripPath.End end) {
-        return end.joints(at).stream().anyMatch(joint -> joint.round() && joinsAt(world, joint));
-    }
-
-    /**
-     * A world as it will be once strips change: those laid, turned, cut or mended so far over the world as it is, as
-     * laying and the shears both ask of it.
-     */
-    static final class Overlay implements StripWorld {
-        private final StripWorld under;
-        /** The strips laid or turned, in the order they were, the new strip first. */
-        private final Map<BlockPos, Strip> laid = new LinkedHashMap<>();
-
-        Overlay(StripWorld under) {
-            this.under = under;
-        }
-
-        void put(BlockPos pos, Strip strip) {
-            laid.put(pos.immutable(), strip);
-        }
-
-        @Nullable
-        @Override
-        public Strip stripAt(BlockPos pos) {
-            Strip strip = laid.get(pos);
-            return strip != null ? strip : under.stripAt(pos);
-        }
-
-        @Override
-        public boolean holds(BlockPos pos, Direction face) {
-            return under.holds(pos, face);
-        }
+        return end.joints(at).stream().anyMatch(joint -> joint.round() && Laid.meetsAt(world, joint));
     }
 }

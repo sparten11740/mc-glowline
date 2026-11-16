@@ -1,6 +1,6 @@
 package dev.glowline.gametest;
 
-import dev.glowline.strip.LedStripBlock;
+import dev.glowline.strip.StripBlock;
 import dev.glowline.strip.StripBlockEntity;
 import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripColours;
@@ -157,7 +157,7 @@ final class StripGameTests {
         ScenarioGameTest.lay(helper, GameTestKit.creativePlayer(helper),
             new Scenario.Lay(floor, Direction.UP, TOP, 180, 40, false));
         BlockState laid = helper.getBlockState(pool);
-        if (!(laid.getBlock() instanceof LedStripBlock) || !laid.getValue(StripStates.WATERLOGGED)) {
+        if (!laid.is(Strips.block()) || !laid.getValue(StripStates.WATERLOGGED)) {
             throw new IllegalStateException("a strip laid in water does not lie under it: " + laid);
         }
         helper.setBlock(floor, Blocks.AIR);
@@ -216,16 +216,8 @@ final class StripGameTests {
         BlockState strip = Strips.block().defaultBlockState().setValue(StripStates.PATH, path.number())
             .setValue(StripStates.FIRST_END, EndKind.CUT).setValue(StripStates.SECOND_END, EndKind.ROUND);
         CompoundTag saved = walledIn(helper, strip);
-        List<String> wrong = new ArrayList<>();
-        for (Rotation rotation : Rotation.values()) {
-            StructurePlaceSettings turned = new StructurePlaceSettings().setRotation(rotation).setRotationPivot(MIDDLE);
-            wrong.add(placedOtherwise(helper, saved, turned, path, rotation::rotate));
-        }
-        for (Mirror mirror : Mirror.values()) {
-            StructurePlaceSettings mirrored = new StructurePlaceSettings().setMirror(mirror).setRotationPivot(MIDDLE);
-            wrong.add(placedOtherwise(helper, saved, mirrored, path, mirror::mirror));
-        }
-        wrong.removeIf(Objects::isNull);
+        List<String> wrong = turnings().stream().map(turning -> placedOtherwise(helper, saved, turning, path))
+            .filter(Objects::nonNull).toList();
         if (!wrong.isEmpty()) {
             throw new IllegalStateException("a strip turned with its structure lost its ends' kinds: " + wrong);
         }
@@ -233,14 +225,34 @@ final class StripGameTests {
 
     /** Whether turning or mirroring a path makes its first end, turned, its second. */
     private static boolean swappedBySomeTurn(StripPath path) {
-        List<UnaryOperator<Direction>> turns = new ArrayList<>();
-        Arrays.stream(Rotation.values()).forEach(rotation -> turns.add(rotation::rotate));
-        Arrays.stream(Mirror.values()).forEach(mirror -> turns.add(mirror::mirror));
-        return turns.stream().anyMatch(turn -> !path.turned(turn).first().equals(path.first().turned(turn)));
+        return turnings().stream().map(Turning::turn)
+            .anyMatch(turn -> !path.turned(turn).first().equals(path.first().turned(turn)));
     }
 
-    /** A strip in the middle of a cube of stone, every face held, saved as a structure; the site cleared after. */
-    private static CompoundTag walledIn(GameTestHelper helper, BlockState strip) {
+    /** A way a structure is placed, turned or mirrored round its middle, and where that takes each side of a block. */
+    record Turning(StructurePlaceSettings settings, UnaryOperator<Direction> turn) {
+        /** The turning, as a failure names it. */
+        @Override
+        public String toString() {
+            return settings.getRotation() + "/" + settings.getMirror();
+        }
+    }
+
+    /** Every way a structure is placed turned round its middle, or mirrored. */
+    static List<Turning> turnings() {
+        List<Turning> turnings = new ArrayList<>();
+        Arrays.stream(Rotation.values()).forEach(rotation -> turnings.add(new Turning(
+            new StructurePlaceSettings().setRotation(rotation).setRotationPivot(MIDDLE), rotation::rotate)));
+        Arrays.stream(Mirror.values()).forEach(mirror -> turnings.add(new Turning(
+            new StructurePlaceSettings().setMirror(mirror).setRotationPivot(MIDDLE), mirror::mirror)));
+        return turnings;
+    }
+
+    /**
+     * A strip of either kind in the middle of a cube of stone, every face held, saved as a structure; the site cleared
+     * after.
+     */
+    static CompoundTag walledIn(GameTestHelper helper, BlockState strip) {
         BlockPos.betweenClosed(TURNED_AT, TURNED_AT.offset(2, 2, 2))
             .forEach(at -> helper.setBlock(at.immutable(), Blocks.STONE));
         helper.setBlock(TURNED_AT.offset(MIDDLE), strip);
@@ -249,24 +261,29 @@ final class StripGameTests {
         return saved;
     }
 
+    /** Places the walled-in strip turned as a turning says; the state of the block it then lies in. */
+    static BlockState placedTurned(GameTestHelper helper, CompoundTag saved, Turning turning) {
+        GlowlineTests.clearSite(helper);
+        GameTestKit.placeStructure(helper, saved, TURNED_AT, turning.settings());
+        return helper.getBlockState(TURNED_AT.offset(StructureTemplate.calculateRelativePosition(turning.settings(),
+            MIDDLE)));
+    }
+
     /**
-     * Places the walled-in strip turned as the settings say, and says how it lies otherwise than its path and its ends'
+     * Places the walled-in strip turned as a turning says, and says how it lies otherwise than its path and its ends'
      * kinds turned the same way; nothing when it lies so.
      */
     @Nullable
-    private static String placedOtherwise(GameTestHelper helper, CompoundTag saved, StructurePlaceSettings settings,
-        StripPath path, UnaryOperator<Direction> turn) {
-        GlowlineTests.clearSite(helper);
-        GameTestKit.placeStructure(helper, saved, TURNED_AT, settings);
-        BlockState placed = helper.getBlockState(TURNED_AT.offset(StructureTemplate.calculateRelativePosition(settings,
-            MIDDLE)));
-        if (!(placed.getBlock() instanceof LedStripBlock)) {
-            return settings.getRotation() + "/" + settings.getMirror() + ": no strip";
+    private static String placedOtherwise(GameTestHelper helper, CompoundTag saved, Turning turning, StripPath path) {
+        BlockState placed = placedTurned(helper, saved, turning);
+        if (!placed.is(Strips.block())) {
+            return turning + ": no strip";
         }
+        UnaryOperator<Direction> turn = turning.turn();
         Strip strip = StripStates.strip(placed);
         boolean kept = strip.path().equals(path.turned(turn)) && strip.cuts().equals(List.of(path.first().turned(turn)))
             && strip.wraps().equals(List.of(path.second().turned(turn)));
-        return kept ? null : settings.getRotation() + "/" + settings.getMirror() + ": " + strip;
+        return kept ? null : turning + ": " + strip;
     }
 
     /** The colour of the strip in a block of the site, by its block entity. */
@@ -281,7 +298,7 @@ final class StripGameTests {
         double[] side = {0.375, 0.5, 0.5};
         ScenarioGameTest.lay(helper, GameTestKit.creativePlayer(helper),
             new Scenario.Lay(fence, Direction.WEST, side, -90, 0, false));
-        if (helper.getBlockState(fence.west()).getBlock() instanceof LedStripBlock) {
+        if (helper.getBlockState(fence.west()).getBlock() instanceof StripBlock) {
             throw new IllegalStateException("a strip was laid against a fence's side, which cannot hold it");
         }
     }

@@ -4,7 +4,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev.glowline.strip.rules.Strip;
+import dev.glowline.strip.rules.CornerPath;
+import dev.glowline.strip.rules.EndKind;
+import dev.glowline.strip.rules.HandLaying;
+import dev.glowline.strip.rules.Laid;
 import dev.glowline.strip.rules.StripPath;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -12,7 +15,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -22,9 +28,10 @@ import net.minecraft.core.Direction;
  * A scenario of laying strips and what should come of it, one of the files in src/test/resources/scenarios that the
  * unit tests, the GameTests and the play tests all play (docs/plan.md 9). Its steps set blocks, break them and lay
  * strips, each lay as a player does it: the block clicked, its face, the point clicked on it and where the player
- * looks, so nothing is left to aiming; and shears used on strips. Its expectations name a block and the path of the
- * strip lying there, by its ends, and where it fills a corner and where it is cut. Positions count from the corner of
- * the empty site a GameTest stands in.
+ * looks, so nothing is left to aiming, which also tucks a corner strip into an edge where it lands near one; and shears
+ * used on strips. Its expectations name a block and the path of the strip lying there, by its ends, or of the corner
+ * strip, and where it fills a corner and where it is cut. Positions count from the corner of the empty site a GameTest
+ * stands in.
  *
  * @param name the file's name, without .json
  */
@@ -96,6 +103,15 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
         public Direction facing() {
             return Direction.fromYRot(yaw);
         }
+
+        /**
+         * The click as the laying rules take it: in the block beside the face clicked, against that face, at the point
+         * clicked counted from that block's corner.
+         */
+        public HandLaying.Click asClick() {
+            return new HandLaying.Click(strip(), against(), hit[0] - face.getStepX(), hit[1] - face.getStepY(),
+                hit[2] - face.getStepZ(), facing(), pitch, sneak);
+        }
     }
 
     /**
@@ -110,25 +126,30 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
     }
 
     /**
-     * What should lie in a block afterwards: a strip with a path, or none; and, when named, the ends at which the strip
-     * fills a corner round the outside of a block, and those at which it is cut.
+     * What should lie in a block afterwards: a strip or a corner strip with a path, by its ends, or none; and, when
+     * named, the ends at which a strip fills a corner round the outside of a block, and those at which either is cut.
      */
-    public record Expectation(BlockPos at, @Nullable StripPath path, @Nullable List<StripPath.End> wraps,
-        @Nullable List<StripPath.End> cuts) {
-        /** What failed, when the strip found in its block, or none, is not what it asks for; else nothing. */
+    public record Expectation(BlockPos at, @Nullable List<? extends Laid.End> path,
+        @Nullable List<? extends Laid.End> wraps, @Nullable List<? extends Laid.End> cuts) {
+        /** What failed, when the strip of either kind found in its block, or none, is not what it asks for. */
         @Nullable
-        public String missed(@Nullable Strip found) {
-            return meets(found) ? null : this + ", but " + (found == null ? "no strip" : found.path() + ", corners at "
-                + found.wraps() + ", cut at " + found.cuts());
+        public String missed(@Nullable Laid found) {
+            return meets(found) ? null : this + ", but " + (found == null ? "no strip" : found.ends() + ", corners at "
+                + endsOf(found, EndKind.ROUND) + ", cut at " + endsOf(found, EndKind.CUT));
         }
 
-        private boolean meets(@Nullable Strip found) {
+        private boolean meets(@Nullable Laid found) {
             if (found == null || path == null) {
                 return found == null && path == null;
             }
-            boolean cornersMatch = wraps == null || Set.copyOf(wraps).equals(Set.copyOf(found.wraps()));
-            boolean cutsMatch = cuts == null || Set.copyOf(cuts).equals(Set.copyOf(found.cuts()));
-            return found.path().equals(path) && cornersMatch && cutsMatch;
+            boolean cornersMatch = wraps == null || Set.copyOf(wraps).equals(endsOf(found, EndKind.ROUND));
+            boolean cutsMatch = cuts == null || Set.copyOf(cuts).equals(endsOf(found, EndKind.CUT));
+            return Set.copyOf(found.ends()).equals(Set.copyOf(path)) && cornersMatch && cutsMatch;
+        }
+
+        /** The ends of a strip of a kind. */
+        private static Set<Laid.End> endsOf(Laid strip, EndKind kind) {
+            return strip.ends().stream().filter(end -> strip.at(end) == kind).collect(Collectors.toSet());
         }
 
         /** The expectation as written, for saying what failed. */
@@ -139,6 +160,21 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
             return at.toShortString() + ": " + (path == null ? "no strip" : path) + wrapped + cut;
         }
     }
+
+    /**
+     * How an expectation names a strip of a kind: an end by its name, and a path by its two ends' names, either way
+     * round, as its ends, failing where they make none.
+     */
+    private record Naming(Function<String, Laid.End> end, Function<String, List<? extends Laid.End>> path) {
+    }
+
+    /**
+     * Each kind of strip an expectation names, by its key: "path" for a strip on a face ("down:north down:south"), and
+     * "corner" for a corner strip ("up-north:west up-north:east").
+     */
+    private static final Map<String, Naming> NAMINGS = Map.of(
+        "path", new Naming(StripPath.End::parse, Scenario::stripPath),
+        "corner", new Naming(CornerPath.End::parse, Scenario::cornerPath));
 
     /** Every scenario in the folder the builds name, by name. */
     public static List<Scenario> all() {
@@ -188,33 +224,47 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
         return new double[] {hit.get(0).getAsDouble(), hit.get(1).getAsDouble(), hit.get(2).getAsDouble()};
     }
 
+    /** An expectation, its strip named by the key of its kind ("none" for no strip), and its ends by that kind's. */
     private static Expectation expectation(JsonObject expect) {
-        String path = expect.get("path").getAsString();
-        return new Expectation(pos(expect.get("at")), path.equals("none") ? null : path(path), ends(expect, "wraps"),
-            ends(expect, "cuts"));
+        String key = NAMINGS.keySet().stream().filter(expect::has).findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("An expectation names no strip: " + expect));
+        Naming naming = NAMINGS.get(key);
+        String path = expect.get(key).getAsString();
+        return new Expectation(pos(expect.get("at")), path.equals("none") ? null : naming.path().apply(path),
+            ends(expect, "wraps", naming), ends(expect, "cuts", naming));
     }
 
     /** A list of ends an expectation names, by their names, or nothing where it names none. */
     @Nullable
-    private static List<StripPath.End> ends(JsonObject expect, String key) {
+    private static List<Laid.End> ends(JsonObject expect, String key, Naming naming) {
         if (!expect.has(key)) {
             return null;
         }
-        List<StripPath.End> ends = new ArrayList<>();
+        List<Laid.End> ends = new ArrayList<>();
         for (JsonElement end : expect.getAsJsonArray(key)) {
-            ends.add(StripPath.End.parse(end.getAsString()));
+            ends.add(naming.end().apply(end.getAsString()));
         }
         return ends;
     }
 
-    /** A path by its two ends, either way round, as "down:north down:south". */
-    private static StripPath path(String ends) {
+    /** A strip's path by its two ends, either way round, as "down:north down:south": its ends. */
+    private static List<StripPath.End> stripPath(String ends) {
         String[] both = ends.split(" ");
         StripPath path = StripPath.between(StripPath.End.parse(both[0]), StripPath.End.parse(both[1]));
         if (path == null) {
             throw new IllegalArgumentException("No path has the ends " + ends);
         }
-        return path;
+        return path.ends();
+    }
+
+    /** A corner strip's path by its two ends, either way round, as "up-north:west up-north:east": its ends. */
+    private static List<CornerPath.End> cornerPath(String ends) {
+        String[] both = ends.split(" ");
+        CornerPath path = CornerPath.between(CornerPath.End.parse(both[0]), CornerPath.End.parse(both[1]));
+        if (path == null) {
+            throw new IllegalArgumentException("No corner path has the ends " + ends);
+        }
+        return path.ends();
     }
 
     private static BlockPos pos(JsonElement element) {

@@ -18,9 +18,13 @@ import org.junit.jupiter.api.TestFactory;
 
 /**
  * Plays every scenario through the laying rules alone, in a make-believe world of whole blocks, each holding a strip
- * on any face: what the GameTests then play through the game itself on every node.
+ * on any face: what the GameTests then play through the game itself on every node. A lay lays what the rules say a
+ * click lays ({@link HandLaying}), where a strip's item places it.
  */
 class ScenarioTest {
+    /** Half a block: from a block's corner to the middle of a face, as the game moves a click past a corner strip. */
+    private static final double FACE_MIDDLE = 0.5;
+
     @TestFactory
     Stream<DynamicTest> everyScenarioHolds() {
         return Scenario.all().stream().map(scenario -> DynamicTest.dynamicTest(scenario.name(), () -> play(scenario)));
@@ -43,11 +47,11 @@ class ScenarioTest {
         /** The blocks it knows besides air, each whole and holding a strip on every face. */
         private static final Set<String> WHOLE_BLOCKS = Set.of("minecraft:stone");
         private final Set<BlockPos> blocks = new HashSet<>();
-        private final Map<BlockPos, Strip> strips = new HashMap<>();
+        private final Map<BlockPos, Laid> strips = new HashMap<>();
 
         @Nullable
         @Override
-        public Strip stripAt(BlockPos pos) {
+        public Laid laidAt(BlockPos pos) {
             return strips.get(pos);
         }
 
@@ -92,15 +96,33 @@ class ScenarioTest {
 
         @Override
         public void lay(Scenario.Lay lay) {
-            BlockPos at = lay.strip();
-            if (blocks.contains(at) || strips.containsKey(at) || !blocks.contains(lay.click())) {
+            HandLaying.Click click = clickOf(lay);
+            if (click == null || blocks.contains(click.pos()) || strips.containsKey(click.pos())) {
                 return;
             }
-            Map<BlockPos, Strip> changed =
-                StripLaying.lay(this, at, lay.against(), lay.facing(), lay.pitch(), lay.sneak());
+            Map<BlockPos, ? extends Laid> changed = HandLaying.lay(this, click);
             if (changed != null) {
                 strips.putAll(changed);
             }
+        }
+
+        /**
+         * The click a lay makes, as a strip's item places it: past the free end of a corner strip it lands on, not
+         * sneaking, at the middle of the far face of the block there, as the game moves a click; else beside the whole
+         * block clicked; nothing where it lands on neither.
+         */
+        @Nullable
+        private HandLaying.Click clickOf(Scenario.Lay lay) {
+            double[] hit = lay.hit();
+            CornerPath.End free = lay.sneak() ? null : CornerLaying.freeEndNear(this, lay.click(), hit[0], hit[1],
+                hit[2]);
+            if (free == null) {
+                return blocks.contains(lay.click()) ? lay.asClick() : null;
+            }
+            Direction toward = free.toward();
+            return new HandLaying.Click(lay.click().relative(toward), toward.getOpposite(),
+                FACE_MIDDLE + toward.getStepX() * FACE_MIDDLE, FACE_MIDDLE + toward.getStepY() * FACE_MIDDLE,
+                FACE_MIDDLE + toward.getStepZ() * FACE_MIDDLE, lay.facing(), lay.pitch(), false);
         }
 
         /** Takes away the strip in a block, if one lies there, and has those round it look again at their corners. */
@@ -121,7 +143,7 @@ class ScenarioTest {
 
         private List<BlockPos> unheld() {
             return strips.entrySet().stream()
-                .filter(strip -> !StripLaying.survives(this, strip.getKey(), strip.getValue().path()))
+                .filter(strip -> !strip.getValue().survives(this, strip.getKey()))
                 .map(Map.Entry::getKey).toList();
         }
     }

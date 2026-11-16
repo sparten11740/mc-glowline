@@ -4,6 +4,7 @@ import dev.glowline.Platform;
 import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripLights;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -36,7 +37,7 @@ public final class Controllers {
      */
     public static void register(Platform platform) {
         block = platform.block("led_panel", LedPanelBlock::new, Controllers::properties);
-        blockEntityType = platform.blockEntity("led_panel", LedPanelBlockEntity::new, block);
+        blockEntityType = platform.blockEntity("led_panel", LedPanelBlockEntity::new, List.of(block));
         PowerSwitch.resolve(platform);
         platform.offerEnergy(new Platform.EnergyOffer<>(blockEntityType, PanelBlockEntity::energy));
         Supplier<Item> item = platform.item("led_panel", properties -> new PanelItem(block.get(), properties));

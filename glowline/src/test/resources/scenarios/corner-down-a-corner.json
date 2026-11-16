@@ -1,0 +1,18 @@
+{
+  "about": "A cove of corner strips under a ceiling along the north wall reaches the corner where the north and east walls meet; one laid down that corner, a pixel off the east wall, turns the cove's end down it, and the next, clicked in the middle of the wall below, runs on down.",
+  "steps": [
+    {"fill": [[1, 4, 1], [4, 4, 3]], "block": "minecraft:stone"},
+    {"fill": [[1, 0, 1], [4, 3, 1]], "block": "minecraft:stone"},
+    {"fill": [[4, 0, 2], [4, 3, 3]], "block": "minecraft:stone"},
+    {"lay": {"click": [2, 4, 2], "face": "down", "hit": [0.5, 0, 0.06], "yaw": 180, "pitch": -45}},
+    {"lay": {"click": [3, 4, 2], "face": "down", "hit": [0.5, 0, 0.06], "yaw": 180, "pitch": -45}},
+    {"lay": {"click": [3, 2, 1], "face": "south", "hit": [0.94, 0.5, 1], "yaw": 180, "pitch": 20}},
+    {"lay": {"click": [3, 1, 1], "face": "south", "hit": [0.5, 0.5, 1], "yaw": 180, "pitch": 20}}
+  ],
+  "expect": [
+    {"at": [2, 3, 2], "corner": "up-north:west up-north:east"},
+    {"at": [3, 3, 2], "corner": "up-north:west north-east:down"},
+    {"at": [3, 2, 2], "corner": "north-east:down north-east:up"},
+    {"at": [3, 1, 2], "corner": "north-east:down north-east:up"}
+  ]
+}

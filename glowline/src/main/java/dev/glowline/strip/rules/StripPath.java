@@ -31,7 +31,7 @@ public record StripPath(End first, End second) {
     private static final Map<StripPath, Integer> NUMBERS = numbers();
 
     /** Where a strip leaves its block: lying on a face of it, at the middle of the edge of that face toward a side. */
-    public record End(Direction face, Direction edge) {
+    public record End(Direction face, Direction edge) implements Laid.End {
         /** An end by its name, as {@link #toString()} gives it and the scenarios and strip_paths.json write it. */
         public static End parse(String name) {
             String[] parts = name.split(":");
@@ -41,6 +41,18 @@ public record StripPath(End first, End second) {
         /** Turned or mirrored, as its block is. */
         public End turned(UnaryOperator<Direction> turn) {
             return new End(turn.apply(face), turn.apply(edge));
+        }
+
+        /** The one face it lies on. */
+        @Override
+        public List<Direction> faces() {
+            return List.of(face);
+        }
+
+        /** The side it leaves its block toward: across the edge of its face. */
+        @Override
+        public Direction leaving() {
+            return edge;
         }
 
         /**
@@ -64,7 +76,7 @@ public record StripPath(End first, End second) {
     /**
      * A block a strip's end could go on into, the end of a strip there that would meet it, and whether round a corner.
      */
-    public record Joint(BlockPos at, End end, boolean round) {
+    public record Joint(BlockPos at, End end, boolean round) implements Laid.Joint {
         /** The end of a strip on this side that meets the strip at the joint: the joint's end, seen back from there. */
         public End meeting() {
             return round ? new End(end.edge().getOpposite(), end.face().getOpposite())

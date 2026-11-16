@@ -1,6 +1,6 @@
 package dev.glowline.strip;
 
-import dev.glowline.strip.rules.StripPath;
+import dev.glowline.strip.rules.Laid;
 import java.util.Collection;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -26,9 +26,11 @@ final class StripCues {
     private static final int GLINT_SPARKS = 3;
     private static final double GLINT_SCATTER = 0.08;
     /**
-     * How far a strip's middle sits out from its block's middle toward the face it lies on, in blocks; cues show there.
+     * How far a strip's middle sits out from its block's middle toward each face it lies against, in blocks, and how
+     * far its ends lie out from its middle; cues show there.
      */
     private static final double ON_FACE = 0.45;
+    private static final double END = 0.5;
     /** How loud the thunk of a strip refused is, and how low, against a wooden block knocked. */
     private static final float THUNK_VOLUME = 0.8F;
     private static final float THUNK_PITCH = 0.6F;
@@ -44,12 +46,12 @@ final class StripCues {
      * Cues a strip laid: where it joins strips, a snap and a glint at each joint, and a glint on each strip it met;
      * laid on its own, nothing beyond the block's own sound.
      */
-    static void laid(ServerLevel level, BlockPos pos, List<StripPath.End> joints, Collection<BlockPos> met) {
+    static void laid(ServerLevel level, BlockPos pos, List<Laid.End> joints, Collection<BlockPos> met) {
         if (joints.isEmpty()) {
             return;
         }
         level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, SNAP_VOLUME, SNAP_PITCH);
-        joints.forEach(end -> glint(level, pos, end.face(), end.edge(), 0.5));
+        joints.forEach(end -> glint(level, pos, end, END));
         met.stream().filter(at -> !at.equals(pos)).forEach(at -> glintOn(level, at));
     }
 
@@ -71,15 +73,27 @@ final class StripCues {
             PUFF_SCATTER, PUFF_DRIFT);
     }
 
-    /** A glint on the strip in a block, at the middle of the first face it lies on. */
+    /**
+     * A glint on the strip of either kind in a block, at the middle of where its first end lies: of the face a strip
+     * lies on, of the edge a corner strip lies along.
+     */
     private static void glintOn(ServerLevel level, BlockPos at) {
-        StripPath path = StripStates.path(level.getBlockState(at));
-        glint(level, at, path.first().face(), path.first().edge(), 0);
+        Laid strip = new LevelStrips(level).laidAt(at);
+        if (strip != null) {
+            glint(level, at, strip.ends().get(0), 0);
+        }
     }
 
-    /** A glint on a strip lying on a face, at its middle or toward one of its edges. */
-    private static void glint(ServerLevel level, BlockPos pos, Direction face, Direction edge, double towardEdge) {
-        Vec3 at = middleOf(pos, face).relative(edge, towardEdge);
+    /**
+     * A glint on a strip at one of its ends, against each face it lies on there, at the middle of its bar or out toward
+     * the side it leaves by, so many blocks.
+     */
+    private static void glint(ServerLevel level, BlockPos pos, Laid.End end, double towardEnd) {
+        Vec3 at = Vec3.atCenterOf(pos);
+        for (Direction face : end.faces()) {
+            at = at.relative(face, ON_FACE);
+        }
+        at = at.relative(end.leaving(), towardEnd);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, GLINT_SPARKS, GLINT_SCATTER, GLINT_SCATTER,
             GLINT_SCATTER, 0);
     }

@@ -1,6 +1,6 @@
 package dev.glowline.strip;
 
-import dev.glowline.strip.rules.Strip;
+import dev.glowline.strip.rules.Laid;
 import dev.glowline.strip.rules.StripWorld;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -10,7 +10,8 @@ import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A level as the strip's rules see it: the strips lying in it, and the faces that can hold one: those with a sturdy
+ * A level as the strip's rules see it: the strips of either kind lying in it, and the faces that can hold one: those
+ * with a sturdy
  * middle (glass, slabs and the like included), and any face of a block in {@link Strips#HOLDS_STRIPS}.
  */
 final class LevelStrips implements StripWorld {
@@ -22,9 +23,9 @@ final class LevelStrips implements StripWorld {
 
     @Nullable
     @Override
-    public Strip stripAt(BlockPos pos) {
+    public Laid laidAt(BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof LedStripBlock ? StripStates.strip(state) : null;
+        return state.getBlock() instanceof StripBlock block ? block.laid(state) : null;
     }
 
     @Override

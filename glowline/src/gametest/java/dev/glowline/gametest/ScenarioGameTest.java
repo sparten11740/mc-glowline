@@ -1,10 +1,9 @@
 package dev.glowline.gametest;
 
 import dev.glowline.mc.Mc;
-import dev.glowline.strip.LedStripBlock;
-import dev.glowline.strip.StripStates;
+import dev.glowline.strip.StripBlock;
 import dev.glowline.strip.Strips;
-import dev.glowline.strip.rules.Strip;
+import dev.glowline.strip.rules.Laid;
 import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -97,10 +96,10 @@ final class ScenarioGameTest {
         GameTestKit.useOn(helper, player, new ItemStack(Items.SHEARS), hit);
     }
 
-    /** The strip lying in a block of the site, or nothing. */
+    /** The strip of either kind lying in a block of the site, or nothing. */
     @Nullable
-    private static Strip stripAt(GameTestHelper helper, BlockPos at) {
+    private static Laid stripAt(GameTestHelper helper, BlockPos at) {
         BlockState state = helper.getBlockState(at);
-        return state.getBlock() instanceof LedStripBlock ? StripStates.strip(state) : null;
+        return state.getBlock() instanceof StripBlock strip ? strip.laid(state) : null;
     }
 }

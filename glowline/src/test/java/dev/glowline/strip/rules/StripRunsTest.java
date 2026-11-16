@@ -11,7 +11,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 
-/** Runs as a controller finds them: walked both ways along their joints, never across a cut, and within a bound. */
+/**
+ * Runs as a controller finds them: walked both ways along their joints, never across a cut, and within a bound, of
+ * strips on faces or corner strips, never both.
+ */
 class StripRunsTest {
     /** A run straight along the floor, north to south, in the blocks at x 0 and y 1 from z 0 to 4. */
     private static final String ALONG = "down:north down:south";
@@ -60,6 +63,27 @@ class StripRunsTest {
         assertFalse(run.bounded());
     }
 
+    /**
+     * Corner strips make runs of their own: three along the edge where a ceiling meets a north wall, turning at the
+     * room's corner and on along the east wall's, are one run of five, walked from either end; and a strip lying on the
+     * ceiling beside the run's end, whose end lies at the middle of a face's edge, joins none of it.
+     */
+    @Test
+    void cornerStripsMakeARunOfTheirOwn() {
+        World world = new World();
+        for (int x = 0; x < 3; x++) {
+            world.strips.put(new BlockPos(x, 0, 0), corner("up-north:west up-north:east"));
+        }
+        world.strips.put(new BlockPos(3, 0, 0), corner("up-north:west up-east:south"));
+        world.strips.put(new BlockPos(3, 0, 1), corner("up-east:north up-east:south"));
+        world.strips.put(new BlockPos(-1, 0, 0), plain("up:west up:east"));
+        StripRuns.Run run = StripRuns.walk(world, new BlockPos(3, 0, 1), 64);
+        assertEquals(5, run.size());
+        assertEquals(4, run.length());
+        assertEquals(4, run.steps().get(new BlockPos(0, 0, 0)));
+        assertEquals(1, StripRuns.walk(world, new BlockPos(-1, 0, 0), 64).size());
+    }
+
     /** Where no strip lies there is no run. */
     @Test
     void noStripNoRun() {
@@ -74,14 +98,19 @@ class StripRunsTest {
         return StripPath.End.parse(name);
     }
 
+    private static CornerStrip corner(String ends) {
+        String[] both = ends.split(" ");
+        return CornerStrip.plain(CornerPath.between(CornerPath.End.parse(both[0]), CornerPath.End.parse(both[1])));
+    }
+
     private static Strip plain(String ends) {
         String[] both = ends.split(" ");
         return Strip.plain(StripPath.between(end(both[0]), end(both[1])));
     }
 
-    /** A world of strips alone, every face holding them. */
+    /** A world of strips of either kind alone, every face holding them. */
     private static final class World implements StripWorld {
-        private final Map<BlockPos, Strip> strips = new HashMap<>();
+        private final Map<BlockPos, Laid> strips = new HashMap<>();
 
         /** So many strips in a row along the floor from z 0. */
         World row(int length) {
@@ -93,7 +122,7 @@ class StripRunsTest {
 
         @Nullable
         @Override
-        public Strip stripAt(BlockPos pos) {
+        public Laid laidAt(BlockPos pos) {
             return strips.get(pos);
         }
 

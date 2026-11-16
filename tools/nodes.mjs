@@ -54,9 +54,20 @@ export function jarOf(node) {
 /** The undyed strip's id, its block's and its item's alike: every strip lies as this block, whatever its colour. */
 export const STRIP = `${treeProperties().mod_id}:led_strip`;
 
+/** The corner strip's block's id: a strip's items lay it near an inside edge, and it drops the strip's. */
+export const CORNER = `${treeProperties().mod_id}:corner_led_strip`;
+
 /** The strip's paths by their numbers, each its two ends as strip_paths.json writes them ("down:north down:south"). */
 export function stripPaths() {
   return JSON.parse(readFileSync(join(TREE, "src", "test", "resources", "strip_paths.json"), "utf8")).paths;
+}
+
+/**
+ * The corner strip's paths by their numbers, each its two ends as corner_paths.json writes them
+ * ("up-north:west up-north:east").
+ */
+export function cornerPaths() {
+  return JSON.parse(readFileSync(join(TREE, "src", "test", "resources", "corner_paths.json"), "utf8")).paths;
 }
 
 /**

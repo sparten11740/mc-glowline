@@ -1,5 +1,6 @@
 package dev.glowline.strip;
 
+import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripPath;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +41,13 @@ final class StripShapes {
     /** A strip's shape, from its state. */
     static VoxelShape of(BlockState state) {
         return BARS.get(state.getValue(StripStates.PATH));
+    }
+
+    /** The bars of a strip as it would lie, as its outline has them, from its block's corner. */
+    static List<StripLights.Bar> bars(Strip strip) {
+        return strip.path().arms().stream()
+            .map(arm -> new StripLights.Bar(arm(arm.face(), arm.edge()).bounds(), List.of(arm.face()), arm.edge()))
+            .toList();
     }
 
     private static VoxelShape bars(StripPath path) {

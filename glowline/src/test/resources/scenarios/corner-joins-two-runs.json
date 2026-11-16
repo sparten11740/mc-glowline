@@ -1,0 +1,20 @@
+{
+  "about": "Coves of corner strips along the north wall and along the east wall run up to a room's corner; a click in the middle of the corner block's ceiling lays a corner strip there joining the two, turned round the corner.",
+  "steps": [
+    {"fill": [[0, 0, 0], [7, 0, 7]], "block": "minecraft:stone"},
+    {"fill": [[0, 1, 1], [7, 3, 1]], "block": "minecraft:stone"},
+    {"fill": [[0, 4, 1], [7, 4, 7]], "block": "minecraft:stone"},
+    {"fill": [[6, 1, 2], [6, 3, 7]], "block": "minecraft:stone"},
+    {"lay": {"click": [3, 4, 2], "face": "down", "hit": [0.5, 0, 0.06], "yaw": 180, "pitch": -25}},
+    {"lay": {"click": [4, 4, 2], "face": "down", "hit": [0.5, 0, 0.5], "yaw": 180, "pitch": -40}},
+    {"lay": {"click": [5, 4, 4], "face": "down", "hit": [0.94, 0, 0.5], "yaw": -90, "pitch": -25}},
+    {"lay": {"click": [5, 4, 3], "face": "down", "hit": [0.5, 0, 0.5], "yaw": -90, "pitch": -40}},
+    {"lay": {"click": [5, 4, 2], "face": "down", "hit": [0.5, 0, 0.5], "yaw": 180, "pitch": -40}}
+  ],
+  "expect": [
+    {"at": [4, 3, 2], "corner": "up-north:west up-north:east"},
+    {"at": [5, 3, 2], "corner": "up-north:west up-east:south"},
+    {"at": [5, 3, 3], "corner": "up-east:north up-east:south"},
+    {"at": [5, 3, 4], "corner": "up-east:north up-east:south"}
+  ]
+}

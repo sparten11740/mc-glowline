@@ -17,29 +17,49 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A controller's runs as straight pieces of light (docs/plan.md 4.6), for whatever casts real coloured light for them:
- * the bars of its strips joined end to end into straight stretches, each along one line on one face; each stretch cut
- * into pieces of at most so many strips, where the run's light differs strip to strip, so a comet or a rainbow moves in
- * the light it casts too; and where that makes more pieces than a panel may cast, those lying near each other joined
- * into one, in ever larger cells of the world, so the light stays where the strips lie. Worked out once a walk, the
- * same on every version; a frame only colours each piece, in the average of its bars' light.
+ * the bars of its strips joined end to end into straight stretches, each along one line, on one face or in one corner
+ * where two meet; each stretch cut into pieces of at most so many strips, where the run's light differs strip to
+ * strip, so a comet or a rainbow moves in the light it casts too; and where that makes more pieces than a panel may
+ * cast, those lying near each other joined into one, in ever larger cells of the world, so the light stays where the
+ * strips lie. Worked out once a walk, the same on every version; a frame only colours each piece, in the average of
+ * its bars' light.
  */
 public final class RunStretches {
     /**
-     * A bar of a strip as the pieces are worked out from it: its box, in blocks from the controller's corner, the face
-     * it lies on, the edge it runs to, and the strip it is part of.
+     * A bar of a strip as the pieces are worked out from it: its box, in blocks from the controller's corner, the faces
+     * it lies against (the one a strip lies on, the two meeting at a corner strip's edge, the first the one its line is
+     * reckoned on), the side it runs toward, and the strip it is part of.
      */
-    public record Bar(AABB box, Direction face, Direction edge, BlockPos strip) {
+    public record Bar(AABB box, List<Direction> faces, Direction edge, BlockPos strip) {
+        /** The first face it lies against, on which its line is reckoned. */
+        Direction face() {
+            return faces.get(0);
+        }
     }
 
     /**
      * A straight piece of a run's light: its two ends, in blocks from the controller's corner, along the middle of its
-     * bars; the face its strips lie on, or nothing where it joins strips on several; and the bars it covers, by their
-     * places in the list it was worked out from.
+     * bars; the faces its strips lie against, the one of strips on a face or the two at corner strips' edge, or none
+     * where it joins strips lying otherwise; and the bars it covers, by their places in the list it was worked out
+     * from.
      */
-    public record Piece(Vec3 from, Vec3 to, @Nullable Direction face, int[] bars) {
+    public record Piece(Vec3 from, Vec3 to, List<Direction> faces, int[] bars) {
+        /**
+         * The way its light faces, one block long: out of the face its strips lie on, or straight out of the corner
+         * where the two faces at corner strips' edge meet, half out of each; nothing where it joins strips lying
+         * otherwise.
+         */
+        @Nullable
+        public Vec3 facing() {
+            Vec3 out = Vec3.ZERO;
+            for (Direction face : faces) {
+                out = out.subtract(face.getStepX(), face.getStepY(), face.getStepZ());
+            }
+            return faces.isEmpty() ? null : out.normalize();
+        }
     }
 
-    /** A line bars may lie along: the face they lie on, the axis they run along, and where it lies across both. */
+    /** A line bars may lie along: the first face they lie against, the axis they run along, and where it lies. */
     private record Line(Direction face, Direction.Axis along, long plane, long across) {
     }
 
@@ -156,7 +176,7 @@ public final class RunStretches {
         double from = piece.stream().mapToDouble(bar -> bars.get(bar).box().min(along)).min().orElseThrow();
         double to = piece.stream().mapToDouble(bar -> bars.get(bar).box().max(along)).max().orElseThrow();
         Vec3 middle = first.box().getCenter();
-        return new Piece(middle.with(along, from), middle.with(along, to), first.face(),
+        return new Piece(middle.with(along, from), middle.with(along, to), first.faces(),
             piece.stream().mapToInt(Integer::intValue).toArray());
     }
 
@@ -174,7 +194,8 @@ public final class RunStretches {
 
     /**
      * Pieces as one: between the two of their ends farthest apart along the way they spread farthest, so pieces of one
-     * line join into exactly their stretch; on their face where all lie on one; covering every bar each covers.
+     * line join into exactly their stretch; against their faces where all lie against the same; covering every bar each
+     * covers.
      */
     private static Piece joined(List<Piece> pieces) {
         if (pieces.size() == 1) {
@@ -184,11 +205,11 @@ public final class RunStretches {
         Direction.Axis widest = Arrays.stream(Direction.Axis.values())
             .max(Comparator.comparingDouble(axis -> spread(ends, axis))).orElseThrow();
         Comparator<Vec3> along = Comparator.comparingDouble(end -> end.get(widest));
-        Direction face = pieces.get(0).face();
-        boolean oneFace = pieces.stream().allMatch(piece -> piece.face() == face);
+        List<Direction> faces = pieces.get(0).faces();
+        boolean sameFaces = pieces.stream().allMatch(piece -> piece.faces().equals(faces));
         int[] bars = pieces.stream().flatMapToInt(piece -> Arrays.stream(piece.bars())).toArray();
         return new Piece(ends.stream().min(along).orElseThrow(), ends.stream().max(along).orElseThrow(),
-            oneFace ? face : null, bars);
+            sameFaces ? faces : List.of(), bars);
     }
 
     /** How far apart the farthest two ends lie along an axis, in blocks. */

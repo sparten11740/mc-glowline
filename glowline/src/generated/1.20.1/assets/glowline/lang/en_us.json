@@ -1,4 +1,5 @@
 {
+  "block.glowline.corner_led_strip": "Corner LED Strip",
   "block.glowline.led_panel": "LED Panel",
   "block.glowline.led_strip": "LED Strip",
   "config.jade.plugin_glowline.panel": "LED Panel",

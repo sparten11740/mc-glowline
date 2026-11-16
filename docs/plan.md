@@ -127,7 +127,8 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   block state (so structures, contraptions and schematics turn it with the strip) and drawn as an end cap, so two runs
   can meet end to end in different colours; shears on a cut end mend it, with a snap.
 - Held by any face with a sturdy centre (glass, slabs, copycats and framed blocks included), and by
-  `#glowline:holds_strips` for pack makers. Refused: no item used, a dull thunk and a puff of grey smoke.
+  `#glowline:holds_strips` for pack makers. Refused, or where its space is taken: no item used, a dull thunk and a
+  puff of grey smoke.
 - Goes when what holds it goes, and gives one strip back; registered with Create as attached to each face it lies on
   (`compat/create/CreateCompat`, Create 6 on its three nodes) and tagged `#create:brittle`, so a contraption carries it
   with its block and sets it down after it, turned as the contraption turned it round any axis (Create's own turning
@@ -139,6 +140,36 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   decision 9).
 - 17 items, one per colour: undyed warm white and the 16 dyes (white dye cool white, black dye UV violet). One item per
   colour keeps recipes and item models plain JSON on every version, with no item data.
+- **The corner strip** (asked for by Jan, 16 Nov 2026; decision 17): a second kind of strip, tucked into the edge where
+  two faces of its block meet (a ceiling and a wall, a floor and a wall, two walls), for coves, where a strip on a face
+  lies half a block from the corner at best. No item of its own (named "Corner LED Strip" in lang): a strip's item
+  lays one, in this order (`HandLaying`, the one rule placing and the laying ghost both read, so the ghost shows
+  exactly what a click places, and nothing where a click is refused): where a corner strip beside the block has a free
+  end running into it, along an edge something holds there, wherever the click aims, so a cove is laid on clicking
+  anywhere on the next block's ceiling or wall; else where the click lands within 3 pixels of an edge of the face
+  clicked whose other face holds a strip too, on either face at the line, so a player three blocks off looking up at
+  where a ceiling meets a wall has about 4.4 degrees of view to hit (3.0 on the wall, 1.4 on the ceiling) and one
+  aiming at a face's middle quarter never does; else a strip on the face, as before. A click on a corner strip itself
+  lays the next one past its free end nearest the click (`CornerLaying.freeEndNear`, through the item's own placing
+  context), so a player clicking ahead along a wall lays a whole cove without precise aim. Sneaking lays by look and
+  aim alone, turning nothing, so it still gives a strip on the face beside a corner run. Of the ways a corner strip
+  could run it takes one along the edge aimed at, then one whose ends both lead on rather than into what holds it, so
+  in a room's corner it turns round the corner by itself, then straight, then as the frozen table lists them, which
+  keeps a cove on its ceiling or floor unless aimed down the corner between two walls. A click whose space is taken
+  is refused with the thunk and puff of a strip nothing holds, for strips too. Its own block, `corner_led_strip`, and
+  its own frozen table, `corner_paths.json` (`CornerPath`): 36 paths, 12 straight along a whole edge and 24 turning
+  along two edges that meet at a corner of the block, each end at a corner of the block, so corner strips join only
+  each other, as track does by the strip's own rules (`CornerLaying`), with a snap and a glint; ends plain or cut,
+  never round, by shears as on strips; waterlogged and glowing as a strip, by the same properties: 1,152 states,
+  pinned by a GameTest. Held while either face at each edge it lies along holds it, popping off with its strip
+  otherwise; broken, it goes alone, its neighbours staying. A square bar 2 px each way tucked into the edge, its two
+  faces against the block's lit as a strip's; no diagonal diffuser, as a panel's moving light covers each bar with a
+  box of its own, which would show round one. Everything else is a strip's: the block entity, drops, dyes, redstone
+  indicators, Create and structures turning it, its tags, Jade, and being lit by panels in runs of its own kind,
+  walked as one with strips' (`Laid`, `StripRuns`), its halo on both faces at its edge and the light Luminel casts
+  facing out of the corner between them. The light reel lays strips on the floor only; corner strips carry no
+  chevrons. Play tests `corner` and `corner-snap`; screenshots of a cove, a skirting and a room's corner turning down,
+  lit red at midnight, were taken on 1.21.11 NeoForge (16 Nov 2026).
 
 ## 4. Colour, the controller and modes (milestone M2)
 
@@ -268,40 +299,41 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
   second, and a mode drawn from it would snap back), never the level's time, which on a contraption is the virtual one.
 - Each version range's tree writes the vertices (`vertex().endVertex()` on 1.20.1, `addVertex` on 1.21.1, render
   states and the submit collector on 26.x); the quads and colours come from shared code.
-- A soft halo: a faint wash of the run's colour on the face each strip lies on, either side of each bar, fading out
-  three pixels off, in a translucent layer of its own, for most of the look of coloured light at almost no cost and on
-  a Mac (decision 12). The panel's renderer hands over its runs each frame with the pose it draws the panel in
-  (`HaloDrawing`), and every panel's halos are drawn together over the light a light renderer lays on the picture
-  (`ClientPlatform.worldDrawingOverLight`, through each tree's `LitDrawing`, which draws the laying ghost and the
-  chevrons too), each faded then by how strongly that light showed in the frame. Luminel reads each surface's colour
-  off the picture as it stands when its pass runs, so a halo drawn before it was taken for the floor's own colour and
-  lit as well; and Luminel knows how strongly it draws a light only once it has chosen the frame's lights, so a halo
-  faded as the panel was drawn lagged a frame behind a light coming back past Luminel's cap, which at a low frame rate
-  is most of its fade. Either way, as the light faded in and the halo out, the floor at a strip's edge read 104 red
-  with the halo alone, 175 with the light alone and up to 194 a tick as they crossed, a flash (the play test
-  `crossfade`, on 1.21.11- and 26.3-neoforge, and 1.21.1-fabric, where the renderer's halo was often drawn after
-  Luminel's pass already but faded a frame late, 16 Nov 2026); now it rises smoothly, never 3 above the light alone.
-  The moment is the first after Luminel's pass on each version, as Luminel's guide lists it (its section 7): once the
-  block entities are drawn, before translucent terrain, on 1.20.1 and 1.21.1 (Forge's and NeoForge's
+- A soft halo: a faint wash of the run's colour on the face each strip lies on (both faces at a corner strip's edge),
+  either side of each bar, fading out three pixels off, in a translucent layer of its own, for most of the look of
+  coloured light at almost no cost and on a Mac (decision 12). The panel's renderer hands over its runs each frame with
+  the pose it draws the panel in (`HaloDrawing`), and every panel's halos are drawn together over the light a light
+  renderer lays on the picture (`ClientPlatform.worldDrawingOverLight`, through each tree's `LitDrawing`, which draws
+  the laying ghost and the chevrons too), each faded then by how strongly that light showed in the frame. Luminel reads
+  each surface's colour off the picture as it stands when its pass runs, so a halo drawn before it was taken for the
+  floor's own colour and lit as well; and Luminel knows how strongly it draws a light only once it has chosen the
+  frame's lights, so a halo faded as the panel was drawn lagged a frame behind a light coming back past Luminel's cap,
+  which at a low frame rate is most of its fade. Either way, as the light faded in and the halo out, the floor at a
+  strip's edge read 104 red with the halo alone, 175 with the light alone and up to 194 a tick as they crossed, a flash
+  (the play test `crossfade`, on 1.21.11- and 26.3-neoforge, and 1.21.1-fabric, where the renderer's halo was often
+  drawn after Luminel's pass already but faded a frame late, 16 Nov 2026); now it rises smoothly, never 3 above the
+  light alone. The moment is the first after Luminel's pass on each version, as Luminel's guide lists it (its section
+  7): once the block entities are drawn, before translucent terrain, on 1.20.1 and 1.21.1 (Forge's and NeoForge's
   `AFTER_BLOCK_ENTITIES` at a low priority, Fabric's `BEFORE_DEBUG_RENDER` in a later phase); once the entities are,
-  before translucent terrain, on 1.21.11 (NeoForge's `AfterEntities`, Fabric's `BEFORE_TRANSLUCENT`, likewise); with
-  the frame's other submits on 26.1 and 26.2, whose translucent geometry is drawn after the solid features, where
-  Luminel draws (as the renderer's own halo already was there); and once the whole level is drawn on 26.3 (NeoForge's
+  before translucent terrain, on 1.21.11 (NeoForge's `AfterEntities`, Fabric's `BEFORE_TRANSLUCENT`, likewise); with the
+  frame's other submits on 26.1 and 26.2, whose translucent geometry is drawn after the solid features, where Luminel
+  draws (as the renderer's own halo already was there); and once the whole level is drawn on 26.3 (NeoForge's
   `AfterLevel`, its view set again for it, and Fabric's `END_MAIN`, likewise after Luminel's own listener), where
-  Luminel draws only once the game's one main pass has closed, so the halo is drawn at once in a pass of its own,
-  after translucent terrain and against the level's depth, where water and stained glass in front of it hide it. So
-  that moment is taken only while a light renderer draws any light (`GlowLights.casting`, asked each frame by
-  `HaloDrawing`); where none draws, Luminel not installed or drawing nothing, the halos are drawn within the frame's
-  pass (`ClientPlatform.worldDrawingInPass`: the frame's collector from 26.1, before translucent terrain, as the
-  panel's own were; up to 1.21.11 the moment over the light, before translucent terrain there already), and look as
-  they always did: on 26.3 water and stained glass show them through (the play test `underwater`); before 26.3,
-  water hides a halo under it, and always did.
+  Luminel draws only once the game's one main pass has closed, so the halo is drawn at once in a pass of its own, after
+  translucent terrain and against the level's depth, where water and stained glass in front of it hide it. So that
+  moment is taken only while a light renderer draws any light (`GlowLights.casting`, asked each frame by `HaloDrawing`);
+  where none draws, Luminel not installed or drawing nothing, the halos are drawn within the frame's pass
+  (`ClientPlatform.worldDrawingInPass`: the frame's collector from 26.1, before translucent terrain, as the panel's own
+  were; up to 1.21.11 the moment over the light, before translucent terrain there already), and look as they always did:
+  on 26.3 water and stained glass show them through (the play test `underwater`); before 26.3, water hides a halo under
+  it, and always did.
 - Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
   15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
   frame the panel is drawn, the halo is drawn round each piece of it as strongly as the sink did not show its
   light, so the halo fades out as the light fades in, and back. That light is the straight pieces of the runs, worked
-  out once a walk (`RunStretches`: each straight stretch of bars on one face, cut into pieces of at most four strips
-  where the runs are lit strip by strip, no more than 32 a panel), each in the average of its bars' light at that tick.
+  out once a walk (`RunStretches`: each straight stretch of bars on one face, or in one corner for corner strips, cut
+  into pieces of at most four strips where the runs are lit strip by strip, no more than 32 a panel), each in the
+  average of its bars' light at that tick, facing out of its face, or out of its corner, half out of each face there.
   Glowline's own sink casts none; Luminel's, an optional integration (section 8), casts Luminel's segment lights.
   Glowline draws no light of its own: Luminel, a library mod of its own, is that renderer, as one in Glowline would cost
   weeks per version.
@@ -653,6 +685,23 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     require power without the file and check each loader's capability (NeoForge and Forge; Team Reborn Energy is not in
     the Fabric development runs, so its adapter is compiled and loaded beside the mod by the production boots, which
     take a Maven coordinate too, but not played).
+
+Jan's ask for corner strips (16 Nov 2026), "build it fully", and what was chosen within it:
+
+17. The corner strip is a block of its own (`corner_led_strip`), not a property of the strip's: the strip's 10,368
+    states are already as many as memory allows on 1.20.1 and 1.21.1 (decision 9), and a kind property would multiply
+    them. Its 1,152 states keep their own frozen path table, as the strip's does. The strip's item lays either, by where
+    a click lands and what lies beside it (section 3; Jan asked that it snap on from a corner run wherever aimed, and
+    that placing feel effortless), so a player learns no new item, and the corner strip's block drops the strip's.
+    Which kind a click lays is one rule, `HandLaying`, which the item's placing, the laying ghost and the unit tests
+    all read; where a click on a corner strip lays the next is the item's placing context, shared by every version
+    (`StripItem`). Its block extends each version's LED strip block, handing what differs (its state, outline, bars and
+    joining) to its kind (`StripKind`: `FaceKind`, `CornerKind`), so its version trees gain no class. What both kinds
+    share is in the rules' `Laid` (ends, joints, cuts, held-ness), through which runs are walked, shears cut and panels
+    light, with no branch on kinds; a kind joins only its own, since its ends lie elsewhere in the block. Named "Corner
+    LED Strip" in lang, its own name rather than the strip's, so Jade tells a player which kind they look at. Its bars
+    carry both faces they lie against, so its halo washes both, and the light a sink casts for it faces out of the
+    corner, half out of each (as Luminel asked, 16 Nov 2026).
 
 ## 14. Risks
 

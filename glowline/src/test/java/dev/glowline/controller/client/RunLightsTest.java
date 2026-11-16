@@ -72,7 +72,7 @@ class RunLightsTest {
 
     /** A piece over the bars at those places; where it lies does not matter here. */
     private static RunStretches.Piece piece(int... bars) {
-        return new RunStretches.Piece(Vec3.ZERO, Vec3.ZERO, Direction.DOWN, bars);
+        return new RunStretches.Piece(Vec3.ZERO, Vec3.ZERO, List.of(Direction.DOWN), bars);
     }
 
     /** The opacities the halos have, each once. */

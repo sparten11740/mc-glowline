@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -103,11 +104,16 @@ public final class ForgelikePlatform implements Platform {
     /** Registers a block entity type through vanilla's constructor, which Forge and NeoForge open to mods. */
     @Override
     public <T extends BlockEntity> Supplier<BlockEntityType<T>> blockEntity(String name,
-        BiFunction<BlockPos, BlockState, T> factory, Supplier<? extends Block> block) {
+        BiFunction<BlockPos, BlockState, T> factory, List<? extends Supplier<? extends Block>> blocks) {
         //? if >=1.21.2 {
-        /*return blockEntities.register(name, () -> new BlockEntityType<>(factory::apply, Set.of(block.get())));
+        /*return blockEntities.register(name, () -> new BlockEntityType<>(factory::apply, validFor(blocks)));
         *///?} else
-        return blockEntities.register(name, () -> new BlockEntityType<>(factory::apply, Set.of(block.get()), null));
+        return blockEntities.register(name, () -> new BlockEntityType<>(factory::apply, validFor(blocks), null));
+    }
+
+    /** The blocks a block entity type is for, as the game's constructor takes them, once they are registered. */
+    private static Set<Block> validFor(List<? extends Supplier<? extends Block>> blocks) {
+        return blocks.stream().<Block>map(Supplier::get).collect(Collectors.toUnmodifiableSet());
     }
 
     @Override

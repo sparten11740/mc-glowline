@@ -17,9 +17,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * The strip feature's blocks and items: the LED strip block, its block entity keeping its colour, and an item for each
- * of its colours (see {@link StripColours}), registered through the loader's platform and listed with the game's
- * coloured blocks.
+ * The strip feature's blocks and items: the LED strip block, the corner strip block, the block entity keeping either's
+ * colour, and an item for each of their colours (see {@link StripColours}), laying either, registered through the
+ * loader's platform and listed with the game's coloured blocks.
  */
 public final class Strips {
     /** How long a strip takes to break by hand, as a block's strength. */
@@ -28,6 +28,7 @@ public final class Strips {
     public static final TagKey<Block> HOLDS_STRIPS = TagKey.create(Registries.BLOCK, Mc.id("holds_strips"));
 
     private static Supplier<LedStripBlock> block;
+    private static Supplier<CornerStripBlock> cornerBlock;
     private static Supplier<BlockEntityType<LedStripBlockEntity>> blockEntityType;
     /** The item a strip of each colour is laid from, by its colour. */
     private static final Map<StripColour, Supplier<Item>> ITEMS = new LinkedHashMap<>();
@@ -36,12 +37,14 @@ public final class Strips {
     }
 
     /**
-     * Registers the strip's block, its block entity and its items, and lists the items in the creative menu in the
-     * table's order. The undyed item is registered last, so it is the one the game takes for the block itself.
+     * Registers the strip's block and the corner strip's, the block entity both keep, and the strip's items, which lay
+     * either, and lists the items in the creative menu in the table's order. The undyed item is registered last, so it
+     * is the one the game takes for the strip's block itself; the corner strip's block has no item of its own.
      */
     public static void register(Platform platform) {
         block = platform.block("led_strip", LedStripBlock::new, Strips::properties);
-        blockEntityType = platform.blockEntity("led_strip", LedStripBlockEntity::new, block);
+        cornerBlock = platform.block("corner_led_strip", CornerStripBlock::new, Strips::properties);
+        blockEntityType = platform.blockEntity("led_strip", LedStripBlockEntity::new, List.of(block, cornerBlock));
         List<StripColour> dyedFirst = new ArrayList<>(StripColours.ALL.subList(1, StripColours.ALL.size()));
         dyedFirst.add(StripColours.WARM_WHITE);
         dyedFirst.forEach(colour -> ITEMS.put(colour, platform.item(colour.item(),
@@ -55,7 +58,12 @@ public final class Strips {
         return block.get();
     }
 
-    /** The strip's block entity type. */
+    /** The corner strip block, tucked into an edge where two faces meet. */
+    public static CornerStripBlock cornerBlock() {
+        return cornerBlock.get();
+    }
+
+    /** The block entity type of strips of either kind. */
     public static BlockEntityType<LedStripBlockEntity> blockEntityType() {
         return blockEntityType.get();
     }
@@ -82,8 +90,8 @@ public final class Strips {
     }
 
     /**
-     * A strip's properties: quick to break, giving off the light its glow says, walked over and through as rails are,
-     * and pushed off by a piston rather than blocking it.
+     * A strip's properties, of either kind: quick to break, giving off the light its glow says, walked over and through
+     * as rails are, and pushed off by a piston rather than blocking it.
      */
     private static BlockBehaviour.Properties properties() {
         return BlockBehaviour.Properties.of().strength(STRENGTH).sound(SoundType.CANDLE).noOcclusion().noCollission()

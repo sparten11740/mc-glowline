@@ -16,10 +16,11 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * The LED strip as a block in Minecraft 1.20.1's terms: what {@link StripBlock} is on every version, with the
- * overrides whose signatures are these versions' own, each handing the work to {@link StripBehaviour}.
+ * overrides whose signatures are these versions' own, each handing the work to {@link StripBehaviour}. The corner
+ * strip's block extends it, lying otherwise ({@link CornerStripBlock}).
  */
 @SuppressWarnings("deprecation")
-public final class LedStripBlock extends StripBlock {
+public class LedStripBlock extends StripBlock {
     public LedStripBlock(Properties properties) {
         super(properties);
     }

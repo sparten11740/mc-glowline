@@ -95,8 +95,10 @@ extra["modMetadata"] = mapOf(
 
 tasks.named<Test>("test") {
     useJUnitPlatform()
-    // The frozen table of strip paths, which StripPathTest checks against, and writes when it is missing.
+    // The frozen tables of strip paths and corner strip paths, which StripPathTest and CornerPathTest check against,
+    // and write when they are missing.
     systemProperty("glowline.stripPaths", parent!!.projectDir.resolve("src/test/resources/strip_paths.json").path)
+    systemProperty("glowline.cornerPaths", parent!!.projectDir.resolve("src/test/resources/corner_paths.json").path)
     systemProperty("glowline.scenarios", scenarios)
     // What tools/generate_resources.mjs writes, which StripShapesTest holds the strip's outline to.
     systemProperty("glowline.generated", parent!!.projectDir.resolve("src/generated").path)
