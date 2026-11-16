@@ -289,9 +289,13 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
   Luminel draws (as the renderer's own halo already was there); and once the whole level is drawn on 26.3 (NeoForge's
   `AfterLevel`, its view set again for it, and Fabric's `END_MAIN`, likewise after Luminel's own listener), where
   Luminel draws only once the game's one main pass has closed, so the halo is drawn at once in a pass of its own,
-  after translucent terrain and against the level's depth. Without Luminel the halo looks as it did, but on 26.3
-  under water or stained glass, which now hide it (a waterlogged strip's, faint through the water before, read 30 red
-  over the floor beside it, 17 now, its strip's own game light alone).
+  after translucent terrain and against the level's depth, where water and stained glass in front of it hide it. So
+  that moment is taken only while a light renderer draws any light (`GlowLights.casting`, asked each frame by
+  `HaloDrawing`); where none draws, Luminel not installed or drawing nothing, the halos are drawn within the frame's
+  pass (`ClientPlatform.worldDrawingInPass`: the frame's collector from 26.1, before translucent terrain, as the
+  panel's own were; up to 1.21.11 the moment over the light, before translucent terrain there already), and look as
+  they always did: on 26.3 water and stained glass show them through (the play test `underwater`); before 26.3,
+  water hides a halo under it, and always did.
 - Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
   15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
   frame the panel is drawn, the halo is drawn round each piece of it as strongly as the sink did not show its

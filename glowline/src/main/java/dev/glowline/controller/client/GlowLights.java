@@ -23,6 +23,9 @@ public final class GlowLights {
 
         /** Takes the light of a panel's runs away, the panel gone from the client's level. */
         void gone(PanelBlockEntity panel);
+
+        /** Whether it draws any light at all in the frame being drawn, so halos must be drawn over that light. */
+        boolean casting();
     }
 
     /**
@@ -53,6 +56,11 @@ public final class GlowLights {
 
         @Override
         public void gone(PanelBlockEntity panel) {
+        }
+
+        @Override
+        public boolean casting() {
+            return false;
         }
     };
 
@@ -86,5 +94,10 @@ public final class GlowLights {
     /** Takes the light of a panel's runs away, the panel gone from the client's level. */
     static void gone(PanelBlockEntity panel) {
         sink.gone(panel);
+    }
+
+    /** Whether the sink draws any light at all in the frame being drawn: never where only halos show runs' light. */
+    static boolean casting() {
+        return sink.casting();
     }
 }

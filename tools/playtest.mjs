@@ -1338,6 +1338,43 @@ function checkCrossfade(node) {
   }
 }
 
+// How far west and south of the player the underwater check's pool lies, in blocks, beyond every other check's light,
+// which reaches 12 blocks; and how much redder, 0-255 of red over green, the water over the floor a pixel east of a
+// red run's strip must be drawn than beside a white run's, for the red halo to show through it: 18 where it shows,
+// 2 where it lay hidden under the water, drawn once the whole level was though no light renderer drew any light
+// (26.3-neoforge, 16 Nov 2026). Before 26.3 water hides a halo under it, and always did (1 to 3 on 1.20.1-forge,
+// 1.21.11-neoforge and 26.2-neoforge before the halo was ever drawn over a light renderer's light), so the check
+// plays on 26.3.
+const UNDERWATER_WEST = 40;
+const UNDERWATER_SOUTH = 44;
+const UNDERWATER_REDDER = 10;
+
+// On 26.3, where no light renderer draws, a run's halo shows through water as it always did (docs/plan.md 4.6): two
+// runs laid waterlogged in a pool on grey concrete at midnight, one lit red and one white, seen looking straight down,
+// and the water over the floor a pixel east of a strip is drawn redder beside the red run than beside the white one,
+// though the light the strips give off is alike.
+function checkUnderwater(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [red, row] = [x - UNDERWATER_WEST, z + UNDERWATER_SOUTH];
+  const white = red + 3;
+  const end = row + 3;
+  const run = (column, colour) => `server fill ${column} ${y} ${row} ${column} ${y} ${end} `
+    + `${STRIP}[path=0,waterlogged=true]; `
+    + `server setblock ${column + 1} ${y} ${row} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"${colour}"}`;
+  must(node, `server fill ${red - 3} ${y - 1} ${row - 2} ${white + 4} ${y} ${end + 2} minecraft:gray_concrete; `
+    + `server fill ${red - 2} ${y} ${row - 1} ${white + 3} ${y} ${end + 1} minecraft:water; `
+    + `${run(red, "red")}; ${run(white, "white")}; server time set 18000; wait 40t`);
+  const middle = row + 2.5;
+  const edge = (column) => `@${column + BESIDE_STRIP[1]},${y + ON_FLOOR},${middle} r=0.01`;
+  const pixels = must(node, `camera at ${red + 2},${y + HALO_CAMERA_HEIGHT},${middle} look ${red + 2},${y},`
+    + `${middle - 0.01}; wait 20t; pixels red=${edge(red)} white=${edge(white)}`);
+  must(node, "camera reset; server time set 1000");
+  const redness = (region) => region.r - region.g;
+  expect(redness(pixels.red) >= redness(pixels.white) + UNDERWATER_REDDER,
+    "a red run laid in water casts its red halo through the water, as a white run beside it does not",
+    `water a pixel east of the red run's strip drawn ${rgb(pixels.red)}, of the white run's ${rgb(pixels.white)}`);
+}
+
 // How far east of a panel's run the run linked to it lies, in blocks.
 const LINKED_EAST = 7;
 
@@ -1489,9 +1526,10 @@ function scenarioCorner([x, y, z], number) {
 // Each check: what it plays, whether it is a smoke check (one that says a node starts and the mod works at all), the
 // mod it needs beside Glowline, or the mods any one of which will do, where it needs one (it plays on the nodes whose
 // development clients run with that mod, those marked deps.<mod>.runs=true: see integrations.gradle.kts, or where
-// --mods brings it), whether it reads Luminel's light (so skips under a shader pack, which Luminel leaves the light
-// to), the server settings it needs in config/glowline.json, which the client it plays in starts with, and what it
-// says held. A check that does not play on a node says so, and why.
+// --mods brings it), the mod it must play without, where one changes what it reads, the first Minecraft version it
+// plays on, where what it reads is drawn only from then, whether it reads Luminel's light (so skips under a shader
+// pack, which Luminel leaves the light to), the server settings it needs in config/glowline.json, which the client it
+// plays in starts with, and what it says held. A check that does not play on a node says so, and why.
 const CHECKS = {
   loads: { run: checkLoads, smoke: true, about: "the game starts with Glowline loaded on the node's loader" },
   "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
@@ -1520,6 +1558,10 @@ const CHECKS = {
     run: checkPerf, smoke: false, about: "a moving mode on a long run costs the server nothing and remeshes nothing",
   },
   halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
+  underwater: {
+    run: checkUnderwater, smoke: false, without: "luminel", since: "26.3",
+    about: "a run laid in water casts its halo through the water, where no light renderer draws",
+  },
   link: { run: checkLink, smoke: false, about: "a panel's item links a run from afar and copies the panel" },
   ghost: { run: checkGhost, smoke: false, about: "a player holding a strip sees a ghost where it would lie" },
   reel: {
@@ -1623,15 +1665,22 @@ function playsOn(name, node, brought) {
 const SHADER_MODS = ["iris", "oculus"];
 
 /**
- * Why a check does not play on a node, or nothing where it does: the mod it needs is neither in the node's client nor
- * brought; or it reads Luminel's light and a mod bringing shader packs is brought, under which Luminel leaves the light
- * to the pack.
+ * Why a check does not play on a node, or nothing where it does: the node's Minecraft version comes before the first it
+ * plays on, by the nodes' order; the mod it needs is neither in the node's client nor brought, or the mod it must play
+ * without is; or it reads Luminel's light and a mod bringing shader packs is brought, under which Luminel leaves the
+ * light to the pack.
  */
 function whyNot(name, node, brought) {
-  const { needs, readsLuminel } = CHECKS[name];
+  const { since, needs, without, readsLuminel } = CHECKS[name];
+  if (since && nodes().indexOf(node) < nodes().findIndex((other) => other.startsWith(`${since}-`))) {
+    return `plays from Minecraft ${since} on, where what it reads is first drawn`;
+  }
   const present = (mod) => nodeProperties(node)[`deps.${mod}.runs`] === "true" || brought.includes(mod);
   if (needs && ![].concat(needs).some(present)) {
     return `needs ${[].concat(needs).join(" or ")}, which ${node}'s client runs without`;
+  }
+  if (without && present(without)) {
+    return `reads what is drawn without ${without}, which ${node}'s client runs with`;
   }
   const shader = readsLuminel && SHADER_MODS.find((mod) => brought.includes(mod));
   return shader ? `reads Luminel's light, which Luminel leaves to ${shader}'s shader pack` : null;

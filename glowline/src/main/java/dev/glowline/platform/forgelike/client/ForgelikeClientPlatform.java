@@ -168,6 +168,20 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
         }
     }
     *///?}
+    //? if neoforge && >=26.1 {
+    /*/^* Submitted with the rest of the frame, its translucent geometry drawn before translucent terrain. ^/
+    @Override
+    public void worldDrawingInPass(java.util.function.BiConsumer<com.mojang.blaze3d.vertex.PoseStack,
+        net.minecraft.client.renderer.SubmitNodeCollector> drawing) {
+        worldDrawing(drawing);
+    }
+    *///?} else {
+    /** At the moment drawing over a light renderer's light comes, before translucent terrain on these versions. */
+    @Override
+    public void worldDrawingInPass(Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
+        worldDrawingOverLight(drawing);
+    }
+    //?}
 
     /** A tint asked for, and the block it draws. */
     private record Tinted(Supplier<? extends Block> block, BlockTint tint) {

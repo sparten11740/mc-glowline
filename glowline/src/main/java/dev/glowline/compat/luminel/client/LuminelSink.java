@@ -88,6 +88,12 @@ public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatfo
         }
     }
 
+    /** While Luminel draws at all: not under a shader pack it leaves alone, say. */
+    @Override
+    public boolean casting() {
+        return LuminelApi.drawing();
+    }
+
     /**
      * A piece of a run's light as Luminel's, in world blocks from the panel's corner, stopping just short of its ends:
      * in the piece's light now, which carries the glow's looks and the mode's own rise and fall, standing in for its

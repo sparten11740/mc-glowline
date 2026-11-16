@@ -111,6 +111,21 @@ final class FabricClientPlatform implements ClientPlatform {
     }
     //?}
 
+    //? if >=26.1 {
+    /*/^* Submitted with the rest of the frame, its translucent geometry drawn before translucent terrain. ^/
+    @Override
+    public void worldDrawingInPass(java.util.function.BiConsumer<com.mojang.blaze3d.vertex.PoseStack,
+        net.minecraft.client.renderer.SubmitNodeCollector> drawing) {
+        worldDrawing(drawing);
+    }
+    *///?} else {
+    /** At the moment drawing over a light renderer's light comes, before translucent terrain on these versions. */
+    @Override
+    public void worldDrawingInPass(java.util.function.Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
+        worldDrawingOverLight(drawing);
+    }
+    //?}
+
     /**
      * Listens to one of the level's drawing events in Glowline's phase over the light, after the default phase, where
      * a light renderer listens (Luminel's), so what is drawn there is drawn over its light.

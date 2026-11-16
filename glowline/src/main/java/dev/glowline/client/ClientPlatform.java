@@ -63,4 +63,16 @@ public interface ClientPlatform {
         net.minecraft.client.renderer.SubmitNodeCollector> drawing);
     *///?} else
     void worldDrawingOverLight(java.util.function.Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing);
+
+    /**
+     * Has something drawn into the level each frame within the frame's pass, with the level's own translucent things,
+     * before translucent terrain, by the pose the level is drawn in: up to 1.21.11 at once, at the moment {@link
+     * #worldDrawingOverLight} has things drawn, which comes before translucent terrain there; from 26.1 submitted to
+     * the frame's collector, as {@link #worldDrawing} has things drawn.
+     */
+    //? if >=26.1 {
+    /*void worldDrawingInPass(java.util.function.BiConsumer<com.mojang.blaze3d.vertex.PoseStack,
+        net.minecraft.client.renderer.SubmitNodeCollector> drawing);
+    *///?} else
+    void worldDrawingInPass(java.util.function.Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing);
 }
