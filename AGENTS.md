@@ -111,7 +111,8 @@ plan and its milestones; `README.md` is for players and stays short.
   or a sound, never text alone.
 - **Flashing.** Every mode, colour and cause keeps the limits in `docs/plan.md` 4.5: at most two brightness cycles a
   second, a red change at most once a second, no one-tick switches, and a calm form of each mode; the flash-budget test
-  that comes with M2's modes checks them.
+  that comes with M2's modes checks them. The one exception is a strip that is its own redstone indicator, which
+  follows its signal at once as a redstone lamp does (decision 18).
 - **Versions.** A rename between Minecraft versions goes in the rename rules; anything more in a `//? if` block or the
   range's own tree. Every node builds in CI from the start.
 

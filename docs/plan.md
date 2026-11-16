@@ -261,7 +261,8 @@ parallel runs never form moving stripes.
 
 ### 4.5 Flashing limits and calm lights
 
-At 20 ticks a second, for every mode, colour and cause (controller, redstone or a computer):
+At 20 ticks a second, for every mode, colour and cause (controller, redstone or a computer), but a strip that is its
+own redstone indicator (section 5), which follows its signal as a redstone lamp does (decision 18):
 
 - A brightness cycle takes at least 10 ticks (at most two a second); a change to or from a saturated red at most once a
   second; every rise and fall at least 3 ticks, never a one-tick switch; a whole-run change fades over at least 3 ticks.
@@ -709,6 +710,10 @@ Jan's ask for corner strips (16 Nov 2026), "build it fully", and what was chosen
     LED Strip" in lang, its own name rather than the strip's, so Jade tells a player which kind they look at. Its bars
     carry both faces they lie against, so its halo washes both, and the light a sink casts for it faces out of the
     corner, half out of each (as Luminel asked, 16 Nov 2026).
+18. A strip that is its own redstone indicator (redstone dust used on it, section 5) follows its signal at once, as a
+    redstone lamp does, however fast the signal changes, outside the limits of 4.5 (Jan's call, 16 Nov 2026: "Someone
+    who's doing that, empowering, utilizing Redstone in that way, wants it to flash that way"). A player builds the
+    clock that flashes it on purpose; what a controller draws, and every mode, keeps the limits.
 
 ## 14. Risks
 
