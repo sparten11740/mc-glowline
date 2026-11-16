@@ -273,12 +273,13 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
   of each bar, fading out three pixels off, in a translucent layer of its own, for most of the look of coloured light
   at almost no cost and on a Mac (decision 12).
 - Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
-  15): each frame a panel is drawn, its renderer hands the sink the light its runs give and draws the halo round each
-  piece of it whose light the sink does not show. That light is the straight pieces of the runs, worked out once a walk
-  (`RunStretches`: each straight stretch of bars on one face, cut into pieces of at most four strips where the runs are
-  lit strip by strip, no more than 32 a panel), each in the average of its bars' light this frame. Glowline's own sink
-  casts none; Luminel's, an optional integration (section 8), casts Luminel's segment lights. Glowline draws no light of
-  its own: Luminel, a library mod of its own, is that renderer, as one in Glowline would cost weeks per version.
+  15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
+  frame the panel is drawn, its renderer draws the halo round each piece of it whose light the sink did not show. That
+  light is the straight pieces of the runs, worked out once a walk (`RunStretches`: each straight stretch of bars on one
+  face, cut into pieces of at most four strips where the runs are lit strip by strip, no more than 32 a panel), each in
+  the average of its bars' light at that tick. Glowline's own sink casts none; Luminel's, an optional integration
+  (section 8), casts Luminel's segment lights. Glowline draws no light of its own: Luminel, a library mod of its own, is
+  that renderer, as one in Glowline would cost weeks per version.
 
 ## 5. Redstone (milestone M3)
 
@@ -569,23 +570,23 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). NeoForge's
     range is `[0.1.0-alpha,1)`, Jan's `[0.1,1)` started at an alpha, as Maven counts `0.1.0-alpha.0` before 0.1, and as
     Luminel's plan asks of its consumers; Fabric `suggests` it from `0.1.0-` and `breaks` it from `1.0.0-`. Each panel
-    keeps one Luminel group, leased, its lights given whole (`set`) each frame the panel is drawn, which renews the
-    lease (and it is drawn while any of its light, reaching as far as the brightest glow's, may be seen, though its runs
-    are out of view), so its light goes when it stops being drawn, and cleared once the panel leaves the client's level;
-    one segment light per straight piece of its runs, facing out of the face its strips lie on. The lights are given
-    from the panel's renderer rather than a client tick, as Luminel's README would have them, because the modes move
-    them frame by frame with the drawing clock: from a tick they would step twenty times a second, and the panel's
-    culling box, grown by the light's reach, keeps the renderer, and so the lease, going while the light is in view.
-    Runs lit strip by strip are cut into pieces of at most four strips: those in a mode whose light differs strip to
-    strip (`Mode.stripByStrip`: chase, rainbow, sparkle, flicker, fill and alternate), in their own colours where those
-    differ, or showing a gauge; so a comet moves in the light as well, which Luminel's plan's "multi-colour modes" would
-    leave out. At most 32 lights a panel; beyond that, pieces lying near each other are joined in ever larger cells.
-    Each piece's colour is the average of its bars' light this frame, so the flashing limits and calm lights hold in the
-    light it casts, given as its true colour, which carries the glow's looks (and a dimmer's signal) and by whose
-    brightness Luminel ranks it at its cap; its reach is the glow's light level. A piece whose light Luminel did not
-    draw in the last frame (`drawn`: past its cap, or waiting for its shadow) keeps its halo, so every strip shows its
-    light one way or the other; where Luminel draws nothing at all, every piece does. A dark run casts none and keeps
-    its faint halo, as do runs on a Create contraption, whose world is not the player's. Glowline compiles the
+    keeps one Luminel group, leased, its lights given whole (`set`) each client tick of the panel, whether or not it is
+    drawn, which renews the lease, so its light goes soon after the panel stops ticking, and cleared once the panel
+    leaves the client's level; one segment light per straight piece of its runs, facing out of the face its strips lie
+    on. The lights were first given from the panel's renderer, as the modes move them frame by frame with the drawing
+    clock and from a tick they would have stepped twenty times a second; but the game skips a renderer whose box is out
+    of view, and the light falling on what was in view went out with it. Since Luminel eases each light's colour and
+    brightness from one tick to the next, frame by frame (16 Nov 2026), they are given from the client tick, as Luminel
+    asks. Runs lit strip by strip are cut into pieces of at most four strips: those in a mode whose light differs strip
+    to strip (`Mode.stripByStrip`: chase, rainbow, sparkle, flicker, fill and alternate), in their own colours where
+    those differ, or showing a gauge; so a comet moves in the light as well, which Luminel's plan's "multi-colour modes"
+    would leave out. At most 32 lights a panel; beyond that, pieces lying near each other are joined in ever larger
+    cells. Each piece's colour is the average of its bars' light at that tick, so the flashing limits and calm lights
+    hold in the light it casts, given as its true colour, which carries the glow's looks (and a dimmer's signal) and by
+    whose brightness Luminel ranks it at its cap; its reach is the glow's light level. A piece whose light Luminel did
+    not draw in the last frame (`drawn`: past its cap, or waiting for its shadow) keeps its halo, so every strip shows
+    its light one way or the other; where Luminel draws nothing at all, every piece does. A dark run casts none and
+    keeps its faint halo, as do runs on a Create contraption, whose world is not the player's. Glowline compiles the
     integration against `dev.luminel:luminel-api` from the local Maven repository (`-Pglowline.requireLuminel` refuses a
     build without it); CI has no Luminel there, so CI's jars leave it out until the API is published where CI can reach
     it.

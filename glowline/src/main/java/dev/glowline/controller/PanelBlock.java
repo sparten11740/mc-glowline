@@ -170,17 +170,25 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
         }
     }
 
-    /** It ticks on the server only, where it lights its runs; clients draw what it sends them. */
-    @Nullable
+    /**
+     * It ticks on the server, where it lights its runs, and on a client, where what casts its runs' light follows it;
+     * clients draw what the server sends them.
+     */
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
         BlockEntityType<T> type) {
-        return level.isClientSide() ? null : PanelBlock::tick;
+        return level.isClientSide() ? PanelBlock::clientTick : PanelBlock::tick;
     }
 
     private static <T extends BlockEntity> void tick(Level level, BlockPos pos, BlockState state, T entity) {
         if (entity instanceof PanelBlockEntity panel && level instanceof ServerLevel server) {
             panel.serverTick(server);
+        }
+    }
+
+    private static <T extends BlockEntity> void clientTick(Level level, BlockPos pos, BlockState state, T entity) {
+        if (entity instanceof PanelBlockEntity panel) {
+            panel.clientTick();
         }
     }
 

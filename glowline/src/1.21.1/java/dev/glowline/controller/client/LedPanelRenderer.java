@@ -49,7 +49,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         }
         RunLights.Frame lights = RunLights.of(panel, look.control(), ticks);
         lights.lit().forEach(lit -> Boxes.draw(sink, at, lit.box(), lit.argb()));
-        List<RunLights.Halo> halos = lights.uncastHalos(GlowLights.cast(panel, lights));
+        List<RunLights.Halo> halos = lights.uncastHalos(GlowLights.shown(panel));
         if (!halos.isEmpty()) {
             VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
             VertexSink halo = (x, y, z, argb) -> vertex(glow, x, y, z, argb);

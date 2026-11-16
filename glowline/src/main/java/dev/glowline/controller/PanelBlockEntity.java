@@ -105,6 +105,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
      */
     private static final long DRAWN_TICKS = 20;
     private static final double DRAWN_MARGIN = 0.25;
+    /** What hears of controllers ticking in a client's level, seen or not: what casts their runs' light there. */
+    private static final List<Consumer<PanelBlockEntity>> TICKING_CLIENT = new CopyOnWriteArrayList<>();
     /** What hears of controllers leaving a client's level, broken or unloaded: what casts their runs' light there. */
     private static final List<Consumer<PanelBlockEntity>> LEAVING_CLIENT = new CopyOnWriteArrayList<>();
 
@@ -646,6 +648,19 @@ public abstract class PanelBlockEntity extends BlockEntity {
         Set<BlockPos> strips = PanelRuns.of(level).forget(worldPosition);
         strips.forEach(strip -> handBack(level, strip));
         walkAllAgain(level);
+    }
+
+    /** Tells something, from now on, of every tick of each controller in a client's level, seen or not. */
+    public static void whenTickingClient(Consumer<PanelBlockEntity> heard) {
+        TICKING_CLIENT.add(heard);
+    }
+
+    /**
+     * Its tick on a client, whether or not it is in view: told to what casts its runs' light there, which therefore
+     * goes on falling on what is in view though the panel and its runs are not. Its block's ticker ticks it.
+     */
+    void clientTick() {
+        TICKING_CLIENT.forEach(heard -> heard.accept(this));
     }
 
     /** Tells something, from now on, of every controller leaving a client's level, broken or unloaded. */

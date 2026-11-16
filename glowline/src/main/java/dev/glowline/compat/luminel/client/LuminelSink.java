@@ -19,20 +19,21 @@ import net.minecraft.core.Direction;
 
 /**
  * Glowline with Luminel (docs/plan.md 4.6, decision 15): while Luminel draws, a panel's runs cast real coloured light
- * on what is round them, in place of their halo. Each panel keeps a group of Luminel's lights, given whole each frame
- * the panel is drawn, as its modes move its light frame by frame, which renews the group's lease, so its light goes
- * soon after it stops being drawn, and cleared once it leaves the client's level (a panel being drawn while any of its
- * light may be seen, though its runs are out of view, as {@link #reach()} asks): one segment light along each straight
- * piece of its runs ({@link RunLights.Shine}), facing out of the face its strips lie on, so a strip on a wall lights
- * the room and not the far side of the wall; in its piece's light this frame, its true colour, so the modes' flashing
- * limits and calm lights hold in the light cast as well; reaching as far as the run's glow lights blocks. A piece
- * whose light Luminel did not draw in the last frame, past its cap or while it waits for its shadow, keeps its halo.
- * Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips, and
- * on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by {@link
+ * on what is round them, in place of their halo. Each panel keeps a group of Luminel's lights, given whole each client
+ * tick of the panel, whether or not it is in view, so its light goes on falling on what is in view though the panel and
+ * its runs are not; that renews the group's lease, so its light goes soon after the panel stops ticking, and the group
+ * is cleared once the panel leaves the client's level. Luminel eases each light's colour and brightness from one tick
+ * to the next, frame by frame, so the modes move in it as smoothly as on the strips. One segment light along each
+ * straight piece of its runs ({@link RunLights.Shine}), facing out of the face its strips lie on, so a strip on a wall
+ * lights the room and not the far side of the wall; in its piece's light this tick, its true colour, so the modes'
+ * flashing limits and calm lights hold in the light cast as well; reaching as far as the run's glow lights blocks. A
+ * piece whose light Luminel did not draw in the last frame, past its cap or while it waits for its shadow, keeps its
+ * halo. Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips,
+ * and on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by {@link
  * dev.glowline.compat.Compat}'s client table where Luminel is loaded.
  */
 public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatform> {
-    /** How long a panel's lights outlast the last frame it was drawn in, in client ticks. */
+    /** How long a panel's lights outlast its last client tick, in client ticks, should nothing take them away. */
     private static final int LEASE_TICKS = 10;
 
     /** Each panel's lights, kept no longer than the panel, which they hold nothing of. */
@@ -45,19 +46,24 @@ public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatfo
     }
 
     @Override
-    public GlowLights.Cast cast(PanelBlockEntity panel, RunLights.Frame frame) {
+    public void cast(PanelBlockEntity panel, RunLights.Frame frame) {
         boolean casting = LuminelApi.drawing() && frame.glow().light() > 0 && !frame.pieces().isEmpty()
             && panel.getLevel() == Minecraft.getInstance().level;
         if (!casting) {
             gone(panel);
-            return GlowLights.Cast.NONE;
+            return;
         }
         float reach = Light.reachOfLevel(frame.glow().light());
         BlockPos origin = panel.getBlockPos();
         LightGroup group = groups.computeIfAbsent(panel,
             key -> LuminelApi.owner(Glowline.MOD_ID).group().lease(LEASE_TICKS));
         group.set(frame.shines().stream().map(shine -> light(origin, shine, reach)).toList());
-        return group::drawn;
+    }
+
+    @Override
+    public GlowLights.Cast shown(PanelBlockEntity panel) {
+        LightGroup group = groups.get(panel);
+        return group == null ? GlowLights.Cast.NONE : group::drawn;
     }
 
     /** As far as the brightest glow's light reaches while Luminel draws, so a lit floor stays lit looked down at. */

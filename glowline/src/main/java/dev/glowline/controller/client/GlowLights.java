@@ -1,19 +1,24 @@
 package dev.glowline.controller.client;
 
+import dev.glowline.client.DrawingClock;
 import dev.glowline.controller.PanelBlockEntity;
 
 /**
  * Where controllers' runs cast real coloured light (docs/plan.md 4.6, decision 12): one sink on a client, Glowline's
  * own casting none, until an integration whose mod draws coloured light takes its place where that mod is loaded. Each
- * frame a panel is drawn, its renderer hands the sink the light its runs give and draws the halo round each piece of
- * them whose light the sink does not show; a panel leaving the client's level, broken or unloaded, has its light taken
- * away.
+ * client tick of a panel, whether or not it is in view, the light its runs give is handed to the sink, so that light
+ * goes on falling on what is in view though the panel and its runs are not; each frame a panel is drawn, its renderer
+ * asks the sink which pieces' light it shows and draws the halo round the rest; a panel leaving the client's level,
+ * broken or unloaded, has its light taken away.
  */
 public final class GlowLights {
     /** What casts the light of controllers' runs. */
     public interface Sink {
-        /** Casts the light a panel's runs give now, as a frame of them has it; which of its pieces' light shows. */
-        Cast cast(PanelBlockEntity panel, RunLights.Frame frame);
+        /** Casts the light a panel's runs give now, as a frame of them has it, each client tick of the panel. */
+        void cast(PanelBlockEntity panel, RunLights.Frame frame);
+
+        /** Which pieces of the light cast for a panel's runs showed in the last frame drawn. */
+        Cast shown(PanelBlockEntity panel);
 
         /** Takes the light of a panel's runs away, the panel gone from the client's level. */
         void gone(PanelBlockEntity panel);
@@ -44,7 +49,11 @@ public final class GlowLights {
     /** The sink that casts no light, so every panel draws its halo. */
     private static final Sink NONE = new Sink() {
         @Override
-        public Cast cast(PanelBlockEntity panel, RunLights.Frame frame) {
+        public void cast(PanelBlockEntity panel, RunLights.Frame frame) {
+        }
+
+        @Override
+        public Cast shown(PanelBlockEntity panel) {
             return Cast.NONE;
         }
 
@@ -64,9 +73,20 @@ public final class GlowLights {
         sink = lights;
     }
 
-    /** Casts the light a panel's runs give now, as a frame of them has it; which of its pieces' light shows. */
-    public static Cast cast(PanelBlockEntity panel, RunLights.Frame frame) {
-        return sink.cast(panel, frame);
+    /**
+     * Each client tick of a panel, whether or not it is in view: the light its runs give now, as they are drawn at this
+     * moment, handed to the sink, where one casts any.
+     */
+    static void tick(PanelBlockEntity panel) {
+        Sink casting = sink;
+        if (casting != NONE) {
+            casting.cast(panel, RunLights.of(panel, PanelLook.of(panel).control(), DrawingClock.ticks()));
+        }
+    }
+
+    /** Which pieces of the light cast for a panel's runs showed in the last frame drawn. */
+    static Cast shown(PanelBlockEntity panel) {
+        return sink.shown(panel);
     }
 
     /** How far beyond a panel's runs the light cast for them may fall, in blocks; none where none is cast. */
