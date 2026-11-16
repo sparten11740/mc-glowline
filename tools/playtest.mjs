@@ -1292,6 +1292,52 @@ function checkCapped(node) {
   }
 }
 
+// How far south of the player the cross-fade check's run lies, in blocks, beyond the capped check's run and its light;
+// how many client ticks it reads a strip's edge for, once a tick, as Luminel's light returns: past the three ticks
+// Luminel fades a light in over, and the frame the halo follows it by; and how much redder, 0-255 of red, the edge may
+// be drawn at any of those ticks than the redder of the halo alone and the light alone, for the readings' own noise of
+// a point or two. Drawn before Luminel's light, the halo was taken for the floor's own colour and lit, and faded as the
+// panel was drawn, it lagged a frame behind the light; the edge read 104 with the halo alone, 174 to 176 with the light
+// alone and 188 to 194 a tick as they crossed (1.21.11- and 26.3-neoforge; 143, 176 and 200 on 1.21.1-fabric, whose
+// spot falls nearer the strip); drawn over the light and faded then, never more than 2.4 above the light alone
+// (1.21.1-fabric, 1.21.11-neoforge, 26.3-fabric and -neoforge, three runs each, 16 Nov 2026).
+const CROSSFADE_SOUTH = 32;
+const CROSSFADE_TICKS = 10;
+const CROSSFADE_OVER = 6;
+
+// With Luminel installed, a run's halo and its light cross-fade without a flash (docs/plan.md 4.5, 4.6, decision 15): a
+// red run on grey concrete at midnight, pushed past Luminel's cap by its test lights hung in the ground, as the capped
+// check does, so it shows its halo alone; then the test lights are taken away and Luminel's light returns, fading in as
+// the halo fades out, and the floor a pixel east of a strip, read every tick, is never drawn much redder than with the
+// halo alone or, once the light is back, with the light alone.
+function checkCrossfade(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - LUMINEL_WEST, z + CROSSFADE_SOUTH];
+  const end = row + 3;
+  const middle = row + 2.5;
+  const away = `server tp @p ${column + 0.5} ${y} ${end + 5.5} 180 30`;
+  must(node, `server fill ${column - 4} ${y - 1} ${row - 1} ${column + 4} ${y - 1} ${end + 4} `
+    + `minecraft:gray_concrete; server fill ${column} ${y} ${row} ${column} ${y} ${end} ${STRIP}[path=0]; `
+    + `server setblock ${column + 1} ${y} ${row} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}; `
+    + `server time set 18000; server tp @p ${column + 0.5} ${y - CAP_FILLERS_UNDER} ${middle}; wait 40t; `
+    + `cmd luminel grid ${CAP_FILLERS} ${CAP_FILLER_SPACING} ${CAP_FILLER_REACH}; wait 5t; ${away}; wait 40t`);
+  const edge = `pixels edge=@${column + BESIDE_STRIP[1]},${y + ON_FLOOR},${middle} r=0.01`;
+  try {
+    const halo = must(node, `camera at ${column + 0.5},${y + CAPPED_CAMERA_HEIGHT},${middle} look ${column + 0.5},${y},`
+      + `${middle - 0.01}; wait 20t; ${edge}`).edge;
+    const fading = must(node, `cmd luminel clear; sample ${edge} every 1t x${CROSSFADE_TICKS} clock=client`).rows
+      .map((row) => row.edge.r);
+    const light = must(node, `wait 40t; ${edge}`).edge;
+    const steady = Math.max(halo.r, light.r);
+    expect(Math.max(...fading) <= steady + CROSSFADE_OVER,
+      "a run's halo and Luminel's light, returning past its cap, cross-fade on the floor beside it without a flash",
+      `red at a strip's edge ${halo.r} with the halo alone, then ${fading.join(", ")} a tick as the light returned, `
+        + `${light.r} with the light alone`);
+  } finally {
+    send(node, "?cmd luminel clear; ?camera reset; ?server time set 1000");
+  }
+}
+
 // How far east of a panel's run the run linked to it lies, in blocks.
 const LINKED_EAST = 7;
 
@@ -1522,6 +1568,10 @@ const CHECKS = {
   capped: {
     run: checkCapped, smoke: false, readsLuminel: true, needs: "luminel",
     about: "with Luminel, a run whose light Luminel leaves out past its cap keeps its halo",
+  },
+  crossfade: {
+    run: checkCrossfade, smoke: false, readsLuminel: true, needs: "luminel",
+    about: "with Luminel, a run's halo and its light returning past Luminel's cap cross-fade without a flash",
   },
 };
 

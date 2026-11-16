@@ -46,10 +46,11 @@ plan and its milestones; `README.md` is for players and stays short.
   server's `PowerSwitch` has panels take energy (`rules/PowerStore`), `rules/Mode` the modes as pure functions, and in
   `client/` the face's art drawn through `Shapes`, `RunLights`, a moving mode drawn over the run's bars, and
   `GlowLights`, the one sink a panel's client tick hands its runs' light to, as straight pieces (`RunStretches`), its
-  renderer drawing the halo round each piece as strongly as the sink does not show its light), and the light reel
-  (`reel/`: `rules/ReelTrail` the trail as its player walks, `Reeling` laying each strip through the strip item's own
-  placing and picking it up through the player's own breaking, so claims refuse it as they refuse a hand, and
-  `LightReelItem` in each version tree). What
+  renderer handing its runs to `HaloDrawing`, which draws every panel's halos over that light, through
+  `ClientPlatform.worldDrawingOverLight`, each as strongly as the sink does not show its piece's light), and the
+  light reel (`reel/`: `rules/ReelTrail` the trail as its player walks, `Reeling` laying each strip through the strip
+  item's own placing and picking it up through the player's own breaking, so claims refuse it as they refuse a hand,
+  and `LightReelItem` in each version tree). What
   moves on a client goes by `client/DrawingClock`, never the level's time; `client/CalmLights` is the player's
   calm-lights setting. A feature reaches another only through
   what it offers: the controller lights strips through `strip/StripLights` and hears of strips changing through its

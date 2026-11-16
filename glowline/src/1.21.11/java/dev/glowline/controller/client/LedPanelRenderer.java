@@ -8,7 +8,6 @@ import dev.glowline.client.VertexSink;
 import dev.glowline.controller.LedPanelBlockEntity;
 import dev.glowline.controller.PanelFace;
 import dev.glowline.mc.Mc;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -26,18 +25,18 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * Draws a controller's face (see {@link PanelArt}), its moving mode over its runs and their halos (see {@link
- * RunLights}), in the terms of Minecraft 1.21.11 to 26.x: what it shows taken from its block entity each frame into a
- * render state, then drawn over the panel's casing as flat quads on a white texture at full brightness, their normal
- * up, which the entity shader lights fully, so tiles keep their colours on every face; the halos fading out in a
- * translucent layer of their own, round each bar as strongly as its real light does not show ({@link GlowLights}).
+ * Draws a controller's face (see {@link PanelArt}) and its moving mode over its runs (see {@link RunLights}), in the
+ * terms of Minecraft 1.21.11 to 26.x: what it shows taken from its block entity each frame into a render state, then
+ * drawn over the panel's casing as flat quads on a white texture at full brightness, their normal up, which the entity
+ * shader lights fully, so tiles keep their colours on every face; and hands over the halos round its runs' bars, each
+ * as strong as its real light does not show ({@link GlowLights}), to be drawn over that light ({@link HaloDrawing}).
  */
 public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlockEntity, LedPanelRenderer.State> {
     private static final Identifier WHITE = Mc.id("textures/misc/white.png");
 
     /**
-     * What a frame draws of a controller: its block state, its face as seen, its runs' bars lit, and the halos of the
-     * bars, each as strong as their real light does not show.
+     * What a frame draws of a controller: its block state, its face as seen, its runs' bars lit and their halos, and
+     * how strongly their real light shows, which each halo is drawn as strongly as it does not.
      */
     public static final class State extends BlockEntityRenderState {
         private BlockState panel;
@@ -45,7 +44,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         @Nullable
         private PanelArt.View second;
         private RunLights.Frame lights = RunLights.Frame.NONE;
-        private List<RunLights.Halo> halos = List.of();
+        private GlowLights.Shown shown = GlowLights.Shown.NONE;
     }
 
     public LedPanelRenderer(BlockEntityRendererProvider.Context context) {
@@ -66,7 +65,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         state.view = PanelLook.first(panel, look, ticks);
         state.second = PanelLook.second(panel, look, ticks);
         state.lights = RunLights.of(panel, look.control(), ticks);
-        state.halos = state.lights.uncastHalos(GlowLights.shown(panel));
+        state.shown = GlowLights.shown(panel);
     }
 
     /** Drawn wherever its runs may be seen, though the panel itself is not. */
@@ -99,10 +98,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         collector.submitCustomGeometry(pose, RenderTypes.entityCutout(WHITE), (last, consumer) -> draw(state,
             last.pose(), consumer));
-        if (!state.halos.isEmpty()) {
-            collector.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(WHITE),
-                (last, consumer) -> drawHalos(state, last.pose(), consumer));
-        }
+        HaloDrawing.handOver(pose.last().pose(), state.lights, state.shown);
     }
 
     private static void draw(State state, Matrix4f pose, VertexConsumer consumer) {
@@ -113,11 +109,6 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
             PanelArt.draw(new Shapes(sink, new Matrix4f(frame).translate(1, 0, 0)), state.second);
         }
         state.lights.lit().forEach(lit -> Boxes.draw(sink, pose, lit.box(), lit.argb()));
-    }
-
-    private static void drawHalos(State state, Matrix4f pose, VertexConsumer consumer) {
-        VertexSink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
-        state.halos.forEach(halo -> Halos.draw(sink, pose, halo.quad(), halo.argb()));
     }
 
     /** A corner of a quad, in one colour, at full brightness. */

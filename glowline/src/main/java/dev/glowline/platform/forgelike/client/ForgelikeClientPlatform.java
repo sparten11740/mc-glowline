@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 //? if >=26.1
 /*import dev.glowline.client.TintSource;*/
 //? if neoforge {
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -24,6 +25,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 /*import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 *///?}
@@ -34,6 +36,12 @@ import net.minecraftforge.fml.ModList;
  * source from 26.1.
  */
 public final class ForgelikeClientPlatform implements ClientPlatform {
+    /** The bus the game posts its own events on, the stages of drawing the level among them. */
+    //? if neoforge {
+    private static final IEventBus GAME_EVENTS = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+    //?} else
+    /*private static final IEventBus GAME_EVENTS = net.minecraftforge.common.MinecraftForge.EVENT_BUS;*/
+
     /** Every tint asked for, with its block, to hand to the game as it registers colour handlers. */
     private final List<Tinted> tints = new ArrayList<>();
     /** Every renderer asked for, each handing itself to the game as it registers renderers. */
@@ -87,39 +95,79 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
     /*@Override
     public void worldDrawing(java.util.function.BiConsumer<com.mojang.blaze3d.vertex.PoseStack,
         net.minecraft.client.renderer.SubmitNodeCollector> drawing) {
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
-            (net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent event) -> drawing.accept(
-                event.getPoseStack(), event.getSubmitNodeCollector()));
+        GAME_EVENTS.addListener((net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent event) -> drawing.accept(
+            event.getPoseStack(), event.getSubmitNodeCollector()));
     }
     *///?}
     //? if neoforge && >=1.21.11 && <26.1 {
     /*@Override
     public void worldDrawing(Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
-            (net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterTranslucentBlocks event) -> drawing.accept(
-                event.getPoseStack()));
+        GAME_EVENTS.addListener((RenderLevelStageEvent.AfterTranslucentBlocks event) -> drawing.accept(
+            event.getPoseStack()));
     }
     *///?}
     //? if <1.21.11 {
     @Override
     public void worldDrawing(Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
-        //? if neoforge {
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
-            (RenderLevelStageEvent event) -> afterTranslucent(event, drawing));
-        //?} else {
-        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
-            (RenderLevelStageEvent event) -> afterTranslucent(event, drawing));
-        *///?}
+        GAME_EVENTS.addListener((RenderLevelStageEvent event) -> atStage(event,
+            RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS, drawing));
     }
 
-    /** Hands the level's pose to what draws into it, once its translucent blocks are drawn. */
-    private static void afterTranslucent(RenderLevelStageEvent event,
+    /** Once the block entities are drawn, after a light renderer's own listener there, at a lower priority. */
+    @Override
+    public void worldDrawingOverLight(Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
+        GAME_EVENTS.addListener(EventPriority.LOW, (RenderLevelStageEvent event) -> atStage(event,
+            RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES, drawing));
+    }
+
+    /** Hands the level's pose to what draws into it, at one stage of drawing the level. */
+    private static void atStage(RenderLevelStageEvent event, RenderLevelStageEvent.Stage stage,
         Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+        if (event.getStage() == stage) {
             drawing.accept(event.getPoseStack());
         }
     }
     //?}
+    //? if neoforge && >=1.21.11 && <26.1 {
+    /*/^* Once the entities and block entities are drawn, after a light renderer's own listener there. ^/
+    @Override
+    public void worldDrawingOverLight(Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
+        GAME_EVENTS.addListener(EventPriority.LOW,
+            (RenderLevelStageEvent.AfterEntities event) -> drawing.accept(event.getPoseStack()));
+    }
+    *///?}
+    //? if neoforge && >=26.1 && <26.3 {
+    /*/^* Submitted with the rest of the frame, whose translucent geometry is drawn after a light renderer's light. ^/
+    @Override
+    public void worldDrawingOverLight(java.util.function.BiConsumer<com.mojang.blaze3d.vertex.PoseStack,
+        net.minecraft.client.renderer.SubmitNodeCollector> drawing) {
+        worldDrawing(drawing);
+    }
+    *///?}
+    //? if neoforge && >=26.3 {
+    /*/^* Once the whole level is drawn, after a light renderer's own listener there, at a lower priority. ^/
+    @Override
+    public void worldDrawingOverLight(Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
+        GAME_EVENTS.addListener(EventPriority.LOW,
+            (RenderLevelStageEvent.AfterLevel event) -> inLevelView(event, drawing));
+    }
+
+    /^*
+     * Hands the level's pose to what draws into it once the whole level is drawn, the level's view set on the game's
+     * model-view stack again for that while, as when its block entities were drawn: the game takes it off as it
+     * finishes drawing the level, before this stage.
+     ^/
+    private static void inLevelView(RenderLevelStageEvent event,
+        Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing) {
+        org.joml.Matrix4fStack view = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
+        view.pushMatrix().mul(event.getModelViewMatrix());
+        try {
+            drawing.accept(event.getPoseStack());
+        } finally {
+            view.popMatrix();
+        }
+    }
+    *///?}
 
     /** A tint asked for, and the block it draws. */
     private record Tinted(Supplier<? extends Block> block, BlockTint tint) {

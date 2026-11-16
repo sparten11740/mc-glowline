@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
  * Luminel reads each block's light from the world and passes over one giving none (a dark run's, while a brighter sun
  * is previewed on it), so asking strip by strip would change nothing seen. Each piece stops just short of its strips'
  * ends, so it stands in for its own strips alone and not for a torch or a lamp just past a run's end. A piece keeps its
- * halo as strongly as Luminel did not draw its light in the last frame ({@link LightGroup#shown}), so the halo of a
+ * halo as strongly as Luminel did not draw its light in the frame drawn ({@link LightGroup#shown}), so the halo of a
  * piece left out past Luminel's cap, or waiting for its shadow, fades back as its light fades out, and out as it fades
  * in. Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips,
  * and on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by

@@ -7,10 +7,10 @@ import dev.glowline.controller.PanelBlockEntity;
  * Where controllers' runs cast real coloured light (docs/plan.md 4.6, decision 12): one sink on a client, Glowline's
  * own casting none, until an integration whose mod draws coloured light takes its place where that mod is loaded. Each
  * client tick of a panel, whether or not it is in view, the light its runs give is handed to the sink, so that light
- * goes on falling on what is in view though the panel and its runs are not; each frame a panel is drawn, its renderer
- * asks the sink how strongly each piece's light showed and draws the halo round it as strongly as it did not, so the
- * halo fades out as the light fades in and back; a panel leaving the client's level, broken or unloaded, has its light
- * taken away.
+ * goes on falling on what is in view though the panel and its runs are not; each frame a panel is drawn, the halo is
+ * drawn round each piece as strongly as the sink did not show its light, asked once that light is drawn ({@link
+ * HaloDrawing}), so the halo fades out as the light fades in and back; a panel leaving the client's level, broken or
+ * unloaded, has its light taken away.
  */
 public final class GlowLights {
     /** What casts the light of controllers' runs. */
@@ -18,7 +18,7 @@ public final class GlowLights {
         /** Casts the light a panel's runs give now, as a frame of them has it, each client tick of the panel. */
         void cast(PanelBlockEntity panel, RunLights.Frame frame);
 
-        /** How strongly the light cast for each piece of a panel's runs showed in the last frame drawn. */
+        /** How strongly the light cast for each piece of a panel's runs shows in the frame being drawn, when asked. */
         Shown shown(PanelBlockEntity panel);
 
         /** Takes the light of a panel's runs away, the panel gone from the client's level. */
@@ -78,7 +78,7 @@ public final class GlowLights {
         }
     }
 
-    /** How strongly the light cast for each piece of a panel's runs showed in the last frame drawn. */
+    /** How strongly the light cast for each piece of a panel's runs shows in the frame being drawn, when asked. */
     static Shown shown(PanelBlockEntity panel) {
         return sink.shown(panel);
     }
