@@ -65,18 +65,19 @@ public final class RunLights {
         }
 
         /**
-         * The halo of each bar whose light a sink does not show: round every bar of the pieces whose light it leaves
-         * out, so each bar shows its light one way or the other.
+         * The halo of each bar as strongly as a sink did not show the light of the piece it lies in: whole round every
+         * bar of a piece whose light it leaves out, none round a piece whose light it shows whole, and fading between
+         * as the light fades in or out, so each bar shows its light one way or the other with no dark gap between.
          */
-        public List<Halo> uncastHalos(GlowLights.Cast cast) {
-            boolean[] shown = new boolean[lights.length];
+        public List<Halo> uncastHalos(GlowLights.Shown cast) {
+            float[] shown = new float[lights.length];
             for (int piece = 0; piece < pieces.size(); piece++) {
-                boolean shows = cast.shows(piece);
+                float strength = cast.shown(piece);
                 for (int bar : pieces.get(piece).bars()) {
-                    shown[bar] = shows;
+                    shown[bar] = strength;
                 }
             }
-            return halos.stream().filter(halo -> !shown[halo.bar()]).toList();
+            return halos.stream().map(halo -> halo.faded(1 - shown[halo.bar()])).filter(Halo::shows).toList();
         }
     }
 
@@ -92,6 +93,19 @@ public final class RunLights {
      * bar's place among the bars walked.
      */
     public record Halo(float[] quad, int argb, int bar) {
+        /** The same quad as strong as a share of it, from 0 for none to 1 for whole, by its colour's opacity. */
+        Halo faded(float share) {
+            if (share >= 1) {
+                return this;
+            }
+            int alpha = Math.round((argb >>> 24) * Math.max(0, share));
+            return new Halo(quad, alpha << 24 | argb & 0xFFFFFF, bar);
+        }
+
+        /** Whether it shows at all: not wholly clear. */
+        boolean shows() {
+            return argb >>> 24 > 0;
+        }
     }
 
     /**

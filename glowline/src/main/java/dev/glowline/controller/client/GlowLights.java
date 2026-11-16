@@ -8,8 +8,9 @@ import dev.glowline.controller.PanelBlockEntity;
  * own casting none, until an integration whose mod draws coloured light takes its place where that mod is loaded. Each
  * client tick of a panel, whether or not it is in view, the light its runs give is handed to the sink, so that light
  * goes on falling on what is in view though the panel and its runs are not; each frame a panel is drawn, its renderer
- * asks the sink which pieces' light it shows and draws the halo round the rest; a panel leaving the client's level,
- * broken or unloaded, has its light taken away.
+ * asks the sink how strongly each piece's light showed and draws the halo round it as strongly as it did not, so the
+ * halo fades out as the light fades in and back; a panel leaving the client's level, broken or unloaded, has its light
+ * taken away.
  */
 public final class GlowLights {
     /** What casts the light of controllers' runs. */
@@ -17,25 +18,26 @@ public final class GlowLights {
         /** Casts the light a panel's runs give now, as a frame of them has it, each client tick of the panel. */
         void cast(PanelBlockEntity panel, RunLights.Frame frame);
 
-        /** Which pieces of the light cast for a panel's runs showed in the last frame drawn. */
-        Cast shown(PanelBlockEntity panel);
+        /** How strongly the light cast for each piece of a panel's runs showed in the last frame drawn. */
+        Shown shown(PanelBlockEntity panel);
 
         /** Takes the light of a panel's runs away, the panel gone from the client's level. */
         void gone(PanelBlockEntity panel);
     }
 
     /**
-     * Which pieces of a frame's light a sink shows, each by its place among the frame's pieces ({@link
-     * RunLights.Frame#pieces}), so the halo is drawn round the rest: a light renderer may draw some of a run's light
-     * and not the rest, as when it has more lights to draw than it takes.
+     * How strongly a sink showed the light of each piece of a panel's runs, each by its place among a frame's pieces
+     * ({@link RunLights.Frame#pieces}), so the halo is drawn round each piece as strongly as its light is missing: a
+     * light renderer may draw some of a run's light and not the rest, as when it has more lights to draw than it takes,
+     * and fades each light in and out as it takes it up or leaves it out.
      */
     @FunctionalInterface
-    public interface Cast {
+    public interface Shown {
         /** No piece's light shown, so the whole run keeps its halo. */
-        Cast NONE = piece -> false;
+        Shown NONE = piece -> 0;
 
-        /** Whether the light of the piece at that place shows. */
-        boolean shows(int piece);
+        /** How strongly the light of the piece at that place showed, from 0 (not at all) to 1 (whole). */
+        float shown(int piece);
     }
 
     /** The sink that casts no light, so every panel draws its halo. */
@@ -45,8 +47,8 @@ public final class GlowLights {
         }
 
         @Override
-        public Cast shown(PanelBlockEntity panel) {
-            return Cast.NONE;
+        public Shown shown(PanelBlockEntity panel) {
+            return Shown.NONE;
         }
 
         @Override
@@ -76,8 +78,8 @@ public final class GlowLights {
         }
     }
 
-    /** Which pieces of the light cast for a panel's runs showed in the last frame drawn. */
-    static Cast shown(PanelBlockEntity panel) {
+    /** How strongly the light cast for each piece of a panel's runs showed in the last frame drawn. */
+    static Shown shown(PanelBlockEntity panel) {
         return sink.shown(panel);
     }
 

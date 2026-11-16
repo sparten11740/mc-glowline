@@ -273,12 +273,13 @@ At 20 ticks a second, for every mode, colour and cause (controller, redstone or 
   at almost no cost and on a Mac (decision 12).
 - Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
   15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
-  frame the panel is drawn, its renderer draws the halo round each piece of it whose light the sink did not show. That
-  light is the straight pieces of the runs, worked out once a walk (`RunStretches`: each straight stretch of bars on one
-  face, cut into pieces of at most four strips where the runs are lit strip by strip, no more than 32 a panel), each in
-  the average of its bars' light at that tick. Glowline's own sink casts none; Luminel's, an optional integration
-  (section 8), casts Luminel's segment lights. Glowline draws no light of its own: Luminel, a library mod of its own, is
-  that renderer, as one in Glowline would cost weeks per version.
+  frame the panel is drawn, its renderer draws the halo round each piece of it as strongly as the sink did not show its
+  light, so the halo fades out as the light fades in, and back. That light is the straight pieces of the runs, worked
+  out once a walk (`RunStretches`: each straight stretch of bars on one face, cut into pieces of at most four strips
+  where the runs are lit strip by strip, no more than 32 a panel), each in the average of its bars' light at that tick.
+  Glowline's own sink casts none; Luminel's, an optional integration (section 8), casts Luminel's segment lights.
+  Glowline draws no light of its own: Luminel, a library mod of its own, is that renderer, as one in Glowline would cost
+  weeks per version.
 
 ## 5. Redstone (milestone M3)
 
@@ -582,13 +583,14 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     would leave out. At most 32 lights a panel; beyond that, pieces lying near each other are joined in ever larger
     cells. Each piece's colour is the average of its bars' light at that tick, so the flashing limits and calm lights
     hold in the light it casts, given as its true colour, which carries the glow's looks (and a dimmer's signal) and by
-    whose brightness Luminel ranks it at its cap; its reach is the glow's light level. A piece whose light Luminel did
-    not draw in the last frame (`drawn`: past its cap, or waiting for its shadow) keeps its halo, so every strip shows
-    its light one way or the other; where Luminel draws nothing at all, every piece does. A dark run casts none and
-    keeps its faint halo, as do runs on a Create contraption, whose world is not the player's. Glowline compiles the
-    integration against `dev.luminel:luminel-api` from the local Maven repository (`-Pglowline.requireLuminel` refuses a
-    build without it); CI has no Luminel there, so CI's jars leave it out until the API is published where CI can reach
-    it.
+    whose brightness Luminel ranks it at its cap; its reach is the glow's light level. A piece keeps its halo as
+    strongly as Luminel did not draw its light in the last frame (`shown`, 0 to 1 by the light's fade: 0 past its cap,
+    or waiting for its shadow), so every strip shows its light one way or the other, the halo cross-fading with the
+    light as Luminel fades it in and out over three ticks, with no dark gap and no pop; where Luminel draws nothing at
+    all, every piece keeps its whole halo. A dark run casts none and keeps its faint halo, as do runs on a Create
+    contraption, whose world is not the player's. Glowline compiles the integration against `dev.luminel:luminel-api`
+    from the local Maven repository (`-Pglowline.requireLuminel` refuses a build without it); CI has no Luminel there,
+    so CI's jars leave it out until the API is published where CI can reach it.
 
 Jan's ask on power (15 Nov 2026): "Can we enable power automatically when the energy mod is detected? Should be off
 switchable via config". What was chosen within it, for him to confirm or overturn:

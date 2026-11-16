@@ -26,10 +26,11 @@ import net.minecraft.core.Direction;
  * straight piece of its runs ({@link RunLights.Shine}), facing out of the face its strips lie on, so a strip on a wall
  * lights the room and not the far side of the wall; in its piece's light this tick, its true colour, so the modes'
  * flashing limits and calm lights hold in the light cast as well; reaching as far as the run's glow lights blocks. A
- * piece whose light Luminel did not draw in the last frame, past its cap or while it waits for its shadow, keeps its
- * halo. Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips,
- * and on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by {@link
- * dev.glowline.compat.Compat}'s client table where Luminel is loaded.
+ * piece keeps its halo as strongly as Luminel did not draw its light in the last frame ({@link LightGroup#shown}), so
+ * the halo of a piece left out past Luminel's cap, or waiting for its shadow, fades back as its light fades out, and
+ * out as it fades in. Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or
+ * has no strips, and on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by
+ * {@link dev.glowline.compat.Compat}'s client table where Luminel is loaded.
  */
 public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatform> {
     /** How long a panel's lights outlast its last client tick, in client ticks, should nothing take them away. */
@@ -60,9 +61,9 @@ public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatfo
     }
 
     @Override
-    public GlowLights.Cast shown(PanelBlockEntity panel) {
+    public GlowLights.Shown shown(PanelBlockEntity panel) {
         LightGroup group = groups.get(panel);
-        return group == null ? GlowLights.Cast.NONE : group::drawn;
+        return group == null ? GlowLights.Shown.NONE : group::shown;
     }
 
     @Override

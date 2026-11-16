@@ -24,8 +24,8 @@ import org.joml.Matrix4f;
  * Draws a controller's face (see {@link PanelArt}), its moving mode over its runs and their halos (see {@link
  * RunLights}), in Minecraft 1.21.1's terms: each frame, over the panel's casing, as flat quads on a white texture at
  * full brightness, their normal up, which the entity shader lights fully, so tiles keep their colours on every face;
- * the halos fading out in a translucent layer, drawn after the rest, round each bar whose real light does not show
- * ({@link GlowLights}).
+ * the halos fading out in a translucent layer, drawn after the rest, round each bar as strongly as its real light
+ * does not show ({@link GlowLights}).
  */
 public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlockEntity> {
     private static final ResourceLocation WHITE = Mc.id("textures/misc/white.png");

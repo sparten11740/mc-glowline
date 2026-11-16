@@ -30,14 +30,14 @@ import org.joml.Matrix4f;
  * RunLights}), in the terms of Minecraft 1.21.11 to 26.x: what it shows taken from its block entity each frame into a
  * render state, then drawn over the panel's casing as flat quads on a white texture at full brightness, their normal
  * up, which the entity shader lights fully, so tiles keep their colours on every face; the halos fading out in a
- * translucent layer of their own, round each bar whose real light does not show ({@link GlowLights}).
+ * translucent layer of their own, round each bar as strongly as its real light does not show ({@link GlowLights}).
  */
 public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlockEntity, LedPanelRenderer.State> {
     private static final Identifier WHITE = Mc.id("textures/misc/white.png");
 
     /**
      * What a frame draws of a controller: its block state, its face as seen, its runs' bars lit, and the halos of the
-     * bars whose real light does not show.
+     * bars, each as strong as their real light does not show.
      */
     public static final class State extends BlockEntityRenderState {
         private BlockState panel;
