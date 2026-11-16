@@ -4,7 +4,7 @@ import dev.glowline.client.ClientPlatform;
 import dev.glowline.client.LitDrawing;
 import dev.glowline.client.LitQuads;
 import dev.glowline.client.VertexSink;
-import java.util.ArrayList;
+import dev.glowline.controller.PanelBlockEntity;
 import java.util.List;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -19,7 +19,11 @@ import org.joml.Matrix4f;
  * behind the light coming back past Luminel's cap. Either way, the floor at a strip's edge flared brighter than the
  * halo or the light alone as the two crossed. Where none draws, they are drawn within the frame's pass as the panel's
  * own were, before translucent terrain, and look as they did: on 26.3, where that light is drawn only once the whole
- * level is, drawn then they would lie hidden under water and stained glass, which show them through.
+ * level is, drawn then they would lie hidden under water and stained glass, which show them through. Each panel's halos
+ * are drawn once a frame, as it was last handed over in that frame ({@link FrameHandOvers}): a shader pack's shadow
+ * pass, which calls the panel's renderer before the main pass does, with the pose of the sun's or the moon's view, had
+ * them drawn twice, once out of place; and what a renderer hands over once that moment has passed, in a screen or a
+ * preview, is dropped as the next frame begins, never drawn a frame late from where the camera was.
  */
 public final class HaloDrawing {
     /**
@@ -48,14 +52,11 @@ public final class HaloDrawing {
         }
     }
 
-    /**
-     * The most panels whose halos wait to be drawn: they are drawn and forgotten each frame, and should the moment that
-     * draws them not come, as when a panel is drawn somewhere other than the level, they are dropped, not kept.
-     */
+    /** The most panels whose halos wait to be drawn at once, should no frame come to drop them, as in a menu. */
     private static final int MOST_WAITING = 4096;
 
-    /** The panels handed over since their halos were last drawn, on the thread the game draws on. */
-    private static final List<Drawn> WAITING = new ArrayList<>();
+    /** The panels handed over in this frame and not drawn yet, each as last handed over, on the thread drawing. */
+    private static final FrameHandOvers<PanelBlockEntity, Drawn> WAITING = new FrameHandOvers<>(MOST_WAITING);
     /** No halos, for a moment that draws none. */
     private static final LitQuads NOTHING = new FrameHalos(List.of());
 
@@ -64,25 +65,23 @@ public final class HaloDrawing {
 
     /**
      * Has the halos drawn each frame, within the frame's pass where no light renderer draws any light, else over that
-     * light.
+     * light; and whatever waits from the frame before dropped as each frame begins.
      */
     public static void register(ClientPlatform platform) {
+        platform.frameBeginning(WAITING::newFrame);
         platform.worldDrawingInPass(LitDrawing.drawing(HaloDrawing::takeInPass));
         platform.worldDrawingOverLight(LitDrawing.overLight(HaloDrawing::take));
     }
 
     /**
      * Hands over a panel's runs as drawn in this frame, by the pose its renderer draws the panel in, for their halos to
-     * be drawn later, as strongly as the light of each of their pieces does not show then.
+     * be drawn later in the frame, as strongly as the light of each of their pieces does not show then; in place of
+     * however it was handed over before in the frame.
      */
-    static void handOver(Matrix4f pose, RunLights.Frame lights, GlowLights.Shown shown) {
-        if (lights.halos().isEmpty()) {
-            return;
+    static void handOver(PanelBlockEntity panel, Matrix4f pose, RunLights.Frame lights, GlowLights.Shown shown) {
+        if (!lights.halos().isEmpty()) {
+            WAITING.handOver(panel, new Drawn(new Matrix4f(pose), lights, shown));
         }
-        if (WAITING.size() >= MOST_WAITING) {
-            WAITING.clear();
-        }
-        WAITING.add(new Drawn(new Matrix4f(pose), lights, shown));
     }
 
     /**
@@ -93,10 +92,8 @@ public final class HaloDrawing {
         return GlowLights.casting() ? NOTHING : take();
     }
 
-    /** The halos of the panels handed over this frame and not drawn yet, to draw now, none kept for the next. */
+    /** The halos of the panels handed over this frame and not drawn yet, to draw now, none kept. */
     private static LitQuads take() {
-        FrameHalos frame = new FrameHalos(List.copyOf(WAITING));
-        WAITING.clear();
-        return frame;
+        return new FrameHalos(WAITING.take());
     }
 }

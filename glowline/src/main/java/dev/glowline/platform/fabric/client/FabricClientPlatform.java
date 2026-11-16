@@ -126,6 +126,38 @@ final class FabricClientPlatform implements ClientPlatform {
     }
     //?}
 
+    //? if >=26.2 {
+    /*/^* Once the level's states are taken for the frame, before its block entities are drawn from them. ^/
+    @Override
+    public void frameBeginning(Runnable beginning) {
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents.END_EXTRACTION
+            .register(context -> beginning.run());
+    }
+    *///?}
+    //? if >=26.1 && <26.2 {
+    /*/^* Once the level's states are taken for the frame, before its block entities are drawn from them. ^/
+    @Override
+    public void frameBeginning(Runnable beginning) {
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.END_EXTRACTION
+            .register(context -> beginning.run());
+    }
+    *///?}
+    //? if >=1.21.11 && <26.1 {
+    /*/^* Once the level's states are taken for the frame, before its block entities are drawn from them. ^/
+    @Override
+    public void frameBeginning(Runnable beginning) {
+        net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.END_EXTRACTION
+            .register(context -> beginning.run());
+    }
+    *///?}
+    //? if <1.21.11 {
+    /** As the level's drawing begins, before its block entities are drawn. */
+    @Override
+    public void frameBeginning(Runnable beginning) {
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.START.register(context -> beginning.run());
+    }
+    //?}
+
     /**
      * Listens to one of the level's drawing events in Glowline's phase over the light, after the default phase, where
      * a light renderer listens (Luminel's), so what is drawn there is drawn over its light.

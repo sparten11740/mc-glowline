@@ -75,4 +75,12 @@ public interface ClientPlatform {
         net.minecraft.client.renderer.SubmitNodeCollector> drawing);
     *///?} else
     void worldDrawingInPass(java.util.function.Consumer<com.mojang.blaze3d.vertex.PoseStack> drawing);
+
+    /**
+     * Tells something each frame before the level's block entities are drawn in it, and after whatever the frame before
+     * drew once the level was, its screens and previews: on NeoForge and Forge as each frame begins; on Fabric as the
+     * level's drawing begins before 1.21.11, and from 1.21.11, which draws block entities from states taken first, once
+     * those are taken.
+     */
+    void frameBeginning(Runnable beginning);
 }

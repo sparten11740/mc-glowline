@@ -71,6 +71,17 @@ none for none while the camera was near them.
 Not checked: 26.3 under a shader pack (no Iris for NeoForge 26.3), the Fabric nodes, and the blocks a light stands in
 for past 60 blocks from the camera, which `/luminel status` counts as standing in for none.
 
+## Halos under a shadow pass, 16 Nov 2026
+
+1.21.1-fabric with Iris 1.8.8 and Sodium 0.6.13 in its run/mods (through `--mods`, from Modrinth's Maven, Iris
+1.8.14-beta.1 failed to apply a mixin and 1.8.8 lacked the libraries it bundles), Complementary Reimagined r5.9.3
+with its entity shadows set to take block entities too (`ENTITY_SHADOW=2`; by default it leaves them out); a red run
+on grey concrete at midnight, seen from above at a slant. Counted by a line logged for the look and taken out again,
+the shadow pass hands each panel's runs over too, two hand-overs a panel each frame, both of which the halos drew
+before (d970e75); drawn once now, as the main pass hands it over, in place round the strip (the play test `halo` held:
+167 red beside the strip, 48 past the run's end). The copy the shadow pass placed by the moon's view fell outside the
+camera's view, so the two pictures, before and after, look alike.
+
 ## Jade, 14 Nov 2026
 
 | Node | Jade | Looked at | Seen |

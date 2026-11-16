@@ -183,6 +183,28 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
     }
     //?}
 
+    //? if neoforge {
+    /** As each frame begins, before the level or anything else in it is drawn. */
+    @Override
+    public void frameBeginning(Runnable beginning) {
+        GAME_EVENTS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) -> beginning.run());
+    }
+    //?} else {
+    /*/^* As each frame begins, before the level or anything else in it is drawn: the start of its render tick. ^/
+    @Override
+    public void frameBeginning(Runnable beginning) {
+        GAME_EVENTS.addListener((net.minecraftforge.event.TickEvent.RenderTickEvent event) -> atStart(event,
+            beginning));
+    }
+
+    /^* Tells something at the start of a frame's render tick, not at its end. ^/
+    private static void atStart(net.minecraftforge.event.TickEvent.RenderTickEvent event, Runnable beginning) {
+        if (event.phase == net.minecraftforge.event.TickEvent.Phase.START) {
+            beginning.run();
+        }
+    }
+    *///?}
+
     /** A tint asked for, and the block it draws. */
     private record Tinted(Supplier<? extends Block> block, BlockTint tint) {
     }

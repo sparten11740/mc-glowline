@@ -35,10 +35,12 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     private static final Identifier WHITE = Mc.id("textures/misc/white.png");
 
     /**
-     * What a frame draws of a controller: its block state, its face as seen, its runs' bars lit and their halos, and
-     * how strongly their real light shows, which each halo is drawn as strongly as it does not.
+     * What a frame draws of a controller: the controller its halos are handed over as, its block state, its face as
+     * seen, its runs' bars lit and their halos, and how strongly their real light shows, which each halo is drawn as
+     * strongly as it does not.
      */
     public static final class State extends BlockEntityRenderState {
+        private LedPanelBlockEntity controller;
         private BlockState panel;
         private PanelArt.View view;
         @Nullable
@@ -61,6 +63,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         BlockEntityRenderer.super.extractRenderState(panel, state, partialTick, camera, crumbling);
         PanelLook.Look look = PanelLook.of(panel);
         double ticks = DrawingClock.ticks();
+        state.controller = panel;
         state.panel = panel.getBlockState();
         state.view = PanelLook.first(panel, look, ticks);
         state.second = PanelLook.second(panel, look, ticks);
@@ -98,7 +101,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         collector.submitCustomGeometry(pose, RenderTypes.entityCutout(WHITE), (last, consumer) -> draw(state,
             last.pose(), consumer));
-        HaloDrawing.handOver(pose.last().pose(), state.lights, state.shown);
+        HaloDrawing.handOver(state.controller, pose.last().pose(), state.lights, state.shown);
     }
 
     private static void draw(State state, Matrix4f pose, VertexConsumer consumer) {
