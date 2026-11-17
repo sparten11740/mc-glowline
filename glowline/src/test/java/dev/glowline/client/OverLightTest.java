@@ -132,8 +132,8 @@ class OverLightTest {
     @Test
     void whatIsHandedOverIsWrittenOverTheLightUntilThatFailsThenDrawnWithinTheFrame() {
         AtomicBoolean breaking = new AtomicBoolean();
-        Supplier<LitQuads> inFrame = OverLight.orInFrame(OverLight.Batches::onFaces, () -> new OneCorner(ON_FACES));
-        OverLight.orInFrame(OverLight.Batches::overlay, () -> overlayUnless(breaking));
+        Supplier<LitQuads> inFrame = TestHandOver.onFaces(() -> new OneCorner(ON_FACES));
+        TestHandOver.overlay(() -> overlayUnless(breaking));
         Renderer renderer = new Renderer();
         OverLight.drawThrough(renderer);
 

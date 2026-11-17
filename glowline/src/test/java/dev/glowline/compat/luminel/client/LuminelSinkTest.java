@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.glowline.client.Boxes;
 import dev.glowline.client.OverLight;
+import dev.glowline.client.TestHandOver;
 import dev.glowline.client.VertexSink;
 import dev.glowline.controller.client.Halos;
 import dev.luminel.api.LightStatus;
@@ -131,8 +132,8 @@ class LuminelSinkTest {
      */
     @Test
     void theGhostGoesIntoLuminelsOverlayQuadsAndAHaloIntoItsQuads() {
-        OverLight.orInFrame(OverLight.Batches::overlay, LuminelSinkTest::ghost);
-        OverLight.orInFrame(OverLight.Batches::onFaces, Halo::new);
+        TestHandOver.overlay(LuminelSinkTest::ghost);
+        TestHandOver.onFaces(Halo::new);
         LuminelSink joined = new LuminelSink();
         OverLight.drawThrough(joined);
         LitFrame frame = frame();
@@ -231,9 +232,8 @@ class LuminelSinkTest {
     @Test
     void whatIsHandedOverGoesBackToTheFrameWheneverLuminelWillNotCallTheDrawing() {
         AtomicBoolean breaking = new AtomicBoolean();
-        Supplier<dev.glowline.client.LitQuads> inFrame = OverLight.orInFrame(OverLight.Batches::overlay,
-            LuminelSinkTest::ghost);
-        OverLight.orInFrame(OverLight.Batches::overlay, () -> ghostUnless(breaking));
+        Supplier<dev.glowline.client.LitQuads> inFrame = TestHandOver.overlay(LuminelSinkTest::ghost);
+        TestHandOver.overlay(() -> ghostUnless(breaking));
         LuminelSink joined = new LuminelSink();
         OverLight.drawThrough(joined);
         assertTrue(inFrame.get().isEmpty(), "what is handed over waits for Luminel's call");

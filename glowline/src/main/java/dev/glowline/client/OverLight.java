@@ -157,11 +157,11 @@ public final class OverLight {
      * The hand-over {@link #onFaces} and {@link #overlay} make, each with the drawing of its own batch within the
      * frame: what a supplier gives each frame, to be written into a batch of the quads a light renderer draws over the
      * light it lays, while it says it will draw over that light; and what the frame's pass is given for it otherwise,
-     * which is nothing while it waits to be drawn over the light. Open for the unit tests to read what the frame's pass
-     * is given; a feature hands over by those two, so its batch and its drawing within the frame never part.
+     * which is nothing while it waits to be drawn over the light. Kept to this package, so a feature hands over only by
+     * those two and its batch and its drawing within the frame never part; the unit tests read what the frame's pass is
+     * given through a helper of their own here, which pairs each batch as those two do.
      */
-    public static Supplier<LitQuads> orInFrame(Function<Batches, VertexSink> batch,
-        Supplier<? extends LitQuads> light) {
+    static Supplier<LitQuads> orInFrame(Function<Batches, VertexSink> batch, Supplier<? extends LitQuads> light) {
         HANDED_OVER.add(new HandedOver(batch, light));
         return () -> drawsOverLight() ? NOTHING : light.get();
     }
