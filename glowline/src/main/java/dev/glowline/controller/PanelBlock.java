@@ -127,7 +127,7 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock
      * A wide panel's right half about to be broken by a player in creative mode takes its left half with it, dropping
      * nothing, as a door's top takes its bottom: else the left half, going because the right went, would drop the wide
      * panel all the same. Its left half broken so needs nothing: the right half it takes drops nothing. Under water,
-     * the left half leaves its water behind, as a door's other half does.
+     * the left half leaves its water behind, as a small dripleaf's other half does.
      */
     static void breaking(Level level, BlockPos pos, BlockState state, Player player) {
         BlockPos other = partner(state, pos);

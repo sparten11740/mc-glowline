@@ -234,8 +234,8 @@ in the world, with no screen opening, every control a picture.
   upright kept in its block state (`turn`, which nothing else sets), so a wheel stopped sideways leaves its face as it
   was drawn turning, not snapped upright.
 - A panel lies in water as a sign does (Jan, 17 Nov 2026: panels should not block water): hung in water, or with water
-  poured on it, it is waterlogged, each half of a wide panel by its own block, and its water stays when it goes. Before,
-  hanging one took its block's water away, and water flowing in washed it away on 1.21.11 but not on 26.3.
+  poured on it, it is waterlogged, each half of a wide panel by its own block, and its water stays when it goes; water
+  flowing beside a dry panel goes round it, as it did before. Before, hanging one took its block's water away.
 - Built so far (14 Nov 2026): the panel a block square on a wall, floor or ceiling; the paint drop's page (the
   swatches round the colour wheel, then brown, the whites and greys, and own colours, ordered from the colour table)
   and the sun's page (four suns setting the glow, the dark one with two eyes in its ring); its tiles lit under the
