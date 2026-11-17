@@ -104,8 +104,7 @@ public final class HaloDrawing {
      */
     public static void register(ClientPlatform platform) {
         platform.frameBeginning(WAITING::newFrame);
-        platform.worldDrawingInPass(LitDrawing.drawing(OverLight.orInFrame(OverLight.Batches::onFaces,
-            HaloDrawing::take)));
+        OverLight.onFaces(platform, HaloDrawing::take);
     }
 
     /**

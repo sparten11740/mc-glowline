@@ -48,8 +48,7 @@ public final class StripGhost {
 
     /** Has the ghost drawn each frame after the level's translucent blocks, or over a light renderer's light. */
     public static void register(ClientPlatform platform) {
-        platform.worldDrawing(LitDrawing.drawing(OverLight.orInFrame(OverLight.Batches::overlay,
-            () -> Boxes.inLevel(now()))));
+        OverLight.overlay(platform, () -> Boxes.inLevel(now()));
     }
 
     /** The ghost's boxes now, for this client's player; none while they hold no strip or look where none could lie. */

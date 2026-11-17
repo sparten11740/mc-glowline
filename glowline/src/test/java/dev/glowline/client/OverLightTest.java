@@ -4,10 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.glowline.controller.client.HaloDrawing;
+import dev.glowline.strip.client.ChevronDrawing;
+import dev.glowline.strip.client.StripGhost;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -16,8 +23,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * What glows of itself is written over a light renderer's light while it draws over it, into the batch each feature
- * names, and otherwise drawn within the frame (docs/plan.md 4.6, decision 15): a drawing there that fails leaves
- * everything to the frame's pass for good, whatever the renderer goes on saying, and has the renderer stop calling it.
+ * names, and otherwise drawn within the frame (docs/plan.md 4.6, decision 15), by the drawing that batch belongs to
+ * there: the halos lie on faces, drawn within the frame's pass otherwise, and the laying ghost and the chevrons stand
+ * over the world, drawn after translucent blocks otherwise. A drawing over the light that fails leaves everything to
+ * the frame's pass for good, whatever the renderer goes on saying, and has the renderer stop calling it.
  */
 class OverLightTest {
     /** Where the frame's camera is in the level, in blocks. */
@@ -69,6 +78,37 @@ class OverLightTest {
         }
     }
 
+    /**
+     * A client platform keeping the name of each of its methods a feature's client half calls as it starts, in order,
+     * and doing nothing more: made for the platform's methods of whichever Minecraft version the test runs on, whose
+     * drawing hooks take what each version draws by.
+     */
+    private record Hooks(List<String> called) implements InvocationHandler {
+        /** A platform keeping the hooks called on it. */
+        static Hooks kept() {
+            return new Hooks(new ArrayList<>());
+        }
+
+        /** The hooks called on a platform as something starts on it. */
+        static List<String> calledBy(Consumer<ClientPlatform> starting) {
+            Hooks hooks = kept();
+            starting.accept(hooks.platform());
+            return hooks.called();
+        }
+
+        @Override
+        public Object invoke(Object proxy, Method method, Object[] args) {
+            called.add(method.getName());
+            return null;
+        }
+
+        /** The platform that keeps them. */
+        ClientPlatform platform() {
+            return (ClientPlatform) Proxy.newProxyInstance(ClientPlatform.class.getClassLoader(),
+                new Class<?>[] {ClientPlatform.class}, this);
+        }
+    }
+
     /** One corner in the level, written from the camera by the pose the level is drawn in. */
     private record OneCorner(Vec3 at) implements LitQuads {
         @Override
@@ -107,6 +147,38 @@ class OverLightTest {
         assertFalse(inFrame.get().isEmpty(), "once a drawing over the light fails, it is drawn within the frame");
         assertTrue(renderer.stopped, "the renderer told to stop calling the drawing");
         assertEquals(Written.NOTHING, renderer.frame(), "and nothing written over the light should it call it still");
+    }
+
+    /**
+     * What lies on faces is written into that batch over the light, else drawn within the frame's pass, before
+     * translucent terrain; what stands over the world into the overlay, else drawn after translucent blocks.
+     */
+    @Test
+    void eachBatchIsDrawnWithinTheFrameWhereItsOwnDrawingBelongs() {
+        Hooks hooks = Hooks.kept();
+        OverLight.onFaces(hooks.platform(), () -> new OneCorner(ON_FACES));
+        OverLight.overlay(hooks.platform(), () -> new OneCorner(OVERLAY));
+        Renderer renderer = new Renderer();
+        OverLight.drawThrough(renderer);
+
+        assertEquals(List.of("worldDrawingInPass", "worldDrawing"), hooks.called(),
+            "what lies on faces drawn within the frame's pass, what stands over the world after translucent blocks");
+        assertEquals(new Written(List.of(1F, 1F, 2F), List.of(3F, 0F, 1F)), renderer.frame(),
+            "each written over the light into its own batch");
+    }
+
+    /**
+     * The halos lie on the faces of blocks, so water and stained glass in front of them show them through; the laying
+     * ghost and the chevrons stand over the world, so they show in front of the water and stained glass behind them.
+     */
+    @Test
+    void theHalosLieOnFacesAndTheGhostAndTheChevronsStandOverTheWorld() {
+        assertEquals(List.of("frameBeginning", "worldDrawingInPass"), Hooks.calledBy(HaloDrawing::register),
+            "the halos handed over as lying on faces");
+        assertEquals(List.of("worldDrawing"), Hooks.calledBy(StripGhost::register),
+            "the laying ghost handed over as standing over the world");
+        assertEquals(List.of("worldDrawing"), Hooks.calledBy(ChevronDrawing::register),
+            "the chevrons handed over as standing over the world");
     }
 
     /** The corner standing over the level, unless breaking, when it fails as a renderer missing what Glowline calls. */

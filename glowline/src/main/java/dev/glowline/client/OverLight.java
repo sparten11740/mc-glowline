@@ -13,10 +13,11 @@ import org.joml.Matrix4f;
  * What glows of itself drawn over the light a light renderer lays on the picture (docs/plan.md 4.6, decision 15):
  * Luminel lays its coloured light once the level, or a part of it, is drawn, taking what the picture shows then for
  * the surfaces there and lighting it, so a glow drawn before it would be lit as the floor beneath it is. Each feature's
- * client half hands over what it draws ({@link #orInFrame}), which is written into the batch it names of the quads the
- * light renderer draws over its light once it has laid it ({@link Batches}), while the renderer says it calls
- * Glowline's drawing there; otherwise, and where no light renderer takes the place of none, it is drawn within the
- * frame as it always was. A light renderer takes that place as the client starts, where its mod is loaded ({@link
+ * client half hands over what it draws, as lying on faces ({@link #onFaces}) or standing over the world ({@link
+ * #overlay}), which is written into that batch of the quads the light renderer draws over its light once it has laid
+ * it ({@link Batches}), while the renderer says it calls Glowline's drawing there; otherwise, and where no light
+ * renderer takes the place of none, it is drawn within the frame as it always was, where that batch's drawing belongs.
+ * A light renderer takes that place as the client starts, where its mod is loaded ({@link
  * dev.glowline.compat.Compat}). Luminel says so by its handle on the drawing, which says no once Luminel has stopped
  * calling it, so what waited for that call goes back to the frame's pass. Should what a feature handed over fail as it
  * is written over the light, Glowline catches that itself, whatever the renderer goes on saying: everything is drawn
@@ -131,11 +132,29 @@ public final class OverLight {
     }
 
     /**
-     * Hands over what a supplier gives each frame, to be written into a batch of the quads a light renderer draws over
-     * the light it lays, while it says it will draw over that light: {@link Batches#onFaces} for what lies on the faces
-     * of blocks, {@link Batches#overlay} for what stands over the world; and what draws it within the frame otherwise,
-     * for each version's {@link LitDrawing} where the feature has it drawn, which gives nothing while it waits to be
-     * drawn over the light.
+     * Hands over what lies on the faces of blocks, as the halos do, for a supplier to give each frame: written into
+     * {@link Batches#onFaces} while a light renderer draws over its light, else drawn within the frame's pass, before
+     * translucent terrain ({@link ClientPlatform#worldDrawingInPass}), by each version's {@link LitDrawing}.
+     */
+    public static void onFaces(ClientPlatform platform, Supplier<? extends LitQuads> light) {
+        platform.worldDrawingInPass(LitDrawing.drawing(orInFrame(Batches::onFaces, light)));
+    }
+
+    /**
+     * Hands over what stands over the world, as the laying ghost and the chevrons do, for a supplier to give each
+     * frame: written into {@link Batches#overlay} while a light renderer draws over its light, else drawn after the
+     * level's translucent blocks ({@link ClientPlatform#worldDrawing}), by each version's {@link LitDrawing}.
+     */
+    public static void overlay(ClientPlatform platform, Supplier<? extends LitQuads> light) {
+        platform.worldDrawing(LitDrawing.drawing(orInFrame(Batches::overlay, light)));
+    }
+
+    /**
+     * The hand-over {@link #onFaces} and {@link #overlay} make, each with the drawing of its own batch within the
+     * frame: what a supplier gives each frame, to be written into a batch of the quads a light renderer draws over the
+     * light it lays, while it says it will draw over that light; and what the frame's pass is given for it otherwise,
+     * which is nothing while it waits to be drawn over the light. Open for the unit tests to read what the frame's pass
+     * is given; a feature hands over by those two, so its batch and its drawing within the frame never part.
      */
     public static Supplier<LitQuads> orInFrame(Function<Batches, VertexSink> batch,
         Supplier<? extends LitQuads> light) {

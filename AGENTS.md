@@ -60,10 +60,12 @@ plan and its milestones; `README.md` is for players and stays short.
   calm-lights setting; to `client/OverLight` a feature's client half hands what glows of itself (the halos, the
   laying ghost, the chevrons), written as corners into the quads a light renderer draws over the light it lays on the
   picture once it has laid it (`OverLight.Renderer`, which `LuminelSink` is: the one drawing handed to Luminel's
-  `drawAfterLights`, while the handle it gave says Luminel calls it), into the batch each names (`OverLight.Batches`:
-  the halos, lying on faces, into Luminel's frame's `quads()`, drawn ahead of translucent blocks; the ghost and the
-  chevrons, standing over the world, into its `overlayQuads()`, drawn once those are), boxes by their faces turned to
-  the camera (`Boxes`), else drawn within the frame as the feature has it drawn. A feature reaches another
+  `drawAfterLights`, while the handle it gave says Luminel calls it), into the batch it is handed over for
+  (`OverLight.Batches`: the halos, by `OverLight.onFaces`, into Luminel's frame's `quads()`, drawn ahead of translucent
+  blocks; the ghost and the chevrons, by `OverLight.overlay`, into its `overlayQuads()`, drawn once those are), boxes by
+  their faces turned to the camera (`Boxes`), else drawn within the frame where that batch belongs (the frame's pass,
+  `ClientPlatform.worldDrawingInPass`, for what lies on faces; after translucent blocks for what stands over the
+  world), each helper registering both together. A feature reaches another
   only through what it offers: the controller lights strips through `strip/StripLights` and hears of strips changing
   through its watchers, so the strip knows nothing of controllers.
   Server settings are in `config/GlowlineConfig`, a JSON file of Glowline's own read as the game starts.
