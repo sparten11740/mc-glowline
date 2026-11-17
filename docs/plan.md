@@ -401,13 +401,18 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   stained glass panes nearer the camera it did not show, the floor there reading 10.5,16.0,38.5 as with nothing held,
   where from a camera beside the panes it read 162.1,144.7,114.3; and a red run's halo past Luminel's cap still showed
   through the water a block deep over it, 19.3 redder (red over green) than a white run's beside it (59.5,63.0,107.0
-  against 57.1,79.9,129.0; 19.1 with Fancy graphics, 17 Nov 2026), as the halos stay in `quads()`. Luminel draws both
-  sides of a quad alike, so a translucent box written whole would show its far faces through its near ones as strongly
-  as them, where the game, from 1.21.11, dims a face turned away to the ambient share of an entity's light (before
-  1.21.11 it draws it whole); so a box is written over the light by its faces turned to the camera only
-  (`Boxes.drawFacingCamera`), which looks as the ghost does without Luminel bar the faint far edges, the nearest box
-  first, each whole while Luminel's frame has room for all its faces, else none: a box checked only for room for one
-  more quad wrote up to three, Luminel dropping those past its cap, so a box could show with a face missing.
+  against 57.1,79.9,129.0; 19.1 with Fancy graphics, 17 Nov 2026), as the halos stay in `quads()`. On 1.21.1-fabric,
+  where Luminel draws its overlay under Fabulous graphics into a framebuffer of its own over the translucent target the
+  game keeps, they look alike (Luminel 0.1.0-alpha.8, 17 Nov 2026): the ghost on the glass read 214.3,192.8,154.7,
+  against 210.3,186.9,146.8 on the concrete; through the panes it did not show, the floor reading 11.5,16.0,35.3 as with
+  nothing held, where from beside them it read 162.7,144.7,114.4; and the red run's halo past the cap showed through the
+  water 19.0 redder than the white run's (58.3,62.0,106.0 against 55.9,78.6,125.1). Luminel draws both sides of a quad
+  alike, so a translucent box written whole would show its far faces through its near ones as strongly as them, where
+  the game, from 1.21.11, dims a face turned away to the ambient share of an entity's light (before 1.21.11 it draws it
+  whole); so a box is written over the light by its faces turned to the camera only (`Boxes.drawFacingCamera`), which
+  looks as the ghost does without Luminel bar the faint far edges, the nearest box first, each whole while Luminel's
+  frame has room for all its faces, else none: a box checked only for room for one more quad wrote up to three, Luminel
+  dropping those past its cap, so a box could show with a face missing.
 - Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
   15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
   frame the panel is drawn, the halo is drawn round each piece of it as strongly as the sink did not show its
