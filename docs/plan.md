@@ -350,21 +350,37 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   (`ClientPlatform.worldDrawingInPass`: before translucent terrain, once the block entities are drawn, up to 1.21.11;
   with the frame's collector from 26.1, as the panel's own were), through each tree's `LitDrawing`, which draws the
   laying ghost and the chevrons too, and look as they always did: on 26.3 water and stained glass show them through (the
-  play test `underwater`); before 26.3, water hides a halo under it, and always did.
+  play test `underwater`); before 26.3, water hides a halo under it, and always did. With Luminel 0.1.0-alpha.7, a run
+  on the floor of a pool three blocks deep, seen from above at midnight, lights the floor round it through the water
+  before 26.3, and the water's surface over it too, its halo gone as its light shows: a pixel beside a red run's strip
+  read 141.2,72.9,114.0 on 1.21.1-fabric and 142.0,73.0,113.7 on 1.21.11-neoforge, beside a white run's
+  132.9,143.3,176.4 and 133.0,142.8,175.0. On 26.3, where Luminel lays its light once the water is drawn, on its
+  surface, which that light lies behind, neither the light nor the halo shows from above (36.0,42.0,100.0 beside the red
+  run, 36.4,42.6,102.0 beside the white); from under the water the floor beside the red run is lit alike on every
+  version (115.8,31.1,61.1 on 26.3-neoforge, 116.5,31.7,62.4 on 1.21.11-neoforge, 126.6,34.3,61.7 on 1.21.1-fabric,
+  17 Nov 2026).
 - The laying ghost and the chevrons glow of themselves too, and are handed to `OverLight` the same way: written over
   Luminel's light while it draws over it, else drawn after the level's translucent blocks as before. On 26.3 Luminel
   lays its light only once the whole level is drawn, so drawn after translucent blocks they were in the picture as it
   was laid and were lit as the floor beneath: a warm white ghost two blocks from a red run read 186.1,94.1,124.1 where
   it read 206.4,182.7,143.5 with the run dark, and a chevron on a dark strip 44,19,25 where it read 41,36,28; over the
   light, 201.6,178.7,140.8 and 201.2,178.9,140.8, and 41,36,28 both (26.3-neoforge with Luminel 0.1.0-alpha.6, the play
-  test `ghost-colour`, 17 Nov 2026). Before 26.3 Luminel lays its light before translucent terrain, so they were never
-  lit there. Luminel draws both sides of a quad alike, so a translucent box written whole would show its far faces
-  through its near ones as strongly as them, where the game, from 1.21.11, dims a face turned away to the ambient share
-  of an entity's light (before 1.21.11 it draws it whole); so a box is written over the light by its faces turned to
-  the camera only (`Boxes.drawFacingCamera`), which looks as the ghost does without Luminel bar the faint far edges, the
-  nearest box first, each whole while Luminel's frame has room for all its faces, else none: a box checked only for
-  room for one more quad wrote up to three, Luminel dropping those past its cap, so a box could show with a face
-  missing.
+  test `ghost-colour`, 17 Nov 2026). Before 26.3 Luminel lays its light before translucent terrain, and up to
+  0.1.0-alpha.6 that was all it lit, so drawn after translucent blocks the ghost and the chevrons were never lit there.
+  Since 0.1.0-alpha.7 it lights the translucent surfaces that write depth as well (water, stained glass, ice), in a
+  second pass after translucent terrain, so drawn after those blocks a ghost held over one would lie in the picture that
+  pass lights, as on 26.3. Written over the light it is not lit, at a price: before 26.3 the quads written over
+  Luminel's light go in ahead of translucent terrain, writing no depth, so a ghost or a chevron over stained glass, ice
+  or water shows behind it, tinted by it, where drawn after translucent blocks it showed in front. A warm white ghost
+  held on light blue stained glass at midnight read 91.3,91.3,111.2 on 1.21.11-neoforge, against 209.4,186.9,145.9 held
+  on black concrete; on 26.3-neoforge, where those quads go in after translucent terrain, 211.6,190.3,155.9 on the glass
+  (Luminel 0.1.0-alpha.7, 17 Nov 2026). Luminel draws both sides of a quad alike, so a translucent box written whole
+  would show its far faces through its near ones as strongly as them, where the game, from 1.21.11, dims a face turned
+  away to the ambient share of an entity's light (before 1.21.11 it draws it whole); so a box is written over the light
+  by its faces turned to the camera only (`Boxes.drawFacingCamera`), which looks as the ghost does without Luminel bar
+  the faint far edges, the nearest box first, each whole while Luminel's frame has room for all its faces, else none: a
+  box checked only for room for one more quad wrote up to three, Luminel dropping those past its cap, so a box could
+  show with a face missing.
 - Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
   15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
   frame the panel is drawn, the halo is drawn round each piece of it as strongly as the sink did not show its
