@@ -56,10 +56,10 @@ for (mod in integrations) {
 // serves, dev.luminel:luminel-api, in no public repository yet: a node whose gradle.properties says `luminel=true`
 // compiles compat/luminel against it from the local Maven repository, where
 // `./gradlew :luminel-api:publishToMavenLocal` in Luminel's repository puts it. Without it there, as on CI, the
-// integration is left out, and that node's panels keep their halo beside Luminel too; -Pglowline.requireLuminel
-// refuses such a build instead, for one meant to have it. Its unit tests run against Luminel's test kit,
-// dev.luminel:luminel-api-testkit, where `./gradlew :luminel-api-testkit:publishToMavenLocal` has put it beside the
-// API, and are left out without it.
+// integration is left out, and that node's panels keep their halo beside Luminel too. Its unit tests run against
+// Luminel's test kit, dev.luminel:luminel-api-testkit, where `./gradlew :luminel-api-testkit:publishToMavenLocal` has
+// put it beside the API, and are left out without it. -Pglowline.requireLuminel refuses a build missing either
+// instead, for one meant to have the integration and its tests.
 val luminelVersion = parent!!.property("luminel_api_version").toString()
 val luminelApi = "dev.luminel:luminel-api:$luminelVersion"
 val luminelTestKit = "dev.luminel:luminel-api-testkit:$luminelVersion"
@@ -67,9 +67,15 @@ val mavenLocalRepository = System.getProperty("maven.repo.local") ?: "${System.g
 val luminelApiHere = file("$mavenLocalRepository/dev/luminel/luminel-api/$luminelVersion").isDirectory
 val luminelTestKitHere = file("$mavenLocalRepository/dev/luminel/luminel-api-testkit/$luminelVersion").isDirectory
 val luminelNode = findProperty("luminel")?.toString() == "true"
-if (luminelNode && !luminelApiHere && providers.gradleProperty("glowline.requireLuminel").isPresent) {
+val luminelRequired = luminelNode && providers.gradleProperty("glowline.requireLuminel").isPresent
+if (luminelRequired && !luminelApiHere) {
     throw GradleException("$luminelApi is not in the local Maven repository, $mavenLocalRepository: run ./gradlew " +
         ":luminel-api:publishToMavenLocal in Luminel's repository, or build without -Pglowline.requireLuminel")
+}
+if (luminelRequired && !luminelTestKitHere) {
+    throw GradleException("$luminelTestKit is not in the local Maven repository, $mavenLocalRepository: run " +
+        "./gradlew :luminel-api-testkit:publishToMavenLocal in Luminel's repository, or build without " +
+        "-Pglowline.requireLuminel")
 }
 if (luminelNode && luminelApiHere) {
     repositories {

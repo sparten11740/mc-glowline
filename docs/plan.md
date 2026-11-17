@@ -750,9 +750,10 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     lagged a frame behind a light coming back past the cap, which at a low frame rate is most of its fade; either way
     the floor at a strip's edge flashed brighter than either as they crossed (the play test `crossfade`; section 4.6). A
     dark run casts none and keeps its faint halo, as do runs on a Create contraption, whose world is not the player's.
-    Glowline compiles the integration against `dev.luminel:luminel-api` from the local Maven repository
-    (`-Pglowline.requireLuminel` refuses a build without it); CI has no Luminel there, so CI's jars leave it out until
-    the API is published where CI can reach it.
+    Glowline compiles the integration against `dev.luminel:luminel-api` from the local Maven repository, and runs its
+    unit tests against Luminel's test kit from there (`-Pglowline.requireLuminel` refuses a build without either, so a
+    build meant to have them never leaves the tests out unsaid); CI has no Luminel there, so CI's jars leave it out
+    until the API is published where CI can reach it.
 
 Jan's ask on power (15 Nov 2026): "Can we enable power automatically when the energy mod is detected? Should be off
 switchable via config". What was chosen within it, for him to confirm or overturn:

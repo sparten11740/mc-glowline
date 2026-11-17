@@ -84,9 +84,9 @@ plan and its milestones; `README.md` is for players and stays short.
   names, which it compiles against; `deps.<mod>.runs=true` runs it beside Glowline in development too). Luminel's API
   is in no public repository yet: a node saying `luminel=true` compiles against `dev.luminel:luminel-api` from the
   local Maven repository where it is there (`./gradlew :luminel-api:publishToMavenLocal` in Luminel's repository),
-  else leaves the integration out, as CI does; `-Pglowline.requireLuminel` makes a missing API fail the build. Its unit
-  tests run against Luminel's test kit, `dev.luminel:luminel-api-testkit`, where that is there too
-  (`:luminel-api-testkit:publishToMavenLocal`), and are left out without it.
+  else leaves the integration out, as CI does. Its unit tests run against Luminel's test kit,
+  `dev.luminel:luminel-api-testkit`, where that is there too (`:luminel-api-testkit:publishToMavenLocal`), and are
+  left out without it. `-Pglowline.requireLuminel` makes a missing API or test kit fail the build.
 - `glowline/src/gametest`: the GameTests, a source set every node runs in development and none puts in its jar. The
   tests are in `dev/glowline/gametest/`, the same on every node: `GlowlineTests.TESTS` lists them (the scenarios, played
   through the game, among them), and each loader's `GlowlineGameTests` hands the game one GameTest, `all`, that plays
