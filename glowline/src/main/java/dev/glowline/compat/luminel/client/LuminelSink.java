@@ -7,6 +7,8 @@ import dev.glowline.client.VertexSink;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.client.GlowLights;
 import dev.glowline.controller.client.RunLights;
+import dev.glowline.controller.rules.Mode;
+import dev.glowline.strip.rules.Glow;
 import dev.luminel.api.Light;
 import dev.luminel.api.LightGroup;
 import dev.luminel.api.LitFrame;
@@ -82,7 +84,8 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
         BlockPos origin = panel.getBlockPos();
         LightGroup group = groups.computeIfAbsent(panel,
             key -> LuminelApi.owner(Glowline.MOD_ID).group().lease(LEASE_TICKS));
-        group.set(frame.shines().stream().map(shine -> light(origin, shine, reach)).toList());
+        Glow glow = frame.glow();
+        group.set(frame.shines().stream().map(shine -> light(origin, shine, reach, glow)).toList());
     }
 
     @Override
@@ -167,15 +170,25 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
     }
 
     /**
-     * A piece of a run's light as Luminel's, in world blocks from the panel's corner, end to end: in the piece's light
-     * now, which carries the glow's looks and the mode's own rise and fall, standing in for its strips' game light,
-     * facing as the piece faces, out of its strips' face or corner.
+     * A piece's light as a share of how bright its glow looks, so it carries the mode's own rise and fall and a
+     * dimmer's step within its glow alone: the glow's own brightness Luminel takes from the strips' game light, which
+     * the light stands in for, and from its reach, so a mid glow handed at three quarters would be dimmed twice.
      */
-    private static SegmentLight light(BlockPos origin, RunLights.Shine shine, float reach) {
+    static int ofItsGlow(int rgb, Glow glow) {
+        return Mode.scaled(rgb, 1 / glow.looks());
+    }
+
+    /**
+     * A piece of a run's light as Luminel's, in world blocks from the panel's corner, end to end: in the piece's light
+     * now as its glow shows it ({@link #ofItsGlow}), standing in for its strips' game light, facing as the piece faces,
+     * out of its strips' face or corner.
+     */
+    private static SegmentLight light(BlockPos origin, RunLights.Shine shine, float reach, Glow glow) {
         Vec3 corner = Vec3.atLowerCornerOf(origin);
         Vec3 from = corner.add(shine.from());
         Vec3 to = corner.add(shine.to());
-        SegmentLight light = SegmentLight.between(from.x, from.y, from.z, to.x, to.y, to.z).colour(shine.rgb())
+        SegmentLight light = SegmentLight.between(from.x, from.y, from.z, to.x, to.y, to.z)
+            .colour(ofItsGlow(shine.rgb(), glow))
             .reach(reach).standingIn(true);
         Vec3 facing = shine.facing();
         return facing == null ? light : light.facing(facing.x, facing.y, facing.z);

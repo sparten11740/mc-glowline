@@ -10,6 +10,8 @@ import dev.glowline.client.OverLight;
 import dev.glowline.client.TestHandOver;
 import dev.glowline.client.VertexSink;
 import dev.glowline.controller.client.Halos;
+import dev.glowline.controller.rules.Mode;
+import dev.glowline.strip.rules.Glow;
 import dev.luminel.api.LightStatus;
 import dev.luminel.api.LitFrame;
 import dev.luminel.api.LitQuads;
@@ -77,6 +79,21 @@ class LuminelSinkTest {
     @AfterEach
     void putBack() {
         OverLight.reset();
+    }
+
+    /**
+     * A run's light goes to Luminel as a share of how bright its glow looks, the glow's own brightness coming from its
+     * strips' game light: a still red run glowing mid, drawn at three quarters of red, at full red; one breathing at
+     * its dimmest, at the breath's share of full red; a full glow's light as it is.
+     */
+    @Test
+    void aRunsLightIsHandedAsAShareOfItsGlowsLook() {
+        int red = 0xFF0000;
+        assertEquals(red, LuminelSink.ofItsGlow(Mode.scaled(red, Glow.MID.looks()), Glow.MID), "a still red run, mid");
+        assertEquals(Mode.scaled(red, Mode.FLOOR),
+            LuminelSink.ofItsGlow(Mode.scaled(red, Mode.FLOOR * Glow.MID.looks()), Glow.MID),
+            "a red run glowing mid, breathing at its dimmest");
+        assertEquals(red, LuminelSink.ofItsGlow(red, Glow.FULL), "a still red run, full");
     }
 
     @Test

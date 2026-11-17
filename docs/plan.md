@@ -808,12 +808,17 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     rainbow, sparkle, flicker, fill and alternate), in their own colours where those differ, or showing a gauge; so a
     comet moves in the light as well, which Luminel's plan's "multi-colour modes" would leave out. At most 32 lights a
     panel; beyond that, pieces lying near each other are joined in ever larger cells. Each piece's colour is the average
-    of its bars' light at that tick, so the flashing limits and calm lights hold in the light it casts, given as its
-    true colour, which carries the glow's looks (and a dimmer's signal) and by whose brightness Luminel ranks it at its
-    cap; its reach is the glow's light level. Each piece stands in for the game light its strips give off
-    (`Light.standingIn`, 16 Nov 2026): that warm white light, which keeps monsters away, washed the coloured light pale
-    (a light-blue run's white floor a block off read 192,214,227), so Luminel takes it out of the picture where the
-    piece's own light is as strong and turns the rest to the piece's hue, the world's light untouched (106,161,215).
+    of its bars' light at that tick, so the flashing limits and calm lights hold in the light it casts, given as a
+    share of how bright its glow looks (`LuminelSink.ofItsGlow`), by whose brightness Luminel ranks it at its cap and
+    gives back its strips' game light (Luminel's stand-in strength, 17 Nov 2026), so a mode's rise and fall and a
+    dimmer's step within its glow show in the light; its reach is the glow's light level, which carries the glow's own
+    brightness. Given as its colour drawn, with the glow's looks in it, a still red run glowing mid was dimmed twice:
+    the floor a block off read 131 of red against 141 to 145 with Luminel held to none, its own face 160 against 189;
+    now 156, as Luminel lights any light of that level, and 189 (26.3 NeoForge, Luminel efddeaa). Each piece stands in
+    for the game light its strips give off (`Light.standingIn`, 16 Nov 2026): that warm white light, which keeps
+    monsters away, washed the coloured light pale (a light-blue run's white floor a block off read 192,214,227), so
+    Luminel takes it out of the picture where the piece's own light is as strong and turns the rest to the piece's hue,
+    the world's light untouched (106,161,215).
     Every piece stands in, as a run casts light only while it glows and Luminel passes over a block giving none; each
     reaches right to its strips' ends, as Luminel stands a segment in for none of the blocks it only ends against, so a
     torch just past a run's end keeps its own light. Each stopped half a pixel short of its ends before, as Luminel
