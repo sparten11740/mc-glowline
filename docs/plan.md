@@ -320,6 +320,9 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   lays its light, whether or not a light is placed, on the client's main thread, and then draws the quads every mod
   added: blended by their opacity, as the halos are within the frame's pass, against the level's depth without writing
   it, seen from both sides, faded by the game's fog, and at most 8,192 a frame, every mod's together, the rest left out.
+  Past that cap the panels' halos written last went, in the order the game drew the panels, which changes as the camera
+  turns, so they could flicker; now the nearest panel's halos are written first, and none once Luminel's frame is full
+  (`VertexSink.full`), so it is the farthest panels' halos that are left out, the same ones frame after frame.
   Each halo's corners are placed from the camera by the pose its panel's renderer drew the panel in, which from 1.21.1,
   the oldest Minecraft Luminel draws on, holds no turn of the view, and moved back to their places in the world by where
   the frame's camera is, which Luminel takes off again. Until Luminel 0.1.0-alpha.6 took quads (17 Nov 2026), Glowline
@@ -673,7 +676,8 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     every face of its own block alone (Luminel's 0c8e081), a light standing in for the blocks a segment reaches stands
     in for none past its end, and a dim room keeps its textures at every brightness setting, a surface Luminel cannot
     read taken for mid grey, never white; and to 0.1.0-alpha.6 on 17 Nov 2026, whose frame, handed to what is drawn over
-    its light, takes flat coloured quads (`LitFrame.quads`, at most 8,192 a frame, every mod's together) and draws them
+    its light, takes flat coloured quads (`LitFrame.quads`, at most 8,192 a frame, every mod's together, past which
+    the farthest panels' halos are left out, section 4.6) and draws them
     itself once every mod has added its own, against the level's depth and in the game's fog, so the halos need no
     drawing of Glowline's own there; which says from the start of a frame whether it will call that moment
     (`LightStatus.afterLights`), so a halo is drawn within the frame's pass or over the light, never both, and, once

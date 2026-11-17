@@ -10,6 +10,7 @@ import dev.glowline.controller.client.RunLights;
 import dev.luminel.api.Light;
 import dev.luminel.api.LightGroup;
 import dev.luminel.api.LitFrame;
+import dev.luminel.api.LitQuads;
 import dev.luminel.api.LuminelApi;
 import dev.luminel.api.SegmentLight;
 import java.util.Map;
@@ -113,11 +114,22 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
 
     /**
      * The quads a frame of Luminel's draws over its light, taking corners from the camera: each moved back to its place
-     * in the world, where Luminel takes it, by where the frame's camera is, which Luminel takes off again.
+     * in the world, where Luminel takes it, by where the frame's camera is, which Luminel takes off again; full once
+     * the frame holds the most quads Luminel draws in one, every mod's together, past which it drops each quad.
      */
     private static VertexSink overLight(LitFrame frame) {
-        return (x, y, z, argb) -> frame.quads().corner(frame.cameraX() + x, frame.cameraY() + y, frame.cameraZ() + z,
-            argb);
+        LitQuads quads = frame.quads();
+        return new VertexSink() {
+            @Override
+            public void vertex(float x, float y, float z, int argb) {
+                quads.corner(frame.cameraX() + x, frame.cameraY() + y, frame.cameraZ() + z, argb);
+            }
+
+            @Override
+            public boolean full() {
+                return quads.size() >= LitQuads.max();
+            }
+        };
     }
 
     /**

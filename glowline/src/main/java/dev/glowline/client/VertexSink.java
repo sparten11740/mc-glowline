@@ -8,4 +8,13 @@ package dev.glowline.client;
 @FunctionalInterface
 public interface VertexSink {
     void vertex(float x, float y, float z, int argb);
+
+    /**
+     * Whether it takes no more quads, so what writes into it stops, having written what matters most first: the quads
+     * a light renderer draws over its light once it holds the most it draws in a frame; a version's way of writing
+     * vertices never.
+     */
+    default boolean full() {
+        return false;
+    }
 }

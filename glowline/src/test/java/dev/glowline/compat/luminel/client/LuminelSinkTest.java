@@ -1,0 +1,114 @@
+package dev.glowline.compat.luminel.client;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import dev.glowline.client.VertexSink;
+import dev.glowline.controller.client.Halos;
+import dev.luminel.api.LitFrame;
+import dev.luminel.api.LitQuads;
+import dev.luminel.testkit.TestLuminel;
+import java.nio.ByteBuffer;
+import java.util.List;
+import java.util.function.BiConsumer;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/**
+ * What Glowline writes over Luminel's light reaches Luminel's frame as it was written (docs/plan.md 4.6, decision 15):
+ * a halo's corners in their order, from the camera once Luminel takes the camera off again, the halo clear at its soft
+ * edge; and the sink is full once the frame holds the most quads Luminel draws, so the writing stops. Played against
+ * Luminel's test kit, without the game.
+ */
+class LuminelSinkTest {
+    /** Where the frame's camera is in the world, in blocks, far from the origin as a player's often is. */
+    private static final double[] CAMERA = {1000.5, 70.25, -2000.75};
+    /** Where the strip's block lies from the camera, as its panel's renderer's pose places it, in blocks. */
+    private static final float[] FROM_CAMERA = {2, -1, 3};
+    /** The bar of a floor strip running north and south, in blocks from its block's corner. */
+    private static final AABB BAR = new AABB(7 / 16.0, 0, 0, 9 / 16.0, 1 / 16.0, 1);
+    /** The halo's colour at the bar: red, faint. */
+    private static final int HALO = 0x66FF0000;
+    /** How many bytes each corner takes in the frame's corners, and where its alpha lies among them. */
+    private static final int CORNER_BYTES = 16;
+    private static final int ALPHA_BYTE = 15;
+    /** How many corners a quad has, and how many numbers place them. */
+    private static final int CORNERS = 4;
+    private static final int COORDINATES = 3;
+    /** How near a corner read back must lie to where it was written, in blocks. */
+    private static final float NEAR = 1e-4F;
+
+    /** Luminel's test kit in Luminel's place. */
+    private static TestLuminel luminel;
+    /** What the test writes over Luminel's light in the next frame, with where the frame's camera is. */
+    private static BiConsumer<VertexSink, Vec3> writing;
+
+    /** Glowline's drawing over Luminel's light, handed to the kit once, as Luminel takes it. */
+    @BeforeAll
+    static void handOver() {
+        luminel = TestLuminel.start();
+        new LuminelSink().drawingOverLight((corners, camera) -> writing.accept(corners, camera));
+    }
+
+    @BeforeEach
+    void reset() {
+        luminel = TestLuminel.start();
+    }
+
+    @Test
+    void aHalosCornersReachLuminelInOrderFromTheCameraClearAtTheirSoftEdge() {
+        float[] quad = Halos.beside(BAR, Direction.DOWN, Direction.NORTH).get(0);
+        Matrix4f pose = new Matrix4f().translation(FROM_CAMERA[0], FROM_CAMERA[1], FROM_CAMERA[2]);
+        Vec3[] told = new Vec3[1];
+        writing = (corners, camera) -> {
+            told[0] = camera;
+            Halos.draw(corners, pose, quad, HALO);
+        };
+        LitFrame frame = frame();
+        assertEquals(new Vec3(CAMERA[0], CAMERA[1], CAMERA[2]), told[0], "told where the frame's camera is");
+        ByteBuffer corners = frame.quads().corners();
+        assertEquals(CORNERS * CORNER_BYTES, corners.remaining(), "one whole quad");
+        for (int corner = 0; corner < CORNERS; corner++) {
+            for (int axis = 0; axis < COORDINATES; axis++) {
+                float written = quad[corner * COORDINATES + axis] + FROM_CAMERA[axis];
+                assertEquals(written, corners.getFloat(corner * CORNER_BYTES + axis * Float.BYTES), NEAR,
+                    "corner " + corner + " in its place from the camera");
+            }
+        }
+        List<Integer> alphas = List.of(0, 1, 2, 3).stream()
+            .map(corner -> corners.get(corner * CORNER_BYTES + ALPHA_BYTE) & 0xFF).toList();
+        assertEquals(List.of(HALO >>> 24, HALO >>> 24, 0, 0), alphas, "faint at the bar, clear at its soft edge");
+    }
+
+    @Test
+    void theSinkIsFullOnceTheFrameHoldsTheMostQuadsLuminelDraws() {
+        int[] written = new int[1];
+        writing = (corners, camera) -> written[0] = fill(corners);
+        LitFrame frame = frame();
+        assertEquals(LitQuads.max(), frame.quads().size(), "the frame filled");
+        assertEquals(LitQuads.max(), written[0], "and the writing stopped there");
+    }
+
+    /** A frame of Luminel's from the camera, its drawing over the light called once. */
+    private static LitFrame frame() {
+        LitFrame frame = new LitFrame(new Matrix4f(), CAMERA[0], CAMERA[1], CAMERA[2], 0);
+        luminel.callAfterLights(frame);
+        return frame;
+    }
+
+    /** Writes quads into a sink until it is full, or one past the most Luminel draws should it never be; how many. */
+    private static int fill(VertexSink corners) {
+        int quads = 0;
+        while (!corners.full() && quads <= LitQuads.max()) {
+            for (int corner = 0; corner < CORNERS; corner++) {
+                corners.vertex(corner, 0, corner % 2, HALO);
+            }
+            quads++;
+        }
+        return quads;
+    }
+}

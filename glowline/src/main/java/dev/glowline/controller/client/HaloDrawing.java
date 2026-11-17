@@ -6,9 +6,11 @@ import dev.glowline.client.LitQuads;
 import dev.glowline.client.OverLight;
 import dev.glowline.client.VertexSink;
 import dev.glowline.controller.PanelBlockEntity;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * Draws the soft halos round runs (docs/plan.md 4.6, decision 12) each frame: each panel's renderer hands over its runs
@@ -33,25 +35,57 @@ public final class HaloDrawing {
      * A panel's runs as drawn in a frame, how strongly a light renderer shows the light of each of their pieces, and
      * the pose the panel's renderer draws it in, which places them from the camera.
      */
-    private record Drawn(Matrix4f pose, RunLights.Frame lights, GlowLights.Shown shown) {
+    record Drawn(Matrix4f pose, RunLights.Frame lights, GlowLights.Shown shown) {
         /** The halo round each bar, as strongly as the light of its piece does not show, asked now. */
         List<RunLights.Halo> halos() {
             return lights.uncastHalos(shown);
         }
+
+        /** How far from the camera the pose places the panel, squared, in blocks. */
+        double distanceSquared() {
+            return pose.getTranslation(new Vector3f()).lengthSquared();
+        }
+
+        /**
+         * Writes the corners of its halos into a sink, from the camera, as the renderer's pose puts them, while the
+         * sink takes more; whether it still does.
+         */
+        boolean write(VertexSink sink) {
+            for (RunLights.Halo halo : halos()) {
+                if (sink.full()) {
+                    return false;
+                }
+                Halos.draw(sink, pose, halo.quad(), halo.argb());
+            }
+            return true;
+        }
     }
 
     /** The halos of every panel handed over in a frame, each panel's by the pose it was handed over with. */
-    private record FrameHalos(List<Drawn> panels) implements LitQuads {
+    record FrameHalos(List<Drawn> panels) implements LitQuads {
         @Override
         public boolean isEmpty() {
             return panels.isEmpty();
         }
 
-        /** Each panel's halos by the pose its renderer drew the panel in, which places them from the camera. */
+        /**
+         * Each panel's halos by the pose its renderer drew the panel in, which places them from the camera: the nearest
+         * panel's first, while the sink takes more, so past the most quads a light renderer draws over its light in a
+         * frame, every mod's together, it is the farthest panels' halos that are left out, whichever order the game
+         * drew the panels in, which changes as the camera turns.
+         */
         @Override
         public void draw(VertexSink sink, Matrix4f pose, Vec3 camera) {
-            panels.forEach(panel -> panel.halos().forEach(halo -> Halos.draw(sink, panel.pose(), halo.quad(),
-                halo.argb())));
+            for (Drawn panel : nearestFirst()) {
+                if (!panel.write(sink)) {
+                    return;
+                }
+            }
+        }
+
+        /** The panels, the nearest the camera first. */
+        private List<Drawn> nearestFirst() {
+            return panels.stream().sorted(Comparator.comparingDouble(Drawn::distanceSquared)).toList();
         }
     }
 

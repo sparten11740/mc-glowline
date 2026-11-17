@@ -57,11 +57,15 @@ for (mod in integrations) {
 // compiles compat/luminel against it from the local Maven repository, where
 // `./gradlew :luminel-api:publishToMavenLocal` in Luminel's repository puts it. Without it there, as on CI, the
 // integration is left out, and that node's panels keep their halo beside Luminel too; -Pglowline.requireLuminel
-// refuses such a build instead, for one meant to have it.
+// refuses such a build instead, for one meant to have it. Its unit tests run against Luminel's test kit,
+// dev.luminel:luminel-api-testkit, where `./gradlew :luminel-api-testkit:publishToMavenLocal` has put it beside the
+// API, and are left out without it.
 val luminelVersion = parent!!.property("luminel_api_version").toString()
 val luminelApi = "dev.luminel:luminel-api:$luminelVersion"
+val luminelTestKit = "dev.luminel:luminel-api-testkit:$luminelVersion"
 val mavenLocalRepository = System.getProperty("maven.repo.local") ?: "${System.getProperty("user.home")}/.m2/repository"
 val luminelApiHere = file("$mavenLocalRepository/dev/luminel/luminel-api/$luminelVersion").isDirectory
+val luminelTestKitHere = file("$mavenLocalRepository/dev/luminel/luminel-api-testkit/$luminelVersion").isDirectory
 val luminelNode = findProperty("luminel")?.toString() == "true"
 if (luminelNode && !luminelApiHere && providers.gradleProperty("glowline.requireLuminel").isPresent) {
     throw GradleException("$luminelApi is not in the local Maven repository, $mavenLocalRepository: run ./gradlew " +
@@ -76,6 +80,11 @@ if (luminelNode && luminelApiHere) {
     dependencies { add("compileOnly", luminelApi) }
 } else {
     sourceSets.named("main") { java.exclude("dev/glowline/compat/luminel/**") }
+}
+if (luminelNode && luminelApiHere && luminelTestKitHere) {
+    dependencies { add("testImplementation", luminelTestKit) }
+} else {
+    sourceSets.named("test") { java.exclude("dev/glowline/compat/luminel/**") }
 }
 
 // Other mods to run beside Glowline in a node's development runs for a while: Embeddium and Oculus for a look under
