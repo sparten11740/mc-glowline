@@ -758,14 +758,17 @@ Jan's ask for corner strips (16 Nov 2026), "build it fully", and what was chosen
     to the room, two pixels out, which the light now lies in front of, are not lit by it, while the wall and the
     ceiling are. Luminel 0.1.0-alpha.4, older, lit them: a lit corner strip's underside read 140,25,35 by day from
     the corner and 203,25,36 from a quarter block out on 26.3-fabric, and 250,14,28 and 162,11,21 in a dark room on
-    1.21.11-neoforge. Glowline takes Luminel from 0.1.0-alpha.5 (decision 15), with which the bar's face turned to the
+    1.21.11-neoforge. Glowline took Luminel from 0.1.0-alpha.5 (decision 15), with which the bar's face turned to the
     room reads as with the light in the corner, by day and in a dark room alike (202,38,51 on 26.3-fabric, 250,48,63
-    on 1.21.11-neoforge). A run switched on and off faster than a second, by a fast clock, still lights its bars as it
-    fades, most likely as each light Luminel places anew, each time the run lights, stands in for nothing until it
-    settles: a corner run's fade read at most 55 to 63 a tick with its light in the corner and 66 to 92 a quarter block
-    out on 26.3-fabric and 1.21.11-neoforge with either alpha, within the half of its swing of 214 allowed (the play
-    test `corner-fades`); and a cyan corner run switched on once read 53,250,241 a moment at the end of its fade in,
-    against 48,224,208 lit, where with its light in the corner it rose straight to that (16 Nov 2026).
+    on 1.21.11-neoforge). With Luminel 0.1.0-alpha.6, whose light standing in leaves its own block alone from its first
+    frame (Luminel's 555e832), a run switched on and off faster than a second, by a fast clock, fades its bars as it
+    does without that light: a corner run's fade read at most 60 a tick on 26.3-neoforge and 59 on 1.21.11-neoforge, its
+    light a quarter block out, well within the half of its swing of 211 to 214 allowed (the play test `corner-fades`),
+    and a cyan corner run switched on once rose straight to 48,221,206 lit on 1.21.11-neoforge (17 Nov 2026). Before it,
+    each light Luminel placed anew, each time the run lit, stood in for nothing until it settled, and lit the bars as
+    they faded: the fade read 66 to 92 a tick a quarter block out, against 55 to 63 with the light in the corner, on
+    26.3-fabric and 1.21.11-neoforge with alpha.4 or alpha.5, and the cyan run read 53,250,241 a moment at the end of
+    its fade in, against 48,224,208 lit (16 Nov 2026).
 18. A strip that is its own redstone indicator (redstone dust used on it, section 5) follows its signal at once, as a
     redstone lamp does, however fast the signal changes, outside the limits of 4.5 (Jan's call, 16 Nov 2026: "Someone
     who's doing that, empowering, utilizing Redstone in that way, wants it to flash that way"). A player builds the
