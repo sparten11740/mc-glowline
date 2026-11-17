@@ -305,32 +305,37 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
 - A soft halo: a faint wash of the run's colour on the face each strip lies on (both faces at a corner strip's edge),
   either side of each bar, fading out three pixels off, in a translucent layer of its own, for most of the look of
   coloured light at almost no cost and on a Mac (decision 12). The panel's renderer hands over its runs each frame with
-  the pose it draws the panel in (`HaloDrawing`), and every panel's halos are drawn together over the light a light
-  renderer lays on the picture, at the moment it names once that light is laid (`GlowLights.Sink.drawingOverLight`:
-  Luminel's `afterLights`), through each tree's `LitDrawing`, which draws the laying ghost and the chevrons too, each
-  faded then by how strongly that light showed in the frame. Luminel reads each surface's colour off the picture as it
-  stands when its pass runs, so a halo drawn before it was taken for the floor's own colour and lit as well; and Luminel
-  knows how strongly it draws a light only once it has chosen the frame's lights, so a halo faded as the panel was drawn
-  lagged a frame behind a light coming back past Luminel's cap, which at a low frame rate is most of its fade. Either
-  way, as the light faded in and the halo out, the floor at a strip's edge read 104 red with the halo alone, 175 with
-  the light alone and up to 194 a tick as they crossed, a flash (the play test `crossfade`, on 1.21.11- and
-  26.3-neoforge, and 1.21.1-fabric, where the renderer's halo was often drawn after Luminel's pass already but faded a
-  frame late, 16 Nov 2026); now it rises smoothly, never 3 above the light alone. Luminel calls that moment every frame
-  its own renderer lays its light, whether or not a light is placed, on the client's main thread, the game's model-view
-  holding the level's view as while block entities are drawn, so each panel's halos are drawn there by the pose its
-  renderer drew the panel in; at once, by each version's own drawing: through the game's buffers up to 26.1, staged and
-  drawn by the layer's own pipeline on 26.2, and in a pass of their own on 26.3, where Luminel lays its light only once
-  the whole level is drawn, so there the halos are drawn after translucent terrain, against the level's depth, where
-  water and stained glass in front of them hide them. Glowline first found that moment itself, on each loader and
+  the pose it draws the panel in (`HaloDrawing`), and every panel's halos are written together, as the corners of quads,
+  into the quads a light renderer draws over the light it lays on the picture once that light is laid
+  (`GlowLights.Sink.drawingOverLight`: Luminel's `afterLights`, into its frame's `quads()`), each faded then by how
+  strongly that light showed in the frame. Luminel reads each surface's colour off the picture as it stands when its
+  pass runs, so a halo drawn before it was taken for the floor's own colour and lit as well; and Luminel knows how
+  strongly it draws a light only once it has chosen the frame's lights, so a halo faded as the panel was drawn lagged a
+  frame behind a light coming back past Luminel's cap, which at a low frame rate is most of its fade. Either way, as the
+  light faded in and the halo out, the floor at a strip's edge read 104 red with the halo alone, 175 with the light
+  alone and up to 194 a tick as they crossed, a flash (the play test `crossfade`, on 1.21.11- and 26.3-neoforge, and
+  1.21.1-fabric, where the renderer's halo was often drawn after Luminel's pass already but faded a frame late, 16 Nov
+  2026); now it rises smoothly, never 3 above the light alone. Luminel calls that moment every frame its own renderer
+  lays its light, whether or not a light is placed, on the client's main thread, and then draws the quads every mod
+  added: blended by their opacity, as the halos are within the frame's pass, against the level's depth without writing
+  it, seen from both sides, faded by the game's fog, and at most 8,192 a frame, every mod's together, the rest left out.
+  Each halo's corners are placed from the camera by the pose its panel's renderer drew the panel in, which from 1.21.1,
+  the oldest Minecraft Luminel draws on, holds no turn of the view, and moved back to their places in the world by where
+  the frame's camera is, which Luminel takes off again. Until Luminel 0.1.0-alpha.6 took quads (17 Nov 2026), Glowline
+  drew the halos at that moment itself, once for each of the game's ways: through the game's buffers up to 26.1, staged
+  and drawn by the layer's own pipeline on 26.2, and in a pass of their own on 26.3. On 26.3 Luminel lays its light only
+  once the whole level is drawn, so there the halos are drawn after translucent terrain, against the level's depth,
+  where water and stained glass in front of them hide them. Glowline first found that moment itself, on each loader and
   version, in the game's drawing events just after Luminel's own listener (by a lower priority or a later phase), as
   Luminel's guide listed them; since Luminel 0.1.0-alpha.2 names the moment itself (16 Nov 2026), that table is gone
   from Glowline. The moment is taken only while Luminel says it will call it (`LightStatus.afterLights`, asked each
-  frame by `HaloDrawing` through `GlowLights.drawsOverLight`), which it does not with no backend, under Veil, or where a
-  shader pack draws its lights or none are drawn; otherwise, and without Luminel, the halos are drawn within the frame's
-  pass (`ClientPlatform.worldDrawingInPass`: before translucent terrain, once the block entities are drawn, up to
-  1.21.11; with the frame's collector from 26.1, as the panel's own were), and look as they always did: on 26.3 water
-  and stained glass show them through (the play test `underwater`); before 26.3, water hides a halo under it, and always
-  did.
+  frame by `HaloDrawing` through `GlowLights.drawsOverLight`, the frame's own answer from its start since
+  0.1.0-alpha.6), which it does not with no backend, under Veil, or where a shader pack draws its lights or none are
+  drawn; otherwise, and without Luminel, the halos are drawn within the frame's pass
+  (`ClientPlatform.worldDrawingInPass`: before translucent terrain, once the block entities are drawn, up to 1.21.11;
+  with the frame's collector from 26.1, as the panel's own were), through each tree's `LitDrawing`, which draws the
+  laying ghost and the chevrons too, and look as they always did: on 26.3 water and stained glass show them through (the
+  play test `underwater`); before 26.3, water hides a halo under it, and always did.
 - Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
   15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
   frame the panel is drawn, the halo is drawn round each piece of it as strongly as the sink did not show its
@@ -698,7 +703,7 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     each frame (`shown`, 0 to 1 by the light's fade: 0 past its cap, or waiting for its shadow), so every strip shows
     its light one way or the other, the halo cross-fading with the light as Luminel fades it in and out over three
     ticks, with no dark gap and no pop; where Luminel draws nothing at all, every piece keeps its whole halo. The halo
-    is drawn over Luminel's light, at the moment Luminel calls once it has laid that light (`afterLights`, while
+    is drawn over Luminel's light, as quads Luminel draws once it has laid that light (`LitFrame.quads`, while
     `LightStatus.afterLights` says it will), as Luminel's guide asks, and faded by `shown` asked then (16 Nov 2026):
     drawn before it, as the panel's renderer drew it, it was taken for the colour of the floor beneath and lit; and
     faded by `shown` asked as the panel was drawn, before Luminel chose the frame's lights, it lagged a frame behind a

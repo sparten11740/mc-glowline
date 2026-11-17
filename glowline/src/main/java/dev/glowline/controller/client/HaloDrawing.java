@@ -10,21 +10,22 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * Draws the soft halos round runs (docs/plan.md 4.6, decision 12) each frame, by each version's {@link LitDrawing}:
- * each panel's renderer hands over its runs as it draws them, with the pose it draws the panel in, and their halos are
- * all drawn together, each as strongly as a light renderer did not show its piece's light in that frame. While a light
- * renderer lays its light on the picture (Luminel's, decision 15), they are drawn at the moment it names once it has
- * ({@link GlowLights.Sink#drawingOverLight}). Drawn with the panel, a halo was in the picture as the light was laid
- * over it, which took the halo for the colour of the floor beneath and lit it too; and faded by how strongly the light
- * was to show, asked before the frame's light was chosen, it lagged a frame behind the light coming back past
- * Luminel's cap. Either way, the floor at a strip's edge flared brighter than the halo or the light alone as the two
- * crossed. Where none lays any, they are drawn within the frame's pass as the panel's own were, before translucent
- * terrain, and look as they did: on 26.3, where that light is laid only once the whole level is drawn, drawn then they
- * would lie hidden under water and stained glass, which show them through. Each panel's halos are drawn once a frame,
- * as it was last handed over in that frame ({@link FrameHandOvers}): a shader pack's shadow pass, which calls the
- * panel's renderer before the main pass does, with the pose of the sun's or the moon's view, had them drawn twice,
- * once out of place; and what a renderer hands over once that moment has passed, in a screen or a preview, is dropped
- * as the next frame begins, never drawn a frame late from where the camera was.
+ * Draws the soft halos round runs (docs/plan.md 4.6, decision 12) each frame: each panel's renderer hands over its runs
+ * as it draws them, with the pose it draws the panel in, which places them from the camera, and their halos are all
+ * written together as the corners of quads ({@link Halos}), each as strongly as a light renderer did not show its
+ * piece's light in that frame. While a light renderer lays its light on the picture (Luminel's, decision 15), they are
+ * written into the quads it draws over that light once it has laid it ({@link GlowLights.Sink#drawingOverLight}).
+ * Drawn with the panel, a halo was in the picture as the light was laid over it, which took the halo for the colour of
+ * the floor beneath and lit it too; and faded by how strongly the light was to show, asked before the frame's light
+ * was chosen, it lagged a frame behind the light coming back past Luminel's cap. Either way, the floor at a strip's
+ * edge flared brighter than the halo or the light alone as the two crossed. Where none lays any, they are drawn within
+ * the frame's pass by each version's {@link LitDrawing}, as the panel's own were, before translucent terrain, and look
+ * as they did: on 26.3, where that light is laid only once the whole level is drawn, drawn then they would lie hidden
+ * under water and stained glass, which show them through. Each panel's halos are drawn once a frame, as it was last
+ * handed over in that frame ({@link FrameHandOvers}): a shader pack's shadow pass, which calls the panel's renderer
+ * before the main pass does, with the pose of the sun's or the moon's view, had them drawn twice, once out of place;
+ * and what a renderer hands over once that moment has passed, in a screen or a preview, is dropped as the next frame
+ * begins, never drawn a frame late from where the camera was.
  */
 public final class HaloDrawing {
     /**
@@ -48,6 +49,11 @@ public final class HaloDrawing {
         /** Each panel's halos by the pose its renderer drew the panel in, which places them from the camera. */
         @Override
         public void draw(VertexSink sink, Matrix4f pose, Vec3 camera) {
+            write(sink);
+        }
+
+        /** Writes the corners of each panel's halos into a sink, from the camera, as its renderer's pose puts them. */
+        void write(VertexSink sink) {
             panels.forEach(panel -> panel.halos().forEach(halo -> Halos.draw(sink, panel.pose(), halo.quad(),
                 halo.argb())));
         }
@@ -65,13 +71,13 @@ public final class HaloDrawing {
     }
 
     /**
-     * Has the halos drawn each frame, within the frame's pass where no light renderer lays any light, else over that
-     * light; and whatever waits from the frame before dropped as each frame begins.
+     * Has the halos drawn each frame, within the frame's pass where no light renderer lays any light, else written into
+     * what it draws over that light; and whatever waits from the frame before dropped as each frame begins.
      */
     public static void register(ClientPlatform platform) {
         platform.frameBeginning(WAITING::newFrame);
         platform.worldDrawingInPass(LitDrawing.drawing(HaloDrawing::takeInPass));
-        GlowLights.drawingOverLight(LitDrawing.atOnce(HaloDrawing::take));
+        GlowLights.drawingOverLight(HaloDrawing::writeOverLight);
     }
 
     /**
@@ -93,8 +99,16 @@ public final class HaloDrawing {
         return GlowLights.drawsOverLight() ? NOTHING : take();
     }
 
+    /**
+     * Writes the halos of the panels handed over this frame and not drawn yet into what a light renderer draws over the
+     * light it has laid, none kept.
+     */
+    private static void writeOverLight(VertexSink corners) {
+        take().write(corners);
+    }
+
     /** The halos of the panels handed over this frame and not drawn yet, to draw now, none kept. */
-    private static LitQuads take() {
+    private static FrameHalos take() {
         return new FrameHalos(WAITING.take());
     }
 }

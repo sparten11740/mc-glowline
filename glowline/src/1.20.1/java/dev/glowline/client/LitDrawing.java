@@ -32,15 +32,6 @@ public final class LitDrawing {
         return pose -> draw(pose, light.get());
     }
 
-    /**
-     * What draws the light a supplier gives at once each time it runs, by no pose of its own: as a light renderer would
-     * have things drawn over the light it lays on the picture, though none does on 1.20.1, which Luminel has no build
-     * for.
-     */
-    public static Runnable atOnce(Supplier<? extends LitQuads> light) {
-        return () -> draw(new PoseStack(), light.get());
-    }
-
     /** Draws light into the level, by the pose the level is drawn in. */
     private static void draw(PoseStack pose, LitQuads light) {
         if (light.isEmpty()) {

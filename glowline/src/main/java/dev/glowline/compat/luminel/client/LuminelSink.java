@@ -2,11 +2,13 @@ package dev.glowline.compat.luminel.client;
 
 import dev.glowline.Glowline;
 import dev.glowline.client.ClientPlatform;
+import dev.glowline.client.VertexSink;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.client.GlowLights;
 import dev.glowline.controller.client.RunLights;
 import dev.luminel.api.Light;
 import dev.luminel.api.LightGroup;
+import dev.luminel.api.LitFrame;
 import dev.luminel.api.LuminelApi;
 import dev.luminel.api.SegmentLight;
 import java.util.Map;
@@ -35,11 +37,12 @@ import net.minecraft.world.phys.Vec3;
  * segment in for none of the blocks it only ends against, so a torch or a lamp just past a run's end keeps its own
  * light. A piece keeps its halo as strongly as Luminel did not draw its light in the frame drawn ({@link
  * LightGroup#shown}), so the halo of a piece left out past Luminel's cap, or waiting for its shadow, fades back as its
- * light fades out, and out as it fades in; the halos are drawn at Luminel's moment once it has laid its light on the
- * picture ({@link LuminelApi#afterLights}), over that light, while Luminel says it will call it, else within the
- * frame's pass, as without Luminel. Where Luminel draws nothing (under a shader pack it leaves alone, say), where the
- * run is dark or has no strips, and on a Create contraption, whose world is not the player's, the panel keeps all its
- * halo. Entered by {@link dev.glowline.compat.Compat}'s client table where Luminel is loaded.
+ * light fades out, and out as it fades in; the halos are handed to Luminel as quads it draws over its light once it has
+ * laid it on the picture ({@link LitFrame#quads}, at its moment {@link LuminelApi#afterLights}), blended as they are in
+ * the frame's pass, while Luminel says it will call that moment, else drawn within the frame's pass, as without
+ * Luminel. Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no
+ * strips, and on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by {@link
+ * dev.glowline.compat.Compat}'s client table where Luminel is loaded.
  */
 public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatform> {
     /** How long a panel's lights outlast its last client tick, in client ticks, should nothing take them away. */
@@ -84,18 +87,32 @@ public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatfo
     }
 
     /**
-     * While Luminel's own renderer lays its light on the picture, and so calls what is drawn after it: not with no
-     * backend, under Veil, or where a shader pack draws the light or none is drawn.
+     * While Luminel's own renderer lays its light on the picture, and so calls what is drawn after it, as Luminel says
+     * for the whole frame from its start: not with no backend, under Veil, or where a shader pack draws the light or
+     * none is drawn.
      */
     @Override
     public boolean drawsOverLight() {
         return LuminelApi.status().afterLights();
     }
 
-    /** At Luminel's moment once its light is laid on the picture, the game's model-view holding the level's view. */
+    /**
+     * At Luminel's moment once its light is laid on the picture, into the quads it then draws over that light, blended
+     * by their opacity ({@link LitFrame#quads}): those past the most it draws in a frame, every mod's together, are
+     * dropped.
+     */
     @Override
-    public void drawingOverLight(Runnable drawing) {
-        LuminelApi.afterLights(frame -> drawing.run());
+    public void drawingOverLight(Consumer<VertexSink> drawing) {
+        LuminelApi.afterLights(frame -> drawing.accept(overLight(frame)));
+    }
+
+    /**
+     * The quads a frame of Luminel's draws over its light, taking corners from the camera: each moved back to its place
+     * in the world, where Luminel takes it, by where the frame's camera is, which Luminel takes off again.
+     */
+    private static VertexSink overLight(LitFrame frame) {
+        return (x, y, z, argb) -> frame.quads().corner(frame.cameraX() + x, frame.cameraY() + y, frame.cameraZ() + z,
+            argb);
     }
 
     /**

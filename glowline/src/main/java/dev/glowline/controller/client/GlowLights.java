@@ -1,7 +1,9 @@
 package dev.glowline.controller.client;
 
 import dev.glowline.client.DrawingClock;
+import dev.glowline.client.VertexSink;
 import dev.glowline.controller.PanelBlockEntity;
+import java.util.function.Consumer;
 
 /**
  * Where controllers' runs cast real coloured light (docs/plan.md 4.6, decision 12): one sink on a client, Glowline's
@@ -9,8 +11,8 @@ import dev.glowline.controller.PanelBlockEntity;
  * client tick of a panel, whether or not it is in view, the light its runs give is handed to the sink, so that light
  * goes on falling on what is in view though the panel and its runs are not; each frame a panel is drawn, the halo is
  * drawn round each piece as strongly as the sink did not show its light, asked once that light is drawn ({@link
- * HaloDrawing}), so the halo fades out as the light fades in and back: at the moment the sink names once it has laid
- * its light on the picture, while it does, else within the frame's pass. A panel leaving the client's level, broken or
+ * HaloDrawing}), so the halo fades out as the light fades in and back: as quads the sink draws over the light it lays
+ * on the picture, while it lays any, else within the frame's pass. A panel leaving the client's level, broken or
  * unloaded, has its light taken away.
  */
 public final class GlowLights {
@@ -26,18 +28,19 @@ public final class GlowLights {
         void gone(PanelBlockEntity panel);
 
         /**
-         * Whether it lays light on the picture of the frame being drawn and then has what it was given to draw over
-         * that light drawn ({@link #drawingOverLight}), so the halos wait for that moment: drawn within the frame's
-         * pass, they would be in the picture as the light is laid over it, taken for the colour of the floor beneath
-         * and lit too.
+         * Whether it lays light on the picture of the frame being drawn and then draws the quads it is given over that
+         * light ({@link #drawingOverLight}), so the halos wait for that moment: drawn within the frame's pass, they
+         * would be in the picture as the light is laid over it, taken for the colour of the floor beneath and lit too.
          */
         boolean drawsOverLight();
 
         /**
-         * Has something drawn at once each frame it lays light on the picture, once it has, while {@link
-         * #drawsOverLight} holds, the game's model-view holding the level's view as while block entities are drawn.
+         * Has the corners of quads written each frame it lays light on the picture, once it has, while {@link
+         * #drawsOverLight} holds, into the quads it then draws over that light, blended by their opacity: each corner
+         * in blocks from the camera, as the level's renderers place what they draw from 1.21.1, the oldest Minecraft
+         * a light renderer draws on, where the view's turn is left to the game.
          */
-        void drawingOverLight(Runnable drawing);
+        void drawingOverLight(Consumer<VertexSink> drawing);
     }
 
     /**
@@ -76,21 +79,21 @@ public final class GlowLights {
         }
 
         @Override
-        public void drawingOverLight(Runnable drawing) {
+        public void drawingOverLight(Consumer<VertexSink> drawing) {
         }
     };
 
-    /** Nothing to draw, until something is handed over to be drawn over a sink's light. */
-    private static final Runnable NOTHING = () -> {
+    /** No corners to write, until something is handed over to be drawn over a sink's light. */
+    private static final Consumer<VertexSink> NOTHING = corners -> {
     };
 
     /** The sink in use: set as the client starts, on whichever thread its loader starts mods on, read as it draws. */
     private static volatile Sink sink = NONE;
     /**
-     * What is drawn over the light a sink lays on the picture, each frame it does: the halos, handed over as the client
-     * starts, whether before or after a sink takes the place of none.
+     * What writes the corners of what is drawn over the light a sink lays on the picture, each frame it does: the
+     * halos', handed over as the client starts, whether before or after a sink takes the place of none.
      */
-    private static volatile Runnable overLight = NOTHING;
+    private static volatile Consumer<VertexSink> overLight = NOTHING;
 
     private GlowLights() {
     }
@@ -123,20 +126,23 @@ public final class GlowLights {
     }
 
     /**
-     * Whether the sink lays light on the frame being drawn and has what is drawn over that light drawn then, not
-     * within the frame's pass: never where only halos show runs' light.
+     * Whether the sink lays light on the frame being drawn and draws what is handed over to be drawn over that light
+     * then, not within the frame's pass: never where only halos show runs' light.
      */
     static boolean drawsOverLight() {
         return sink.drawsOverLight();
     }
 
-    /** Has something drawn over the light the sink lays on the picture, each frame it does: the halos. */
-    static void drawingOverLight(Runnable drawing) {
+    /**
+     * Has corners written into what the sink draws over the light it lays on the picture, each frame it does, each in
+     * blocks from the camera: the halos'.
+     */
+    static void drawingOverLight(Consumer<VertexSink> drawing) {
         overLight = drawing;
     }
 
-    /** Draws what was handed over to be drawn over the sink's light, as the sink has it once it has laid that light. */
-    private static void drawOverLight() {
-        overLight.run();
+    /** Writes what was handed over into what the sink draws over its light, once it has laid that light. */
+    private static void drawOverLight(VertexSink corners) {
+        overLight.accept(corners);
     }
 }

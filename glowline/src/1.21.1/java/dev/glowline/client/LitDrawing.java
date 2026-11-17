@@ -14,9 +14,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Draws light into the level ({@link LitQuads}), as the laying ghost, the chevrons and the halos round runs are, in
- * Minecraft 1.21.1's terms: as flat quads on a white texture at full brightness through a translucent layer, drawn at
- * once wherever the client platform has them drawn.
+ * Draws light into the level ({@link LitQuads}), as the laying ghost, the chevrons and the halos round runs are, those
+ * where no light renderer draws them over its light, in Minecraft 1.21.1's terms: as flat quads on a white texture at
+ * full brightness through a translucent layer, drawn at once wherever the client platform has them drawn.
  */
 public final class LitDrawing {
     private static final ResourceLocation WHITE = Mc.id("textures/misc/white.png");
@@ -30,14 +30,6 @@ public final class LitDrawing {
      */
     public static Consumer<PoseStack> drawing(Supplier<? extends LitQuads> light) {
         return pose -> draw(pose, light.get());
-    }
-
-    /**
-     * What draws the light a supplier gives at once each time it runs, by no pose of its own, the game's model-view
-     * holding the level's view: as a light renderer has things drawn over the light it lays on the picture.
-     */
-    public static Runnable atOnce(Supplier<? extends LitQuads> light) {
-        return () -> draw(new PoseStack(), light.get());
     }
 
     /** Draws light into the level, by the pose the level is drawn in. */
