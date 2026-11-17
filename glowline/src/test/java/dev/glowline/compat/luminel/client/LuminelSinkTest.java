@@ -15,12 +15,11 @@ import dev.luminel.api.LitFrame;
 import dev.luminel.api.LitQuads;
 import dev.luminel.api.LuminelApi;
 import dev.luminel.testkit.TestLuminel;
-import java.nio.ByteBuffer;
+import dev.luminel.testkit.TestLuminel.Corner;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
-import java.util.stream.IntStream;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -53,9 +52,6 @@ class LuminelSinkTest {
     /** A box of light filling the strip's block, where it lies in the world, in blocks, as the laying ghost is. */
     private static final AABB GHOST_BOX = new AABB(0, 0, 0, 1, 1, 1)
         .move(CAMERA[0] + FROM_CAMERA[0], CAMERA[1] + FROM_CAMERA[1], CAMERA[2] + FROM_CAMERA[2]);
-    /** How many bytes each corner takes in the frame's corners, and where its alpha lies among them. */
-    private static final int CORNER_BYTES = 16;
-    private static final int ALPHA_BYTE = 15;
     /** How many corners a quad has, and how many numbers place them. */
     private static final int CORNERS = 4;
     private static final int COORDINATES = 3;
@@ -94,17 +90,15 @@ class LuminelSinkTest {
         writing(halo);
         LitFrame frame = frame();
         assertEquals(new Vec3(CAMERA[0], CAMERA[1], CAMERA[2]), told[0], "told where the frame's camera is");
-        ByteBuffer corners = frame.quads().corners();
-        assertEquals(CORNERS * CORNER_BYTES, corners.remaining(), "one whole quad");
+        List<Corner> corners = TestLuminel.corners(frame);
+        assertEquals(CORNERS, corners.size(), "one whole quad");
         for (int corner = 0; corner < CORNERS; corner++) {
-            for (int axis = 0; axis < COORDINATES; axis++) {
-                float written = quad[corner * COORDINATES + axis] + FROM_CAMERA[axis];
-                assertEquals(written, corners.getFloat(corner * CORNER_BYTES + axis * Float.BYTES), NEAR,
-                    "corner " + corner + " in its place from the camera");
-            }
+            Corner read = corners.get(corner);
+            assertEquals(0, inWorld(quad, corner).distanceTo(new Vec3(read.x(), read.y(), read.z())), NEAR,
+                "corner " + corner + " in its place in the world");
         }
-        assertEquals(List.of(HALO >>> 24, HALO >>> 24, 0, 0), alphas(corners),
-            "faint at the bar, clear at its soft edge");
+        assertEquals(List.of(Corner.blended(HALO), Corner.blended(HALO), 0, 0), colours(corners),
+            "red and faint at the bar, clear at its soft edge");
     }
 
     /**
@@ -119,10 +113,11 @@ class LuminelSinkTest {
         TestHandOver.onFaces(Halo::new);
         OverLight.drawThrough(new LuminelSink());
         LitFrame frame = frame();
-        List<Integer> overlay = alphas(frame.overlayQuads().corners());
+        List<Integer> overlay = colours(TestLuminel.overlayCorners(frame));
         assertFalse(overlay.isEmpty(), "the ghost's box written over the light");
-        assertTrue(overlay.stream().allMatch(alpha -> alpha == GHOST >>> 24), "into the overlay quads, alone there");
-        assertEquals(List.of(HALO >>> 24, HALO >>> 24, 0, 0), alphas(frame.quads().corners()),
+        assertTrue(overlay.stream().allMatch(colour -> colour == Corner.blended(GHOST)),
+            "into the overlay quads, alone there");
+        assertEquals(List.of(Corner.blended(HALO), Corner.blended(HALO), 0, 0), colours(TestLuminel.corners(frame)),
             "the halo's quad into the quads, alone there");
     }
 
@@ -136,9 +131,9 @@ class LuminelSinkTest {
         boolean[] room = new boolean[2];
         writing((batches, camera) -> fillAllButOne(batches.overlay(), batches.onFaces(), room));
         LitFrame frame = frame();
-        assertEquals(LitQuads.max() - 1, quadsIn(frame.overlayQuads()),
+        assertEquals(LitQuads.max() - 1, quadsIn(TestLuminel.overlayCorners(frame)),
             "the frame filled but for one quad, in its overlay quads");
-        assertEquals(0, quadsIn(frame.quads()), "none in its quads");
+        assertEquals(0, quadsIn(TestLuminel.corners(frame)), "none in its quads");
         assertTrue(room[0], "with room for that one in the quads");
         assertFalse(room[1], "and none for two");
     }
@@ -202,8 +197,9 @@ class LuminelSinkTest {
         OverLight.drawThrough(joined);
         assertTrue(inFrame.get().isEmpty(), "what is handed over waits for Luminel's call");
         LitFrame written = frame();
-        assertTrue(quadsIn(written.overlayQuads()) > 0, "and is written over Luminel's light in it, in its overlay");
-        assertEquals(0, quadsIn(written.quads()), "none of it in its quads");
+        assertTrue(quadsIn(TestLuminel.overlayCorners(written)) > 0,
+            "and is written over Luminel's light in it, in its overlay");
+        assertEquals(0, quadsIn(TestLuminel.corners(written)), "none of it in its quads");
 
         LightStatus laying = LuminelApi.status();
         luminel.status(LightStatus.none());
@@ -258,6 +254,13 @@ class LuminelSinkTest {
         return new Matrix4f().translation(FROM_CAMERA[0], FROM_CAMERA[1], FROM_CAMERA[2]);
     }
 
+    /** Where a corner of a halo's quad lies in the world, its panel's renderer's pose placing it from the camera. */
+    private static Vec3 inWorld(float[] quad, int corner) {
+        int at = corner * COORDINATES;
+        return new Vec3(quad[at], quad[at + 1], quad[at + 2]).add(FROM_CAMERA[0], FROM_CAMERA[1], FROM_CAMERA[2])
+            .add(CAMERA[0], CAMERA[1], CAMERA[2]);
+    }
+
     /** A halo beside the bar of a floor strip, placed from the camera by its panel's renderer's pose. */
     private static final class Halo implements dev.glowline.client.LitQuads {
         @Override
@@ -272,17 +275,16 @@ class LuminelSinkTest {
     }
 
     /**
-     * How many whole quads a batch of a frame holds, its own alone, read back from its corners: where the frame's size
+     * How many whole quads a batch of a frame holds, its own alone, by its corners read back: where the frame's size
      * counts both batches together, so a quad written into the wrong one would count alike.
      */
-    private static int quadsIn(LitQuads batch) {
-        return batch.corners().remaining() / (CORNERS * CORNER_BYTES);
+    private static int quadsIn(List<Corner> corners) {
+        return corners.size() / CORNERS;
     }
 
-    /** The alpha of each corner of a batch's corners, in order, 0 to 255. */
-    private static List<Integer> alphas(ByteBuffer corners) {
-        return IntStream.range(0, corners.remaining() / CORNER_BYTES)
-            .mapToObj(corner -> corners.get(corner * CORNER_BYTES + ALPHA_BYTE) & 0xFF).toList();
+    /** The colour of each corner read back, in order, as Luminel lays it on the picture: times its alpha. */
+    private static List<Integer> colours(List<Corner> corners) {
+        return corners.stream().map(Corner::argb).toList();
     }
 
     /** The laying ghost's box, unless breaking, when it fails as what a feature hands over may. */
