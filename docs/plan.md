@@ -738,9 +738,9 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the minor Glowline compiles against, as Luminel asks of its consumers during 0.x, whose minors may change the API:
-    NeoForge's `[0.1.0-alpha.8,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
-    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.8,0.2)` would take 0.2's
-    alphas); Fabric `suggests` it from `0.1.0-alpha.8` below `0.2.0-` and `breaks` it below `0.1.0-alpha.8` and from
+    NeoForge's `[0.1.0-alpha.9,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
+    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.9,0.2)` would take 0.2's
+    alphas); Fabric `suggests` it from `0.1.0-alpha.9` below `0.2.0-` and `breaks` it below `0.1.0-alpha.9` and from
     `0.2.0-` (either breaks), as Fabric enforces no `suggests`: breaking only from `0.2.0-` until 17 Nov 2026, it loaded
     beside alpha.2 to alpha.5, whose frames take no quads, and every halo vanished for the session. Luminel raises its
     version with every change to its API (from 0.1.0-alpha.1, 16 Nov 2026), and Glowline raises both with it: to
@@ -777,9 +777,14 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     play test `ghost-glass`). Both batches come out of the one 8,192 quads a frame (`LitQuads.size` counts them
     together), so what is added first still keeps its quads past the cap, and each is drawn back to front; the first
     goes ahead of translucent terrain on 26.3 as well now, as it did on every other version, where with alpha.7 it went
-    after it there (section 4.6). The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x;
-    it was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
-    the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its lights given
+    after it there (section 4.6). And to 0.1.0-alpha.9 the same day, whose batches say whether so many more whole quads
+    fit in the frame, every mod's and every batch's together, a quad begun among them (`LitQuads.room`); which drops
+    every quad a drawing that throws has added, in both batches, where before it kept those added before the throw
+    (Glowline catches a feature failing as it writes there itself, so this reaches only a failure in Glowline's own
+    reading of Luminel's frame); and whose test kit drops the drawings handed to it (`TestLuminel.dropAfterLights`), as
+    Luminel drops one that throws. The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x; it was narrowed
+    to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against the same day,
+    once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its lights given
     whole (`set`) each client tick of the panel, whether or not it is drawn, which renews the lease, so its light goes
     soon after the panel stops ticking, and cleared once the panel leaves the client's level; one segment light per
     straight piece of its runs, facing out of the face its strips lie on. The lights were first given from the panel's
