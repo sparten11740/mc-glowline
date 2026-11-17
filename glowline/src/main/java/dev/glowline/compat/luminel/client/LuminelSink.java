@@ -42,9 +42,10 @@ import net.minecraft.world.phys.Vec3;
  * LightGroup#shown}), so the halo of a piece left out past Luminel's cap, or waiting for its shadow, fades back as its
  * light fades out, and out as it fades in. Luminel is also the light renderer what glows of itself is drawn over
  * ({@link OverLight}), the halos among it: handed to Luminel as quads it draws over its light once it has laid it on
- * the picture ({@link LitFrame#quads}, by the one drawing handed to {@link LuminelApi#drawAfterLights}), blended as
- * they are in the frame's pass, while Luminel's handle on that drawing says it calls it in the frame drawn, else drawn
- * within the frame's pass, as without Luminel.
+ * the picture, by the one drawing handed to {@link LuminelApi#drawAfterLights}, blended as they are in the frame's
+ * pass, what lies on faces ahead of translucent blocks ({@link LitFrame#quads}) and what stands over the world once
+ * they are drawn ({@link LitFrame#overlayQuads}), while Luminel's handle on that drawing says it calls it in the frame
+ * drawn, else drawn within the frame's pass, as without Luminel.
  * Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips, and
  * on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by {@link
  * dev.glowline.compat.Compat}'s client table where Luminel is loaded.
@@ -117,13 +118,13 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
 
     /**
      * Hands Luminel, once, what it calls each frame once its light is laid on the picture, keeping its handle, as each
-     * hand-over would be another drawing: writing into the quads Luminel then draws over that light, blended by their
-     * opacity ({@link LitFrame#quads}), from where the frame's camera is, those past the most it draws in a frame,
-     * every mod's together, dropped.
+     * hand-over would be another drawing: writing into the batches of quads Luminel then draws over that light, blended
+     * by their opacity ({@link #batches}), from where the frame's camera is, those past the most it draws in a frame,
+     * every mod's and every batch's together, dropped.
      */
     @Override
-    public void drawingOverLight(BiConsumer<VertexSink, Vec3> drawing) {
-        overLightHandle = LuminelApi.drawAfterLights(frame -> drawing.accept(overLight(frame),
+    public void drawingOverLight(BiConsumer<OverLight.Batches, Vec3> drawing) {
+        overLightHandle = LuminelApi.drawAfterLights(frame -> drawing.accept(batches(frame),
             new Vec3(frame.cameraX(), frame.cameraY(), frame.cameraZ())));
     }
 
@@ -137,13 +138,21 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
     }
 
     /**
-     * The quads a frame of Luminel's draws over its light, taking corners from the camera: each moved back to its place
-     * in the world, where Luminel takes it, by where the frame's camera is, which Luminel takes off again; with room
-     * for as many more quads as the frame takes before it holds the most Luminel draws in one, every mod's together,
-     * past which it drops each quad.
+     * A frame of Luminel's batches of quads drawn over its light, as Glowline's: what lies on faces into its quads,
+     * which it draws ahead of translucent blocks, so water and stained glass in front show it through; what stands over
+     * the world into its overlay quads, which it draws once they are, so it shows in front of those behind it.
      */
-    private static VertexSink overLight(LitFrame frame) {
-        LitQuads quads = frame.quads();
+    private static OverLight.Batches batches(LitFrame frame) {
+        return new OverLight.Batches(overLight(frame, frame.quads()), overLight(frame, frame.overlayQuads()));
+    }
+
+    /**
+     * A batch of the quads a frame of Luminel's draws over its light, taking corners from the camera: each moved back
+     * to its place in the world, where Luminel takes it, by where the frame's camera is, which Luminel takes off again;
+     * with room for as many more quads as the frame takes before it holds the most Luminel draws in one, every mod's
+     * and every batch's together, as its size counts them, past which it drops each quad.
+     */
+    private static VertexSink overLight(LitFrame frame, LitQuads quads) {
         return new VertexSink() {
             @Override
             public void vertex(float x, float y, float z, int argb) {

@@ -30,7 +30,8 @@ public final class ChevronDrawing {
 
     /** Has the chevrons drawn each frame after the level's translucent blocks, or over a light renderer's light. */
     public static void register(ClientPlatform platform) {
-        platform.worldDrawing(LitDrawing.drawing(OverLight.orInFrame(() -> Boxes.inLevel(now()))));
+        platform.worldDrawing(LitDrawing.drawing(OverLight.orInFrame(OverLight.Batches::onFaces,
+            () -> Boxes.inLevel(now()))));
     }
 
     /** The chevrons' boxes now, in the level, within sight of this client's player. */

@@ -15,22 +15,29 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * What glows of itself is written over a light renderer's light while it draws over it, and otherwise drawn within
- * the frame (docs/plan.md 4.6, decision 15): a drawing there that fails leaves everything to the frame's pass for good,
- * whatever the renderer goes on saying, and has the renderer stop calling it.
+ * What glows of itself is written over a light renderer's light while it draws over it, into the batch each feature
+ * names, and otherwise drawn within the frame (docs/plan.md 4.6, decision 15): a drawing there that fails leaves
+ * everything to the frame's pass for good, whatever the renderer goes on saying, and has the renderer stop calling it.
  */
 class OverLightTest {
     /** Where the frame's camera is in the level, in blocks. */
     private static final Vec3 CAMERA = new Vec3(100, 64, -200);
-    /** Where the one corner handed over lies in the level, in blocks. */
-    private static final Vec3 CORNER = new Vec3(101, 65, -198);
+    /** Where the corner handed over to lie on faces lies in the level, and the one handed over to stand over it. */
+    private static final Vec3 ON_FACES = new Vec3(101, 65, -198);
+    private static final Vec3 OVERLAY = new Vec3(103, 64, -199);
+
+    /** The corners written over a renderer's light in a frame, into each batch, each as x, y and z from the camera. */
+    private record Written(List<Float> onFaces, List<Float> overlay) {
+        /** Nothing written into either batch. */
+        static final Written NOTHING = new Written(List.of(), List.of());
+    }
 
     /**
      * A light renderer that always says it draws over its light, calling what it was given as a test asks, told to stop
      * or not.
      */
     private static final class Renderer implements OverLight.Renderer {
-        private BiConsumer<VertexSink, Vec3> drawing;
+        private BiConsumer<OverLight.Batches, Vec3> drawing;
         /** Whether it has been told to stop calling what it was given. */
         private boolean stopped;
 
@@ -40,7 +47,7 @@ class OverLightTest {
         }
 
         @Override
-        public void drawingOverLight(BiConsumer<VertexSink, Vec3> drawing) {
+        public void drawingOverLight(BiConsumer<OverLight.Batches, Vec3> drawing) {
             this.drawing = drawing;
         }
 
@@ -49,16 +56,21 @@ class OverLightTest {
             stopped = true;
         }
 
-        /** The corners written over its light in a frame, each as x, y and z from the camera. */
-        List<Float> frame() {
-            List<Float> corners = new ArrayList<>();
-            drawing.accept((x, y, z, argb) -> corners.addAll(List.of(x, y, z)), CAMERA);
-            return corners;
+        /** The corners written over its light in a frame, into each batch. */
+        Written frame() {
+            Written written = new Written(new ArrayList<>(), new ArrayList<>());
+            drawing.accept(new OverLight.Batches(into(written.onFaces()), into(written.overlay())), CAMERA);
+            return written;
+        }
+
+        /** A batch keeping each corner written into it, as x, y and z from the camera. */
+        private static VertexSink into(List<Float> corners) {
+            return (x, y, z, argb) -> corners.addAll(List.of(x, y, z));
         }
     }
 
     /** One corner in the level, written from the camera by the pose the level is drawn in. */
-    private static final class OneCorner implements LitQuads {
+    private record OneCorner(Vec3 at) implements LitQuads {
         @Override
         public boolean isEmpty() {
             return false;
@@ -66,8 +78,8 @@ class OverLightTest {
 
         @Override
         public void draw(VertexSink sink, Matrix4f pose, Vec3 camera) {
-            Vec3 at = CORNER.subtract(camera);
-            sink.vertex((float) at.x, (float) at.y, (float) at.z, 0xFFFFFFFF);
+            Vec3 fromCamera = at.subtract(camera);
+            sink.vertex((float) fromCamera.x, (float) fromCamera.y, (float) fromCamera.z, 0xFFFFFFFF);
         }
     }
 
@@ -80,27 +92,28 @@ class OverLightTest {
     @Test
     void whatIsHandedOverIsWrittenOverTheLightUntilThatFailsThenDrawnWithinTheFrame() {
         AtomicBoolean breaking = new AtomicBoolean();
-        Supplier<LitQuads> inFrame = OverLight.orInFrame(OneCorner::new);
-        OverLight.orInFrame(() -> oneCornerUnless(breaking));
+        Supplier<LitQuads> inFrame = OverLight.orInFrame(OverLight.Batches::onFaces, () -> new OneCorner(ON_FACES));
+        OverLight.orInFrame(OverLight.Batches::overlay, () -> overlayUnless(breaking));
         Renderer renderer = new Renderer();
         OverLight.drawThrough(renderer);
 
         assertTrue(inFrame.get().isEmpty(), "what is handed over waits for the renderer's light");
-        assertEquals(List.of(1F, 1F, 2F, 1F, 1F, 2F), renderer.frame(), "each written from the frame's camera");
+        assertEquals(new Written(List.of(1F, 1F, 2F), List.of(3F, 0F, 1F)), renderer.frame(),
+            "each written from the frame's camera into the batch it was handed over for");
         assertFalse(renderer.stopped, "the renderer calling the drawing on");
 
         breaking.set(true);
         renderer.frame();
         assertFalse(inFrame.get().isEmpty(), "once a drawing over the light fails, it is drawn within the frame");
         assertTrue(renderer.stopped, "the renderer told to stop calling the drawing");
-        assertEquals(List.of(), renderer.frame(), "and nothing written over the light should it call it still");
+        assertEquals(Written.NOTHING, renderer.frame(), "and nothing written over the light should it call it still");
     }
 
-    /** One corner, unless breaking, when it fails as a renderer missing what Glowline calls does. */
-    private static LitQuads oneCornerUnless(AtomicBoolean breaking) {
+    /** The corner standing over the level, unless breaking, when it fails as a renderer missing what Glowline calls. */
+    private static LitQuads overlayUnless(AtomicBoolean breaking) {
         if (breaking.get()) {
-            throw new NoSuchMethodError("LitFrame.quads");
+            throw new NoSuchMethodError("LitFrame.overlayQuads");
         }
-        return new OneCorner();
+        return new OneCorner(OVERLAY);
     }
 }

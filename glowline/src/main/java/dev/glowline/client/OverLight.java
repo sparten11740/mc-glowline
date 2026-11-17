@@ -4,6 +4,7 @@ import dev.glowline.Glowline;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -12,20 +13,41 @@ import org.joml.Matrix4f;
  * What glows of itself drawn over the light a light renderer lays on the picture (docs/plan.md 4.6, decision 15):
  * Luminel lays its coloured light once the level, or a part of it, is drawn, taking what the picture shows then for
  * the surfaces there and lighting it, so a glow drawn before it would be lit as the floor beneath it is. Each feature's
- * client half hands over what it draws ({@link #orInFrame}), which is written into the quads the light renderer draws
- * over its light once it has laid it, while it says it calls Glowline's drawing there; otherwise, and where no light
- * renderer takes the place of none, it is drawn within the frame as it always was. A light renderer takes that place as
- * the client starts, where its mod is loaded ({@link dev.glowline.compat.Compat}). Luminel says so by its handle on the
- * drawing, which says no once Luminel has stopped calling it, so what waited for that call goes back to the frame's
- * pass. Should what a feature handed over fail as it is written over the light, Glowline catches that itself, whatever
- * the renderer goes on saying: everything is drawn within the frame for the rest of the session, said once in the log,
- * and the renderer stops calling the drawing ({@link Renderer#stopDrawingOverLight}), which would write nothing more.
- * What was handed over first is written first, so past the most quads a renderer draws over its light in a frame, it is
- * what was handed over last that loses its quads first: the halos, after the laying ghost and the chevrons, in the
- * order {@link GlowlineClient} starts the features; all but the last quad or two, which a box left out whole, as the
- * sink has no room for all its faces turned to the camera ({@link Boxes}), leaves to what is handed over after it.
+ * client half hands over what it draws ({@link #orInFrame}), which is written into the batch it names of the quads the
+ * light renderer draws over its light once it has laid it ({@link Batches}), while the renderer says it calls
+ * Glowline's drawing there; otherwise, and where no light renderer takes the place of none, it is drawn within the
+ * frame as it always was. A light renderer takes that place as the client starts, where its mod is loaded ({@link
+ * dev.glowline.compat.Compat}). Luminel says so by its handle on the drawing, which says no once Luminel has stopped
+ * calling it, so what waited for that call goes back to the frame's pass. Should what a feature handed over fail as it
+ * is written over the light, Glowline catches that itself, whatever the renderer goes on saying: everything is drawn
+ * within the frame for the rest of the session, said once in the log, and the renderer stops calling the drawing
+ * ({@link Renderer#stopDrawingOverLight}), which would write nothing more. What was handed over first is written
+ * first, whichever batch it goes into, as the batches share the most quads a renderer draws over its light in a frame,
+ * so past that it is what was handed over last that loses its quads first: the halos, after the laying ghost and the
+ * chevrons, in the order {@link GlowlineClient} starts the features; all but the last quad or two, which a box left
+ * out whole, as the sink has no room for all its faces turned to the camera ({@link Boxes}), leaves to what is handed
+ * over after it.
  */
 public final class OverLight {
+    /**
+     * The batches of quads a light renderer draws over its light in a frame, each taking corners as {@link
+     * Renderer#drawingOverLight} says, with room for no more quads than the frame takes in both together: what lies on
+     * the faces of blocks, as the halos do, drawn before translucent blocks, so water and stained glass in front of it
+     * show it through, as they show the face beneath; and what stands over the world, as the laying ghost and the
+     * chevrons do, drawn once translucent blocks are, so it shows in its own colour in front of the water and stained
+     * glass behind it, and stays hidden behind those in front of it, as behind any block.
+     */
+    public record Batches(VertexSink onFaces, VertexSink overlay) {
+    }
+
+    /** What a feature's client half handed over: what it draws each frame, and the batch that goes into. */
+    private record HandedOver(Function<Batches, VertexSink> batch, Supplier<? extends LitQuads> light) {
+        /** Writes what it draws now into its batch, from where the frame's camera is. */
+        void write(Batches batches, Vec3 camera) {
+            light.get().drawOverLight(batch.apply(batches), camera);
+        }
+    }
+
     /** What lays light on the picture of a frame and then draws the quads it is handed over that light. */
     public interface Renderer {
         /**
@@ -42,12 +64,12 @@ public final class OverLight {
 
         /**
          * Has the corners of quads written each frame it lays light on the picture, once it has, while {@link
-         * #drawsOverLight} holds, into the quads it then draws over that light, blended by their opacity: each corner
-         * in blocks from the camera, as the level's renderers place what they draw from 1.21.1, the oldest Minecraft a
-         * light renderer draws on, where the view's turn is left to the game; told where the frame's camera is in the
-         * level, in blocks.
+         * #drawsOverLight} holds, into the batches of quads it then draws over that light, blended by their opacity:
+         * each corner in blocks from the camera, as the level's renderers place what they draw from 1.21.1, the oldest
+         * Minecraft a light renderer draws on, where the view's turn is left to the game; told where the frame's camera
+         * is in the level, in blocks.
          */
-        void drawingOverLight(BiConsumer<VertexSink, Vec3> drawing);
+        void drawingOverLight(BiConsumer<Batches, Vec3> drawing);
 
         /**
          * Stops calling the drawing it was handed for its light, from the next frame, once writing there has failed and
@@ -66,7 +88,7 @@ public final class OverLight {
         }
 
         @Override
-        public void drawingOverLight(BiConsumer<VertexSink, Vec3> drawing) {
+        public void drawingOverLight(BiConsumer<Batches, Vec3> drawing) {
         }
     };
 
@@ -86,8 +108,8 @@ public final class OverLight {
     private static volatile Renderer renderer = NONE;
     /** Whether writing over the renderer's light has failed this session, so everything is drawn within the frame. */
     private static volatile boolean failed;
-    /** What the features' client halves handed over, each giving what it draws in the frame as it is asked. */
-    private static final List<Supplier<? extends LitQuads>> HANDED_OVER = new CopyOnWriteArrayList<>();
+    /** What the features' client halves handed over, in the order they did, each to be asked as the frame is drawn. */
+    private static final List<HandedOver> HANDED_OVER = new CopyOnWriteArrayList<>();
 
     private OverLight() {
     }
@@ -109,12 +131,15 @@ public final class OverLight {
     }
 
     /**
-     * Hands over what a supplier gives each frame, to be written over the light a light renderer lays while it says it
-     * will draw over that light; and what draws it within the frame otherwise, for each version's {@link LitDrawing}
-     * where the feature has it drawn, which gives nothing while it waits to be drawn over the light.
+     * Hands over what a supplier gives each frame, to be written into a batch of the quads a light renderer draws over
+     * the light it lays, while it says it will draw over that light: {@link Batches#onFaces} for what lies on the faces
+     * of blocks, {@link Batches#overlay} for what stands over the world; and what draws it within the frame otherwise,
+     * for each version's {@link LitDrawing} where the feature has it drawn, which gives nothing while it waits to be
+     * drawn over the light.
      */
-    public static Supplier<LitQuads> orInFrame(Supplier<? extends LitQuads> light) {
-        HANDED_OVER.add(light);
+    public static Supplier<LitQuads> orInFrame(Function<Batches, VertexSink> batch,
+        Supplier<? extends LitQuads> light) {
+        HANDED_OVER.add(new HandedOver(batch, light));
         return () -> drawsOverLight() ? NOTHING : light.get();
     }
 
@@ -124,16 +149,16 @@ public final class OverLight {
     }
 
     /**
-     * Writes what each feature handed over gives now into what the renderer draws over its light, once it has laid it,
-     * from where the frame's camera is; should that fail, has it drawn within the frame from then on, and the renderer
-     * stop calling this; nothing once that has failed, should the renderer call it still.
+     * Writes what each feature handed over gives now into its batch of what the renderer draws over its light, once it
+     * has laid it, from where the frame's camera is; should that fail, has it drawn within the frame from then on, and
+     * the renderer stop calling this; nothing once that has failed, should the renderer call it still.
      */
-    private static void write(VertexSink corners, Vec3 camera) {
+    private static void write(Batches batches, Vec3 camera) {
         if (failed) {
             return;
         }
         try {
-            HANDED_OVER.forEach(light -> light.get().drawOverLight(corners, camera));
+            HANDED_OVER.forEach(handed -> handed.write(batches, camera));
         } catch (RuntimeException | LinkageError failure) {
             failed = true;
             Glowline.LOG.error("Drawing over the light renderer's light failed: what Glowline drew there is drawn "
