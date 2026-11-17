@@ -1662,28 +1662,32 @@ const CHEVRON_SHOWN = 100;
 // What Luminel's status command answers first: the backend drawing the frame and whether it draws. Its own renderer,
 // depth, lays its light on the picture and then calls what mods draw over that light, where Veil, a shader pack or none
 // do not. And the lines the log holds once Glowline's drawing over Luminel's light has failed, Glowline's own and
-// Luminel's, after which what Glowline draws there is drawn within the frame's pass for the rest of the session.
+// Luminel's, after which what Glowline draws there is drawn within the frame's pass for the rest of the session: each
+// said once, at whichever check first draws what fails, which may be any before this one, so they are read as far back
+// as Blockpilot's log keeps them, its last 5,000 entries, every one that matches, and not from a mark this check takes.
 const LUMINEL_STATUS = /Backend (\S+)(?: \(held\))?, (drawing|not drawing)/;
 const LAYS_LIGHT_ON_PICTURE = "depth";
 const OVER_LIGHT_FAILED = ["Drawing over the light renderer's light failed",
   "What a mod draws after Luminel's lights threw"];
+const LOG_KEPT = 5000;
 
 /**
  * Whether Luminel draws what Glowline hands it over its light, and what says so: its own renderer lays its light on the
- * picture, by its status command's answer, and no drawing over that light has failed this session, by the log. Where
- * it does not, what waits for Luminel's call is drawn within the frame's pass, which shows the ghost and the chevrons
- * in front of stained glass too.
+ * picture, by its status command's answer, and no drawing over that light has failed this session, by the log, which
+ * says too where it no longer reaches back to the session's start. Where it does not, what waits for Luminel's call is
+ * drawn within the frame's pass, which shows the ghost and the chevrons in front of stained glass too.
  */
 function drawnOverLuminelsLight(node) {
   const mark = must(node, "log mark").mark;
   const status = must(node, `cmd luminel status; wait 5t; log level=info since=${mark} grep=backend`).rows
     .map((row) => row.message.match(LUMINEL_STATUS)).find(Boolean);
-  const failed = must(node, "log level=error grep=light").rows
-    .filter((row) => OVER_LIGHT_FAILED.some((line) => row.message.includes(line)));
+  const log = must(node, `log level=error grep=light limit=${LOG_KEPT}`);
+  const failed = log.rows.filter((row) => OVER_LIGHT_FAILED.some((line) => row.message.includes(line)));
   const says = status ? status[0] : "no status from Luminel";
+  const reach = log.mark > LOG_KEPT ? ` in the last ${LOG_KEPT} of the session's ${log.mark} log entries` : "";
   return {
     drawn: Boolean(status) && status[1] === LAYS_LIGHT_ON_PICTURE && status[2] === "drawing" && failed.length === 0,
-    seen: failed.length ? `${says}; the log: ${failed[0].message}` : `${says}; no drawing over its light failed`,
+    seen: `${says}; ${failed.length ? `the log: ${failed[0].message}` : `no drawing over its light failed${reach}`}`,
   };
 }
 
