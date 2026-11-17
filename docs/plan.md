@@ -710,9 +710,9 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the minor Glowline compiles against, as Luminel asks of its consumers during 0.x, whose minors may change the API:
-    NeoForge's `[0.1.0-alpha.7,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
-    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.7,0.2)` would take 0.2's
-    alphas); Fabric `suggests` it from `0.1.0-alpha.7` below `0.2.0-` and `breaks` it below `0.1.0-alpha.7` and from
+    NeoForge's `[0.1.0-alpha.8,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
+    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.8,0.2)` would take 0.2's
+    alphas); Fabric `suggests` it from `0.1.0-alpha.8` below `0.2.0-` and `breaks` it below `0.1.0-alpha.8` and from
     `0.2.0-` (either breaks), as Fabric enforces no `suggests`: breaking only from `0.2.0-` until 17 Nov 2026, it loaded
     beside alpha.2 to alpha.5, whose frames take no quads, and every halo vanished for the session. Luminel raises its
     version with every change to its API (from 0.1.0-alpha.1, 16 Nov 2026), and Glowline raises both with it: to
@@ -737,7 +737,16 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     deprecated for removal; whose light falls on translucent surfaces on 1.21.1 to 26.2 as well, as it already did on
     26.3 (water, stained glass, ice and translucent entity layers that write depth), in a second pass after translucent
     terrain at 0.4 of its strength; and which adds up the lights falling on a surface and eases each colour channel off
-    above 0.75. The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x;
+    above 0.75; and to 0.1.0-alpha.8 the same day, whose frame takes a second batch of quads (`LitFrame.overlayQuads`),
+    drawn as the first is, blended, against the level's depth without writing it and in the game's fog, but once
+    translucent blocks are: after translucent terrain on 1.21.1 to 26.2 with Fast or Fancy graphics and on 26.3, at the
+    moment Luminel's mixin there gives, so stained glass or water nearer than a quad hides it as any block does; with
+    Fabulous graphics before 26.3, once the level is drawn, against the depth of its translucent blocks; and right
+    after the first batch where the game gives no such moment (26.3 should that mixin not apply, or a shader pack's
+    frame). Both batches come out of the one 8,192 quads a frame (`LitQuads.size` counts them together), so what is
+    added first still keeps its quads past the cap, and each is drawn back to front; the first goes ahead of
+    translucent terrain on 26.3 as well now, as it did on every other version, where with alpha.7 it went after it
+    there (section 4.6). The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x;
     it was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
     the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its lights given
     whole (`set`) each client tick of the panel, whether or not it is drawn, which renews the lease, so its light goes
