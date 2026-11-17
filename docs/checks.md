@@ -91,18 +91,18 @@ Reimagined r5.9.3 on or Iris's shaders off; a fresh flat world at midnight.
 
 | Node | Shaders | Seen |
 |---|---|---|
-| 1.21.11-neoforge | Complementary | Luminel stands down; the halo is Glowline's own at full strength, the floor a pixel off a red strip 169,53,61 against 41,35,39 past the run's end (dark: 23,22,31); the ghost and a chevron drawn in front of light blue stained glass, unmisted (ghost 251,244,228); `glows` and `halo` held; nothing logged |
+| 1.21.11-neoforge | Complementary | Luminel stands down; the halo is Glowline's own at full strength, the floor a pixel off a red strip 169,53,61 against 41,35,39 past the run's end (dark: 23,22,31); the ghost and a chevron drawn in front of light blue stained glass, unmisted (ghost 251,244,228); `glows` and `halo` held, `ghost` and `chevron` not (below); nothing logged by Glowline or Luminel |
 | 26.3-fabric | Complementary | the same: halo 171,53,62 against 41,35,39; ghost 238,225,199 on the glass; `glows` and `halo` held |
 | 1.21.11-neoforge | off | Luminel draws: the play tests `luminel halo haze corner corner-snap crossfade capped fades corner-fades ghost-colour ghost-glass glows ghost chevron`, 23 readings, all held |
 | 26.3-fabric | off | `luminel halo haze crossfade capped ghost-colour ghost-glass chevron` held |
 
 On 1.21.11-neoforge under Complementary, anything that glints held in the hand crashes the game in Iris's shadow pass
 (`Missing sampler Sampler1`, from Iris's `ShadowRenderer.renderShadows`): a vanilla enchanted golden apple alike, with
-or without Luminel, so Iris's, seen in a development client; there the light reel, which glints while it lays, crashed
-it as it started laying, failing the play test `chevron`; and the play test `ghost`, played in daylight on white
-concrete, read the spot only 2 redder with the red ghost than without (154,148,148 against 148,144,142), short of its
-bar, under the pack's grading. On 26.3-fabric the enchanted apple held is
-drawn without a fault. Not played: a production install, the other packs, Iris on the other nodes.
+Glowline loaded, with or without Luminel (never played without Glowline), seen in a development client; there the light
+reel, which glints while it lays, crashed it as it started laying, failing the play test `chevron`; and the play test
+`ghost`, played in daylight on white concrete, read the spot only 2 redder with the red ghost than without (154,148,148
+against 148,144,142), short of its bar, under the pack's grading. On 26.3-fabric the enchanted apple held is drawn
+without a fault. Not played: a production install, the other packs, Iris on the other nodes.
 
 ## Jade, 14 Nov 2026
 
