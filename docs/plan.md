@@ -681,7 +681,9 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     the minor Glowline compiles against, as Luminel asks of its consumers during 0.x, whose minors may change the API:
     NeoForge's `[0.1.0-alpha.6,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
     below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.6,0.2)` would take 0.2's
-    alphas); Fabric `suggests` it from `0.1.0-alpha.6` below `0.2.0-` and `breaks` it from `0.2.0-`. Luminel raises its
+    alphas); Fabric `suggests` it from `0.1.0-alpha.6` below `0.2.0-` and `breaks` it below `0.1.0-alpha.6` and from
+    `0.2.0-` (either breaks), as Fabric enforces no `suggests`: breaking only from `0.2.0-` until 17 Nov 2026, it loaded
+    beside alpha.2 to alpha.5, whose frames take no quads, and every halo vanished for the session. Luminel raises its
     version with every change to its API (from 0.1.0-alpha.1, 16 Nov 2026), and Glowline raises both with it: to
     0.1.0-alpha.4 the same day, the API Luminel settled on, whose groups take their lights as a list (`set(List)`, the
     `set(Collection)` before it to be removed); to 0.1.0-alpha.5 the same day, whose API adds only what mods never call
