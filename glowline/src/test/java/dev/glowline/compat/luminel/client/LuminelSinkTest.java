@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
  * edge; and the sink has room for as many more quads as the frame takes before it holds the most Luminel draws, so
  * the writing stops there, never with a box or a halo half written. It is written
  * there only while Luminel calls Glowline's drawing, by Luminel's word: not where Luminel lays no light, and never
- * once the drawing has thrown in Luminel's call, so what waits for it goes back to the frame's pass. Played against
- * Luminel's test kit, without the game.
+ * once the drawing has thrown in Luminel's call or Glowline has stopped it, so what waits for it goes back to the
+ * frame's pass. Played against Luminel's test kit, without the game.
  */
 class LuminelSinkTest {
     /** Where the frame's camera is in the world, in blocks, far from the origin as a player's often is. */
@@ -134,6 +134,23 @@ class LuminelSinkTest {
         assertTrue(breaking.drawsOverLight(), "while Luminel calls its drawing");
         assertThrows(NoSuchMethodError.class, LuminelSinkTest::frame, "Luminel's call of the drawing fails");
         assertFalse(breaking.drawsOverLight(), "nor once its drawing has thrown");
+        assertTrue(sink.drawsOverLight(), "while another sink's drawing is still called");
+    }
+
+    /**
+     * A sink told to stop drawing over Luminel's light, as Glowline tells it once what it writes there has failed, has
+     * Luminel stop calling its drawing, and says it no longer draws over the light; before its drawing is handed over,
+     * there is nothing to stop.
+     */
+    @Test
+    void aSinkToldToStopNoLongerDrawsOverTheLight() {
+        LuminelSink stopping = new LuminelSink();
+        stopping.stopDrawingOverLight();
+        assertEquals(List.of(), luminel.calls(), "nothing to stop before its drawing is handed over");
+        stopping.drawingOverLight((corners, camera) -> { });
+        stopping.stopDrawingOverLight();
+        assertEquals(List.of("after lights", "stop after lights"), luminel.calls(), "Luminel told to stop calling it");
+        assertFalse(stopping.drawsOverLight(), "and the sink says it no longer draws over the light");
         assertTrue(sink.drawsOverLight(), "while another sink's drawing is still called");
     }
 

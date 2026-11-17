@@ -339,14 +339,15 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   Luminel says it calls that drawing in the frame drawn (Luminel's `LitDrawing.called`, on the handle
   `drawAfterLights` gave, asked each frame through `OverLight.Renderer.drawsOverLight`, since 0.1.0-alpha.7): while
   its own renderer lays its light, the frame's own answer from its start (not with no backend, under Veil, or where a
-  shader pack draws its lights or none are drawn), and never again once the drawing has thrown in Luminel's call,
-  wherever in it, which Luminel logs and stops calling. Before, Glowline asked Luminel's status alone
-  (`LightStatus.afterLights`), which went on saying Luminel drew over its light once it had stopped calling a drawing
-  that threw, so a failure there (a Luminel missing what Glowline calls, say) hid every halo for the rest of the
-  session; `OverLight` caught a failure in what the features hand over, but not one in reading Luminel's frame,
-  outside its catch. Now everything goes back to the frame's pass from then on, all but the frame it failed in, and
-  `OverLight` still catches a failure in what the features hand over, saying so once in the log. Otherwise, and
-  without Luminel, the halos are drawn within the frame's pass
+  shader pack draws its lights or none are drawn), and never again once Luminel has stopped calling it. Luminel stops
+  for good, and logs it, once the drawing throws in its call, as only Glowline's reading of Luminel's frame can (a
+  Luminel missing what Glowline calls, say): `OverLight` catches what the features hand over failing as it is written,
+  says so once in the log and has Luminel stop calling the drawing (`OverLight.Renderer.stopDrawingOverLight`, the
+  handle's `remove`), which would write nothing more, rather than ready a frame for it every frame. Before, Glowline
+  asked Luminel's status alone (`LightStatus.afterLights`), which went on saying Luminel drew over its light once it
+  had stopped calling a drawing that threw, so a failure in reading Luminel's frame, outside `OverLight`'s catch, hid
+  every halo for the rest of the session. Now everything goes back to the frame's pass from then on, all but the frame
+  it failed in. Otherwise, and without Luminel, the halos are drawn within the frame's pass
   (`ClientPlatform.worldDrawingInPass`: before translucent terrain, once the block entities are drawn, up to 1.21.11;
   with the frame's collector from 26.1, as the panel's own were), through each tree's `LitDrawing`, which draws the
   laying ghost and the chevrons too, and look as they always did: on 26.3 water and stained glass show them through (the

@@ -56,9 +56,9 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
     /** Each panel's lights, kept no longer than the panel, which they hold nothing of. */
     private final Map<PanelBlockEntity, LightGroup> groups = new WeakHashMap<>();
     /**
-     * Luminel's handle on what is drawn over its light, which says each frame whether Luminel calls it; null until that
-     * is handed over as the client starts, then asked on the thread drawing. Named in full, as Glowline's own {@code
-     * LitDrawing} draws what is not drawn over the light.
+     * Luminel's handle on what is drawn over its light, which says each frame whether Luminel calls it, and stops it;
+     * null until that is handed over as the client starts, then asked on the thread drawing. Named in full, as
+     * Glowline's own {@code LitDrawing} draws what is not drawn over the light.
      */
     private volatile dev.luminel.api.LitDrawing overLightHandle;
 
@@ -102,9 +102,11 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
      * While Luminel calls what is drawn over its light in the frame being drawn, as its handle says: while its own
      * renderer lays its light on the picture, an answer that holds for the whole frame from its start (not with no
      * backend, under Veil, or where a shader pack draws the light or none is drawn); never before that drawing is
-     * handed over, as the client starts; and never again once it has thrown within Luminel's call, wherever in it,
-     * Glowline's own reading of the frame included, which Luminel logs and stops calling for good. So what waits for
-     * that call is drawn within the frame's pass whenever Luminel will not make it, never nowhere.
+     * handed over, as the client starts; and never again once Luminel has stopped calling it, which it does for good:
+     * once the drawing has thrown in Luminel's call, which Luminel logs, as only Glowline's reading of the frame can,
+     * before what the features hand over is written, {@link OverLight} catching a failure in that itself; or once
+     * Glowline has stopped it ({@link #stopDrawingOverLight}), as it does then. So what waits for that call is drawn
+     * within the frame's pass whenever Luminel will not make it, never nowhere.
      */
     @Override
     public boolean drawsOverLight() {
@@ -122,6 +124,15 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
     public void drawingOverLight(BiConsumer<VertexSink, Vec3> drawing) {
         overLightHandle = LuminelApi.drawAfterLights(frame -> drawing.accept(overLight(frame),
             new Vec3(frame.cameraX(), frame.cameraY(), frame.cameraZ())));
+    }
+
+    /** Stops Luminel calling what is drawn over its light, by its handle, from the next frame. */
+    @Override
+    public void stopDrawingOverLight() {
+        dev.luminel.api.LitDrawing handed = overLightHandle;
+        if (handed != null) {
+            handed.remove();
+        }
     }
 
     /**

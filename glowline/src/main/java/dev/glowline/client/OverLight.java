@@ -16,12 +16,13 @@ import org.joml.Matrix4f;
  * over its light once it has laid it, while it says it calls Glowline's drawing there; otherwise, and where no light
  * renderer takes the place of none, it is drawn within the frame as it always was. A light renderer takes that place as
  * the client starts, where its mod is loaded ({@link dev.glowline.compat.Compat}). Luminel says so by its handle on the
- * drawing, which says no once the drawing has thrown and Luminel has stopped calling it, so what waited for that call
- * goes back to the frame's pass. Should what a feature handed over fail as it is written over the light, Glowline
- * catches that itself as well, for a renderer whose word does not follow its drawing: everything is drawn within the
- * frame for the rest of the session, said once in the log. What was handed over first is written first, so past the
- * most quads a renderer draws over its light in a frame, it is what was handed over last that loses its quads first:
- * the halos, after the laying ghost and the chevrons, in the order {@link GlowlineClient} starts the features.
+ * drawing, which says no once Luminel has stopped calling it, so what waited for that call goes back to the frame's
+ * pass. Should what a feature handed over fail as it is written over the light, Glowline catches that itself, whatever
+ * the renderer goes on saying: everything is drawn within the frame for the rest of the session, said once in the log,
+ * and the renderer stops calling the drawing ({@link Renderer#stopDrawingOverLight}), which would write nothing more.
+ * What was handed over first is written first, so past the most quads a renderer draws over its light in a frame, it is
+ * what was handed over last that loses its quads first: the halos, after the laying ghost and the chevrons, in the
+ * order {@link GlowlineClient} starts the features.
  */
 public final class OverLight {
     /** What lays light on the picture of a frame and then draws the quads it is handed over that light. */
@@ -44,6 +45,14 @@ public final class OverLight {
          * level, in blocks.
          */
         void drawingOverLight(BiConsumer<VertexSink, Vec3> drawing);
+
+        /**
+         * Stops calling the drawing it was handed for its light, from the next frame, once writing there has failed and
+         * what was handed over is drawn within the frame for good, so it no longer readies a frame each frame for a
+         * drawing that writes nothing; nothing for a renderer that readies none.
+         */
+        default void stopDrawingOverLight() {
+        }
     }
 
     /** The light renderer that lays no light, so everything handed over is drawn within the frame. */
@@ -113,7 +122,8 @@ public final class OverLight {
 
     /**
      * Writes what each feature handed over gives now into what the renderer draws over its light, once it has laid it,
-     * from where the frame's camera is; nothing once that has failed, as it is drawn within the frame from then on.
+     * from where the frame's camera is; should that fail, has it drawn within the frame from then on, and the renderer
+     * stop calling this; nothing once that has failed, should the renderer call it still.
      */
     private static void write(VertexSink corners, Vec3 camera) {
         if (failed) {
@@ -125,6 +135,7 @@ public final class OverLight {
             failed = true;
             Glowline.LOG.error("Drawing over the light renderer's light failed: what Glowline drew there is drawn "
                 + "within the frame from now on", failure);
+            renderer.stopDrawingOverLight();
         }
     }
 }
