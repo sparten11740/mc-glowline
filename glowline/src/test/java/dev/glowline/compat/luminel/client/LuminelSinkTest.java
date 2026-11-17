@@ -25,7 +25,8 @@ import org.junit.jupiter.api.Test;
 /**
  * What Glowline writes over Luminel's light reaches Luminel's frame as it was written (docs/plan.md 4.6, decision 15):
  * a halo's corners in their order, from the camera once Luminel takes the camera off again, the halo clear at its soft
- * edge; and the sink is full once the frame holds the most quads Luminel draws, so the writing stops. It is written
+ * edge; and the sink has room for as many more quads as the frame takes before it holds the most Luminel draws, so
+ * the writing stops there, never with a box or a halo half written. It is written
  * there only while Luminel calls Glowline's drawing, by Luminel's word: not where Luminel lays no light, and never
  * once the drawing has thrown in Luminel's call, so what waits for it goes back to the frame's pass. Played against
  * Luminel's test kit, without the game.
@@ -94,12 +95,22 @@ class LuminelSinkTest {
     }
 
     @Test
-    void theSinkIsFullOnceTheFrameHoldsTheMostQuadsLuminelDraws() {
+    void theSinkHasNoRoomOnceTheFrameHoldsTheMostQuadsLuminelDraws() {
         int[] written = new int[1];
         writing = (corners, camera) -> written[0] = fill(corners);
         LitFrame frame = frame();
         assertEquals(LitQuads.max(), frame.quads().size(), "the frame filled");
         assertEquals(LitQuads.max(), written[0], "and the writing stopped there");
+    }
+
+    @Test
+    void theSinkHasRoomForAsManyQuadsAsTheFrameStillTakes() {
+        boolean[] room = new boolean[2];
+        writing = (corners, camera) -> fillAllButOne(corners, room);
+        LitFrame frame = frame();
+        assertEquals(LitQuads.max() - 1, frame.quads().size(), "the frame filled but for one quad");
+        assertTrue(room[0], "with room for that one");
+        assertFalse(room[1], "and none for two");
     }
 
     @Test
@@ -138,15 +149,35 @@ class LuminelSinkTest {
         throw new NoSuchMethodError("dev.luminel.api.LitFrame.quads()");
     }
 
-    /** Writes quads into a sink until it is full, or one past the most Luminel draws should it never be; how many. */
+    /**
+     * Writes quads into a sink while it has room for one, or one past the most Luminel draws should it always have;
+     * how many.
+     */
     private static int fill(VertexSink corners) {
         int quads = 0;
-        while (!corners.full() && quads <= LitQuads.max()) {
-            for (int corner = 0; corner < CORNERS; corner++) {
-                corners.vertex(corner, 0, corner % 2, HALO);
-            }
+        while (corners.room(1) && quads <= LitQuads.max()) {
+            writeQuad(corners);
             quads++;
         }
         return quads;
+    }
+
+    /**
+     * Writes quads into a sink while it has room for two, or until the most Luminel draws should it always have; then
+     * notes whether it has room for one more and for two.
+     */
+    private static void fillAllButOne(VertexSink corners, boolean[] room) {
+        for (int quads = 0; corners.room(2) && quads < LitQuads.max(); quads++) {
+            writeQuad(corners);
+        }
+        room[0] = corners.room(1);
+        room[1] = corners.room(2);
+    }
+
+    /** Writes one quad of halo into a sink. */
+    private static void writeQuad(VertexSink corners) {
+        for (int corner = 0; corner < CORNERS; corner++) {
+            corners.vertex(corner, 0, corner % 2, HALO);
+        }
     }
 }

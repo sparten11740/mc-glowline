@@ -126,8 +126,9 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
 
     /**
      * The quads a frame of Luminel's draws over its light, taking corners from the camera: each moved back to its place
-     * in the world, where Luminel takes it, by where the frame's camera is, which Luminel takes off again; full once
-     * the frame holds the most quads Luminel draws in one, every mod's together, past which it drops each quad.
+     * in the world, where Luminel takes it, by where the frame's camera is, which Luminel takes off again; with room
+     * for as many more quads as the frame takes before it holds the most Luminel draws in one, every mod's together,
+     * past which it drops each quad.
      */
     private static VertexSink overLight(LitFrame frame) {
         LitQuads quads = frame.quads();
@@ -138,8 +139,8 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
             }
 
             @Override
-            public boolean full() {
-                return quads.size() >= LitQuads.max();
+            public boolean room(int more) {
+                return quads.size() + more <= LitQuads.max();
             }
         };
     }

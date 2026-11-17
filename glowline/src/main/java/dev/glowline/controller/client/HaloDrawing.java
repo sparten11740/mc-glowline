@@ -52,7 +52,7 @@ public final class HaloDrawing {
          */
         boolean write(VertexSink sink) {
             for (RunLights.Halo halo : halos()) {
-                if (sink.full()) {
+                if (!sink.room(1)) {
                     return false;
                 }
                 Halos.draw(sink, pose, halo.quad(), halo.argb());

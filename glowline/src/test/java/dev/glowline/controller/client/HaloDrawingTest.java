@@ -12,8 +12,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Every panel's halos written together each frame (docs/plan.md 4.6, decision 15): the nearest panel's first, whatever
- * order the game drew the panels in, and no more once the sink is full, so past the most quads a light renderer draws
- * over its light in a frame it is the farthest panels' halos that are left out, and the same ones frame after frame.
+ * order the game drew the panels in, and no more once the sink has no room, so past the most quads a light renderer
+ * draws over its light in a frame it is the farthest panels' halos that are left out, and the same ones frame after
+ * frame.
  */
 class HaloDrawingTest {
     /** How many quads of halo a bar has, one either side of it, and how many numbers place a quad's corners. */
@@ -43,8 +44,8 @@ class HaloDrawingTest {
         }
 
         @Override
-        public boolean full() {
-            return quads.size() >= most;
+        public boolean room(int more) {
+            return quads.size() + more <= most;
         }
     }
 
@@ -56,7 +57,7 @@ class HaloDrawingTest {
     }
 
     @Test
-    void noMoreHalosAreWrittenOnceTheSinkIsFullSoTheFarthestAreLeftOut() {
+    void noMoreHalosAreWrittenOnceTheSinkHasNoRoomSoTheFarthestAreLeftOut() {
         Capped sink = new Capped(QUADS_A_BAR);
         frame().draw(sink, new Matrix4f(), Vec3.ZERO);
         assertEquals(List.of(NEAR, NEAR), sink.quads);

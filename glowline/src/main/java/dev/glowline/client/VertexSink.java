@@ -10,11 +10,11 @@ public interface VertexSink {
     void vertex(float x, float y, float z, int argb);
 
     /**
-     * Whether it takes no more quads, so what writes into it stops, having written what matters most first: the quads
-     * a light renderer draws over its light once it holds the most it draws in a frame; a version's way of writing
-     * vertices never.
+     * Whether it takes that many more quads, so what writes into it stops before what it could only write in part,
+     * having written what matters most first: the quads a light renderer draws over its light, up to the most it draws
+     * in a frame; a version's way of writing vertices takes any number.
      */
-    default boolean full() {
-        return false;
+    default boolean room(int quads) {
+        return true;
     }
 }

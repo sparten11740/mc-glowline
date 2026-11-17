@@ -42,16 +42,18 @@ public final class Boxes {
 
         /**
          * Each box's faces turned to the camera only, as both sides of a quad are drawn alike over a light renderer's
-         * light ({@link #drawFacingCamera}); the nearest box first, while the sink takes more, so past the most quads
-         * the renderer draws in a frame it is the farthest boxes that are left out.
+         * light ({@link #drawFacingCamera}); the nearest box first, while the sink takes all those faces, so past the
+         * most quads the renderer draws in a frame it is the farthest boxes that are left out, each whole, never a box
+         * with a face missing.
          */
         @Override
         public void drawOverLight(VertexSink sink, Vec3 camera) {
             for (Lit lit : nearestFirst(camera)) {
-                if (sink.full()) {
+                AABB box = lit.fromCamera(camera);
+                if (!sink.room(facesTurnedToCamera(box))) {
                     return;
                 }
-                drawFacingCamera(sink, lit.fromCamera(camera), lit.argb());
+                drawFacingCamera(sink, box, lit.argb());
             }
         }
 
@@ -90,12 +92,29 @@ public final class Boxes {
      */
     public static void drawFacingCamera(VertexSink sink, AABB box, int argb) {
         float[][] faces = faces(box);
-        boolean[] turned = {box.minY > 0, box.maxY < 0, box.minZ > 0, box.maxZ < 0, box.minX > 0, box.maxX < 0};
+        boolean[] turned = turnedToCamera(box);
         for (int face = 0; face < faces.length; face++) {
             if (turned[face]) {
                 writeFace(sink, faces[face], argb);
             }
         }
+    }
+
+    /** How many faces of a box, in blocks from the camera, are turned to the camera: the quads it is drawn in. */
+    private static int facesTurnedToCamera(AABB box) {
+        int turned = 0;
+        for (boolean face : turnedToCamera(box)) {
+            turned += face ? 1 : 0;
+        }
+        return turned;
+    }
+
+    /**
+     * Which of a box's faces, as {@link #faces} gives them, are turned to the camera at the origin: those whose outer
+     * side it lies on.
+     */
+    private static boolean[] turnedToCamera(AABB box) {
+        return new boolean[] {box.minY > 0, box.maxY < 0, box.minZ > 0, box.maxZ < 0, box.minX > 0, box.maxX < 0};
     }
 
     /** A box's six faces, each as its four corners' x, y and z, counterclockwise seen from outside it. */

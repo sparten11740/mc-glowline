@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  * Boxes of light, as the laying ghost and the chevrons are drawn (docs/plan.md 4.6, decision 15): within the frame
  * every face, as the game's layer takes them; over a light renderer's light, which draws both sides of a quad alike,
  * only the faces turned to the camera, so a translucent box shows no far face through its near ones, and the nearest
- * box first, none once the sink is full.
+ * box first, each box whole while the sink has room for all its faces, else none.
  */
 class BoxesTest {
     /** How many corners a quad has, and how many faces a box. */
@@ -44,8 +44,8 @@ class BoxesTest {
         }
 
         @Override
-        public boolean full() {
-            return colours.size() >= most;
+        public boolean room(int more) {
+            return colours.size() + more <= most;
         }
 
         /** Whether every quad's front, as its corners wind counterclockwise, faces the camera at the origin. */
@@ -82,9 +82,12 @@ class BoxesTest {
         assertFacing(new AABB(-1, -1, -1, 1, 1, 1), 0);
     }
 
-    /** Over a light renderer's light, the nearest box is written first, and none once the sink is full. */
+    /**
+     * Over a light renderer's light, the nearest box is written first, and a box only while the sink takes all its
+     * faces, so none shows with a face missing.
+     */
     @Test
-    void overTheLightTheNearestBoxComesFirstAndNoneOnceFull() {
+    void overTheLightTheNearestBoxComesFirstAndEachWholeOrNotAtAll() {
         Vec3 camera = new Vec3(100, 64, -200);
         LitQuads boxes = Boxes.inLevel(List.of(new Boxes.Lit(new AABB(110, 60, -200, 111, 61, -199), FAR),
             new Boxes.Lit(new AABB(102, 60, -200, 103, 61, -199), NEAR)));
@@ -92,9 +95,12 @@ class BoxesTest {
         boxes.drawOverLight(whole, camera);
         assertEquals(List.of(NEAR, NEAR, FAR, FAR), whole.colours, "each its top and its west side, nearest first");
         assertTrue(whole.allFaceTheCamera(), "each face turned to the camera");
-        Capped capped = new Capped(1);
-        boxes.drawOverLight(capped, camera);
-        assertEquals(List.of(NEAR, NEAR), capped.colours, "the far box left out once the sink is full");
+        Capped roomForOneAndAHalf = new Capped(3);
+        boxes.drawOverLight(roomForOneAndAHalf, camera);
+        assertEquals(List.of(NEAR, NEAR), roomForOneAndAHalf.colours, "the far box left out, with room for one face");
+        Capped roomForHalf = new Capped(1);
+        boxes.drawOverLight(roomForHalf, camera);
+        assertEquals(List.of(), roomForHalf.colours, "not even the near box, with room for one of its two faces");
     }
 
     /** That a box from the camera shows so many faces over the light, each facing the camera. */

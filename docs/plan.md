@@ -322,8 +322,10 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   added: blended by their opacity, as the halos are within the frame's pass, against the level's depth without writing
   it, seen from both sides, faded by the game's fog, and at most 8,192 a frame, every mod's together, the rest left out.
   Past that cap the panels' halos written last went, in the order the game drew the panels, which changes as the camera
-  turns, so they could flicker; now the nearest panel's halos are written first, and none once Luminel's frame is full
-  (`VertexSink.full`), so it is the farthest panels' halos that are left out, the same ones frame after frame.
+  turns, so they could flicker; now the nearest panel's halos are written first, and none once Luminel's frame has no
+  room (`VertexSink.room`), so it is the farthest panels' halos that are left out, the same ones frame after frame.
+  What is written over the light goes in the order the features handed it over, the laying ghost's, the chevrons' and
+  then the halos, as `GlowlineClient` starts the features, so past the cap the halos are left out first.
   Each halo's corners are placed from the camera by the pose its panel's renderer drew the panel in, which from 1.21.1,
   the oldest Minecraft Luminel draws on, holds no turn of the view, and moved back to their places in the world by where
   the frame's camera is, which Luminel takes off again. Until Luminel 0.1.0-alpha.6 took quads (17 Nov 2026), Glowline
@@ -360,7 +362,9 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   through its near ones as strongly as them, where the game, from 1.21.11, dims a face turned away to the ambient share
   of an entity's light (before 1.21.11 it draws it whole); so a box is written over the light by its faces turned to
   the camera only (`Boxes.drawFacingCamera`), which looks as the ghost does without Luminel bar the faint far edges, the
-  nearest box first and none once Luminel's frame is full.
+  nearest box first, each whole while Luminel's frame has room for all its faces, else none: a box checked only for
+  room for one more quad wrote up to three, Luminel dropping those past its cap, so a box could show with a face
+  missing.
 - Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
   15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
   frame the panel is drawn, the halo is drawn round each piece of it as strongly as the sink did not show its

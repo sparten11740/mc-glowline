@@ -19,7 +19,9 @@ import org.joml.Matrix4f;
  * drawing, which says no once the drawing has thrown and Luminel has stopped calling it, so what waited for that call
  * goes back to the frame's pass. Should what a feature handed over fail as it is written over the light, Glowline
  * catches that itself as well, for a renderer whose word does not follow its drawing: everything is drawn within the
- * frame for the rest of the session, said once in the log.
+ * frame for the rest of the session, said once in the log. What was handed over first is written first, so past the
+ * most quads a renderer draws over its light in a frame, it is what was handed over last that loses its quads first:
+ * the halos, after the laying ghost and the chevrons, in the order {@link GlowlineClient} starts the features.
  */
 public final class OverLight {
     /** What lays light on the picture of a frame and then draws the quads it is handed over that light. */
