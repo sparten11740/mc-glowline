@@ -306,8 +306,9 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   either side of each bar, fading out three pixels off, in a translucent layer of its own, for most of the look of
   coloured light at almost no cost and on a Mac (decision 12). The panel's renderer hands over its runs each frame with
   the pose it draws the panel in (`HaloDrawing`), and every panel's halos are written together, as the corners of quads,
-  into the quads a light renderer draws over the light it lays on the picture once that light is laid
-  (`GlowLights.Sink.drawingOverLight`: Luminel's `afterLights`, into its frame's `quads()`), each faded then by how
+  into the quads a light renderer draws over the light it lays on the picture once that light is laid (`OverLight`,
+  shared client code any feature's client half hands what it draws to: Luminel's `afterLights`, into its frame's
+  `quads()`), each faded then by how
   strongly that light showed in the frame. Luminel reads each surface's colour off the picture as it stands when its
   pass runs, so a halo drawn before it was taken for the floor's own colour and lit as well; and Luminel knows how
   strongly it draws a light only once it has chosen the frame's lights, so a halo faded as the panel was drawn lagged a
@@ -329,7 +330,7 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   version, in the game's drawing events just after Luminel's own listener (by a lower priority or a later phase), as
   Luminel's guide listed them; since Luminel 0.1.0-alpha.2 names the moment itself (16 Nov 2026), that table is gone
   from Glowline. The moment is taken only while Luminel says it will call it (`LightStatus.afterLights`, asked each
-  frame by `HaloDrawing` through `GlowLights.drawsOverLight`, the frame's own answer from its start since
+  frame through `OverLight.Renderer.drawsOverLight`, the frame's own answer from its start since
   0.1.0-alpha.6), which it does not with no backend, under Veil, or where a shader pack draws its lights or none are
   drawn; otherwise, and without Luminel, the halos are drawn within the frame's pass
   (`ClientPlatform.worldDrawingInPass`: before translucent terrain, once the block entities are drawn, up to 1.21.11;

@@ -3,6 +3,7 @@ package dev.glowline.controller.client;
 import dev.glowline.client.ClientPlatform;
 import dev.glowline.client.LitDrawing;
 import dev.glowline.client.LitQuads;
+import dev.glowline.client.OverLight;
 import dev.glowline.client.VertexSink;
 import dev.glowline.controller.PanelBlockEntity;
 import java.util.List;
@@ -14,7 +15,7 @@ import org.joml.Matrix4f;
  * as it draws them, with the pose it draws the panel in, which places them from the camera, and their halos are all
  * written together as the corners of quads ({@link Halos}), each as strongly as a light renderer did not show its
  * piece's light in that frame. While a light renderer lays its light on the picture (Luminel's, decision 15), they are
- * written into the quads it draws over that light once it has laid it ({@link GlowLights.Sink#drawingOverLight}).
+ * written into the quads it draws over that light once it has laid it ({@link OverLight}).
  * Drawn with the panel, a halo was in the picture as the light was laid over it, which took the halo for the colour of
  * the floor beneath and lit it too; and faded by how strongly the light was to show, asked before the frame's light
  * was chosen, it lagged a frame behind the light coming back past Luminel's cap. Either way, the floor at a strip's
@@ -49,11 +50,6 @@ public final class HaloDrawing {
         /** Each panel's halos by the pose its renderer drew the panel in, which places them from the camera. */
         @Override
         public void draw(VertexSink sink, Matrix4f pose, Vec3 camera) {
-            write(sink);
-        }
-
-        /** Writes the corners of each panel's halos into a sink, from the camera, as its renderer's pose puts them. */
-        void write(VertexSink sink) {
             panels.forEach(panel -> panel.halos().forEach(halo -> Halos.draw(sink, panel.pose(), halo.quad(),
                 halo.argb())));
         }
@@ -64,8 +60,6 @@ public final class HaloDrawing {
 
     /** The panels handed over in this frame and not drawn yet, each as last handed over, on the thread drawing. */
     private static final FrameHandOvers<PanelBlockEntity, Drawn> WAITING = new FrameHandOvers<>(MOST_WAITING);
-    /** No halos, for a moment that draws none. */
-    private static final LitQuads NOTHING = new FrameHalos(List.of());
 
     private HaloDrawing() {
     }
@@ -76,8 +70,7 @@ public final class HaloDrawing {
      */
     public static void register(ClientPlatform platform) {
         platform.frameBeginning(WAITING::newFrame);
-        platform.worldDrawingInPass(LitDrawing.drawing(HaloDrawing::takeInPass));
-        GlowLights.drawingOverLight(HaloDrawing::writeOverLight);
+        platform.worldDrawingInPass(LitDrawing.drawing(OverLight.orInFrame(HaloDrawing::take)));
     }
 
     /**
@@ -92,23 +85,10 @@ public final class HaloDrawing {
     }
 
     /**
-     * The halos of the panels handed over this frame, to draw within the frame's pass where no light renderer lays any
-     * light, as the panel's own were; else none, as they wait for that light, to be drawn over it.
+     * The halos of the panels handed over this frame and not drawn yet, to draw now, none kept: within the frame's pass
+     * where no light renderer lays any light, as the panel's own were, else over that light.
      */
-    private static LitQuads takeInPass() {
-        return GlowLights.drawsOverLight() ? NOTHING : take();
-    }
-
-    /**
-     * Writes the halos of the panels handed over this frame and not drawn yet into what a light renderer draws over the
-     * light it has laid, none kept.
-     */
-    private static void writeOverLight(VertexSink corners) {
-        take().write(corners);
-    }
-
-    /** The halos of the panels handed over this frame and not drawn yet, to draw now, none kept. */
-    private static FrameHalos take() {
+    private static LitQuads take() {
         return new FrameHalos(WAITING.take());
     }
 }

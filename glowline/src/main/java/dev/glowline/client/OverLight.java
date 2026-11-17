@@ -1,0 +1,95 @@
+package dev.glowline.client;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+
+/**
+ * What glows of itself drawn over the light a light renderer lays on the picture (docs/plan.md 4.6, decision 15):
+ * Luminel lays its coloured light once the level, or a part of it, is drawn, taking what the picture shows then for
+ * the surfaces there and lighting it, so a glow drawn before it would be lit as the floor beneath it is. Each feature's
+ * client half hands over what it draws ({@link #orInFrame}), which is written into the quads the light renderer draws
+ * over its light once it has laid it, while it says it will; otherwise, and where no light renderer takes the place of
+ * none, it is drawn within the frame as it always was. A light renderer takes that place as the client starts, where
+ * its mod is loaded ({@link dev.glowline.compat.Compat}).
+ */
+public final class OverLight {
+    /** What lays light on the picture of a frame and then draws the quads it is handed over that light. */
+    public interface Renderer {
+        /**
+         * Whether it lays light on the picture of the frame being drawn and then draws the quads it is handed over that
+         * light ({@link #drawingOverLight}), asked as the frame is drawn, so what is handed over waits for that moment:
+         * drawn within the frame's pass, it would be in the picture as the light is laid over it, taken for the colour
+         * of what lies beneath and lit too.
+         */
+        boolean drawsOverLight();
+
+        /**
+         * Has the corners of quads written each frame it lays light on the picture, once it has, while {@link
+         * #drawsOverLight} holds, into the quads it then draws over that light, blended by their opacity: each corner
+         * in blocks from the camera, as the level's renderers place what they draw from 1.21.1, the oldest Minecraft a
+         * light renderer draws on, where the view's turn is left to the game; told where the frame's camera is in the
+         * level, in blocks.
+         */
+        void drawingOverLight(BiConsumer<VertexSink, Vec3> drawing);
+    }
+
+    /** The light renderer that lays no light, so everything handed over is drawn within the frame. */
+    private static final Renderer NONE = new Renderer() {
+        @Override
+        public boolean drawsOverLight() {
+            return false;
+        }
+
+        @Override
+        public void drawingOverLight(BiConsumer<VertexSink, Vec3> drawing) {
+        }
+    };
+
+    /** Nothing to draw, for the frame's pass while what is handed over waits to be drawn over a renderer's light. */
+    private static final LitQuads NOTHING = new LitQuads() {
+        @Override
+        public boolean isEmpty() {
+            return true;
+        }
+
+        @Override
+        public void draw(VertexSink sink, Matrix4f pose, Vec3 camera) {
+        }
+    };
+
+    /** The light renderer in use: set as the client starts, on whichever thread its loader starts mods on. */
+    private static volatile Renderer renderer = NONE;
+    /** What the features' client halves handed over, each giving what it draws in the frame as it is asked. */
+    private static final List<Supplier<? extends LitQuads>> HANDED_OVER = new CopyOnWriteArrayList<>();
+
+    private OverLight() {
+    }
+
+    /** Has a light renderer draw what is handed over over the light it lays from now on, in place of none. */
+    public static void drawThrough(Renderer lights) {
+        renderer = lights;
+        lights.drawingOverLight(OverLight::write);
+    }
+
+    /**
+     * Hands over what a supplier gives each frame, to be written over the light a light renderer lays while it says it
+     * will draw over that light; and what draws it within the frame otherwise, for each version's {@link LitDrawing}
+     * where the feature has it drawn, which gives nothing while it waits to be drawn over the light.
+     */
+    public static Supplier<LitQuads> orInFrame(Supplier<? extends LitQuads> light) {
+        HANDED_OVER.add(light);
+        return () -> renderer.drawsOverLight() ? NOTHING : light.get();
+    }
+
+    /**
+     * Writes what each feature handed over gives now into what the renderer draws over its light, once it has laid it:
+     * by a pose holding no turn of the view, from where the frame's camera is.
+     */
+    private static void write(VertexSink corners, Vec3 camera) {
+        HANDED_OVER.forEach(light -> light.get().draw(corners, new Matrix4f(), camera));
+    }
+}

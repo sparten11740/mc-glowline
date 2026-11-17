@@ -2,6 +2,7 @@ package dev.glowline.compat.luminel.client;
 
 import dev.glowline.Glowline;
 import dev.glowline.client.ClientPlatform;
+import dev.glowline.client.OverLight;
 import dev.glowline.client.VertexSink;
 import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.client.GlowLights;
@@ -13,6 +14,7 @@ import dev.luminel.api.LuminelApi;
 import dev.luminel.api.SegmentLight;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -37,24 +39,26 @@ import net.minecraft.world.phys.Vec3;
  * segment in for none of the blocks it only ends against, so a torch or a lamp just past a run's end keeps its own
  * light. A piece keeps its halo as strongly as Luminel did not draw its light in the frame drawn ({@link
  * LightGroup#shown}), so the halo of a piece left out past Luminel's cap, or waiting for its shadow, fades back as its
- * light fades out, and out as it fades in; the halos are handed to Luminel as quads it draws over its light once it has
- * laid it on the picture ({@link LitFrame#quads}, at its moment {@link LuminelApi#afterLights}), blended as they are in
- * the frame's pass, while Luminel says it will call that moment, else drawn within the frame's pass, as without
- * Luminel. Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no
- * strips, and on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by {@link
+ * light fades out, and out as it fades in. Luminel is also the light renderer what glows of itself is drawn over
+ * ({@link OverLight}), the halos among it: handed to Luminel as quads it draws over its light once it has laid it on
+ * the picture ({@link LitFrame#quads}, at its moment {@link LuminelApi#afterLights}), blended as they are in the
+ * frame's pass, while Luminel says it will call that moment, else drawn within the frame's pass, as without Luminel.
+ * Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips, and
+ * on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by {@link
  * dev.glowline.compat.Compat}'s client table where Luminel is loaded.
  */
-public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatform> {
+public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, Consumer<ClientPlatform> {
     /** How long a panel's lights outlast its last client tick, in client ticks, should nothing take them away. */
     private static final int LEASE_TICKS = 10;
 
     /** Each panel's lights, kept no longer than the panel, which they hold nothing of. */
     private final Map<PanelBlockEntity, LightGroup> groups = new WeakHashMap<>();
 
-    /** Casts every panel's light through Luminel from now on. */
+    /** Casts every panel's light through Luminel from now on, and draws over Luminel's light what glows of itself. */
     @Override
     public void accept(ClientPlatform platform) {
         GlowLights.castThrough(this);
+        OverLight.drawThrough(this);
     }
 
     @Override
@@ -98,12 +102,13 @@ public final class LuminelSink implements GlowLights.Sink, Consumer<ClientPlatfo
 
     /**
      * At Luminel's moment once its light is laid on the picture, into the quads it then draws over that light, blended
-     * by their opacity ({@link LitFrame#quads}): those past the most it draws in a frame, every mod's together, are
-     * dropped.
+     * by their opacity ({@link LitFrame#quads}), from where the frame's camera is: those past the most it draws in a
+     * frame, every mod's together, are dropped.
      */
     @Override
-    public void drawingOverLight(Consumer<VertexSink> drawing) {
-        LuminelApi.afterLights(frame -> drawing.accept(overLight(frame)));
+    public void drawingOverLight(BiConsumer<VertexSink, Vec3> drawing) {
+        LuminelApi.afterLights(frame -> drawing.accept(overLight(frame),
+            new Vec3(frame.cameraX(), frame.cameraY(), frame.cameraZ())));
     }
 
     /**
