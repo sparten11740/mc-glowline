@@ -346,8 +346,11 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   handle's `remove`), which would write nothing more, rather than ready a frame for it every frame. Before, Glowline
   asked Luminel's status alone (`LightStatus.afterLights`), which went on saying Luminel drew over its light once it
   had stopped calling a drawing that threw, so a failure in reading Luminel's frame, outside `OverLight`'s catch, hid
-  every halo for the rest of the session. Now everything goes back to the frame's pass from then on, all but the frame
-  it failed in. Otherwise, and without Luminel, the halos are drawn within the frame's pass
+  every halo for the rest of the session. Now everything goes back to the frame's pass from then on. The frame a
+  failure comes in may show some of it twice or not at all, that once: what was written over the light before the
+  failure shows there, and within the frame's pass as well where the pass asks after Luminel's call; where it asks
+  before, what was not written shows nowhere. Otherwise, and
+  without Luminel, the halos are drawn within the frame's pass
   (`ClientPlatform.worldDrawingInPass`: before translucent terrain, once the block entities are drawn, up to 1.21.11;
   with the frame's collector from 26.1, as the panel's own were), through each tree's `LitDrawing`, which draws the
   laying ghost and the chevrons too, and look as they always did: on 26.3 water and stained glass show them through (the
@@ -721,8 +724,9 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     the farthest panels' halos are left out, section 4.6) and draws them
     itself once every mod has added its own, against the level's depth and in the game's fog, so the halos need no
     drawing of Glowline's own there; which says from the start of a frame whether it will call that moment
-    (`LightStatus.afterLights`), so a halo is drawn within the frame's pass or over the light, never both, and, once
-    a drawing over the light has failed, within the frame's pass for good (section 4.6); and whose renderer leaves a
+    (`LightStatus.afterLights`), so a halo is drawn within the frame's pass or over the light, never both but in the
+    one frame a drawing over the light fails in, and, once one has, within the frame's pass for good (section 4.6);
+    and whose renderer leaves a
     light standing in alone on its own block from its first frame, not only once it has settled (Luminel's 555e832);
     and to 0.1.0-alpha.7 the same day, whose `drawAfterLights` hands back a handle saying whether Luminel calls the
     drawing in the frame being drawn (`LitDrawing.called`): while it draws over its light, as `LightStatus.afterLights`

@@ -106,7 +106,8 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
      * once the drawing has thrown in Luminel's call, which Luminel logs, as only Glowline's reading of the frame can,
      * before what the features hand over is written, {@link OverLight} catching a failure in that itself; or once
      * Glowline has stopped it ({@link #stopDrawingOverLight}), as it does then. So what waits for that call is drawn
-     * within the frame's pass whenever Luminel will not make it, never nowhere.
+     * within the frame's pass whenever Luminel will not make it, but in the one frame the drawing fails in, which may
+     * show some of it in both places or in neither ({@link OverLight.Renderer#drawsOverLight}).
      */
     @Override
     public boolean drawsOverLight() {

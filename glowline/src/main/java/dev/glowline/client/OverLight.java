@@ -32,8 +32,10 @@ public final class OverLight {
          * that light ({@link #drawingOverLight}), asked as the frame is drawn, so what is handed over waits for that
          * moment: drawn within the frame's pass, it would be in the picture as the light is laid over it, taken for the
          * colour of what lies beneath and lit too. An answer for the whole frame, and false once the renderer will not
-         * call that drawing again, so what is handed over is drawn in one place a frame, never two, and in none only in
-         * the frame the drawing fails in.
+         * call that drawing again, so what is handed over is drawn in one place a frame, but for the one frame the
+         * drawing fails in: what was written over the light before the failure shows there, and within the frame's
+         * pass as well where the pass asks after the renderer's call, while where it asks before, what was not written
+         * shows nowhere in that frame.
          */
         boolean drawsOverLight();
 
