@@ -1598,15 +1598,19 @@ function checkHaze(node) {
 // for the ghost to keep its own colour. Drawn before Luminel laid its light on 26.3, the ghost was lit as the floor
 // beneath: 23.7 red over green with the run dark, 92 with it lit red (206.4,182.7,143.5 and 186.1,94.1,124.1 on
 // 26.3-neoforge with Luminel 0.1.0-alpha.6, 17 Nov 2026); drawn over that light, 22.3 and 22.9 (201.2,178.9,140.8 and
-// 201.6,178.7,140.8).
+// 201.6,178.7,140.8). And how bright, 0-255 of green, the ghost must be drawn beside the dark run for it to be drawn
+// at all: about 179 where it is, the black concrete beneath about 20 where it is drawn nowhere, as where its drawing
+// over the light failed, which drew both readings alike.
 const GHOST_COLOUR_SOUTH = 72;
 const GHOST_ASIDE = 2;
 const GHOST_TINTED = 20;
+const GHOST_SHOWN = 100;
 
 // With Luminel installed, the laying ghost keeps its own colour beside a coloured run (docs/plan.md 4.6, decision 15):
 // at midnight, on black concrete, a player holding a warm white strip looks at the floor two blocks east of a run that
 // its panel lights red, the HUD hidden, and the ghost there is drawn about as red as once the panel is taken away, the
-// run then glowing its strips' own warm white, for which Luminel draws no light. The HUD is put back after.
+// run then glowing its strips' own warm white, for which Luminel draws no light; and it is drawn then, bright over the
+// black floor. The HUD is put back after.
 function checkGhostColour(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - LUMINEL_WEST, z + GHOST_COLOUR_SOUTH];
@@ -1624,6 +1628,8 @@ function checkGhostColour(node) {
     const lit = must(node, spot).spot;
     const dark = must(node, `server setblock ${panel} minecraft:air; wait 40t; ${spot}`).spot;
     const redness = (region) => region.r - region.g;
+    expect(dark.g >= GHOST_SHOWN, "with Luminel, the laying ghost is drawn",
+      `the floor where the ghost is shown drawn ${rgb(dark)} beside the run dark, the bare black floor about 20 green`);
     expect(redness(lit) <= redness(dark) + GHOST_TINTED,
       "with Luminel, a warm white ghost beside a red run keeps its own colour, not lit red by the run's light",
       `the ghost drawn ${rgb(lit)} beside the run lit red, ${rgb(dark)} beside it dark`);
