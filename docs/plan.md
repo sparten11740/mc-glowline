@@ -389,10 +389,12 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   once translucent blocks are, against their depth, as they are drawn without Luminel: in front of the stained glass and
   water behind them in their own colour, the ghost on the glass reading 213.8,192.1,155.6 on 1.21.11-neoforge,
   213.8,192.1,155.8 on 26.3-neoforge and 214.2,192.7,154.7 on 1.21.1-fabric (210.3,186.9,146.8 on the concrete there),
-  and hidden behind glass nearer than them, as behind any block. Where the game hands Luminel no moment after its
-  translucent blocks, on 26.3 should Luminel's mixin there not apply, and in a shader pack's frame, Luminel draws the
-  overlay right after its `quads()`, ahead of translucent blocks, so there the ghost and the chevrons show behind
-  stained glass and water, tinted by them, as the halos do (by Luminel's word, not seen in play). The play test
+  and hidden behind glass nearer than them, as behind any block. Where Luminel lays its light only once translucent
+  blocks are drawn, on 26.3 should Luminel's mixin there not apply, and over a shader pack's finished picture, it draws
+  both its `quads()` and its overlay after those blocks too, so there the ghost and the chevrons still show in front of
+  the stained glass and water behind them, while the halos, hidden behind the water and glass in front of them, stop
+  showing through water (`OverLight.Batches`; by Luminel's word, in its guide, where its `LitFrame.overlayQuads` javadoc
+  up to 0.1.0-alpha.8 has the overlay go ahead of translucent blocks there; not seen in play). The play test
   `ghost-glass` reads a chevron lying on the glass as well, glowing full (255,226,176 on the glass as on the concrete;
   handed over as lying on faces on purpose, 188,182,169 on the glass), and holds only while Luminel says it draws over
   its light and no drawing there has failed, as drawn within the frame's pass instead the ghost and the chevrons look

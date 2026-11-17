@@ -29,9 +29,8 @@ import net.minecraft.world.phys.HitResult;
  * frame by each version's {@link LitDrawing}, so held on stained glass, ice or water it shows in front of it in the
  * colour held; or, while a light renderer lays its light on the picture and draws over it, over that light, as what
  * stands over the world ({@link OverLight#overlay}), so it keeps the colour held beside a run that Luminel lights in
- * another, and shows in front of the glass, ice or water it is held on, as without Luminel. But where Luminel has no
- * moment after translucent blocks to draw it in, on 26.3 should Luminel's mixin there not apply, and in a shader pack's
- * frame, Luminel draws it right after what lies on faces, ahead of those blocks, so there it shows behind them, tinted.
+ * another, and shows in front of the glass, ice or water it is held on, as without Luminel, wherever Luminel lays its
+ * light ({@link OverLight.Batches}).
  */
 public final class StripGhost {
     /** How strongly the strip laid shows, and the strips it turns, as alpha, 0 to 255. */
