@@ -59,11 +59,11 @@ plan and its milestones; `README.md` is for players and stays short.
   moves on a client goes by `client/DrawingClock`, never the level's time; `client/CalmLights` is the player's
   calm-lights setting; to `client/OverLight` a feature's client half hands what glows of itself (the halos, the
   laying ghost, the chevrons), written as corners into the quads a light renderer draws over the light it lays on the
-  picture once it has laid it (`OverLight.Renderer`, which `LuminelSink` is: Luminel's `afterLights`, into its frame's
-  `quads()`), boxes by their faces turned to the camera (`Boxes`), else drawn within the frame as the feature has it
-  drawn. A feature reaches another only through
-  what it offers: the controller lights strips through `strip/StripLights` and hears of strips changing through its
-  watchers, so the strip knows nothing of controllers.
+  picture once it has laid it (`OverLight.Renderer`, which `LuminelSink` is: the one drawing handed to Luminel's
+  `drawAfterLights`, into its frame's `quads()`, while the handle it gave says Luminel calls it), boxes by their faces
+  turned to the camera (`Boxes`), else drawn within the frame as the feature has it drawn. A feature reaches another
+  only through what it offers: the controller lights strips through `strip/StripLights` and hears of strips changing
+  through its watchers, so the strip knows nothing of controllers.
   Server settings are in `config/GlowlineConfig`, a JSON file of Glowline's own read as the game starts.
 - `glowline/src/<range>` (1.20.1, 1.21.1, 1.21.11, the last serving up to 26.3): what differs between Minecraft
   versions, each tree serving the versions from its own up to the next. A feature's class that overrides Minecraft's

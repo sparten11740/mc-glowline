@@ -13,21 +13,24 @@ import org.joml.Matrix4f;
  * Luminel lays its coloured light once the level, or a part of it, is drawn, taking what the picture shows then for
  * the surfaces there and lighting it, so a glow drawn before it would be lit as the floor beneath it is. Each feature's
  * client half hands over what it draws ({@link #orInFrame}), which is written into the quads the light renderer draws
- * over its light once it has laid it, while it says it will; otherwise, and where no light renderer takes the place of
- * none, it is drawn within the frame as it always was. A light renderer takes that place as the client starts, where
- * its mod is loaded ({@link dev.glowline.compat.Compat}). Should writing over its light ever fail, as with a renderer
- * missing what Glowline calls, everything is drawn within the frame for the rest of the session, said once in the log:
- * Luminel never again calls a drawing that threw, though it still says it will draw over its light, so what waited for
- * that moment would be drawn nowhere.
+ * over its light once it has laid it, while it says it calls Glowline's drawing there; otherwise, and where no light
+ * renderer takes the place of none, it is drawn within the frame as it always was. A light renderer takes that place as
+ * the client starts, where its mod is loaded ({@link dev.glowline.compat.Compat}). Luminel says so by its handle on the
+ * drawing, which says no once the drawing has thrown and Luminel has stopped calling it, so what waited for that call
+ * goes back to the frame's pass. Should what a feature handed over fail as it is written over the light, Glowline
+ * catches that itself as well, for a renderer whose word does not follow its drawing: everything is drawn within the
+ * frame for the rest of the session, said once in the log.
  */
 public final class OverLight {
     /** What lays light on the picture of a frame and then draws the quads it is handed over that light. */
     public interface Renderer {
         /**
-         * Whether it lays light on the picture of the frame being drawn and then draws the quads it is handed over that
-         * light ({@link #drawingOverLight}), asked as the frame is drawn, so what is handed over waits for that moment:
-         * drawn within the frame's pass, it would be in the picture as the light is laid over it, taken for the colour
-         * of what lies beneath and lit too.
+         * Whether it lays light on the picture of the frame being drawn and then calls the drawing it was handed for
+         * that light ({@link #drawingOverLight}), asked as the frame is drawn, so what is handed over waits for that
+         * moment: drawn within the frame's pass, it would be in the picture as the light is laid over it, taken for the
+         * colour of what lies beneath and lit too. An answer for the whole frame, and false once the renderer will not
+         * call that drawing again, so what is handed over is drawn in one place a frame, never two, and in none only in
+         * the frame the drawing fails in.
          */
         boolean drawsOverLight();
 

@@ -42,8 +42,9 @@ import net.minecraft.world.phys.Vec3;
  * LightGroup#shown}), so the halo of a piece left out past Luminel's cap, or waiting for its shadow, fades back as its
  * light fades out, and out as it fades in. Luminel is also the light renderer what glows of itself is drawn over
  * ({@link OverLight}), the halos among it: handed to Luminel as quads it draws over its light once it has laid it on
- * the picture ({@link LitFrame#quads}, at its moment {@link LuminelApi#afterLights}), blended as they are in the
- * frame's pass, while Luminel says it will call that moment, else drawn within the frame's pass, as without Luminel.
+ * the picture ({@link LitFrame#quads}, by the one drawing handed to {@link LuminelApi#drawAfterLights}), blended as
+ * they are in the frame's pass, while Luminel's handle on that drawing says it calls it in the frame drawn, else drawn
+ * within the frame's pass, as without Luminel.
  * Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips, and
  * on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by {@link
  * dev.glowline.compat.Compat}'s client table where Luminel is loaded.
@@ -54,6 +55,12 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
 
     /** Each panel's lights, kept no longer than the panel, which they hold nothing of. */
     private final Map<PanelBlockEntity, LightGroup> groups = new WeakHashMap<>();
+    /**
+     * Luminel's handle on what is drawn over its light, which says each frame whether Luminel calls it; null until that
+     * is handed over as the client starts, then asked on the thread drawing. Named in full, as Glowline's own {@code
+     * LitDrawing} draws what is not drawn over the light.
+     */
+    private volatile dev.luminel.api.LitDrawing overLightHandle;
 
     /** Casts every panel's light through Luminel from now on, and draws over Luminel's light what glows of itself. */
     @Override
@@ -92,23 +99,28 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
     }
 
     /**
-     * While Luminel's own renderer lays its light on the picture, and so calls what is drawn after it, as Luminel says
-     * for the whole frame from its start: not with no backend, under Veil, or where a shader pack draws the light or
-     * none is drawn.
+     * While Luminel calls what is drawn over its light in the frame being drawn, as its handle says: while its own
+     * renderer lays its light on the picture, an answer that holds for the whole frame from its start (not with no
+     * backend, under Veil, or where a shader pack draws the light or none is drawn); never before that drawing is
+     * handed over, as the client starts; and never again once it has thrown within Luminel's call, wherever in it,
+     * Glowline's own reading of the frame included, which Luminel logs and stops calling for good. So what waits for
+     * that call is drawn within the frame's pass whenever Luminel will not make it, never nowhere.
      */
     @Override
     public boolean drawsOverLight() {
-        return LuminelApi.status().afterLights();
+        dev.luminel.api.LitDrawing handed = overLightHandle;
+        return handed != null && handed.called();
     }
 
     /**
-     * At Luminel's moment once its light is laid on the picture, into the quads it then draws over that light, blended
-     * by their opacity ({@link LitFrame#quads}), from where the frame's camera is: those past the most it draws in a
-     * frame, every mod's together, are dropped.
+     * Hands Luminel, once, what it calls each frame once its light is laid on the picture, keeping its handle, as each
+     * hand-over would be another drawing: writing into the quads Luminel then draws over that light, blended by their
+     * opacity ({@link LitFrame#quads}), from where the frame's camera is, those past the most it draws in a frame,
+     * every mod's together, dropped.
      */
     @Override
     public void drawingOverLight(BiConsumer<VertexSink, Vec3> drawing) {
-        LuminelApi.afterLights(frame -> drawing.accept(overLight(frame),
+        overLightHandle = LuminelApi.drawAfterLights(frame -> drawing.accept(overLight(frame),
             new Vec3(frame.cameraX(), frame.cameraY(), frame.cameraZ())));
     }
 

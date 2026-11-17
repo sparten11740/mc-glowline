@@ -1,9 +1,13 @@
 package dev.glowline.compat.luminel.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.glowline.client.VertexSink;
 import dev.glowline.controller.client.Halos;
+import dev.luminel.api.LightStatus;
 import dev.luminel.api.LitFrame;
 import dev.luminel.api.LitQuads;
 import dev.luminel.testkit.TestLuminel;
@@ -21,7 +25,9 @@ import org.junit.jupiter.api.Test;
 /**
  * What Glowline writes over Luminel's light reaches Luminel's frame as it was written (docs/plan.md 4.6, decision 15):
  * a halo's corners in their order, from the camera once Luminel takes the camera off again, the halo clear at its soft
- * edge; and the sink is full once the frame holds the most quads Luminel draws, so the writing stops. Played against
+ * edge; and the sink is full once the frame holds the most quads Luminel draws, so the writing stops. It is written
+ * there only while Luminel calls Glowline's drawing, by Luminel's word: not where Luminel lays no light, and never
+ * once the drawing has thrown in Luminel's call, so what waits for it goes back to the frame's pass. Played against
  * Luminel's test kit, without the game.
  */
 class LuminelSinkTest {
@@ -44,6 +50,8 @@ class LuminelSinkTest {
 
     /** Luminel's test kit in Luminel's place. */
     private static TestLuminel luminel;
+    /** The sink whose drawing over Luminel's light writes what the test says. */
+    private static LuminelSink sink;
     /** What the test writes over Luminel's light in the next frame, with where the frame's camera is. */
     private static BiConsumer<VertexSink, Vec3> writing;
 
@@ -51,7 +59,8 @@ class LuminelSinkTest {
     @BeforeAll
     static void handOver() {
         luminel = TestLuminel.start();
-        new LuminelSink().drawingOverLight((corners, camera) -> writing.accept(corners, camera));
+        sink = new LuminelSink();
+        sink.drawingOverLight((corners, camera) -> writing.accept(corners, camera));
     }
 
     @BeforeEach
@@ -93,11 +102,40 @@ class LuminelSinkTest {
         assertEquals(LitQuads.max(), written[0], "and the writing stopped there");
     }
 
+    @Test
+    void nothingIsDrawnOverTheLightWhereLuminelLaysNone() {
+        assertTrue(sink.drawsOverLight(), "while Luminel's own renderer lays its light");
+        luminel.status(LightStatus.none());
+        assertFalse(sink.drawsOverLight(), "where it lays none");
+    }
+
+    /**
+     * A drawing that throws in Luminel's call, wherever in it, is never called again, and the sink says so, so what
+     * waits for it is drawn within the frame's pass; another's goes on being called. Nor does a sink draw over the
+     * light before its drawing is handed over.
+     */
+    @Test
+    void aSinkWhoseDrawingThrewNoLongerDrawsOverTheLight() {
+        writing = (corners, camera) -> { };
+        LuminelSink breaking = new LuminelSink();
+        assertFalse(breaking.drawsOverLight(), "not before its drawing is handed over");
+        breaking.drawingOverLight(LuminelSinkTest::missingFromLuminel);
+        assertTrue(breaking.drawsOverLight(), "while Luminel calls its drawing");
+        assertThrows(NoSuchMethodError.class, LuminelSinkTest::frame, "Luminel's call of the drawing fails");
+        assertFalse(breaking.drawsOverLight(), "nor once its drawing has thrown");
+        assertTrue(sink.drawsOverLight(), "while another sink's drawing is still called");
+    }
+
     /** A frame of Luminel's from the camera, its drawing over the light called once. */
     private static LitFrame frame() {
         LitFrame frame = new LitFrame(new Matrix4f(), CAMERA[0], CAMERA[1], CAMERA[2], 0);
         luminel.callAfterLights(frame);
         return frame;
+    }
+
+    /** A drawing over the light failing as it would with a Luminel missing what Glowline calls. */
+    private static void missingFromLuminel(VertexSink corners, Vec3 camera) {
+        throw new NoSuchMethodError("dev.luminel.api.LitFrame.quads()");
     }
 
     /** Writes quads into a sink until it is full, or one past the most Luminel draws should it never be; how many. */

@@ -308,8 +308,8 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   coloured light at almost no cost and on a Mac (decision 12). The panel's renderer hands over its runs each frame with
   the pose it draws the panel in (`HaloDrawing`), and every panel's halos are written together, as the corners of quads,
   into the quads a light renderer draws over the light it lays on the picture once that light is laid (`OverLight`,
-  shared client code any feature's client half hands what it draws to: Luminel's `afterLights`, into its frame's
-  `quads()`), each faded then by how
+  shared client code any feature's client half hands what it draws to: the drawing Glowline hands Luminel's
+  `drawAfterLights`, into its frame's `quads()`), each faded then by how
   strongly that light showed in the frame. Luminel reads each surface's colour off the picture as it stands when its
   pass runs, so a halo drawn before it was taken for the floor's own colour and lit as well; and Luminel knows how
   strongly it draws a light only once it has chosen the frame's lights, so a halo faded as the panel was drawn lagged a
@@ -333,13 +333,18 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   where water and stained glass in front of them hide them. Glowline first found that moment itself, on each loader and
   version, in the game's drawing events just after Luminel's own listener (by a lower priority or a later phase), as
   Luminel's guide listed them; since Luminel 0.1.0-alpha.2 names the moment itself (16 Nov 2026), that table is gone
-  from Glowline. The moment is taken only while Luminel says it will call it (`LightStatus.afterLights`, asked each
-  frame through `OverLight.Renderer.drawsOverLight`, the frame's own answer from its start since
-  0.1.0-alpha.6), which it does not with no backend, under Veil, or where a shader pack draws its lights or none are
-  drawn. Should writing over the light ever fail (a Luminel missing what Glowline calls, say), Luminel never calls that
-  drawing again though it still says it will draw over its light, which hid every halo for the rest of the session;
-  now `OverLight` catches the failure, says so once in the log and draws everything within the frame's pass from
-  then on, all but the frame it failed in. Otherwise, and without Luminel, the halos are drawn within the frame's pass
+  from Glowline. Glowline hands Luminel its drawing once, as the client starts, and the moment is taken only while
+  Luminel says it calls that drawing in the frame drawn (Luminel's `LitDrawing.called`, on the handle
+  `drawAfterLights` gave, asked each frame through `OverLight.Renderer.drawsOverLight`, since 0.1.0-alpha.7): while
+  its own renderer lays its light, the frame's own answer from its start (not with no backend, under Veil, or where a
+  shader pack draws its lights or none are drawn), and never again once the drawing has thrown in Luminel's call,
+  wherever in it, which Luminel logs and stops calling. Before, Glowline asked Luminel's status alone
+  (`LightStatus.afterLights`), which went on saying Luminel drew over its light once it had stopped calling a drawing
+  that threw, so a failure there (a Luminel missing what Glowline calls, say) hid every halo for the rest of the
+  session; `OverLight` caught a failure in what the features hand over, but not one in reading Luminel's frame,
+  outside its catch. Now everything goes back to the frame's pass from then on, all but the frame it failed in, and
+  `OverLight` still catches a failure in what the features hand over, saying so once in the log. Otherwise, and
+  without Luminel, the halos are drawn within the frame's pass
   (`ClientPlatform.worldDrawingInPass`: before translucent terrain, once the block entities are drawn, up to 1.21.11;
   with the frame's collector from 26.1, as the panel's own were), through each tree's `LitDrawing`, which draws the
   laying ghost and the chevrons too, and look as they always did: on 26.3 water and stained glass show them through (the
@@ -734,16 +739,16 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     each frame (`shown`, 0 to 1 by the light's fade: 0 past its cap, or waiting for its shadow), so every strip shows
     its light one way or the other, the halo cross-fading with the light as Luminel fades it in and out over three
     ticks, with no dark gap and no pop; where Luminel draws nothing at all, every piece keeps its whole halo. The halo
-    is drawn over Luminel's light, as quads Luminel draws once it has laid that light (`LitFrame.quads`, while
-    `LightStatus.afterLights` says it will), as Luminel's guide asks, and faded by `shown` asked then (16 Nov 2026):
-    drawn before it, as the panel's renderer drew it, it was taken for the colour of the floor beneath and lit; and
-    faded by `shown` asked as the panel was drawn, before Luminel chose the frame's lights, it lagged a frame behind a
-    light coming back past the cap, which at a low frame rate is most of its fade; either way the floor at a strip's
-    edge flashed brighter than either as they crossed (the play test `crossfade`; section 4.6). A dark run casts none
-    and keeps its faint halo, as do runs on a Create contraption, whose world is not the player's. Glowline compiles the
-    integration against `dev.luminel:luminel-api` from the local Maven repository (`-Pglowline.requireLuminel` refuses a
-    build without it); CI has no Luminel there, so CI's jars leave it out until the API is published where CI can reach
-    it.
+    is drawn over Luminel's light, as quads Luminel draws once it has laid that light (`LitFrame.quads`, while Luminel
+    says it calls Glowline's drawing, Luminel's `LitDrawing.called`), as Luminel's guide asks, and faded by `shown`
+    asked then (16 Nov 2026): drawn before it, as the panel's renderer drew it, it was taken for the colour of the floor
+    beneath and lit; and faded by `shown` asked as the panel was drawn, before Luminel chose the frame's lights, it
+    lagged a frame behind a light coming back past the cap, which at a low frame rate is most of its fade; either way
+    the floor at a strip's edge flashed brighter than either as they crossed (the play test `crossfade`; section 4.6). A
+    dark run casts none and keeps its faint halo, as do runs on a Create contraption, whose world is not the player's.
+    Glowline compiles the integration against `dev.luminel:luminel-api` from the local Maven repository
+    (`-Pglowline.requireLuminel` refuses a build without it); CI has no Luminel there, so CI's jars leave it out until
+    the API is published where CI can reach it.
 
 Jan's ask on power (15 Nov 2026): "Can we enable power automatically when the energy mod is detected? Should be off
 switchable via config". What was chosen within it, for him to confirm or overturn:
