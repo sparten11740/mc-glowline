@@ -80,6 +80,16 @@ public final class OverLight {
     private OverLight() {
     }
 
+    /**
+     * Puts it back as a client starts it, with no light renderer, nothing handed over and nothing failed: for each unit
+     * test, which share one JVM, to start afresh.
+     */
+    static void reset() {
+        renderer = NONE;
+        failed = false;
+        HANDED_OVER.clear();
+    }
+
     /** Has a light renderer draw what is handed over over the light it lays from now on, in place of none. */
     public static void drawThrough(Renderer lights) {
         renderer = lights;

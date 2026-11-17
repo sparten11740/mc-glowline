@@ -11,6 +11,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -58,6 +59,12 @@ class OverLightTest {
             Vec3 at = CORNER.subtract(camera);
             sink.vertex((float) at.x, (float) at.y, (float) at.z, 0xFFFFFFFF);
         }
+    }
+
+    /** Leaves OverLight as the test found it, for the tests after it in the same JVM. */
+    @AfterEach
+    void putBack() {
+        OverLight.reset();
     }
 
     @Test
