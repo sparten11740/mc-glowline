@@ -783,9 +783,10 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     drops every quad a drawing that throws has added, in both batches, where before it kept those added before the throw
     (Glowline catches a feature failing as it writes there itself, so this reaches only a failure in Glowline's own
     reading of Luminel's frame); and whose test kit drops the drawings handed to it (`TestLuminel.dropAfterLights`), as
-    Luminel drops one that throws. The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x; it was narrowed
-    to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against the same day,
-    once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its lights given
+    Luminel drops one that throws, so each of Glowline's unit tests of its sink starts with Luminel calling none of the
+    drawings the tests before it handed over. The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x; it
+    was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
+    the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its lights given
     whole (`set`) each client tick of the panel, whether or not it is drawn, which renews the lease, so its light goes
     soon after the panel stops ticking, and cleared once the panel leaves the client's level; one segment light per
     straight piece of its runs, facing out of the face its strips lie on. The lights were first given from the panel's

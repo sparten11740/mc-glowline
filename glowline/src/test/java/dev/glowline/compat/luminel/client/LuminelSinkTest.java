@@ -25,9 +25,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,9 +35,9 @@ import org.junit.jupiter.api.Test;
  * edge; into the batch of Luminel's it was handed over for, what lies on faces into its quads and what stands over the
  * world into its overlay quads; and each batch has room for as many more quads as Luminel says the frame takes, both
  * batches together, so the writing stops there, never with a box or a halo half written. It is written there only while
- * Luminel calls Glowline's drawing, by Luminel's word: not where Luminel lays no light, and never once the drawing has
- * thrown in Luminel's call or Glowline has stopped it, so what a feature hands over to wait for it goes back to the
- * frame's pass. Played against Luminel's test kit, without the game.
+ * Luminel calls Glowline's drawing, by Luminel's word: not where Luminel lays no light, and never once Luminel has
+ * dropped the drawing, as it drops one that throws in its call, or Glowline has stopped it, so what a feature hands
+ * over to wait for it goes back to the frame's pass. Played against Luminel's test kit, without the game.
  */
 class LuminelSinkTest {
     /** Where the frame's camera is in the world, in blocks, far from the origin as a player's often is. */
@@ -64,26 +62,19 @@ class LuminelSinkTest {
     /** How near a corner read back must lie to where it was written, in blocks. */
     private static final float NEAR = 1e-4F;
 
+    /** A drawing over Luminel's light that writes nothing, for a sink that is only to be called. */
+    private static final BiConsumer<OverLight.Batches, Vec3> NOTHING = (batches, camera) -> { };
+
     /** Luminel's test kit in Luminel's place. */
     private static TestLuminel luminel;
-    /** The sink whose drawing over Luminel's light writes what the test says. */
-    private static LuminelSink sink;
-    /** What the test writes into Luminel's batches over its light in the next frame, with where its camera is. */
-    private static BiConsumer<OverLight.Batches, Vec3> writing;
 
-    /** Glowline's drawing over Luminel's light, handed to the kit once, as Luminel takes it. */
-    @BeforeAll
-    static void handOver() {
-        luminel = TestLuminel.start();
-        sink = new LuminelSink();
-        sink.drawingOverLight((batches, camera) -> writing.accept(batches, camera));
-    }
-
-    /** The kit put back, and nothing written over its light until the test says what. */
+    /**
+     * The kit put back as each test begins, calling none of the drawings over its light that tests before it handed
+     * over, which it keeps across its resets.
+     */
     @BeforeEach
-    void reset() {
-        luminel = TestLuminel.start();
-        writing = (batches, camera) -> { };
+    void start() {
+        luminel = TestLuminel.start().dropAfterLights();
     }
 
     /** What glows of itself put back as a client starts it, for the tests after it in the same JVM. */
@@ -92,23 +83,15 @@ class LuminelSinkTest {
         OverLight.reset();
     }
 
-    /**
-     * The sink's drawing taken back from the kit, which keeps what was handed over to it across its resets, so no test
-     * after these in the same JVM has it called.
-     */
-    @AfterAll
-    static void takeBack() {
-        sink.stopDrawingOverLight();
-    }
-
     @Test
     void aHalosCornersReachLuminelInOrderFromTheCameraClearAtTheirSoftEdge() {
         float[] quad = haloQuad();
         Vec3[] told = new Vec3[1];
-        writing = (batches, camera) -> {
+        BiConsumer<OverLight.Batches, Vec3> halo = (batches, camera) -> {
             told[0] = camera;
             Halos.draw(batches.onFaces(), panelPose(), quad, HALO);
         };
+        writing(halo);
         LitFrame frame = frame();
         assertEquals(new Vec3(CAMERA[0], CAMERA[1], CAMERA[2]), told[0], "told where the frame's camera is");
         ByteBuffer corners = frame.quads().corners();
@@ -134,10 +117,8 @@ class LuminelSinkTest {
     void theGhostGoesIntoLuminelsOverlayQuadsAndAHaloIntoItsQuads() {
         TestHandOver.overlay(LuminelSinkTest::ghost);
         TestHandOver.onFaces(Halo::new);
-        LuminelSink joined = new LuminelSink();
-        OverLight.drawThrough(joined);
+        OverLight.drawThrough(new LuminelSink());
         LitFrame frame = frame();
-        joined.stopDrawingOverLight();
         List<Integer> overlay = alphas(frame.overlayQuads().corners());
         assertFalse(overlay.isEmpty(), "the ghost's box written over the light");
         assertTrue(overlay.stream().allMatch(alpha -> alpha == GHOST >>> 24), "into the overlay quads, alone there");
@@ -153,7 +134,7 @@ class LuminelSinkTest {
     @Test
     void eachBatchHasRoomForNoMoreQuadsThanTheFrameStillTakesInBoth() {
         boolean[] room = new boolean[2];
-        writing = (batches, camera) -> fillAllButOne(batches.overlay(), batches.onFaces(), room);
+        writing((batches, camera) -> fillAllButOne(batches.overlay(), batches.onFaces(), room));
         LitFrame frame = frame();
         assertEquals(LitQuads.max() - 1, quadsIn(frame.overlayQuads()),
             "the frame filled but for one quad, in its overlay quads");
@@ -164,6 +145,7 @@ class LuminelSinkTest {
 
     @Test
     void nothingIsDrawnOverTheLightWhereLuminelLaysNone() {
+        LuminelSink sink = writing(NOTHING);
         assertTrue(sink.drawsOverLight(), "while Luminel's own renderer lays its light");
         luminel.status(LightStatus.none());
         assertFalse(sink.drawsOverLight(), "where it lays none");
@@ -176,13 +158,14 @@ class LuminelSinkTest {
      */
     @Test
     void aSinkWhoseDrawingThrewNoLongerDrawsOverTheLight() {
+        LuminelSink other = writing(NOTHING);
         LuminelSink breaking = new LuminelSink();
         assertFalse(breaking.drawsOverLight(), "not before its drawing is handed over");
         breaking.drawingOverLight(LuminelSinkTest::missingFromLuminel);
         assertTrue(breaking.drawsOverLight(), "while Luminel calls its drawing");
         assertThrows(NoSuchMethodError.class, LuminelSinkTest::frame, "Luminel's call of the drawing fails");
         assertFalse(breaking.drawsOverLight(), "nor once its drawing has thrown");
-        assertTrue(sink.drawsOverLight(), "while another sink's drawing is still called");
+        assertTrue(other.drawsOverLight(), "while another sink's drawing is still called");
     }
 
     /**
@@ -195,11 +178,13 @@ class LuminelSinkTest {
         LuminelSink stopping = new LuminelSink();
         stopping.stopDrawingOverLight();
         assertEquals(List.of(), luminel.calls(), "nothing to stop before its drawing is handed over");
-        stopping.drawingOverLight((corners, camera) -> { });
+        LuminelSink other = writing(NOTHING);
+        stopping.drawingOverLight(NOTHING);
         stopping.stopDrawingOverLight();
-        assertEquals(List.of("after lights", "stop after lights"), luminel.calls(), "Luminel told to stop calling it");
+        assertEquals(List.of("after lights", "after lights", "stop after lights"), luminel.calls(),
+            "Luminel told to stop calling one of the two drawings handed to it");
         assertFalse(stopping.drawsOverLight(), "and the sink says it no longer draws over the light");
-        assertTrue(sink.drawsOverLight(), "while another sink's drawing is still called");
+        assertTrue(other.drawsOverLight(), "while another sink's drawing is still called");
     }
 
     /**
@@ -231,7 +216,27 @@ class LuminelSinkTest {
         assertFalse(inFrame.get().isEmpty(), "so what was handed over is drawn within the frame's pass again");
     }
 
-    /** A frame of Luminel's from the camera, its drawing over the light called once. */
+    /**
+     * What a feature hands over goes back to the frame's pass once Luminel drops Glowline's drawing over its light, as
+     * it drops one that throws in its call, whatever threw there.
+     */
+    @Test
+    void whatIsHandedOverGoesBackToTheFrameOnceLuminelDropsTheDrawing() {
+        Supplier<dev.glowline.client.LitQuads> inFrame = TestHandOver.overlay(LuminelSinkTest::ghost);
+        OverLight.drawThrough(new LuminelSink());
+        assertTrue(inFrame.get().isEmpty(), "what is handed over waits for Luminel's call");
+        luminel.dropAfterLights();
+        assertFalse(inFrame.get().isEmpty(), "and is drawn within the frame's pass once Luminel drops the drawing");
+    }
+
+    /** A sink whose drawing over Luminel's light, handed to the kit, writes into Luminel's batches as the test says. */
+    private static LuminelSink writing(BiConsumer<OverLight.Batches, Vec3> writing) {
+        LuminelSink sink = new LuminelSink();
+        sink.drawingOverLight(writing);
+        return sink;
+    }
+
+    /** A frame of Luminel's from the camera, the drawings over its light handed to the kit called once. */
     private static LitFrame frame() {
         LitFrame frame = new LitFrame(new Matrix4f(), CAMERA[0], CAMERA[1], CAMERA[2], 0);
         luminel.callAfterLights(frame);
