@@ -122,7 +122,8 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   with none, the way the player looks, up a wall when they look steeply. A joint forming plays a snap and a brief
   glint, and each strip it joins glints too, so a player sees what turned. A translucent ghost shows how it will lie
   and which neighbours will turn (M2): the strip in the colour held, the strips it turns in faint white, worked out on
-  the client by the rule laying keeps and drawn after the level's translucent blocks, through each loader's own hook.
+  the client by the rule laying keeps and drawn after the level's translucent blocks, through each loader's own hook,
+  or over a light renderer's light while one draws over it (`OverLight`, section 4.6), so it keeps its own colour.
 - Sneaking while laying gives a strip that joins and turns nothing. Shears on a strip's end cut that joint, saved in its
   block state (so structures, contraptions and schematics turn it with the strip) and drawn as an end cap, so two runs
   can meet end to end in different colours; shears on a cut end mend it, with a snap.
@@ -343,6 +344,18 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   with the frame's collector from 26.1, as the panel's own were), through each tree's `LitDrawing`, which draws the
   laying ghost and the chevrons too, and look as they always did: on 26.3 water and stained glass show them through (the
   play test `underwater`); before 26.3, water hides a halo under it, and always did.
+- The laying ghost and the chevrons glow of themselves too, and are handed to `OverLight` the same way: written over
+  Luminel's light while it draws over it, else drawn after the level's translucent blocks as before. On 26.3 Luminel
+  lays its light only once the whole level is drawn, so drawn after translucent blocks they were in the picture as it
+  was laid and were lit as the floor beneath: a warm white ghost two blocks from a red run read 186.1,94.1,124.1 where
+  it read 206.4,182.7,143.5 with the run dark, and a chevron on a dark strip 44,19,25 where it read 41,36,28; over the
+  light, 201.6,178.7,140.8 and 201.2,178.9,140.8, and 41,36,28 both (26.3-neoforge with Luminel 0.1.0-alpha.6, the play
+  test `ghost-colour`, 17 Nov 2026). Before 26.3 Luminel lays its light before translucent terrain, so they were never
+  lit there. Luminel draws both sides of a quad alike, so a translucent box written whole would show its far faces
+  through its near ones as strongly as them, where the game, from 1.21.11, dims a face turned away to the ambient share
+  of an entity's light (before 1.21.11 it draws it whole); so a box is written over the light by its faces turned to
+  the camera only (`Boxes.drawFacingCamera`), which looks as the ghost does without Luminel bar the faint far edges, the
+  nearest box first and none once Luminel's frame is full.
 - Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
   15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
   frame the panel is drawn, the halo is drawn round each piece of it as strongly as the sink did not show its
@@ -442,8 +455,8 @@ most four times a second, and the tick time measured.
   has one), not its block state: the strip's states are already as many as memory allows on 1.20.1 and 1.21.1
   without FerriteCore, and a property pointing either way would triple them. So the client draws the chevrons each
   frame over the strips it knows carry one, as their block entities arrive and leave (`StripChevrons`,
-  `ChevronDrawing`), within 64 blocks of the player, by the same means as the laying ghost (`LitDrawing`): its
-  cost is the chevrons in sight, never the strips.
+  `ChevronDrawing`), within 64 blocks of the player, by the same means as the laying ghost (`LitDrawing`, or over a
+  light renderer's light, `OverLight`): its cost is the chevrons in sight, never the strips.
 
 ## 7. Children, discovery and feedback
 

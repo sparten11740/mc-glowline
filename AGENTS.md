@@ -57,10 +57,11 @@ plan and its milestones; `README.md` is for players and stays short.
   walks, `Reeling` laying each strip through the strip item's own placing and picking it up through the player's own
   breaking, so claims refuse it as they refuse a hand, and `LightReelItem` in each version tree). What
   moves on a client goes by `client/DrawingClock`, never the level's time; `client/CalmLights` is the player's
-  calm-lights setting; to `client/OverLight` a feature's client half hands what glows of itself, written as corners
-  into the quads a light renderer draws over the light it lays on the picture once it has laid it
-  (`OverLight.Renderer`, which `LuminelSink` is: Luminel's `afterLights`, into its frame's `quads()`), else drawn
-  within the frame as the feature has it drawn. A feature reaches another only through
+  calm-lights setting; to `client/OverLight` a feature's client half hands what glows of itself (the halos, the
+  laying ghost, the chevrons), written as corners into the quads a light renderer draws over the light it lays on the
+  picture once it has laid it (`OverLight.Renderer`, which `LuminelSink` is: Luminel's `afterLights`, into its frame's
+  `quads()`), boxes by their faces turned to the camera (`Boxes`), else drawn within the frame as the feature has it
+  drawn. A feature reaches another only through
   what it offers: the controller lights strips through `strip/StripLights` and hears of strips changing through its
   watchers, so the strip knows nothing of controllers.
   Server settings are in `config/GlowlineConfig`, a JSON file of Glowline's own read as the game starts.

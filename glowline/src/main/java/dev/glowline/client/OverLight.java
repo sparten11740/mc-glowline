@@ -97,16 +97,15 @@ public final class OverLight {
     }
 
     /**
-     * Writes what each feature handed over gives now into what the renderer draws over its light, once it has laid it:
-     * by a pose holding no turn of the view, from where the frame's camera is; nothing once that has failed, as it is
-     * drawn within the frame from then on.
+     * Writes what each feature handed over gives now into what the renderer draws over its light, once it has laid it,
+     * from where the frame's camera is; nothing once that has failed, as it is drawn within the frame from then on.
      */
     private static void write(VertexSink corners, Vec3 camera) {
         if (failed) {
             return;
         }
         try {
-            HANDED_OVER.forEach(light -> light.get().draw(corners, new Matrix4f(), camera));
+            HANDED_OVER.forEach(light -> light.get().drawOverLight(corners, camera));
         } catch (RuntimeException | LinkageError failure) {
             failed = true;
             Glowline.LOG.error("Drawing over the light renderer's light failed: what Glowline drew there is drawn "

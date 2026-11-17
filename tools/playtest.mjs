@@ -1592,6 +1592,46 @@ function checkHaze(node) {
   }
 }
 
+// How far south of the player the ghost colour check's run lies, in blocks, as far west as the Luminel check's room
+// and beyond the haze check's room and its run's light; how far east of the run the ghost is shown, in blocks; and how
+// much redder, 0-255 of red over green, a warm white ghost may be drawn beside the run lit red than once it is dark,
+// for the ghost to keep its own colour. Drawn before Luminel laid its light on 26.3, the ghost was lit as the floor
+// beneath: 23.7 red over green with the run dark, 92 with it lit red (206.4,182.7,143.5 and 186.1,94.1,124.1 on
+// 26.3-neoforge with Luminel 0.1.0-alpha.6, 17 Nov 2026); drawn over that light, 22.3 and 22.9 (201.2,178.9,140.8 and
+// 201.6,178.7,140.8).
+const GHOST_COLOUR_SOUTH = 72;
+const GHOST_ASIDE = 2;
+const GHOST_TINTED = 20;
+
+// With Luminel installed, the laying ghost keeps its own colour beside a coloured run (docs/plan.md 4.6, decision 15):
+// at midnight, on black concrete, a player holding a warm white strip looks at the floor two blocks east of a run that
+// its panel lights red, the HUD hidden, and the ghost there is drawn about as red as once the panel is taken away, the
+// run then glowing its strips' own warm white, for which Luminel draws no light. The HUD is put back after.
+function checkGhostColour(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - LUMINEL_WEST, z + GHOST_COLOUR_SOUTH];
+  const end = row + 3;
+  const ghostAt = column + GHOST_ASIDE;
+  const panel = `${column + 1} ${y} ${row}`;
+  const hud = must(node, "option hud").value;
+  try {
+    must(node, `server fill ${column - 2} ${y - 1} ${row - 1} ${ghostAt + 2} ${y - 1} ${end + 4} `
+      + `minecraft:black_concrete; server fill ${column} ${y} ${row} ${column} ${y} ${end} ${STRIP}[path=0]; `
+      + `server setblock ${panel} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}; `
+      + `server give @p ${STRIP} 1; wait 5t; select 0; server tp @p ${ghostAt + 0.5} ${y} ${end + 2.5} 180 45; `
+      + `server time set 18000; option hud off; wait 5t; face ${ghostAt},${y - 1},${row + 2} at 0.5,1,0.5; wait 40t`);
+    const spot = `pixels spot=@${ghostAt + 0.5},${y + 0.05},${row + 2.5} r=0.03`;
+    const lit = must(node, spot).spot;
+    const dark = must(node, `server setblock ${panel} minecraft:air; wait 40t; ${spot}`).spot;
+    const redness = (region) => region.r - region.g;
+    expect(redness(lit) <= redness(dark) + GHOST_TINTED,
+      "with Luminel, a warm white ghost beside a red run keeps its own colour, not lit red by the run's light",
+      `the ghost drawn ${rgb(lit)} beside the run lit red, ${rgb(dark)} beside it dark`);
+  } finally {
+    send(node, `?option hud ${hud}; ?server time set 1000`);
+  }
+}
+
 // How far west and south of the player the underwater check's pool lies, in blocks, beyond every other check's light,
 // which reaches 12 blocks; and how much redder, 0-255 of red over green, the water over the floor a pixel east of a
 // red run's strip must be drawn than beside a white run's, for the red halo to show through it: 18 where it shows,
@@ -1888,6 +1928,10 @@ const CHECKS = {
   haze: {
     run: checkHaze, smoke: false, readsLuminel: true, needs: "luminel",
     about: "with Luminel, a run at a low glow in a dark room at Moody brightness leaves the floor its texture",
+  },
+  "ghost-colour": {
+    run: checkGhostColour, smoke: false, readsLuminel: true, needs: "luminel",
+    about: "with Luminel, the laying ghost beside a red run keeps its own colour, not lit red by the run's light",
   },
 };
 
