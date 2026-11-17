@@ -739,9 +739,9 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the minor Glowline compiles against, as Luminel asks of its consumers during 0.x, whose minors may change the API:
-    NeoForge's `[0.1.0-alpha.9,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
-    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.9,0.2)` would take 0.2's
-    alphas); Fabric `suggests` it from `0.1.0-alpha.9` below `0.2.0-` and `breaks` it below `0.1.0-alpha.9` and from
+    NeoForge's `[0.1.0-alpha.10,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
+    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.10,0.2)` would take 0.2's
+    alphas); Fabric `suggests` it from `0.1.0-alpha.10` below `0.2.0-` and `breaks` it below `0.1.0-alpha.10` and from
     `0.2.0-` (either breaks), as Fabric enforces no `suggests`: breaking only from `0.2.0-` until 17 Nov 2026, it loaded
     beside alpha.2 to alpha.5, whose frames take no quads, and every halo vanished for the session. Luminel raises its
     version with every change to its API (from 0.1.0-alpha.1, 16 Nov 2026), and Glowline raises both with it: to
@@ -785,7 +785,12 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     (Glowline catches a feature failing as it writes there itself, so this reaches only a failure in Glowline's own
     reading of Luminel's frame); and whose test kit drops the drawings handed to it (`TestLuminel.dropAfterLights`), as
     Luminel drops one that throws, so each of Glowline's unit tests of its sink starts with Luminel calling none of the
-    drawings the tests before it handed over. The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x; it
+    drawings the tests before it handed over. And to 0.1.0-alpha.10 the same day, whose API is alpha.9's and whose test
+    kit reads a frame's quads back as corners in the world (`TestLuminel.corners`, `overlayCorners`), which those tests
+    read in place of decoding Luminel's bytes themselves; and under whose light the game's particles beside a light
+    standing in take its colour, where they came out grey as the game's light of the blocks it stands in for filled
+    them (Glowline's puff of smoke beside a lit run), and items in frames, dropped or on display take it on 1.21.1 and
+    1.21.11 as on 26.x. The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x; it
     was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
     the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its lights given
     whole (`set`) each client tick of the panel, whether or not it is drawn, which renews the lease, so its light goes
