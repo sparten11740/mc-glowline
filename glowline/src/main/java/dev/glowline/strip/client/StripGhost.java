@@ -26,11 +26,12 @@ import net.minecraft.world.phys.HitResult;
  * strip there in the colour held, lying as it would, a corner strip where the click would tuck one into an edge, and
  * the strips it joins as they would turn to meet it, fainter, so a player sees what laying it will do before they do.
  * Worked out on the client by the rule laying keeps, sneaking too, and drawn after the level's translucent blocks each
- * frame by each version's {@link LitDrawing}; or, while a light renderer lays its light on the picture and draws over
- * it, over that light ({@link OverLight}), so the ghost keeps the colour held beside a run that Luminel lights in
- * another, where, drawn before Luminel laid its light on 26.3, it was lit as the floor beneath; in the overlay drawn
- * once translucent blocks are, so held on stained glass, ice or water it shows in front of it in that colour, as
- * without Luminel, where among the halos, drawn ahead of those blocks, it showed behind them, tinted.
+ * frame by each version's {@link LitDrawing}, so held on stained glass, ice or water it shows in front of it in the
+ * colour held; or, while a light renderer lays its light on the picture and draws over it, over that light, as what
+ * stands over the world ({@link OverLight#overlay}), so it keeps the colour held beside a run that Luminel lights in
+ * another, and shows in front of the glass, ice or water it is held on, as without Luminel. But where Luminel has no
+ * moment after translucent blocks to draw it in, on 26.3 should Luminel's mixin there not apply, and in a shader pack's
+ * frame, Luminel draws it right after what lies on faces, ahead of those blocks, so there it shows behind them, tinted.
  */
 public final class StripGhost {
     /** How strongly the strip laid shows, and the strips it turns, as alpha, 0 to 255. */

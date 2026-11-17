@@ -36,7 +36,10 @@ public final class OverLight {
      * the faces of blocks, as the halos do, drawn before translucent blocks, so water and stained glass in front of it
      * show it through, as they show the face beneath; and what stands over the world, as the laying ghost and the
      * chevrons do, drawn once translucent blocks are, so it shows in its own colour in front of the water and stained
-     * glass behind it, and stays hidden behind those in front of it, as behind any block.
+     * glass behind it, and stays hidden behind those in front of it, as behind any block. But where a renderer is
+     * handed no moment after translucent blocks, as Luminel is on 26.3 should its mixin there not apply, and in a
+     * shader pack's frame, it draws what stands over the world right after what lies on faces, ahead of those blocks,
+     * so there the water and stained glass round it tint it, as they do the halos.
      */
     public record Batches(VertexSink onFaces, VertexSink overlay) {
     }
