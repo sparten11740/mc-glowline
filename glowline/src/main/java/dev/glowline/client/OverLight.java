@@ -95,7 +95,7 @@ public final class OverLight {
      * Puts it back as a client starts it, with no light renderer, nothing handed over and nothing failed: for each unit
      * test, which share one JVM, to start afresh.
      */
-    static void reset() {
+    public static void reset() {
         renderer = NONE;
         failed = false;
         HANDED_OVER.clear();

@@ -5,20 +5,26 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.glowline.client.Boxes;
+import dev.glowline.client.OverLight;
 import dev.glowline.client.VertexSink;
 import dev.glowline.controller.client.Halos;
 import dev.luminel.api.LightStatus;
 import dev.luminel.api.LitFrame;
 import dev.luminel.api.LitQuads;
+import dev.luminel.api.LuminelApi;
 import dev.luminel.testkit.TestLuminel;
 import java.nio.ByteBuffer;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,8 +35,8 @@ import org.junit.jupiter.api.Test;
  * edge; and the sink has room for as many more quads as the frame takes before it holds the most Luminel draws, so
  * the writing stops there, never with a box or a halo half written. It is written
  * there only while Luminel calls Glowline's drawing, by Luminel's word: not where Luminel lays no light, and never
- * once the drawing has thrown in Luminel's call or Glowline has stopped it, so what waits for it goes back to the
- * frame's pass. Played against Luminel's test kit, without the game.
+ * once the drawing has thrown in Luminel's call or Glowline has stopped it, so what a feature hands over to wait for it
+ * goes back to the frame's pass. Played against Luminel's test kit, without the game.
  */
 class LuminelSinkTest {
     /** Where the frame's camera is in the world, in blocks, far from the origin as a player's often is. */
@@ -41,6 +47,9 @@ class LuminelSinkTest {
     private static final AABB BAR = new AABB(7 / 16.0, 0, 0, 9 / 16.0, 1 / 16.0, 1);
     /** The halo's colour at the bar: red, faint. */
     private static final int HALO = 0x66FF0000;
+    /** A box of light filling the strip's block, where it lies in the world, in blocks, as the laying ghost is. */
+    private static final AABB GHOST = new AABB(0, 0, 0, 1, 1, 1)
+        .move(CAMERA[0] + FROM_CAMERA[0], CAMERA[1] + FROM_CAMERA[1], CAMERA[2] + FROM_CAMERA[2]);
     /** How many bytes each corner takes in the frame's corners, and where its alpha lies among them. */
     private static final int CORNER_BYTES = 16;
     private static final int ALPHA_BYTE = 15;
@@ -70,6 +79,12 @@ class LuminelSinkTest {
     void reset() {
         luminel = TestLuminel.start();
         writing = (corners, camera) -> { };
+    }
+
+    /** What glows of itself put back as a client starts it, for the tests after it in the same JVM. */
+    @AfterEach
+    void putBack() {
+        OverLight.reset();
     }
 
     /**
@@ -165,11 +180,51 @@ class LuminelSinkTest {
         assertTrue(sink.drawsOverLight(), "while another sink's drawing is still called");
     }
 
+    /**
+     * What a feature hands over, drawn over Luminel's light through a sink, waits for Luminel's call while Luminel
+     * makes it, and is written over the light then; it is drawn within the frame's pass again whenever Luminel will not
+     * make that call: where it lays no light, and for good once what was handed over has thrown within Luminel's call,
+     * which Glowline catches, having Luminel drop the drawing.
+     */
+    @Test
+    void whatIsHandedOverGoesBackToTheFrameWheneverLuminelWillNotCallTheDrawing() {
+        AtomicBoolean breaking = new AtomicBoolean();
+        Supplier<dev.glowline.client.LitQuads> inFrame = OverLight.orInFrame(LuminelSinkTest::ghost);
+        OverLight.orInFrame(() -> ghostUnless(breaking));
+        LuminelSink joined = new LuminelSink();
+        OverLight.drawThrough(joined);
+        assertTrue(inFrame.get().isEmpty(), "what is handed over waits for Luminel's call");
+        assertTrue(frame().quads().size() > 0, "and is written over Luminel's light in it");
+
+        LightStatus laying = LuminelApi.status();
+        luminel.status(LightStatus.none());
+        assertFalse(inFrame.get().isEmpty(), "drawn within the frame's pass where Luminel lays no light");
+        luminel.status(laying);
+
+        breaking.set(true);
+        frame();
+        assertFalse(joined.drawsOverLight(), "Luminel no longer calls the drawing once writing in it threw");
+        assertFalse(inFrame.get().isEmpty(), "so what was handed over is drawn within the frame's pass again");
+    }
+
     /** A frame of Luminel's from the camera, its drawing over the light called once. */
     private static LitFrame frame() {
         LitFrame frame = new LitFrame(new Matrix4f(), CAMERA[0], CAMERA[1], CAMERA[2], 0);
         luminel.callAfterLights(frame);
         return frame;
+    }
+
+    /** The laying ghost's box of light beside the camera. */
+    private static dev.glowline.client.LitQuads ghost() {
+        return Boxes.inLevel(List.of(new Boxes.Lit(GHOST, HALO)));
+    }
+
+    /** The laying ghost's box, unless breaking, when it fails as what a feature hands over may. */
+    private static dev.glowline.client.LitQuads ghostUnless(AtomicBoolean breaking) {
+        if (breaking.get()) {
+            throw new IllegalStateException("The laying ghost failed as it was written over the light");
+        }
+        return ghost();
     }
 
     /** A drawing over the light failing as it would with a Luminel missing what Glowline calls. */
