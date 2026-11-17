@@ -679,9 +679,9 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the minor Glowline compiles against, as Luminel asks of its consumers during 0.x, whose minors may change the API:
-    NeoForge's `[0.1.0-alpha.6,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
-    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.6,0.2)` would take 0.2's
-    alphas); Fabric `suggests` it from `0.1.0-alpha.6` below `0.2.0-` and `breaks` it below `0.1.0-alpha.6` and from
+    NeoForge's `[0.1.0-alpha.7,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
+    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.7,0.2)` would take 0.2's
+    alphas); Fabric `suggests` it from `0.1.0-alpha.7` below `0.2.0-` and `breaks` it below `0.1.0-alpha.7` and from
     `0.2.0-` (either breaks), as Fabric enforces no `suggests`: breaking only from `0.2.0-` until 17 Nov 2026, it loaded
     beside alpha.2 to alpha.5, whose frames take no quads, and every halo vanished for the session. Luminel raises its
     version with every change to its API (from 0.1.0-alpha.1, 16 Nov 2026), and Glowline raises both with it: to
@@ -690,15 +690,22 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     (`LightEngine.hasLights`), for what its renderer now does that Glowline's light needs: a light standing in leaves
     every face of its own block alone (Luminel's 0c8e081), a light standing in for the blocks a segment reaches stands
     in for none past its end, and a dim room keeps its textures at every brightness setting, a surface Luminel cannot
-    read taken for mid grey, never white; and to 0.1.0-alpha.6 on 17 Nov 2026, whose frame, handed to what is drawn over
+    read taken for mid grey, never white; to 0.1.0-alpha.6 on 17 Nov 2026, whose frame, handed to what is drawn over
     its light, takes flat coloured quads (`LitFrame.quads`, at most 8,192 a frame, every mod's together, past which
     the farthest panels' halos are left out, section 4.6) and draws them
     itself once every mod has added its own, against the level's depth and in the game's fog, so the halos need no
     drawing of Glowline's own there; which says from the start of a frame whether it will call that moment
     (`LightStatus.afterLights`), so a halo is drawn within the frame's pass or over the light, never both, and, once
     a drawing over the light has failed, within the frame's pass for good (section 4.6); and whose renderer leaves a
-    light standing in alone on its own block from its first frame, not only once it has settled (Luminel's 555e832).
-    The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x;
+    light standing in alone on its own block from its first frame, not only once it has settled (Luminel's 555e832);
+    and to 0.1.0-alpha.7 the same day, whose `drawAfterLights` hands back a handle saying whether Luminel calls the
+    drawing in the frame being drawn (`LitDrawing.called`): while it draws over its light, as `LightStatus.afterLights`
+    says, and never again once the drawing has thrown, where the status went on saying it would, so a halo goes back to
+    the frame's pass rather than nowhere by Luminel's own word (section 4.6), the old way in (`LuminelApi.afterLights`)
+    deprecated for removal; whose light falls on translucent surfaces on 1.21.1 to 26.2 as well, as it already did on
+    26.3 (water, stained glass, ice and translucent entity layers that write depth), in a second pass after translucent
+    terrain at 0.4 of its strength; and which adds up the lights falling on a surface and eases each colour channel off
+    above 0.75. The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x;
     it was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
     the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its lights given
     whole (`set`) each client tick of the panel, whether or not it is drawn, which renews the lease, so its light goes
