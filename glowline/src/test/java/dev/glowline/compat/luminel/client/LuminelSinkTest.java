@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,9 +65,20 @@ class LuminelSinkTest {
         sink.drawingOverLight((corners, camera) -> writing.accept(corners, camera));
     }
 
+    /** The kit put back, and nothing written over its light until the test says what. */
     @BeforeEach
     void reset() {
         luminel = TestLuminel.start();
+        writing = (corners, camera) -> { };
+    }
+
+    /**
+     * The sink's drawing taken back from the kit, which keeps what was handed over to it across its resets, so no test
+     * after these in the same JVM has it called.
+     */
+    @AfterAll
+    static void takeBack() {
+        sink.stopDrawingOverLight();
     }
 
     @Test
@@ -127,7 +139,6 @@ class LuminelSinkTest {
      */
     @Test
     void aSinkWhoseDrawingThrewNoLongerDrawsOverTheLight() {
-        writing = (corners, camera) -> { };
         LuminelSink breaking = new LuminelSink();
         assertFalse(breaking.drawsOverLight(), "not before its drawing is handed over");
         breaking.drawingOverLight(LuminelSinkTest::missingFromLuminel);
