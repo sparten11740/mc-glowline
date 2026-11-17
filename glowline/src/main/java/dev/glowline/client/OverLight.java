@@ -22,7 +22,8 @@ import org.joml.Matrix4f;
  * and the renderer stops calling the drawing ({@link Renderer#stopDrawingOverLight}), which would write nothing more.
  * What was handed over first is written first, so past the most quads a renderer draws over its light in a frame, it is
  * what was handed over last that loses its quads first: the halos, after the laying ghost and the chevrons, in the
- * order {@link GlowlineClient} starts the features.
+ * order {@link GlowlineClient} starts the features; all but the last quad or two, which a box left out whole, as the
+ * sink has no room for all its faces turned to the camera ({@link Boxes}), leaves to what is handed over after it.
  */
 public final class OverLight {
     /** What lays light on the picture of a frame and then draws the quads it is handed over that light. */
