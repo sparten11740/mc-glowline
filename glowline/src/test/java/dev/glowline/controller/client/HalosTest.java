@@ -44,8 +44,9 @@ class HalosTest {
     }
 
     /**
-     * Every quad of every bar's halo, on any face toward any edge, faces out of the face it lies on, so it shows where
-     * the game draws only a quad's front; its first two corners, which carry the colour, lie at the bar's side.
+     * Every quad of every bar's halo, on any face toward any edge, faces out of the face it lies on, so a player sees
+     * its front, which the game lights fully from 1.21.11 where it lights a quad's back at 0.4; its first two corners,
+     * which carry the colour, lie at the bar's side.
      */
     @Test
     void everyHaloFacesOutOfItsFace() {

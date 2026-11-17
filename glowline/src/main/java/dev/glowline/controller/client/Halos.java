@@ -31,7 +31,11 @@ public final class Halos {
      * The two quads of a bar's halo, each as its four corners' x, y and z, the two at the bar's side first: one quad
      * either side of the bar, on the face it lies on, from the face's middle to the edge the bar runs to, so the halos
      * of a strip's two bars, which overlap at its middle, meet there without doubling. Each quad's corners wind round
-     * it facing out of the face, so where the game draws only a quad's front, as from 1.21.11, both sides show.
+     * it facing out of the face, so the side a player sees is the quad's front. The game draws both sides of a quad in
+     * the halo's layer on every version, but from 1.21.11 lights the two apart: the front as its corners' normal faces
+     * and the back as facing the other way, so with every corner's normal up, as each version's {@code LitDrawing}
+     * gives it, a quad seen from its back shows at the ambient share of an entity's light, 0.4, as the halo on one side
+     * of each strip did while the quads either side of a bar wound opposite ways.
      */
     public static List<float[]> beside(AABB bar, Direction face, Direction edge) {
         Direction.Axis across = across(face, edge);
