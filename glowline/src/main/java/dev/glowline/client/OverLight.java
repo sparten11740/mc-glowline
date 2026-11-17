@@ -36,11 +36,9 @@ public final class OverLight {
      * the faces of blocks, as the halos do, drawn before translucent blocks, so water and stained glass in front of it
      * show it through, as they show the face beneath; and what stands over the world, as the laying ghost and the
      * chevrons do, drawn once translucent blocks are, so it shows in its own colour in front of the water and stained
-     * glass behind it, and stays hidden behind those in front of it, as behind any block. But where a renderer lays its
-     * light only once translucent blocks are drawn, as Luminel does on 26.3 should its mixin there not apply, and over
-     * a shader pack's finished picture, it draws both batches after those blocks too, by Luminel's word: what stands
-     * over the world still shows in front of the water and stained glass behind it, while what lies on faces is hidden
-     * behind those in front of it as any quad is, so there the halos stop showing through water.
+     * glass behind it, and stays hidden behind those in front of it, as behind any block. Where Luminel lays its light
+     * last (26.3 without its mixin, a shader pack's picture), both go on after translucent blocks, by its word: the
+     * overlay still shows in front of glass, and the halos stop showing through water.
      */
     public record Batches(VertexSink onFaces, VertexSink overlay) {
     }
@@ -158,8 +156,7 @@ public final class OverLight {
      * frame: what a supplier gives each frame, to be written into a batch of the quads a light renderer draws over the
      * light it lays, while it says it will draw over that light; and what the frame's pass is given for it otherwise,
      * which is nothing while it waits to be drawn over the light. Kept to this package, so a feature hands over only by
-     * those two and its batch and its drawing within the frame never part; the unit tests read what the frame's pass is
-     * given through a helper of their own here, which pairs each batch as those two do.
+     * those two and its batch and its drawing within the frame never part.
      */
     static Supplier<LitQuads> orInFrame(Function<Batches, VertexSink> batch, Supplier<? extends LitQuads> light) {
         HANDED_OVER.add(new HandedOver(batch, light));

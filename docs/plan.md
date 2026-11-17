@@ -328,9 +328,10 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   room (`VertexSink.room`), so it is the farthest panels' halos that are left out, the same ones frame after frame.
   What is written over the light goes in the order the features handed it over, the laying ghost's, the chevrons' and
   then the halos, as `GlowlineClient` starts the features, whichever of Luminel's batches each goes into, as since
-  0.1.0-alpha.8 they share its 8,192 quads a frame (`LitQuads.room` counts both), so past the cap the halos are left
-  out first, all but the last quad or two: a box of the ghost's or the chevrons' is left out whole where the frame has
-  no room for all its faces turned to the camera, at most three, and what comes after it may take the room it leaves.
+  0.1.0-alpha.8 they share its 8,192 quads a frame (alpha.9's `LitQuads.room` counts both), so past the cap the halos
+  are left out first, all but the last quad or two: a box of the ghost's or the chevrons' is left out whole where the
+  frame has no room for all its faces turned to the camera, at most three, and what comes after it may take the room it
+  leaves.
   Each halo's corners are placed from the camera by the pose its panel's renderer drew the panel in, which from 1.21.1,
   the oldest Minecraft Luminel draws on, holds no turn of the view, and moved back to their places in the world by where
   the frame's camera is, which Luminel takes off again. Until Luminel 0.1.0-alpha.6 took quads (17 Nov 2026), Glowline
