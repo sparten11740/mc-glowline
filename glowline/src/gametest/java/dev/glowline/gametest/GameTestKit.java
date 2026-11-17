@@ -100,6 +100,16 @@ final class GameTestKit {
         stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
     }
 
+    /** Ticks the water or lava at a block of the site once, as the level does when its tick comes: it flows on. */
+    static void tickFluid(GameTestHelper helper, BlockPos at) {
+        BlockPos pos = helper.absolutePos(at);
+        ServerLevel level = helper.getLevel();
+        //? if >=1.21.2 {
+        /*level.getFluidState(pos).tick(level, pos, level.getBlockState(pos));
+        *///?} else
+        level.getFluidState(pos).tick(level, pos);
+    }
+
     /** What picking a block of the site gives, as middle-clicking it in creative mode does. */
     static ItemStack picked(GameTestHelper helper, BlockPos at) {
         BlockPos pos = helper.absolutePos(at);

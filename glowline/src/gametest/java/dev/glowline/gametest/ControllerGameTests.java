@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -84,11 +85,15 @@ final class ControllerGameTests {
     private static final BlockPos LONE_RIGHT = new BlockPos(4, 1, 5);
     private static final BlockPos BESIDE_LONE_RIGHT = new BlockPos(4, 1, 4);
     /**
-     * Where the water test hangs its panels on the floor: one in water, one dry that water is poured on, and a wide
-     * panel whose left half stands in water and whose right half, west of it, does not.
+     * Where the water tests hang their panels on the floor: one in water; one set under water, and the block beside it
+     * that changes; one dry, which water is poured on or flows beside, from a source east of it; and a wide panel's
+     * left half in water, its right half west of it.
      */
     private static final BlockPos PANEL_IN_WATER = new BlockPos(1, 1, 1);
-    private static final BlockPos PANEL_POURED_ON = new BlockPos(1, 1, 4);
+    private static final BlockPos PANEL_SET_IN_WATER = new BlockPos(1, 1, 2);
+    private static final BlockPos BESIDE_SET_IN_WATER = new BlockPos(2, 1, 2);
+    private static final BlockPos DRY_PANEL = new BlockPos(1, 1, 4);
+    private static final BlockPos SOURCE_BESIDE_DRY = new BlockPos(2, 1, 4);
     private static final BlockPos WIDE_IN_WATER = new BlockPos(4, 1, 1);
     /** A block of redstone's signal, the strongest. */
     private static final int FULL_SIGNAL = 15;
@@ -523,8 +528,7 @@ final class ControllerGameTests {
     /**
      * Hung in water, a panel lies under it, as a sign does, and each half of a wide panel lies under water as its own
      * block holds it; water poured on a dry panel lies round it; and when the floor holding a panel under water goes,
-     * the panel drops itself and its water stays where it was. Before, a panel took its block's water away, and on
-     * 1.21.11 water flowing in washed the panel away.
+     * the panel drops itself and its water stays where it was.
      */
     static void panelLiesUnderWater(GameTestHelper helper) {
         BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(5, 0, 5))
@@ -535,20 +539,67 @@ final class ControllerGameTests {
         player.setYRot(FACING_SOUTH);
         player.setXRot(LOOKING_DOWN);
         expectUnderWater(helper, hang(helper, player, PANEL_IN_WATER, Direction.UP, false), true, "hung in water");
-        expectUnderWater(helper, hang(helper, player, PANEL_POURED_ON, Direction.UP, false), false, "hung dry");
+        expectUnderWater(helper, hang(helper, player, DRY_PANEL, Direction.UP, false), false, "hung dry");
         expectUnderWater(helper, hang(helper, player, WIDE_IN_WATER, Direction.UP, true), true,
             "a wide panel's left half hung in water");
         expectUnderWater(helper, WIDE_IN_WATER.west(), false, "a wide panel's right half hung dry beside it");
-        BlockPos poured = helper.absolutePos(PANEL_POURED_ON);
+        BlockPos poured = helper.absolutePos(DRY_PANEL);
         BlockState dry = helper.getLevel().getBlockState(poured);
         ((PanelBlock) dry.getBlock()).placeLiquid(helper.getLevel(), poured, dry, Fluids.WATER.getSource(false));
-        expectUnderWater(helper, PANEL_POURED_ON, true, "with water poured on it");
+        expectUnderWater(helper, DRY_PANEL, true, "with water poured on it");
         helper.setBlock(PANEL_IN_WATER.below(), Blocks.AIR);
         if (!helper.getBlockState(PANEL_IN_WATER).is(Blocks.WATER)) {
             throw new IllegalStateException("a panel under water, its floor gone, left "
                 + helper.getBlockState(PANEL_IN_WATER));
         }
         expectDropped(helper, PANEL_IN_WATER, 1, 0, "a panel under water, its floor gone");
+    }
+
+    /**
+     * Water round a panel flows as round a sign: a panel under water, any water tick already due there cleared (one
+     * can be left from an earlier test or run), told of a change beside it has its water flow on;
+     * water flowing from a source beside a dry panel goes round it, leaving it hung; and a wide panel under water
+     * broken by its right half in creative mode leaves its water at both halves.
+     */
+    static void panelUnderWaterFlowsOn(GameTestHelper helper) {
+        BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(5, 0, 5))
+            .forEach(at -> helper.setBlock(at.immutable(), Blocks.STONE));
+        helper.setBlock(PANEL_SET_IN_WATER, onFloor().setValue(PanelBlock.WATERLOGGED, true));
+        BlockPos underWater = helper.absolutePos(PANEL_SET_IN_WATER);
+        helper.getLevel().getFluidTicks().clearArea(new BoundingBox(underWater));
+        boolean flowingBefore = helper.getLevel().getFluidTicks().hasScheduledTick(underWater, Fluids.WATER);
+        helper.setBlock(BESIDE_SET_IN_WATER, Blocks.STONE);
+        if (flowingBefore || !helper.getLevel().getFluidTicks().hasScheduledTick(underWater, Fluids.WATER)) {
+            throw new IllegalStateException("a panel under water, told of a change beside it, has its water flow on "
+                + (flowingBefore ? "before the change" : "not at all"));
+        }
+        helper.setBlock(DRY_PANEL, onFloor());
+        helper.setBlock(SOURCE_BESIDE_DRY, Blocks.WATER);
+        GameTestKit.tickFluid(helper, SOURCE_BESIDE_DRY);
+        expectUnderWater(helper, DRY_PANEL, false, "dry, with water flowing from a source beside it");
+        helper.setBlock(WIDE_IN_WATER, Blocks.WATER);
+        helper.setBlock(WIDE_IN_WATER.west(), Blocks.WATER);
+        Player player = GameTestKit.creativePlayer(helper);
+        player.setYRot(FACING_SOUTH);
+        player.setXRot(LOOKING_DOWN);
+        hang(helper, player, WIDE_IN_WATER, Direction.UP, true);
+        BlockPos right = helper.absolutePos(WIDE_IN_WATER.west());
+        BlockState rightHalf = helper.getLevel().getBlockState(right);
+        rightHalf.getBlock().playerWillDestroy(helper.getLevel(), right, rightHalf, player);
+        helper.getLevel().removeBlock(right, false);
+        for (BlockPos half : List.of(WIDE_IN_WATER, WIDE_IN_WATER.west())) {
+            if (!helper.getBlockState(half).is(Blocks.WATER)) {
+                throw new IllegalStateException("a wide panel under water broken in creative mode by its right half "
+                    + "left " + helper.getBlockState(half) + " at " + half.toShortString());
+            }
+        }
+    }
+
+    /** A panel's state on the floor, facing north, dry. */
+    private static BlockState onFloor() {
+        return Controllers.block().defaultBlockState()
+            .setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.FLOOR)
+            .setValue(FaceAttachedHorizontalDirectionalBlock.FACING, Direction.NORTH);
     }
 
     /** Fails unless a panel hangs at a block, under water or not as wanted, saying when. */
@@ -672,10 +723,7 @@ final class ControllerGameTests {
 
     /** Places a panel on the floor at a block, facing north, as a player facing north would. */
     static PanelBlockEntity placePanel(GameTestHelper helper, BlockPos at) {
-        BlockState panel = Controllers.block().defaultBlockState()
-            .setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.FLOOR)
-            .setValue(FaceAttachedHorizontalDirectionalBlock.FACING, Direction.NORTH);
-        helper.setBlock(at, panel);
+        helper.setBlock(at, onFloor());
         if (!(helper.getLevel().getBlockEntity(helper.absolutePos(at)) instanceof PanelBlockEntity entity)) {
             throw new IllegalStateException("a panel placed has no block entity");
         }
