@@ -1180,6 +1180,8 @@ function checkReel(node) {
 const CHEVRON_EAST = 44;
 const CHEVRON_WALK = 10;
 const CHEVRON_WING = [10.5 / 16, 5.5 / 16];
+// How high over the face its strip lies on a chevron's wing is read, in blocks: just under the top of its boxes.
+const CHEVRON_WING_HEIGHT = 1.25 / 16;
 const CHEVRON_BRIGHTER = 40;
 
 // Every eighth strip a light reel lays carries a chevron pointing back along its trail (docs/plan.md 6): at midnight,
@@ -1193,7 +1195,7 @@ function checkChevron(node) {
     + `minecraft:gray_concrete; server give @p ${MOD_ID}:light_reel 1; wait 5t; select 0; `
     + `server tp @p ${column + 0.5} ${y} ${row + 0.5} 0 -60; wait 10t; use any; wait 5t; move forward ${CHEVRON_WALK}; `
     + "wait 10t; use any; wait 5t; server time set 18000; wait 20t");
-  const wing = (strip) => `@${column + across},${y + 1.25 / 16},${row + strip + along} r=0.015`;
+  const wing = (strip) => `@${column + across},${y + CHEVRON_WING_HEIGHT},${row + strip + along} r=0.015`;
   const eighth = 7;
   const pixels = must(node, `camera at ${column + 0.5},${y + 1.5},${row + eighth - 0.5} look ${column + 0.5},${y},`
     + `${row + eighth}; wait 20t; pixels marked=${wing(eighth)} plain=${wing(eighth - 1)}`);
@@ -1648,12 +1650,52 @@ function checkGhostColour(node) {
 // 213.8,192.1,155.8 on 26.3-neoforge, and 214.2,192.7,154.7 against 210.3,186.9,146.8 on 1.21.1-fabric).
 const GHOST_GLASS_SOUTH = 92;
 const GHOST_GLASS_BLUER = 30;
+// How much bluer, 0-255 of blue over red, the chevron of a strip glowing full on light blue stained glass may be drawn
+// than that of one on black concrete beside it, for it to show in front of the glass in the strip's own colour: in the
+// overlay Luminel draws once translucent blocks are, 0 (255,226,176 on both, 1.21.11-neoforge, Luminel 0.1.0-alpha.8,
+// 17 Nov 2026), and handed over on purpose as lying on faces, into the quads Luminel draws ahead of those blocks, 60
+// (188,182,169 on the glass); and how bright, 0-255 of green, the one on the concrete must be drawn for it to be drawn
+// at all.
+const CHEVRON_GLASS_BLUER = 30;
+const CHEVRON_SHOWN = 100;
 
-// With Luminel installed, the laying ghost held on stained glass shows in front of it in its own colour (docs/plan.md
-// 4.6, decision 15): at midnight, on black concrete, a player holding a warm white strip looks at the top of a block of
-// light blue stained glass, then at the top of a block of black concrete beside it, the HUD hidden, and the ghost on
-// the glass is drawn about as warm as the one on the concrete, not behind the glass, tinted blue by it; and it is drawn
-// on the concrete, bright over the black. The HUD is put back after.
+// What Luminel's status command answers first: the backend drawing the frame and whether it draws. Its own renderer,
+// depth, lays its light on the picture and then calls what mods draw over that light, where Veil, a shader pack or none
+// do not. And the lines the log holds once Glowline's drawing over Luminel's light has failed, Glowline's own and
+// Luminel's, after which what Glowline draws there is drawn within the frame's pass for the rest of the session.
+const LUMINEL_STATUS = /Backend (\S+)(?: \(held\))?, (drawing|not drawing)/;
+const LAYS_LIGHT_ON_PICTURE = "depth";
+const OVER_LIGHT_FAILED = ["Drawing over the light renderer's light failed",
+  "What a mod draws after Luminel's lights threw"];
+
+/**
+ * Whether Luminel draws what Glowline hands it over its light, and what says so: its own renderer lays its light on the
+ * picture, by its status command's answer, and no drawing over that light has failed this session, by the log. Where
+ * it does not, what waits for Luminel's call is drawn within the frame's pass, which shows the ghost and the chevrons
+ * in front of stained glass too.
+ */
+function drawnOverLuminelsLight(node) {
+  const mark = must(node, "log mark").mark;
+  const status = must(node, `cmd luminel status; wait 5t; log level=info since=${mark} grep=backend`).rows
+    .map((row) => row.message.match(LUMINEL_STATUS)).find(Boolean);
+  const failed = must(node, "log level=error grep=light").rows
+    .filter((row) => OVER_LIGHT_FAILED.some((line) => row.message.includes(line)));
+  const says = status ? status[0] : "no status from Luminel";
+  return {
+    drawn: Boolean(status) && status[1] === LAYS_LIGHT_ON_PICTURE && status[2] === "drawing" && failed.length === 0,
+    seen: failed.length ? `${says}; the log: ${failed[0].message}` : `${says}; no drawing over its light failed`,
+  };
+}
+
+// With Luminel installed, the laying ghost held on stained glass, and a chevron lying on it, show in front of it in
+// their own colours (docs/plan.md 4.6, decision 15): at midnight, on black concrete, a player holding a warm white
+// strip looks at the top of a block of light blue stained glass, then at the top of a block of black concrete beside
+// it, the HUD hidden, and the ghost on the glass is drawn about as warm as the one on the concrete, not behind the
+// glass, tinted blue by it; and it is drawn on the concrete, bright over the black. Then, holding nothing, a strip
+// glowing full lies on each block, carrying a chevron, and seen from above, the chevron on the glass is drawn about as
+// warm as the one on the concrete, and that one bright. All the while Luminel draws them over its light, as it says:
+// where it does not, they are drawn within the frame, in front of the glass too, so their readings alone would hold.
+// The HUD and the camera are put back after.
 function checkGhostGlass(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [glass, row] = [x - LUMINEL_WEST, z + GHOST_GLASS_SOUTH];
@@ -1668,14 +1710,29 @@ function checkGhostGlass(node) {
       + `pixels spot=@${column + 0.5},${y + 1.04},${row + 0.5} r=0.03`;
     const onGlass = must(node, ghost(glass)).spot;
     const onBlack = must(node, ghost(black)).spot;
+    const marked = (column) => `server setblock ${column} ${y + 1} ${row} `
+      + `${STRIP}[path=0,glow=full]{chevron:"down:north"}`;
+    must(node, `select 8; ${marked(glass)}; ${marked(black)}; wait 20t`);
+    const [across, along] = CHEVRON_WING;
+    const chevron = (column) => `camera at ${column + 0.5},${y + 2.5},${row - 0.5} look ${column + 0.5},${y + 1},`
+      + `${row}; wait 30t; pixels wing=@${column + across},${y + 1 + CHEVRON_WING_HEIGHT},${row + along} r=0.015`;
+    const chevronOnGlass = must(node, chevron(glass)).wing;
+    const chevronOnBlack = must(node, chevron(black)).wing;
+    const over = drawnOverLuminelsLight(node);
     const blueness = (region) => region.b - region.r;
+    expect(over.drawn, "with Luminel, what glows of itself is drawn over Luminel's light in the scene", over.seen);
     expect(onBlack.g >= GHOST_SHOWN, "with Luminel, the laying ghost is drawn",
       `the ghost held on black concrete drawn ${rgb(onBlack)}, the bare black floor about 3 green`);
     expect(blueness(onGlass) <= blueness(onBlack) + GHOST_GLASS_BLUER,
       "with Luminel, a warm white ghost held on stained glass shows in front of it in its own colour, not behind it",
       `the ghost drawn ${rgb(onGlass)} held on light blue stained glass, ${rgb(onBlack)} held on black concrete`);
+    expect(chevronOnBlack.g >= CHEVRON_SHOWN, "with Luminel, a strip's chevron is drawn",
+      `a wing of the chevron on black concrete drawn ${rgb(chevronOnBlack)}`);
+    expect(blueness(chevronOnGlass) <= blueness(chevronOnBlack) + CHEVRON_GLASS_BLUER,
+      "with Luminel, a chevron on stained glass shows in front of it in its strip's own colour, not behind it",
+      `a wing drawn ${rgb(chevronOnGlass)} on light blue stained glass, ${rgb(chevronOnBlack)} on black concrete`);
   } finally {
-    send(node, `?option hud ${hud}; ?server time set 1000`);
+    send(node, `?camera reset; ?option hud ${hud}; ?server time set 1000`);
   }
 }
 
@@ -1982,7 +2039,7 @@ const CHECKS = {
   },
   "ghost-glass": {
     run: checkGhostGlass, smoke: false, readsLuminel: true, needs: "luminel",
-    about: "with Luminel, the laying ghost held on stained glass shows in front of it in its own colour",
+    about: "with Luminel, the laying ghost and a chevron on stained glass show in front of it in their own colours",
   },
 };
 
