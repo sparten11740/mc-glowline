@@ -28,7 +28,9 @@ import net.minecraft.world.phys.HitResult;
  * Worked out on the client by the rule laying keeps, sneaking too, and drawn after the level's translucent blocks each
  * frame by each version's {@link LitDrawing}; or, while a light renderer lays its light on the picture and draws over
  * it, over that light ({@link OverLight}), so the ghost keeps the colour held beside a run that Luminel lights in
- * another, where, drawn before Luminel laid its light on 26.3, it was lit as the floor beneath.
+ * another, where, drawn before Luminel laid its light on 26.3, it was lit as the floor beneath; in the overlay drawn
+ * once translucent blocks are, so held on stained glass, ice or water it shows in front of it in that colour, as
+ * without Luminel, where among the halos, drawn ahead of those blocks, it showed behind them, tinted.
  */
 public final class StripGhost {
     /** How strongly the strip laid shows, and the strips it turns, as alpha, 0 to 255. */
@@ -46,7 +48,7 @@ public final class StripGhost {
 
     /** Has the ghost drawn each frame after the level's translucent blocks, or over a light renderer's light. */
     public static void register(ClientPlatform platform) {
-        platform.worldDrawing(LitDrawing.drawing(OverLight.orInFrame(OverLight.Batches::onFaces,
+        platform.worldDrawing(LitDrawing.drawing(OverLight.orInFrame(OverLight.Batches::overlay,
             () -> Boxes.inLevel(now()))));
     }
 

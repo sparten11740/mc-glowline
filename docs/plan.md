@@ -308,8 +308,10 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   coloured light at almost no cost and on a Mac (decision 12). The panel's renderer hands over its runs each frame with
   the pose it draws the panel in (`HaloDrawing`), and every panel's halos are written together, as the corners of quads,
   into the quads a light renderer draws over the light it lays on the picture once that light is laid (`OverLight`,
-  shared client code any feature's client half hands what it draws to: the drawing Glowline hands Luminel's
-  `drawAfterLights`, into its frame's `quads()`), each faded then by how
+  shared client code any feature's client half hands what it draws to, naming the batch it goes into: the drawing
+  Glowline hands Luminel's `drawAfterLights`, the halos into its frame's `quads()`, `OverLight.Batches.onFaces`, which
+  Luminel draws ahead of translucent terrain, so water and stained glass in front of a halo show it through, as they
+  show the face it lies on), each faded then by how
   strongly that light showed in the frame. Luminel reads each surface's colour off the picture as it stands when its
   pass runs, so a halo drawn before it was taken for the floor's own colour and lit as well; and Luminel knows how
   strongly it draws a light only once it has chosen the frame's lights, so a halo faded as the panel was drawn lagged a
@@ -325,9 +327,10 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   turns, so they could flicker; now the nearest panel's halos are written first, and none once Luminel's frame has no
   room (`VertexSink.room`), so it is the farthest panels' halos that are left out, the same ones frame after frame.
   What is written over the light goes in the order the features handed it over, the laying ghost's, the chevrons' and
-  then the halos, as `GlowlineClient` starts the features, so past the cap the halos are left out first, all but the
-  last quad or two: a box of the ghost's or the chevrons' is left out whole where the frame has no room for all its
-  faces turned to the camera, at most three, and what comes after it may take the room it leaves.
+  then the halos, as `GlowlineClient` starts the features, whichever of Luminel's batches each goes into, as since
+  0.1.0-alpha.8 they share its 8,192 quads a frame (`LitQuads.size` counts both), so past the cap the halos are left
+  out first, all but the last quad or two: a box of the ghost's or the chevrons' is left out whole where the frame has
+  no room for all its faces turned to the camera, at most three, and what comes after it may take the room it leaves.
   Each halo's corners are placed from the camera by the pose its panel's renderer drew the panel in, which from 1.21.1,
   the oldest Minecraft Luminel draws on, holds no turn of the view, and moved back to their places in the world by where
   the frame's camera is, which Luminel takes off again. Until Luminel 0.1.0-alpha.6 took quads (17 Nov 2026), Glowline
@@ -375,18 +378,30 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   0.1.0-alpha.6 that was all it lit, so drawn after translucent blocks the ghost and the chevrons were never lit there.
   Since 0.1.0-alpha.7 it lights the translucent surfaces that write depth as well (water, stained glass, ice), in a
   second pass after translucent terrain, so drawn after those blocks a ghost held over one would lie in the picture that
-  pass lights, as on 26.3. Written over the light it is not lit, at a price: before 26.3 the quads written over
-  Luminel's light go in ahead of translucent terrain, writing no depth, so a ghost or a chevron over stained glass, ice
-  or water shows behind it, tinted by it, where drawn after translucent blocks it showed in front. A warm white ghost
-  held on light blue stained glass at midnight read 91.3,91.3,111.2 on 1.21.11-neoforge, against 209.4,186.9,145.9 held
-  on black concrete; on 26.3-neoforge, where those quads go in after translucent terrain, 211.6,190.3,155.9 on the glass
-  (Luminel 0.1.0-alpha.7, 17 Nov 2026). Luminel draws both sides of a quad alike, so a translucent box written whole
-  would show its far faces through its near ones as strongly as them, where the game, from 1.21.11, dims a face turned
-  away to the ambient share of an entity's light (before 1.21.11 it draws it whole); so a box is written over the light
-  by its faces turned to the camera only (`Boxes.drawFacingCamera`), which looks as the ghost does without Luminel bar
-  the faint far edges, the nearest box first, each whole while Luminel's frame has room for all its faces, else none: a
-  box checked only for room for one more quad wrote up to three, Luminel dropping those past its cap, so a box could
-  show with a face missing.
+  pass lights, as on 26.3. Written over the light it is not lit. Written into the quads Luminel draws ahead of
+  translucent terrain, writing no depth, a ghost or a chevron over stained glass, ice or water showed behind it, tinted
+  by it, where drawn after translucent blocks it showed in front: a warm white ghost held on light blue stained glass at
+  midnight read 91.3,91.3,111.2 on 1.21.11-neoforge, against 209.4,186.9,145.9 held on black concrete, and
+  211.6,190.3,155.9 on 26.3-neoforge, where those quads went in after translucent terrain until Luminel 0.1.0-alpha.8
+  (Luminel 0.1.0-alpha.7, 17 Nov 2026); with alpha.8, which draws them ahead of it there too, seen as the play test
+  `ghost-glass` sees it, 139.4,131.7,131.5 on 1.21.11-neoforge and 139.4,131.8,133.3 on 26.3-neoforge. So since alpha.8
+  the ghost and the chevrons go into Luminel's overlay (`LitFrame.overlayQuads`, `OverLight.Batches.overlay`), drawn
+  once translucent blocks are, against their depth, as they are drawn without Luminel: in front of the stained glass and
+  water behind them in their own colour, the ghost on the glass reading 213.8,192.1,155.6 on 1.21.11-neoforge,
+  213.8,192.1,155.8 on 26.3-neoforge and 214.2,192.7,154.7 on 1.21.1-fabric (210.3,186.9,146.8 on the concrete there),
+  and hidden behind glass nearer than them, as behind any block. With Fabulous graphics on 1.21.11-neoforge, where
+  Luminel draws the overlay once the level is drawn, against the depth of its translucent blocks, the ghost on the glass
+  read 213.8,192.0,155.3; seen through a wall of light blue stained glass panes nearer the camera it did not show, the
+  floor there reading 10.5,16.0,38.5 as with nothing held, where from a camera beside the panes it read
+  162.1,144.7,114.3; and a red run's halo past Luminel's cap still showed through the water a block deep over it, 19.3
+  redder (red over green) than a white run's beside it (59.5,63.0,107.0 against 57.1,79.9,129.0; 19.1 with Fancy
+  graphics, 17 Nov 2026), as the halos stay in `quads()`. Luminel draws both sides of a quad alike, so a translucent box
+  written whole would show its far faces through its near ones as strongly as them, where the game, from 1.21.11, dims a
+  face turned away to the ambient share of an entity's light (before 1.21.11 it draws it whole); so a box is written
+  over the light by its faces turned to the camera only (`Boxes.drawFacingCamera`), which looks as the ghost does
+  without Luminel bar the faint far edges, the nearest box first, each whole while Luminel's frame has room for all its
+  faces, else none: a box checked only for room for one more quad wrote up to three, Luminel dropping those past its
+  cap, so a box could show with a face missing.
 - Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
   15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
   frame the panel is drawn, the halo is drawn round each piece of it as strongly as the sink did not show its
@@ -741,12 +756,15 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     drawn as the first is, blended, against the level's depth without writing it and in the game's fog, but once
     translucent blocks are: after translucent terrain on 1.21.1 to 26.2 with Fast or Fancy graphics and on 26.3, at the
     moment Luminel's mixin there gives, so stained glass or water nearer than a quad hides it as any block does; with
-    Fabulous graphics before 26.3, once the level is drawn, against the depth of its translucent blocks; and right
-    after the first batch where the game gives no such moment (26.3 should that mixin not apply, or a shader pack's
-    frame). Both batches come out of the one 8,192 quads a frame (`LitQuads.size` counts them together), so what is
-    added first still keeps its quads past the cap, and each is drawn back to front; the first goes ahead of
-    translucent terrain on 26.3 as well now, as it did on every other version, where with alpha.7 it went after it
-    there (section 4.6). The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x;
+    Fabulous graphics before 26.3, once the level is drawn, against the depth of its translucent blocks; and right after
+    the first batch where the game gives no such moment (26.3 should that mixin not apply, or a shader pack's frame).
+    Glowline writes the laying ghost and the chevrons into this second batch, so held on stained glass or water they
+    show in front of it in their own colour, as without Luminel, where in the first batch they showed behind it, tinted;
+    the halos, which lie on faces, stay in the first, so water in front of them shows them through (section 4.6, the
+    play test `ghost-glass`). Both batches come out of the one 8,192 quads a frame (`LitQuads.size` counts them
+    together), so what is added first still keeps its quads past the cap, and each is drawn back to front; the first
+    goes ahead of translucent terrain on 26.3 as well now, as it did on every other version, where with alpha.7 it went
+    after it there (section 4.6). The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x;
     it was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
     the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its lights given
     whole (`set`) each client tick of the panel, whether or not it is drawn, which renews the lease, so its light goes

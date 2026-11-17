@@ -18,8 +18,9 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Draws the chevrons strips carry ({@link StripChevrons}) each frame, after the level's translucent blocks, by each
  * version's {@link LitDrawing}, or, while a light renderer lays its light on the picture and draws over it, over that
- * light ({@link OverLight}), so a run Luminel lights beside them does not tint them: over each strip carrying one
- * within sight, a little arrowhead toward the end it points to, in the colour the strip shows, as bright as it glows.
+ * light, in the overlay drawn once translucent blocks are ({@link OverLight}), so a run Luminel lights beside them
+ * does not tint them, nor does stained glass or water behind them: over each strip carrying one within sight, a little
+ * arrowhead toward the end it points to, in the colour the strip shows, as bright as it glows.
  */
 public final class ChevronDrawing {
     /** How far from the player's eyes chevrons are drawn, in blocks. */
@@ -30,7 +31,7 @@ public final class ChevronDrawing {
 
     /** Has the chevrons drawn each frame after the level's translucent blocks, or over a light renderer's light. */
     public static void register(ClientPlatform platform) {
-        platform.worldDrawing(LitDrawing.drawing(OverLight.orInFrame(OverLight.Batches::onFaces,
+        platform.worldDrawing(LitDrawing.drawing(OverLight.orInFrame(OverLight.Batches::overlay,
             () -> Boxes.inLevel(now()))));
     }
 

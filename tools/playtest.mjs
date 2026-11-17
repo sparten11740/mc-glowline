@@ -1638,6 +1638,47 @@ function checkGhostColour(node) {
   }
 }
 
+// How far south of the player the ghost on glass check's floor lies, in blocks, as far west as the Luminel check's room
+// and beyond the ghost colour check's run and its light; and how much bluer, 0-255 of blue over red, a warm white ghost
+// held on light blue stained glass may be drawn than the same ghost held on black concrete beside it, for it to show
+// in front of the glass in its own colour: written into the quads Luminel draws ahead of translucent blocks, it showed
+// behind the glass, tinted by it, 55.6 and 57.4 bluer (139.4,131.7,131.5 on 1.21.11-neoforge and 139.4,131.8,133.3 on
+// 26.3-neoforge, against 209.4,186.9,145.9 on the concrete, Luminel 0.1.0-alpha.8, 17 Nov 2026); written into the
+// overlay Luminel draws once those blocks are, 5.3, 5.5 and 4.0 (213.8,192.1,155.6 on 1.21.11-neoforge,
+// 213.8,192.1,155.8 on 26.3-neoforge, and 214.2,192.7,154.7 against 210.3,186.9,146.8 on 1.21.1-fabric).
+const GHOST_GLASS_SOUTH = 92;
+const GHOST_GLASS_BLUER = 30;
+
+// With Luminel installed, the laying ghost held on stained glass shows in front of it in its own colour (docs/plan.md
+// 4.6, decision 15): at midnight, on black concrete, a player holding a warm white strip looks at the top of a block of
+// light blue stained glass, then at the top of a block of black concrete beside it, the HUD hidden, and the ghost on
+// the glass is drawn about as warm as the one on the concrete, not behind the glass, tinted blue by it; and it is drawn
+// on the concrete, bright over the black. The HUD is put back after.
+function checkGhostGlass(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [glass, row] = [x - LUMINEL_WEST, z + GHOST_GLASS_SOUTH];
+  const black = glass + 2;
+  const hud = must(node, "option hud").value;
+  try {
+    must(node, `server fill ${glass - 3} ${y - 1} ${row - 3} ${black + 3} ${y - 1} ${row + 3} `
+      + `minecraft:black_concrete; server setblock ${glass} ${y} ${row} minecraft:light_blue_stained_glass; `
+      + `server setblock ${black} ${y} ${row} minecraft:black_concrete; server give @p ${STRIP} 1; wait 5t; select 0; `
+      + `server tp @p ${glass + 1.5} ${y} ${row - 2.5} 0 40; server time set 18000; option hud off; wait 20t`);
+    const ghost = (column) => `face ${column},${y},${row} at 0.5,1,0.5; wait 30t; `
+      + `pixels spot=@${column + 0.5},${y + 1.04},${row + 0.5} r=0.03`;
+    const onGlass = must(node, ghost(glass)).spot;
+    const onBlack = must(node, ghost(black)).spot;
+    const blueness = (region) => region.b - region.r;
+    expect(onBlack.g >= GHOST_SHOWN, "with Luminel, the laying ghost is drawn",
+      `the ghost held on black concrete drawn ${rgb(onBlack)}, the bare black floor about 3 green`);
+    expect(blueness(onGlass) <= blueness(onBlack) + GHOST_GLASS_BLUER,
+      "with Luminel, a warm white ghost held on stained glass shows in front of it in its own colour, not behind it",
+      `the ghost drawn ${rgb(onGlass)} held on light blue stained glass, ${rgb(onBlack)} held on black concrete`);
+  } finally {
+    send(node, `?option hud ${hud}; ?server time set 1000`);
+  }
+}
+
 // How far west and south of the player the underwater check's pool lies, in blocks, beyond every other check's light,
 // which reaches 12 blocks; and how much redder, 0-255 of red over green, the water over the floor a pixel east of a
 // red run's strip must be drawn than beside a white run's, for the red halo to show through it: 18 where it shows,
@@ -1938,6 +1979,10 @@ const CHECKS = {
   "ghost-colour": {
     run: checkGhostColour, smoke: false, readsLuminel: true, needs: "luminel",
     about: "with Luminel, the laying ghost beside a red run keeps its own colour, not lit red by the run's light",
+  },
+  "ghost-glass": {
+    run: checkGhostGlass, smoke: false, readsLuminel: true, needs: "luminel",
+    about: "with Luminel, the laying ghost held on stained glass shows in front of it in its own colour",
   },
 };
 
