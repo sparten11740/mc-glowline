@@ -787,12 +787,13 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     Luminel drops one that throws, so each of Glowline's unit tests of its sink starts with Luminel calling none of the
     drawings the tests before it handed over. And to 0.1.0-alpha.10 the same day, whose API is alpha.9's and whose test
     kit reads a frame's quads back as corners in the world (`TestLuminel.corners`, `overlayCorners`), which those tests
-    read in place of decoding Luminel's bytes themselves; and under whose light the game's particles beside a light
-    standing in take its colour, where they came out grey as the game's light of the blocks it stands in for filled
-    them (Glowline's puff of smoke beside a lit run), and items in frames, dropped or on display take it on 1.21.1 and
-    1.21.11 as on 26.x. The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x; it
-    was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
-    the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its lights given
+    read in place of decoding Luminel's bytes themselves; and the first version sure to hold the fixes of alpha.9's last
+    jars: the game's particles beside a light standing in take its colour, where they came out grey as the game's light
+    of the blocks it stands in for filled them (Glowline's puff of smoke beside a lit run), and items in frames, dropped
+    or on display take it on 1.21.1 and 1.21.11 as on 26.x. The first range, Jan's `[0.1,1)` started at an alpha, took
+    every 0.x; it was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is
+    built against the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its
+    lights given
     whole (`set`) each client tick of the panel, whether or not it is drawn, which renews the lease, so its light goes
     soon after the panel stops ticking, and cleared once the panel leaves the client's level; one segment light per
     straight piece of its runs, facing out of the face its strips lie on. The lights were first given from the panel's
