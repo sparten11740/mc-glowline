@@ -149,7 +149,8 @@ class LuminelSinkTest {
         int[] written = new int[1];
         writing = (batches, camera) -> written[0] = fill(batches.onFaces());
         LitFrame frame = frame();
-        assertEquals(LitQuads.max(), frame.quads().size(), "the frame filled");
+        assertEquals(LitQuads.max(), quadsIn(frame.quads()), "the frame filled, in its quads");
+        assertEquals(0, quadsIn(frame.overlayQuads()), "none in its overlay quads");
         assertEquals(LitQuads.max(), written[0], "and the writing stopped there");
     }
 
@@ -158,7 +159,8 @@ class LuminelSinkTest {
         boolean[] room = new boolean[2];
         writing = (batches, camera) -> fillAllButOne(batches.onFaces(), batches.onFaces(), room);
         LitFrame frame = frame();
-        assertEquals(LitQuads.max() - 1, frame.quads().size(), "the frame filled but for one quad");
+        assertEquals(LitQuads.max() - 1, quadsIn(frame.quads()), "the frame filled but for one quad, in its quads");
+        assertEquals(0, quadsIn(frame.overlayQuads()), "none in its overlay quads");
         assertTrue(room[0], "with room for that one");
         assertFalse(room[1], "and none for two");
     }
@@ -173,7 +175,9 @@ class LuminelSinkTest {
         boolean[] room = new boolean[2];
         writing = (batches, camera) -> fillAllButOne(batches.overlay(), batches.onFaces(), room);
         LitFrame frame = frame();
-        assertEquals(LitQuads.max() - 1, frame.overlayQuads().size(), "the frame filled but for one quad");
+        assertEquals(LitQuads.max() - 1, quadsIn(frame.overlayQuads()),
+            "the frame filled but for one quad, in its overlay quads");
+        assertEquals(0, quadsIn(frame.quads()), "none in its quads");
         assertTrue(room[0], "with room for that one in the quads");
         assertFalse(room[1], "and none for two");
     }
@@ -233,7 +237,9 @@ class LuminelSinkTest {
         LuminelSink joined = new LuminelSink();
         OverLight.drawThrough(joined);
         assertTrue(inFrame.get().isEmpty(), "what is handed over waits for Luminel's call");
-        assertTrue(frame().quads().size() > 0, "and is written over Luminel's light in it");
+        LitFrame written = frame();
+        assertTrue(quadsIn(written.overlayQuads()) > 0, "and is written over Luminel's light in it, in its overlay");
+        assertEquals(0, quadsIn(written.quads()), "none of it in its quads");
 
         LightStatus laying = LuminelApi.status();
         luminel.status(LightStatus.none());
@@ -279,6 +285,14 @@ class LuminelSinkTest {
         public void draw(VertexSink sink, Matrix4f pose, Vec3 camera) {
             Halos.draw(sink, panelPose(), haloQuad(), HALO);
         }
+    }
+
+    /**
+     * How many whole quads a batch of a frame holds, its own alone, read back from its corners: where the frame's size
+     * counts both batches together, so a quad written into the wrong one would count alike.
+     */
+    private static int quadsIn(LitQuads batch) {
+        return batch.corners().remaining() / (CORNERS * CORNER_BYTES);
     }
 
     /** The alpha of each corner of a batch's corners, in order, 0 to 255. */
