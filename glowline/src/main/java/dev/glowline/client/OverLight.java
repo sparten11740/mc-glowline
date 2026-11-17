@@ -1,5 +1,6 @@
 package dev.glowline.client;
 
+import dev.glowline.Glowline;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
@@ -14,7 +15,10 @@ import org.joml.Matrix4f;
  * client half hands over what it draws ({@link #orInFrame}), which is written into the quads the light renderer draws
  * over its light once it has laid it, while it says it will; otherwise, and where no light renderer takes the place of
  * none, it is drawn within the frame as it always was. A light renderer takes that place as the client starts, where
- * its mod is loaded ({@link dev.glowline.compat.Compat}).
+ * its mod is loaded ({@link dev.glowline.compat.Compat}). Should writing over its light ever fail, as with a renderer
+ * missing what Glowline calls, everything is drawn within the frame for the rest of the session, said once in the log:
+ * Luminel never again calls a drawing that threw, though it still says it will draw over its light, so what waited for
+ * that moment would be drawn nowhere.
  */
 public final class OverLight {
     /** What lays light on the picture of a frame and then draws the quads it is handed over that light. */
@@ -63,6 +67,8 @@ public final class OverLight {
 
     /** The light renderer in use: set as the client starts, on whichever thread its loader starts mods on. */
     private static volatile Renderer renderer = NONE;
+    /** Whether writing over the renderer's light has failed this session, so everything is drawn within the frame. */
+    private static volatile boolean failed;
     /** What the features' client halves handed over, each giving what it draws in the frame as it is asked. */
     private static final List<Supplier<? extends LitQuads>> HANDED_OVER = new CopyOnWriteArrayList<>();
 
@@ -82,14 +88,29 @@ public final class OverLight {
      */
     public static Supplier<LitQuads> orInFrame(Supplier<? extends LitQuads> light) {
         HANDED_OVER.add(light);
-        return () -> renderer.drawsOverLight() ? NOTHING : light.get();
+        return () -> drawsOverLight() ? NOTHING : light.get();
+    }
+
+    /** Whether what is handed over is written over the renderer's light this frame: never once that has failed. */
+    private static boolean drawsOverLight() {
+        return !failed && renderer.drawsOverLight();
     }
 
     /**
      * Writes what each feature handed over gives now into what the renderer draws over its light, once it has laid it:
-     * by a pose holding no turn of the view, from where the frame's camera is.
+     * by a pose holding no turn of the view, from where the frame's camera is; nothing once that has failed, as it is
+     * drawn within the frame from then on.
      */
     private static void write(VertexSink corners, Vec3 camera) {
-        HANDED_OVER.forEach(light -> light.get().draw(corners, new Matrix4f(), camera));
+        if (failed) {
+            return;
+        }
+        try {
+            HANDED_OVER.forEach(light -> light.get().draw(corners, new Matrix4f(), camera));
+        } catch (RuntimeException | LinkageError failure) {
+            failed = true;
+            Glowline.LOG.error("Drawing over the light renderer's light failed: what Glowline drew there is drawn "
+                + "within the frame from now on", failure);
+        }
     }
 }

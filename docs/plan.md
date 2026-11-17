@@ -332,7 +332,10 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   from Glowline. The moment is taken only while Luminel says it will call it (`LightStatus.afterLights`, asked each
   frame through `OverLight.Renderer.drawsOverLight`, the frame's own answer from its start since
   0.1.0-alpha.6), which it does not with no backend, under Veil, or where a shader pack draws its lights or none are
-  drawn; otherwise, and without Luminel, the halos are drawn within the frame's pass
+  drawn. Should writing over the light ever fail (a Luminel missing what Glowline calls, say), Luminel never calls that
+  drawing again though it still says it will draw over its light, which hid every halo for the rest of the session;
+  now `OverLight` catches the failure, says so once in the log and draws everything within the frame's pass from
+  then on, all but the frame it failed in. Otherwise, and without Luminel, the halos are drawn within the frame's pass
   (`ClientPlatform.worldDrawingInPass`: before translucent terrain, once the block entities are drawn, up to 1.21.11;
   with the frame's collector from 26.1, as the panel's own were), through each tree's `LitDrawing`, which draws the
   laying ghost and the chevrons too, and look as they always did: on 26.3 water and stained glass show them through (the
@@ -673,9 +676,10 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     its light, takes flat coloured quads (`LitFrame.quads`, at most 8,192 a frame, every mod's together) and draws them
     itself once every mod has added its own, against the level's depth and in the game's fog, so the halos need no
     drawing of Glowline's own there; which says from the start of a frame whether it will call that moment
-    (`LightStatus.afterLights`), so a halo is drawn within the frame's pass or over the light, never both and never
-    neither; and whose renderer leaves a light standing in alone on its own block from its first frame, not only once it
-    has settled (Luminel's 555e832). The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x;
+    (`LightStatus.afterLights`), so a halo is drawn within the frame's pass or over the light, never both, and, once
+    a drawing over the light has failed, within the frame's pass for good (section 4.6); and whose renderer leaves a
+    light standing in alone on its own block from its first frame, not only once it has settled (Luminel's 555e832).
+    The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x;
     it was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
     the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its lights given
     whole (`set`) each client tick of the panel, whether or not it is drawn, which renews the lease, so its light goes
