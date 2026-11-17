@@ -328,7 +328,7 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   room (`VertexSink.room`), so it is the farthest panels' halos that are left out, the same ones frame after frame.
   What is written over the light goes in the order the features handed it over, the laying ghost's, the chevrons' and
   then the halos, as `GlowlineClient` starts the features, whichever of Luminel's batches each goes into, as since
-  0.1.0-alpha.8 they share its 8,192 quads a frame (`LitQuads.size` counts both), so past the cap the halos are left
+  0.1.0-alpha.8 they share its 8,192 quads a frame (`LitQuads.room` counts both), so past the cap the halos are left
   out first, all but the last quad or two: a box of the ghost's or the chevrons' is left out whole where the frame has
   no room for all its faces turned to the camera, at most three, and what comes after it may take the room it leaves.
   Each halo's corners are placed from the camera by the pose its panel's renderer drew the panel in, which from 1.21.1,
@@ -778,8 +778,9 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     together), so what is added first still keeps its quads past the cap, and each is drawn back to front; the first
     goes ahead of translucent terrain on 26.3 as well now, as it did on every other version, where with alpha.7 it went
     after it there (section 4.6). And to 0.1.0-alpha.9 the same day, whose batches say whether so many more whole quads
-    fit in the frame, every mod's and every batch's together, a quad begun among them (`LitQuads.room`); which drops
-    every quad a drawing that throws has added, in both batches, where before it kept those added before the throw
+    fit in the frame, every mod's and every batch's together, a quad begun among them (`LitQuads.room`), which
+    Glowline's batches over its light ask in place of counting whole quads against `LitQuads.max` themselves; which
+    drops every quad a drawing that throws has added, in both batches, where before it kept those added before the throw
     (Glowline catches a feature failing as it writes there itself, so this reaches only a failure in Glowline's own
     reading of Luminel's frame); and whose test kit drops the drawings handed to it (`TestLuminel.dropAfterLights`), as
     Luminel drops one that throws. The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x; it was narrowed

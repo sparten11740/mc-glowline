@@ -35,11 +35,11 @@ import org.junit.jupiter.api.Test;
  * What Glowline writes over Luminel's light reaches Luminel's frame as it was written (docs/plan.md 4.6, decision 15):
  * a halo's corners in their order, from the camera once Luminel takes the camera off again, the halo clear at its soft
  * edge; into the batch of Luminel's it was handed over for, what lies on faces into its quads and what stands over the
- * world into its overlay quads; and each batch has room for as many more quads as the frame takes, both batches
- * together, before it holds the most Luminel draws, so the writing stops there, never with a box or a halo half
- * written. It is written there only while Luminel calls Glowline's drawing, by Luminel's word: not where Luminel lays
- * no light, and never once the drawing has thrown in Luminel's call or Glowline has stopped it, so what a feature hands
- * over to wait for it goes back to the frame's pass. Played against Luminel's test kit, without the game.
+ * world into its overlay quads; and each batch has room for as many more quads as Luminel says the frame takes, both
+ * batches together, so the writing stops there, never with a box or a halo half written. It is written there only while
+ * Luminel calls Glowline's drawing, by Luminel's word: not where Luminel lays no light, and never once the drawing has
+ * thrown in Luminel's call or Glowline has stopped it, so what a feature hands over to wait for it goes back to the
+ * frame's pass. Played against Luminel's test kit, without the game.
  */
 class LuminelSinkTest {
     /** Where the frame's camera is in the world, in blocks, far from the origin as a player's often is. */
@@ -145,31 +145,10 @@ class LuminelSinkTest {
             "the halo's quad into the quads, alone there");
     }
 
-    @Test
-    void theSinkHasNoRoomOnceTheFrameHoldsTheMostQuadsLuminelDraws() {
-        int[] written = new int[1];
-        writing = (batches, camera) -> written[0] = fill(batches.onFaces());
-        LitFrame frame = frame();
-        assertEquals(LitQuads.max(), quadsIn(frame.quads()), "the frame filled, in its quads");
-        assertEquals(0, quadsIn(frame.overlayQuads()), "none in its overlay quads");
-        assertEquals(LitQuads.max(), written[0], "and the writing stopped there");
-    }
-
-    @Test
-    void theSinkHasRoomForAsManyQuadsAsTheFrameStillTakes() {
-        boolean[] room = new boolean[2];
-        writing = (batches, camera) -> fillAllButOne(batches.onFaces(), batches.onFaces(), room);
-        LitFrame frame = frame();
-        assertEquals(LitQuads.max() - 1, quadsIn(frame.quads()), "the frame filled but for one quad, in its quads");
-        assertEquals(0, quadsIn(frame.overlayQuads()), "none in its overlay quads");
-        assertTrue(room[0], "with room for that one");
-        assertFalse(room[1], "and none for two");
-    }
-
     /**
-     * Luminel's batches draw from the one most quads it draws in a frame, so what is written into the one counts
-     * against the room the other has, and what was handed over first keeps its quads past that, whichever batch it went
-     * into.
+     * Each batch has the room Luminel's frame says it has, and Luminel's batches draw from the one most quads it draws
+     * in a frame, so what is written into the one counts against the room the other has, and what was handed over first
+     * keeps its quads past that, whichever batch it went into.
      */
     @Test
     void eachBatchHasRoomForNoMoreQuadsThanTheFrameStillTakesInBoth() {
@@ -312,19 +291,6 @@ class LuminelSinkTest {
     /** A drawing over the light failing as it would with a Luminel missing what Glowline calls. */
     private static void missingFromLuminel(OverLight.Batches batches, Vec3 camera) {
         throw new NoSuchMethodError("dev.luminel.api.LitFrame.quads()");
-    }
-
-    /**
-     * Writes quads into a sink while it has room for one, or one past the most Luminel draws should it always have;
-     * how many.
-     */
-    private static int fill(VertexSink corners) {
-        int quads = 0;
-        while (corners.room(1) && quads <= LitQuads.max()) {
-            writeQuad(corners);
-            quads++;
-        }
-        return quads;
     }
 
     /**
