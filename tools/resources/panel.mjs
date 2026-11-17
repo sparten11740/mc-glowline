@@ -74,9 +74,9 @@ function model(modId, { from, to }) {
 }
 
 /**
- * The blockstate: each mount's model, turned for each way the panel faces, alike for every part and for every turn a
- * contraption leaves its face with (PanelBlock.TURN), which the variants leave unnamed, as the casing looks the same
- * either way.
+ * The blockstate: each mount's model, turned for each way the panel faces, alike for every part, for every turn a
+ * contraption leaves its face with (PanelBlock.TURN) and under water or not (PanelBlock.WATERLOGGED), which the
+ * variants leave unnamed, as the casing looks the same either way.
  */
 function blockstate(modId) {
   const variants = Object.keys(MOUNTS).flatMap((face) => Object.entries(TURNS).flatMap(([facing, y]) => PARTS

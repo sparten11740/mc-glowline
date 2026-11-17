@@ -50,14 +50,15 @@ public final class WidePanelItem extends BlockItem {
         return fits ? left : null;
     }
 
-    /** Places the left half, and then the right half beside it. */
+    /** Places the left half, and then the right half beside it, under water if water is there. */
     @Override
     protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
         if (!super.placeBlock(context, state)) {
             return false;
         }
+        Level level = context.getLevel();
         BlockPos beside = PanelBlock.partner(state, context.getClickedPos());
-        return context.getLevel().setBlock(beside, state.setValue(PanelBlock.PART, PanelPart.RIGHT),
-            Block.UPDATE_ALL);
+        return level.setBlock(beside, PanelBlock.inWaterAt(state.setValue(PanelBlock.PART, PanelPart.RIGHT), level,
+            beside), Block.UPDATE_ALL);
     }
 }

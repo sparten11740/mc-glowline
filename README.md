@@ -79,7 +79,8 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 - **Calm lights**: if moving light is hard for you, set `calmLights` to `on` in `config/glowline-client.json` (it
   follows the game's "Hide Lightning Flashes" by default): every run moves slowly and softly, never flashing. A server
   can set `calmWorld` in `config/glowline.json` to make it so for everyone.
-- Strips lie under water as rails do, and come off, giving the strip back, when what holds them goes.
+- Strips lie under water as rails do, and panels as signs do; both come off, giving themselves back, when what holds
+  them goes, and the water stays.
 
 ## Works with
 

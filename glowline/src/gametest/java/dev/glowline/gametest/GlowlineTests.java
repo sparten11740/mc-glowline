@@ -115,6 +115,7 @@ public final class GlowlineTests {
         tests.put("controller_panels_hang_on_walls_and_ceilings", ControllerGameTests::panelsHangOnWallsAndCeilings);
         tests.put("controller_panel_turns_round_any_axis", ControllerGameTests::panelTurnsRoundAnyAxis);
         tests.put("controller_panel_drops_itself", ControllerGameTests::panelDropsItself);
+        tests.put("controller_panel_lies_under_water", ControllerGameTests::panelLiesUnderWater);
         tests.put("redstone_switch_follows_the_signal", RedstoneGameTests::switchFollowsTheSignal);
         tests.put("redstone_scenes_pick_by_signal", RedstoneGameTests::scenesPickBySignal);
         tests.put("redstone_comparator_reads_the_gauge", RedstoneGameTests::comparatorReadsTheGauge);

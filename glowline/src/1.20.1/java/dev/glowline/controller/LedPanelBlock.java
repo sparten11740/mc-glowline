@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -41,10 +42,16 @@ public final class LedPanelBlock extends PanelBlock {
         super.onRemove(state, level, pos, now, moved);
     }
 
-    /** A wide panel's half goes, its drops and all, once its other half is gone; else it stays while held. */
+    /**
+     * A wide panel's half goes, its drops and all, once its other half is gone; else it stays while held. Under water,
+     * the water flows on.
+     */
     @Override
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighbour, LevelAccessor level,
         BlockPos pos, BlockPos neighbourPos) {
+        if (state.getValue(WATERLOGGED)) {
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
         return partnerGone(state, direction, neighbour) ? Blocks.AIR.defaultBlockState()
             : super.updateShape(state, direction, neighbour, level, pos, neighbourPos);
     }

@@ -12,6 +12,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -46,10 +47,16 @@ public final class LedPanelBlock extends PanelBlock {
         return touched(level, pos, state, hit) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
-    /** A wide panel's half goes, its drops and all, once its other half is gone; else it stays while held. */
+    /**
+     * A wide panel's half goes, its drops and all, once its other half is gone; else it stays while held. Under water,
+     * the water flows on.
+     */
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
         Direction direction, BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
         return partnerGone(state, direction, neighbour) ? Blocks.AIR.defaultBlockState()
             : super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighbour, random);
     }

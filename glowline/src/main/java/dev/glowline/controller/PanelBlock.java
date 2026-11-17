@@ -11,23 +11,28 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -37,12 +42,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * A controller as a block, the same on every Minecraft version (docs/plan.md 4.3): a slim panel of dark glass in a
  * black casing, a block square, hung on a wall, a floor or a ceiling as a button is, and gone with what holds it; solid
- * where it is drawn. Touched on its face, the control there changes its runs (see {@link PanelControls}). A wide
- * panel is two of its blocks side by side ({@link PanelPart}): the left the controller, showing two pages, the right
- * handing its touches to the left; either gone, the other goes too. Each version's {@link LedPanelBlock} adds the
- * overrides whose signatures are that version's own, handing the work here.
+ * where it is drawn. Hung in water, or with water poured on it, it lies under it as a sign does, and the water stays
+ * when it goes. Touched on its face, the control there changes its runs (see {@link PanelControls}). A wide panel is
+ * two of its blocks side by side ({@link PanelPart}): the left the controller, showing two pages, the right handing
+ * its touches to the left; either gone, the other goes too. Each version's {@link LedPanelBlock} adds the overrides
+ * whose signatures are that version's own, handing the work here.
  */
-public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock implements EntityBlock {
+public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock
+    implements SimpleWaterloggedBlock, EntityBlock {
     /** The rising chime a panel placed sounds, as its light runs out along its runs: a beacon powering up, high. */
     private static final PanelControls.Note PLACED_CHIME = new PanelControls.Note(SoundEvents.BEACON_ACTIVATE, 1.6F);
     /** Which part of a panel a block is: a single panel, or a wide panel's left or right half. */
@@ -53,16 +60,37 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
      * as it was drawn while it turned. A world saved before panels turned holds none.
      */
     public static final IntegerProperty TURN = IntegerProperty.create("turn", 0, 3);
+    /** Whether it lies under water, hung in water or with water poured on it; in a world saved before, never. */
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     protected PanelBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACE, AttachFace.WALL).setValue(FACING, Direction.NORTH)
-            .setValue(PART, PanelPart.SINGLE).setValue(TURN, 0));
+            .setValue(PART, PanelPart.SINGLE).setValue(TURN, 0).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACE, FACING, PART, TURN);
+        builder.add(FACE, FACING, PART, TURN, WATERLOGGED);
+    }
+
+    /** Hung as a button is, under the water where it is hung, if any is there. */
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState hung = super.getStateForPlacement(context);
+        return hung == null ? null : inWaterAt(hung, context.getLevel(), context.getClickedPos());
+    }
+
+    /** A panel's state, under water where a block holds water, else not: each half of a wide panel by its own block. */
+    static BlockState inWaterAt(BlockState panel, BlockGetter level, BlockPos pos) {
+        return panel.setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
+    }
+
+    /** The water it lies under, or none. */
+    @Override
+    public FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : Fluids.EMPTY.defaultFluidState();
     }
 
     /** Where the other half of a wide panel is, from one half: right of the left half, left of the right half. */
@@ -98,7 +126,8 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
     /**
      * A wide panel's right half about to be broken by a player in creative mode takes its left half with it, dropping
      * nothing, as a door's top takes its bottom: else the left half, going because the right went, would drop the wide
-     * panel all the same. Its left half broken so needs nothing: the right half it takes drops nothing.
+     * panel all the same. Its left half broken so needs nothing: the right half it takes drops nothing. Under water,
+     * the left half leaves its water behind, as a door's other half does.
      */
     static void breaking(Level level, BlockPos pos, BlockState state, Player player) {
         BlockPos other = partner(state, pos);
@@ -107,7 +136,8 @@ public abstract class PanelBlock extends FaceAttachedHorizontalDirectionalBlock 
             || !paired(state, there)) {
             return;
         }
-        level.setBlock(other, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+        level.setBlock(other, there.getFluidState().createLegacyBlock(),
+            Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
         level.levelEvent(player, LevelEvent.PARTICLES_DESTROY_BLOCK, other, Block.getId(there));
     }
 
