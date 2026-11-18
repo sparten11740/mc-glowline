@@ -48,7 +48,8 @@ plan and its milestones; `README.md` is for players and stays short.
   and the controller (`controller/`: the LED panel, `PanelControls` laying out its face, `PanelBlockEntity` lighting
   its runs, `PanelRuns` keeping which controller lights which strip, `PanelPower` paying for its light where the
   server's `PowerSwitch` has panels take energy (`rules/PowerStore`), `rules/Mode` the modes as pure functions, and in
-  `client/` the face's art drawn through `Shapes`, `RunLights`, a moving mode drawn over the run's bars, and
+  `client/` the face's art drawn through `Shapes`, `RunLights`, a moving mode drawn over the run's bars,
+  `PanelCaptions`, the words for the tile the crosshair rests on said over the hotbar (each control's `caption`), and
   `GlowLights`, the one sink a panel's client tick hands its runs' light to, as straight pieces (`RunStretches`), its
   renderer handing its runs to `HaloDrawing`, which hands every panel's halos to `client/OverLight` each frame (within
   the frame's pass, `ClientPlatform.worldDrawingInPass`, where no light renderer draws over its light), each as

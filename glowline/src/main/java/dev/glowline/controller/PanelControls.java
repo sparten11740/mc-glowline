@@ -12,9 +12,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -23,11 +25,13 @@ import net.minecraft.world.level.Level;
 /**
  * Where a controller's controls lie on its face, as touch-panel tiles (see {@link PanelTiles}), so the server makes out
  * what a touch landed on and a client lights up the tile under the crosshair by the same tiles (docs/plan.md 4.3).
- * Every control is a picture or a colour, never a word. The face shows one page at a time, picked by the tabs along its
- * bottom, each a picture: the paint drop's page holds a swatch for each of the strip's colours, round the colour wheel
- * and then the whites and greys, and one for the run's own colours; the sun's page holds four suns, from a dark ring
- * struck through (dark) to blazing. A wide panel's halves share the pages between them (see {@link PanelPart}), each
- * with tabs only for its own. Positions are in blocks on the face, from its bottom left corner as the viewer sees it.
+ * Every control is a picture or a colour, never a word alone: its words, its name and what it does, are said over the
+ * hotbar only while the crosshair rests on it, for those who read. The face shows one page at a time, picked by the
+ * tabs along its bottom, each a picture: the paint drop's page holds a swatch for each of the strip's colours, round
+ * the colour wheel and then the whites and greys, and one for the run's own colours; the sun's page holds four suns,
+ * from a dark ring struck through (dark) to blazing. A wide panel's halves share the pages between them (see
+ * {@link PanelPart}), each with tabs only for its own. Positions are in blocks on the face, from its bottom left corner
+ * as the viewer sees it.
  */
 public final class PanelControls {
     /** What touching a tile does: to the setting of the runs, and to the page the face shows; and how it sounds. */
@@ -37,6 +41,9 @@ public final class PanelControls {
 
         /** The sound it makes as it is touched. */
         Note note();
+
+        /** Its words for those who read: its name and what touching it does, said while the crosshair rests on it. */
+        Component caption();
 
         /** The page the face shows once this control is touched. */
         default Page pageAfter(Page shown) {
@@ -112,6 +119,12 @@ public final class PanelControls {
             int semitones = (int) Math.round(along * SWATCH_RANGE);
             return new Note(SoundEvents.NOTE_BLOCK_CHIME.value(), LOWEST_PITCH * (float) Math.pow(2, semitones / 12.0));
         }
+
+        @Override
+        public Component caption() {
+            return colour == null ? Component.translatable(CAPTION + "own_colours")
+                : Component.translatable(CAPTION + "colour", Component.translatable(COLOUR + colour.name()));
+        }
     }
 
     /**
@@ -134,6 +147,11 @@ public final class PanelControls {
             return glow == Glow.DARK ? new Note(SoundEvents.BEACON_DEACTIVATE, DARK_PITCH)
                 : new Note(SoundEvents.AMETHYST_BLOCK_CHIME, LOWEST_PITCH + SUN_STEP * glow.ordinal());
         }
+
+        @Override
+        public Component caption() {
+            return Component.translatable(CAPTION + "glow." + lowerCase(glow));
+        }
     }
 
     /** A tab, turning the face to its page, as a book's page turns. */
@@ -151,6 +169,11 @@ public final class PanelControls {
         @Override
         public Page pageAfter(Page shown) {
             return page;
+        }
+
+        @Override
+        public Component caption() {
+            return Component.translatable(CAPTION + "page." + lowerCase(page));
         }
     }
 
@@ -173,6 +196,11 @@ public final class PanelControls {
         public Note note() {
             return ModeNotes.NOTES.get(mode);
         }
+
+        @Override
+        public Component caption() {
+            return named("mode", lowerCase(mode));
+        }
     }
 
     /** A redstone setting's tile, a picture of what it does: the runs answer redstone so. It clicks as a lever does. */
@@ -185,6 +213,11 @@ public final class PanelControls {
         @Override
         public Note note() {
             return new Note(SoundEvents.LEVER_CLICK, REDSTONE_PITCH + REDSTONE_STEP * redstone.ordinal());
+        }
+
+        @Override
+        public Component caption() {
+            return named("redstone", lowerCase(redstone));
         }
     }
 
@@ -212,6 +245,11 @@ public final class PanelControls {
         public boolean isSet(LightSetting setting, Page page, int signal) {
             return setting.redstone() == RedstoneSetting.SCENES && RedstoneSetting.sceneOf(signal) == scene;
         }
+
+        @Override
+        public Component caption() {
+            return Component.translatable(CAPTION + "scene", scene + 1);
+        }
     }
 
     /**
@@ -232,6 +270,11 @@ public final class PanelControls {
         @Override
         public boolean isSet(LightSetting setting, Page page, int signal) {
             return setting.alarm();
+        }
+
+        @Override
+        public Component caption() {
+            return Component.translatable(CAPTION + "alarm");
         }
     }
 
@@ -255,6 +298,12 @@ public final class PanelControls {
     private static final float LOCKED_PITCH = 0.5F;
     /** How high the alarm's tile rings, as a pitch. */
     private static final float ALARM_PITCH = 1.5F;
+    /**
+     * Where the controls' words are in the lang files (tools/resources/panel.mjs writes them): each caption's, and each
+     * strip colour's name, by the name it is saved by.
+     */
+    private static final String CAPTION = "glowline.caption.";
+    private static final String COLOUR = "glowline.colour.";
     /** How much higher each lit sun rings than the one below it, and how high the dark one powers down. */
     private static final float SUN_STEP = 0.35F;
     private static final float DARK_PITCH = 1.4F;
@@ -315,6 +364,20 @@ public final class PanelControls {
     }
 
     private PanelControls() {
+    }
+
+    /**
+     * The words for a mode's or a redstone setting's tile: its name, the one Jade's tooltip gives it too, and what it
+     * does.
+     */
+    private static Component named(String kind, String key) {
+        return Component.translatable(CAPTION + "named", Component.translatable("glowline." + kind + "." + key),
+            Component.translatable(CAPTION + kind + "." + key));
+    }
+
+    /** A value's name as its lang keys have it. */
+    private static String lowerCase(Enum<?> value) {
+        return value.name().toLowerCase(Locale.ROOT);
     }
 
     /**

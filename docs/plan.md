@@ -523,9 +523,10 @@ most four times a second, and the tick time measured.
 
 ## 7. Children, discovery and feedback
 
-Every cue is a picture, a colour or a sound; tile names show as tooltips only for those who read. A child learns by
-doing: the ghost shows where a strip goes, joints snap, a refused strip thunks, the controller's wave shows what it
-drives, and a dark run's lamp says why. Colour pairs that red-green colour-blind players confuse are never used for
+Every cue is a picture, a colour or a sound; words only add to them, for those who read: a panel's tile the crosshair
+rests on is named over the hotbar with what touching it does (`PanelCaptions`, each control's `caption`), and Jade's
+tooltip names a panel's mode and redstone setting. A child learns by doing: the ghost shows where a strip goes, joints
+snap, a refused strip thunks, the controller's wave shows what it drives, and a dark run's lamp says why. Colour pairs that red-green colour-blind players confuse are never used for
 Club's partner colours or the gauge's ends.
 
 ## 8. Other mods

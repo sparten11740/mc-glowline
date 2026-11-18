@@ -2,6 +2,7 @@
 // a single panel and either half of a wide one, its items, a single panel's and a wide one's, their textures, what it
 // drops and its names; and the plain white texture its face is drawn over at run time, which tints every tile and
 // picture its colour (controller/client).
+import { stripColours } from "../nodes.mjs";
 import { png } from "./encoding.mjs";
 import { CASING } from "./strip.mjs";
 
@@ -105,9 +106,53 @@ const MODE_NAMES = {
   flicker: "Candle", fill: "Fill", alternate: "Alternate",
 };
 const REDSTONE_NAMES = {
-  switch: "Switch", inverted: "Inverted switch", toggle: "Toggle", dimmer: "Dimmer", scenes: "Scenes",
-  gauge: "Gauge", pulse: "Pulse",
+  off: "No redstone", switch: "Switch", inverted: "Inverted switch", toggle: "Toggle", dimmer: "Dimmer",
+  scenes: "Scenes", gauge: "Gauge", pulse: "Pulse",
 };
+
+// The words for each tile of a panel's face (PanelControls' captions), said over the hotbar while the crosshair rests
+// on it, for those who read (docs/plan.md 7): its name and what touching it does. A mode's or a redstone setting's is
+// its name above and what it does, joined by "named", so a language may order them its own way.
+const CAPTIONS = {
+  named: "%s: %s",
+  colour: "%s: the whole run in this colour",
+  own_colours: "Own colours: each strip in the colour it was laid in",
+  "glow.dark": "Off: the run goes dark",
+  "glow.low": "Low: the run glows dimly",
+  "glow.mid": "Medium: the run glows softly",
+  "glow.full": "Full: the run glows brightly",
+  "page.colours": "Colours",
+  "page.light": "Brightness and moving light",
+  "page.redstone": "Redstone",
+  "mode.still": "steady light",
+  "mode.breathe": "the whole run brightens and dims slowly, as breathing",
+  "mode.chase": "comets of light run along the strips",
+  "mode.rainbow": "the colours of the rainbow flow along the run",
+  "mode.sparkle": "strips twinkle here and there",
+  "mode.club": "pulses to a beat, swapping with a second colour",
+  "mode.flicker": "each strip flickers like a candle",
+  "mode.fill": "the run fills with light from the panel out, then empties",
+  "mode.alternate": "every other strip in a second colour, the two swapping now and then",
+  "redstone.off": "a redstone signal beside the panel changes nothing",
+  "redstone.switch": "the run is lit while the panel is powered",
+  "redstone.inverted": "the run is lit while the panel is not powered",
+  "redstone.toggle": "each redstone pulse switches the run on or off",
+  "redstone.dimmer": "a stronger redstone signal makes the run brighter",
+  "redstone.scenes": "the redstone signal's strength picks one of the four scenes",
+  "redstone.gauge": "the redstone signal lights a share of the run, like a meter",
+  "redstone.pulse": "each redstone pulse sends a bright pulse along the run",
+  scene: "Scene %s: touch to keep the panel's look as this scene",
+  alarm: "Alarm: a bell rings and the run pulses orange-red while a monster is near",
+};
+
+/**
+ * Each strip colour's name, by the name it is saved by, for the swatches' words: its strip's name without "LED Strip",
+ * but warm white's, which is the plain LED Strip and so names no colour.
+ */
+function colourNames() {
+  return Object.fromEntries(stripColours().map(({ name, label }) =>
+    [name, name === "warm_white" ? "Warm White" : label.replace(/ LED Strip$/, "")]));
+}
 
 /** Lang entries under a prefix, from names by their keys. */
 function names(prefix, byKey) {
@@ -129,6 +174,8 @@ export function panelResources(out) {
     [`item.${modId}.led_panel_wide`]: "Wide LED Panel" });
   out.lang(names(`${modId}.mode`, MODE_NAMES));
   out.lang(names(`${modId}.redstone`, REDSTONE_NAMES));
+  out.lang(names(`${modId}.caption`, CAPTIONS));
+  out.lang(names(`${modId}.colour`, colourNames()));
   // Made of redstone, a comparator, a pane of glass and a copper ingot (docs/plan.md 6).
   out.shapeless("led_panel", ["minecraft:redstone", "minecraft:comparator", "minecraft:glass_pane",
     "minecraft:copper_ingot"], `${modId}:led_panel`, 1);

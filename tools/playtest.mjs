@@ -410,6 +410,32 @@ function layLitRun(node, column, y, panelAt, { item = `${MOD_ID}:led_panel`, pan
   return { run, panel };
 }
 
+// Resting the crosshair on a panel's tile says, over the hotbar, what the tile is and what touching it does, for
+// players who read (docs/plan.md 7): the red swatch and the redstone page's switch each in their own words; and once
+// the crosshair has left the panel, nothing more is said.
+function checkCaptions(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, panelAt] = [x - CONTROLLER_WEST, z - 6];
+  const { panel } = layLitRun(node, column, y, panelAt);
+  const said = (since) => (must(node, `messages since=${since} kind=actionbar`).rows ?? []).map((row) => row.text);
+  let since = now(node);
+  must(node, `face ${panel} at ${RED_SWATCH}; wait 10t`);
+  const swatch = said(since);
+  must(node, `use ${panel} at ${REDSTONE_TAB}; wait ${USE_DELAY}`);
+  since = now(node);
+  must(node, `face ${panel} at ${SWITCH}; wait 10t`);
+  const redstone = said(since);
+  must(node, "server tp @p ~ ~ ~ 0 -90; wait 5t");
+  since = now(node);
+  must(node, "wait 60t");
+  const away = said(since);
+  expect(swatch.includes("Red: the whole run in this colour")
+    && redstone.includes("Switch: the run is lit while the panel is powered") && away.length === 0,
+  "a panel's tile looked at says what it is and does over the hotbar, and nothing once looked away",
+  `the red swatch said ${JSON.stringify(swatch)}, the switch ${JSON.stringify(redstone)}, looking away `
+    + JSON.stringify(away));
+}
+
 // How much a strip's red must change over the frames watched while it chases, 0-255; how many frames are watched, and
 // how many ticks apart: longer than a chasing strip stays dim between comets (20 ticks).
 const CHASING = 30;
@@ -1990,6 +2016,9 @@ const CHECKS = {
   },
   far: { run: checkFarOff, smoke: false, about: "a run's moving light shows far from its panel, out of its view" },
   wide: { run: checkWide, smoke: false, about: "a wide panel's halves share its pages and its run, and go together" },
+  captions: {
+    run: checkCaptions, smoke: false, about: "a panel's tile looked at says what it is and does over the hotbar",
+  },
   create: {
     run: checkCreate, smoke: false, needs: "create",
     about: "a strip goes along with a block a Create contraption moves",

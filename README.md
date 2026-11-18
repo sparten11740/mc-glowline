@@ -54,9 +54,9 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   casts a soft halo of it on the floor or wall round it; the striped swatch keeps each strip's own colour. The sun tab's
   suns dim the run, or switch it off, so its light goes too, and its little moving strips set the run breathing,
   chasing, sparkling, flickering, filling, pulsing to a beat, in a rainbow, or alternating with a second colour. Rest
-  your crosshair on a tile to see it on the run before you touch it. The little lamp in the corner says why a run stays
-  dark: a strip with a gap means the panel touches no strip, a grey blink that another panel already lights it, a slow
-  red blink that it has run out of energy.
+  your crosshair on a tile to see it on the run before you touch it, and to read over the hotbar what the tile is and
+  what it does. The little lamp in the corner says why a run stays dark: a strip with a gap means the panel touches no
+  strip, a grey blink that another panel already lights it, a slow red blink that it has run out of energy.
 - **Hide a panel, copy a panel**: sneak-use a panel with a panel's item to take its settings (the item glints). Then
   sneak-use a strip of another run with it to link that run to the panel, so one panel lights up to 8 runs within 32
   blocks (again to hand it back), or place it for a panel with the same settings.
