@@ -37,7 +37,8 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 
 - **Lay strips** on any face. A new strip joins the strips beside it, straight on, round a turn, round a block's
   corner or up a wall, with a snap and a spark. Sneak to lay one without turning the strips beside it. Holding a strip,
-  a faint ghost shows how it would lie and which strips beside it would turn.
+  a faint ghost shows how it would lie and which strips beside it would turn. Laid, a strip glows in its own colour and
+  casts a soft glow round it; a panel beside its run adds patterns, brightness and colour picking.
 - **Lay a cove**: aim right at the line where a ceiling meets a wall (or a floor meets a wall, or two walls meet) and a
   **corner strip** tucks into that edge instead. Then click anywhere on the next block, or on the last corner strip's
   end, and the next one follows on; in a room's corner it turns round by itself, and it goes down into a corner
@@ -88,7 +89,7 @@ Each of these is optional: Glowline works without them and picks them up when th
 
 | Mod | What it adds |
 |---|---|
-| Luminel | A panel's runs cast real coloured light on the floor, walls and anything near them, in place of their halo (1.21.1 and newer). |
+| Luminel | Strips cast real coloured light on the floor, walls and anything near them, in place of their halo (1.21.1 and newer). |
 | Create | Strips ride along on contraptions with the blocks they lie on, a panel carried with its run keeps it moving in its mode, schematics keep their colours, and the wrench picks up strips and panels, sneaking. A Display Link's progress bar or percentage sets how much of a run a panel set to gauge lights. |
 | Create Aeronautics (Sable) | A run aboard a ship keeps its colours and modes wherever the ship flies. |
 | Jade | Looking at a strip or a panel shows how many strips its run has and, where a panel lights it, the panel's colour, mode, redstone setting and alarm. |

@@ -4,7 +4,6 @@ import dev.glowline.Glowline;
 import dev.glowline.client.ClientPlatform;
 import dev.glowline.client.OverLight;
 import dev.glowline.client.VertexSink;
-import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.client.GlowLights;
 import dev.glowline.controller.client.RunLights;
 import dev.glowline.controller.rules.Mode;
@@ -21,6 +20,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -49,15 +49,17 @@ import net.minecraft.world.phys.Vec3;
  * they are drawn ({@link LitFrame#overlayQuads}), while Luminel's handle on that drawing says it calls it in the frame
  * drawn, else drawn within the frame's pass, as without Luminel.
  * Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips, and
- * on a Create contraption, whose world is not the player's, the panel keeps all its halo. Entered by {@link
- * dev.glowline.compat.Compat}'s client table where Luminel is loaded.
+ * on a Create contraption, whose world is not the player's, the panel keeps all its halo. A run nothing lights casts
+ * its light the same way, its group owned by the run while it is near and cleared once it is broken or far, its strips'
+ * own colours standing in for their game light as a panel's do. Entered by {@link dev.glowline.compat.Compat}'s client
+ * table where Luminel is loaded.
  */
 public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, Consumer<ClientPlatform> {
-    /** How long a panel's lights outlast its last client tick, in client ticks, should nothing take them away. */
+    /** How long an owner's lights outlast its last client tick, in client ticks, should nothing take them away. */
     private static final int LEASE_TICKS = 10;
 
-    /** Each panel's lights, kept no longer than the panel, which they hold nothing of. */
-    private final Map<PanelBlockEntity, LightGroup> groups = new WeakHashMap<>();
+    /** Each owner's lights, a panel's or a run's that nothing lights, kept no longer than their owner. */
+    private final Map<Object, LightGroup> groups = new WeakHashMap<>();
     /**
      * Luminel's handle on what is drawn over its light, which says each frame whether Luminel calls it, and stops it;
      * null until that is handed over as the client starts, then asked on the thread drawing. Named in full, as
@@ -73,30 +75,29 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
     }
 
     @Override
-    public void cast(PanelBlockEntity panel, RunLights.Frame frame) {
+    public void cast(Object owner, Level level, BlockPos corner, RunLights.Frame frame) {
         boolean casting = LuminelApi.drawing() && frame.glow().light() > 0 && !frame.pieces().isEmpty()
-            && panel.getLevel() == Minecraft.getInstance().level;
+            && level == Minecraft.getInstance().level;
         if (!casting) {
-            gone(panel);
+            gone(owner);
             return;
         }
         float reach = Light.reachOfLevel(frame.glow().light());
-        BlockPos origin = panel.getBlockPos();
-        LightGroup group = groups.computeIfAbsent(panel,
+        LightGroup group = groups.computeIfAbsent(owner,
             key -> LuminelApi.owner(Glowline.MOD_ID).group().lease(LEASE_TICKS));
         Glow glow = frame.glow();
-        group.set(frame.shines().stream().map(shine -> light(origin, shine, reach, glow)).toList());
+        group.set(frame.shines().stream().map(shine -> light(corner, shine, reach, glow)).toList());
     }
 
     @Override
-    public GlowLights.Shown shown(PanelBlockEntity panel) {
-        LightGroup group = groups.get(panel);
+    public GlowLights.Shown shown(Object owner) {
+        LightGroup group = groups.get(owner);
         return group == null ? GlowLights.Shown.NONE : group::shown;
     }
 
     @Override
-    public void gone(PanelBlockEntity panel) {
-        LightGroup group = groups.remove(panel);
+    public void gone(Object owner) {
+        LightGroup group = groups.remove(owner);
         if (group != null) {
             group.clear();
         }

@@ -2,6 +2,8 @@ package dev.glowline.controller.client;
 
 import dev.glowline.client.DrawingClock;
 import dev.glowline.controller.PanelBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 
 /**
  * Where controllers' runs cast real coloured light (docs/plan.md 4.6, decision 12): one sink on a client, Glowline's
@@ -10,19 +12,26 @@ import dev.glowline.controller.PanelBlockEntity;
  * goes on falling on what is in view though the panel and its runs are not; each frame a panel is drawn, the halo is
  * drawn round each piece as strongly as the sink did not show its light, asked once that light is drawn ({@link
  * HaloDrawing}), so the halo fades out as the light fades in and back. A panel leaving the client's level, broken or
- * unloaded, has its light taken away.
+ * unloaded, has its light taken away. A run nothing lights casts its light the same way, each tick it is near, owned by
+ * the run in place of a panel ({@link LooseRuns}).
  */
 public final class GlowLights {
-    /** What casts the light of controllers' runs. */
+    /**
+     * What casts the light of runs: each owned by what lights it, a panel or the run itself where nothing does, kept by
+     * the sink no longer than its owner.
+     */
     public interface Sink {
-        /** Casts the light a panel's runs give now, as a frame of them has it, each client tick of the panel. */
-        void cast(PanelBlockEntity panel, RunLights.Frame frame);
+        /**
+         * Casts the light an owner's runs give now, as a frame of them has it, laid out from a corner in a level, each
+         * client tick of the owner.
+         */
+        void cast(Object owner, Level level, BlockPos corner, RunLights.Frame frame);
 
-        /** How strongly the light cast for each piece of a panel's runs shows in the frame being drawn, when asked. */
-        Shown shown(PanelBlockEntity panel);
+        /** How strongly the light cast for each piece of an owner's runs shows in the frame being drawn, when asked. */
+        Shown shown(Object owner);
 
-        /** Takes the light of a panel's runs away, the panel gone from the client's level. */
-        void gone(PanelBlockEntity panel);
+        /** Takes the light of an owner's runs away: the panel gone from the client's level, or the run broken. */
+        void gone(Object owner);
     }
 
     /**
@@ -43,16 +52,16 @@ public final class GlowLights {
     /** The sink that casts no light, so every panel keeps its whole halo. */
     private static final Sink NONE = new Sink() {
         @Override
-        public void cast(PanelBlockEntity panel, RunLights.Frame frame) {
+        public void cast(Object owner, Level level, BlockPos corner, RunLights.Frame frame) {
         }
 
         @Override
-        public Shown shown(PanelBlockEntity panel) {
+        public Shown shown(Object owner) {
             return Shown.NONE;
         }
 
         @Override
-        public void gone(PanelBlockEntity panel) {
+        public void gone(Object owner) {
         }
     };
 
@@ -73,18 +82,24 @@ public final class GlowLights {
      */
     static void tick(PanelBlockEntity panel) {
         Sink casting = sink;
-        if (casting != NONE) {
-            casting.cast(panel, RunLights.of(panel, PanelLook.of(panel).control(), DrawingClock.ticks()));
+        if (casting != NONE && panel.getLevel() != null) {
+            casting.cast(panel, panel.getLevel(), panel.getBlockPos(),
+                RunLights.of(panel, PanelLook.of(panel).control(), DrawingClock.ticks()));
         }
     }
 
-    /** How strongly the light cast for each piece of a panel's runs shows in the frame being drawn, when asked. */
-    static Shown shown(PanelBlockEntity panel) {
-        return sink.shown(panel);
+    /** Casts the light a run nothing lights gives now, each tick it is near, owned by the run itself. */
+    static void cast(Object run, Level level, BlockPos corner, RunLights.Frame frame) {
+        sink.cast(run, level, corner, frame);
     }
 
-    /** Takes the light of a panel's runs away, the panel gone from the client's level. */
-    static void gone(PanelBlockEntity panel) {
-        sink.gone(panel);
+    /** How strongly the light cast for each piece of an owner's runs shows in the frame being drawn, when asked. */
+    static Shown shown(Object owner) {
+        return sink.shown(owner);
+    }
+
+    /** Takes the light of an owner's runs away: the panel gone from the client's level, or the run broken or far. */
+    static void gone(Object owner) {
+        sink.gone(owner);
     }
 }

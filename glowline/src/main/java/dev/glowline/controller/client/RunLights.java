@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
+import java.util.function.ToIntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -213,20 +214,47 @@ public final class RunLights {
             && waved > waveTicks(walked.length()) && fade.since(ticks) > meshesFollowTicks(walked);
         Look look = new Look(fade, share, ticks + Math.floorMod(panel.getBlockPos().hashCode(), PHASES), waved,
             walked.length());
-        int[] lights = new int[walked.bars().size()];
+        return framed(walked.bars(), look::light, !settled, RunLook.glow(fade, share), walked.castBy(fade, share));
+    }
+
+    /**
+     * What a run nothing lights draws, as a controller's still run in its strips' own colours would at a glow: no bars
+     * lit over its strips, whose own meshes show it; the halo round each bar, and the light it casts from straight
+     * pieces of it, strip by strip where its strips' colours differ. Its strips are known by how far along the run each
+     * lies; its bars, halos and pieces are laid out from a corner, as a controller's are from its own.
+     */
+    public static Frame still(Level level, BlockPos corner, Map<BlockPos, Integer> strips, Glow glow) {
+        List<Bar> bars = new ArrayList<>();
+        strips.forEach((strip, step) -> addBars(level, corner, RunPixels.NONE, strip, step, bars));
+        List<RunStretches.Bar> laid = bars.stream().map(Bar::laid).toList();
+        boolean ownColoursDiffer = bars.stream().map(Bar::own).distinct().count() > 1;
+        RunLook look = new RunLook(RunLook.OWN_COLOURS, Mode.STILL, PanelControls.partner(null).rgb(), glow,
+            glow.looks(), RunLook.NO_GAUGE, CalmLights.on(), false);
+        LookFade<RunLook> fade = LookFade.showing(look);
+        int length = strips.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+        return framed(bars, bar -> RunLook.light(fade, 1, 0, bar.step(), length, bar.own()), false, glow,
+            RunStretches.of(laid, ownColoursDiffer ? PIECE_STRIPS : Integer.MAX_VALUE, MOST_LIGHTS));
+    }
+
+    /**
+     * A frame of bars in their light now: each bar's light, its box lit over its strip where it is drawn over, and its
+     * halo, with how brightly the runs glow and the pieces their light comes from.
+     */
+    private static Frame framed(List<Bar> bars, ToIntFunction<Bar> light, boolean drawnOver, Glow glow,
+        List<RunStretches.Piece> pieces) {
+        int[] lights = new int[bars.size()];
         List<Lit> lit = new ArrayList<>(lights.length);
         List<Halo> halos = new ArrayList<>(lights.length * 2);
         for (int at = 0; at < lights.length; at++) {
-            Bar bar = walked.bars().get(at);
-            int rgb = look.light(bar);
+            Bar bar = bars.get(at);
+            int rgb = light.applyAsInt(bar);
             lights[at] = rgb;
             lit.add(new Lit(bar.box(), 0xFF000000 | rgb));
             for (float[] quad : bar.halo()) {
                 halos.add(new Halo(quad, haloColour(rgb), at));
             }
         }
-        return new Frame(settled ? List.of() : lit, halos, RunLook.glow(fade, share), walked.castBy(fade, share),
-            lights);
+        return new Frame(drawnOver ? lit : List.of(), halos, glow, pieces, lights);
     }
 
     /**
@@ -337,7 +365,7 @@ public final class RunLights {
         Map<BlockPos, Integer> steps = panel.lit(level, level == Minecraft.getInstance().level);
         int length = steps.values().stream().mapToInt(Integer::intValue).max().orElse(0);
         List<Bar> bars = new ArrayList<>();
-        steps.forEach((strip, step) -> addBars(level, panel, strip, step, bars));
+        steps.forEach((strip, step) -> addBars(level, panel.getBlockPos(), panel.pixels(), strip, step, bars));
         List<RunStretches.Bar> laid = bars.stream().map(Bar::laid).toList();
         boolean ownColoursDiffer = bars.stream().map(Bar::own).distinct().count() > 1;
         return new Walked(List.copyOf(bars), length, ticks, panel.pixels(), panel.status(),
@@ -347,12 +375,14 @@ public final class RunLights {
 
     /**
      * Adds a strip's bars, by its fewest joints from the controller however many of its sides the run is reached from,
-     * in its own colour: the one a computer set for its place along the run, else the one it was laid in.
+     * laid out from a corner, in its own colour: the one a computer set for its place along the run, else the one it
+     * was laid in.
      */
-    private static void addBars(Level level, PanelBlockEntity panel, BlockPos strip, int step, List<Bar> bars) {
-        StripColour pixel = panel.pixels().colour(step);
+    private static void addBars(Level level, BlockPos corner, RunPixels pixels, BlockPos strip, int step,
+        List<Bar> bars) {
+        StripColour pixel = pixels.colour(step);
         int own = (pixel != null ? pixel : StripLights.ownColour(level, strip)).rgb();
-        BlockPos offset = strip.subtract(panel.getBlockPos());
+        BlockPos offset = strip.subtract(corner);
         StripLights.bars(level, strip).forEach(bar -> bars.add(bar(bar, strip, offset, step, own)));
     }
 

@@ -8,6 +8,7 @@ import dev.glowline.client.VertexSink;
 import dev.glowline.controller.PanelBlockEntity;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -61,11 +62,14 @@ public final class HaloDrawing {
         }
     }
 
-    /** The halos of every panel handed over in a frame, each panel's by the pose it was handed over with. */
-    record FrameHalos(List<Drawn> panels) implements LitQuads {
+    /**
+     * The halos of every panel handed over in a frame, each panel's by the pose it was handed over with, and of the
+     * runs nothing lights near the player, placed from the camera as the frame draws them ({@link LooseRuns}).
+     */
+    record FrameHalos(List<Drawn> panels, List<LooseRuns.Run> loose) implements LitQuads {
         @Override
         public boolean isEmpty() {
-            return panels.isEmpty();
+            return panels.isEmpty() && loose.stream().allMatch(run -> run.frame().halos().isEmpty());
         }
 
         /**
@@ -76,16 +80,17 @@ public final class HaloDrawing {
          */
         @Override
         public void draw(VertexSink sink, Matrix4f pose, Vec3 camera) {
-            for (Drawn panel : nearestFirst()) {
-                if (!panel.write(sink)) {
+            for (Drawn drawn : nearestFirst(pose, camera)) {
+                if (!drawn.write(sink)) {
                     return;
                 }
             }
         }
 
-        /** The panels, the nearest the camera first. */
-        private List<Drawn> nearestFirst() {
-            return panels.stream().sorted(Comparator.comparingDouble(Drawn::distanceSquared)).toList();
+        /** The panels and the runs nothing lights, placed by the pose the level is drawn in, the nearest first. */
+        private List<Drawn> nearestFirst(Matrix4f pose, Vec3 camera) {
+            return Stream.concat(panels.stream(), loose.stream().map(run -> run.drawn(pose, camera)))
+                .sorted(Comparator.comparingDouble(Drawn::distanceSquared)).toList();
         }
     }
 
@@ -123,6 +128,6 @@ public final class HaloDrawing {
      * where no light renderer lays any light, as the panel's own were, else over that light.
      */
     private static LitQuads take() {
-        return new FrameHalos(WAITING.take());
+        return new FrameHalos(WAITING.take(), LooseRuns.near());
     }
 }

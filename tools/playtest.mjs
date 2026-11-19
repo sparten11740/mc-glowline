@@ -1266,6 +1266,39 @@ function checkHalo(node) {
     `floor west of a strip drawn ${rgb(pixels.west)}, east ${rgb(pixels.east)}, past the run's end ${rgb(pixels.far)}`);
 }
 
+// A run no panel lights glows in its own colour all the same, still and full (docs/plan.md 4.6): four red strips laid
+// with no panel beside them, at midnight on grey concrete, looked straight down on, and the floor a pixel either side
+// of a strip, west and east alike, is drawn redder than the floor half a block past the run's end, as round a run a
+// panel lights. A panel set to blue put beside it takes the run over, its halo blue and no longer red; broken as a
+// player breaks it (a plain setblock skips what a block does as it goes from 1.21.5), the run glows red once more.
+function checkLooseHalo(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, start] = [x + 14, z + 20];
+  const run = [start, start + 1, start + 2, start + 3];
+  const panel = `${column + 1} ${y} ${start}`;
+  must(node, `server fill ${column - 1} ${y - 1} ${start - 2} ${column + 2} ${y - 1} ${start + 4} `
+    + `minecraft:gray_concrete; `
+    + run.map((at) => `server setblock ${column} ${y} ${at} ${STRIP}[path=0]{colour:"red"}`).join("; ")
+    + "; wait 10t; server time set 18000; wait 20t");
+  const floor = (across, along) => `@${column + across},${y + ON_FLOOR},${along} r=0.02`;
+  const [west, east] = BESIDE_STRIP.map((across) => floor(across, run[2] + 0.5));
+  const between = start + 0.5;
+  const look = `camera at ${column + 0.5},${y + HALO_CAMERA_HEIGHT},${between} look ${column + 0.5},${y},${between}; `
+    + "wait 20t";
+  const pixels = must(node, `${look}; pixels west=${west} east=${east} far=${floor(BESIDE_STRIP[0], start - 1.5)}`);
+  const panelled = must(node, `server setblock ${panel} ${MOD_ID}:led_panel[face=floor,facing=north]`
+    + `{colour:"blue"}; wait 60t; pixels west=${west}`).west;
+  const again = must(node, `server setblock ${panel} minecraft:air destroy; wait 60t; pixels west=${west}`).west;
+  must(node, "camera reset; server time set 1000");
+  const redness = (region) => region.r - region.g;
+  const lit = (side) => redness(side) >= redness(pixels.far) + HALO_REDDER;
+  expect(lit(pixels.west) && lit(pixels.east), "a red run no panel lights casts a red halo on the floor either side",
+    `floor west of a strip drawn ${rgb(pixels.west)}, east ${rgb(pixels.east)}, past the run's end ${rgb(pixels.far)}`);
+  expect(panelled.b > panelled.r && lit(again),
+    "a panel set to blue takes that run over, its halo blue and not red, and taken away leaves it red again",
+    `floor west of a strip drawn ${rgb(panelled)} with the panel, ${rgb(again)} once it is gone`);
+}
+
 // Where the corner checks' rooms lie, in blocks east and south of the player's start, the snapping one east of the
 // other; how high their stone ceilings hang over the ground, so a cove under one is in reach of a player standing on
 // the ground three blocks off; how far the ceiling reaches out from the wall, over where they stand; and how many
@@ -1478,6 +1511,35 @@ function checkLuminel(node) {
     "a light-blue run lights the floor beside it blue, not pale cyan under its strips' own warm game light",
     `floor a block beside the run drawn ${rgb(lightBlue)}`);
 }
+
+// With Luminel installed, a run no panel lights casts the light of its own colour far beyond its halo all the same
+// (docs/plan.md 4.6): at midnight, under a stone ceiling, a run of red strips lying on the ceiling with no panel lights
+// the white concrete floor three blocks below it red, as a player sees it there, and the same run laid in white, white.
+function checkLooseLuminel(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - LUMINEL_WEST, z + LOOSE_ROOM_SOUTH];
+  const ceiling = y + CEILING_HEIGHT;
+  const [west, east, north, south] = [column - 4, column + 4, row - 4, row + 7];
+  const lay = (colour) => [0, 1, 2, 3].map((along) => `server setblock ${column} ${ceiling - 1} ${row + along} `
+    + `${STRIP}[path=${CEILING_PATH}]{colour:"${colour}"}`).join("; ");
+  must(node, `server fill ${west} ${y - 1} ${north} ${east} ${y - 1} ${south} minecraft:white_concrete; `
+    + `server fill ${west} ${ceiling} ${north} ${east} ${ceiling} ${south} minecraft:stone; ${lay("red")}; `
+    + `server tp @p ${column + 2.5} ${y} ${row + 5.5} 180 30; server time set 18000; wait 60t`);
+  const aside = `camera at ${column + 2.5},${y + 1.5},${row + 4.5} look ${column + 0.5},${y},${row + 2}; wait 20t; `
+    + `pixels floor=@${column + 0.5},${y + ON_FLOOR},${row + 2.5} r=0.1`;
+  const red = must(node, aside).floor;
+  send(node, `?server fill ${column} ${ceiling - 1} ${row} ${column} ${ceiling - 1} ${row + 3} minecraft:air`);
+  must(node, `wait 5t; ${lay("white")}; wait 60t`);
+  const white = must(node, aside).floor;
+  must(node, "camera reset; server time set 1000");
+  const redness = (region) => region.r - region.g;
+  expect(redness(red) >= redness(white) + LIT_REDDER,
+    "with Luminel, a red run no panel lights lights the floor three blocks below it red, where in white it does not",
+    `floor drawn ${rgb(red)} under the red run, ${rgb(white)} under the white one`);
+}
+
+// How far south of the player the room of the run no panel lights lies, in blocks, clear of the Luminel check's room.
+const LOOSE_ROOM_SOUTH = 14;
 
 // How far south of the player the capped check's run lies, in blocks, beside the Luminel check's room and beyond its
 // run's light, which reaches 12 blocks; how many of Luminel's test lights fill Luminel's cap, as many as its command
@@ -1993,6 +2055,9 @@ const CHECKS = {
     run: checkPerf, smoke: false, about: "a moving mode on a long run costs the server nothing and remeshes nothing",
   },
   halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
+  "loose-halo": {
+    run: checkLooseHalo, smoke: false, about: "a run no panel lights casts a soft halo of its own colour all the same",
+  },
   underwater: {
     run: checkUnderwater, smoke: false, without: "luminel", since: "26.3",
     about: "a run laid in water casts its halo through the water, where no light renderer draws",
@@ -2049,6 +2114,10 @@ const CHECKS = {
   power: {
     run: checkPower, smoke: false, needs: Object.keys(ENDLESS_ENERGY), settings: { power: true },
     about: "with power on and an energy mod, a panel with no energy stays dark and blinks red, given energy lights",
+  },
+  "loose-luminel": {
+    run: checkLooseLuminel, smoke: false, readsLuminel: true, needs: "luminel",
+    about: "with Luminel, a red run no panel lights lights the floor below it red",
   },
   luminel: {
     run: checkLuminel, smoke: false, readsLuminel: true, needs: "luminel",

@@ -71,6 +71,7 @@ public abstract class StripBlockEntity extends BlockEntity {
     /** Takes whether it is its own indicator from a save or an update. */
     protected void loadIndicator(boolean on) {
         indicator = on;
+        noteLoose();
     }
 
     /** The end of its path its chevron points to; nothing for a strip with none. */
@@ -109,16 +110,29 @@ public abstract class StripBlockEntity extends BlockEntity {
         }
     }
 
+    /**
+     * On a client, has the strips nothing lights know whether it is one of them, as it arrives, changes or leaves:
+     * nothing lights it, and it is not its own indicator (see {@link LooseStrips}).
+     */
+    private void noteLoose() {
+        Level level = getLevel();
+        if (level != null && level.isClientSide()) {
+            LooseStrips.noted(level, getBlockPos(), litBy == null && !indicator && !isRemoved(), colour);
+        }
+    }
+
     @Override
     public void setRemoved() {
         super.setRemoved();
         noteChevron();
+        noteLoose();
     }
 
     @Override
     public void clearRemoved() {
         super.clearRemoved();
         noteChevron();
+        noteLoose();
     }
 
     /** The colour it shows: the one something lights it in, else its own. */
@@ -183,6 +197,7 @@ public abstract class StripBlockEntity extends BlockEntity {
         if (level != null && level.isClientSide()) {
             tellClients();
         }
+        noteLoose();
     }
 
     /** A position as packed for a client, or nothing where not understood. */

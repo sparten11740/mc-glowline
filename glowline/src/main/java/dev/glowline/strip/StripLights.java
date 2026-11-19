@@ -8,6 +8,7 @@ import dev.glowline.strip.rules.StripRuns;
 import dev.glowline.strip.rules.StripWorld;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -189,6 +190,20 @@ public final class StripLights {
         if (level.getBlockEntity(pos) instanceof StripBlockEntity strip) {
             strip.show(colour, by);
         }
+    }
+
+    /**
+     * On a client, the strips nothing lights in a level, as their block entities have told it: laid with nothing
+     * beside them that lights them in a colour or look of its own, and not their own indicators, so they glow full in
+     * their own colours (see {@link LooseStrips}). A copy.
+     */
+    public static Set<BlockPos> loose(Level level) {
+        return LooseStrips.in(level);
+    }
+
+    /** On a client, how many times the strips nothing lights in a level have changed, told by a count. */
+    public static int looseChanges(Level level) {
+        return LooseStrips.changes(level);
     }
 
     /** Where the block lighting the strip in a block is, as the server told; nothing where nothing lights it. */

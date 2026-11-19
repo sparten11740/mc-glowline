@@ -65,7 +65,7 @@ class HaloDrawingTest {
 
     /** A frame's halos as handed over: a panel's run ten blocks off first, then one a block off, each of one bar. */
     private static HaloDrawing.FrameHalos frame() {
-        return new HaloDrawing.FrameHalos(List.of(panel(10, FAR), panel(1, NEAR)));
+        return new HaloDrawing.FrameHalos(List.of(panel(10, FAR), panel(1, NEAR)), List.of());
     }
 
     /** A panel a number of blocks east of the camera, whose run of one bar has a halo in a colour, none of it cast. */

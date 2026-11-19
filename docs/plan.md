@@ -372,6 +372,26 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   run, 36.4,42.6,102.0 beside the white); from under the water the floor beside the red run is lit alike on every
   version (115.8,31.1,61.1 on 26.3-neoforge, 116.5,31.7,62.4 on 1.21.11-neoforge, 126.6,34.3,61.7 on 1.21.1-fabric,
   17 Nov 2026).
+- A run no panel lights glows all the same (Jan, 19 Nov 2026, overturning decision 12's "a strip no panel lights casts
+  none"): laid, a strip glows full in its own colour, and its run casts the halo and, with Luminel, the coloured light a
+  panel's still run in its strips' own colours would (`RunLights.still`), so nothing in it moves and the flashing limits
+  hold. A client keeps the strips nothing lights (`strip/LooseStrips`, offered as `StripLights.loose`) as their block
+  entities arrive, change colour, are taken over by a panel or handed back, and leave, a strip that is its own redstone
+  indicator left out, as it follows its signal alone. `controller/client/LooseRuns` walks those within 64 blocks of the
+  player into runs again when they change, and once a second besides, so a strip turned to join one (which tells its
+  block entity nothing) and a run the player walks up to come in; at most once a tick, never each frame. Each run hands
+  its light to the sink once a tick, owned by the run itself, which is known by its lowest strip, and its halos join the
+  panels' in the frame (`HaloDrawing`), placed from the camera, nearest first among them all; a run broken, taken over
+  by a panel or left past 64 blocks has its light taken away. Four red strips with no panel, at midnight on grey
+  concrete, drew the floor beside them as past the run's end, 48.7,46.7,48.7; now 102.7,47.0,52.8 beside them and
+  41.9,39.9,43.0 past the end, a panel's red run reading 101.9,46.3,52.8, and a blue panel put beside them turns the
+  halo blue, broken leaving it red again (the play test `loose-halo`, 26.3-neoforge; held too on 1.20.1-forge, as faint
+  as a panel's halo there, 67.8 red beside against 40.8 past, 1.21.1-fabric, 1.21.11-neoforge and 26.1.2-fabric, 19 Nov
+  2026). With Luminel 0.1.0-alpha.10 the
+  same run on a ceiling lights the floor three blocks below 234.4,75.8,108.4, where in white it lights it 215,229,254,
+  and with no light cast 149.8,135.8,114.4 (`loose-luminel`). From 1.21.5, `/setblock` and `/fill` replacing a panel
+  skip what a block does as it goes, so its strips stay named as its and glow on unlit by it, casting nothing; broken as
+  a player breaks it, the panel hands them back, and they glow and cast as any run nothing lights.
 - The laying ghost and the chevrons glow of themselves too, and are handed to `OverLight` the same way: written over
   Luminel's light while it draws over it, else drawn after the level's translucent blocks as before. On 26.3 Luminel
   lays its light only once the whole level is drawn, so drawn after translucent blocks they were in the picture as it
@@ -547,7 +567,7 @@ Luminel's, whose API is 0.x (decision 15).
 | Create | Display Link target: Create's progress-bar sources send a bar of `█` and `▒` as long as the run, which lights that share; most gauges need no code at all (Threshold Switch, the analog Redstone Link, the Smart Observer feed Dimmer and Gauge) | 1.20.1 Forge and Fabric, 1.21.1 NeoForge; nothing official on 26.x | M6, done |
 | Create contraptions | Strips carried keep their colour, and a panel carried with its runs keeps them moving in its mode (15 Nov 2026, the play test `aboard`): Create draws a carried block entity's renderer in a copy of the world where blocks keep their places in the contraption, while each strip names its controller by its place in the world, so there the panel's renderer lights every strip its runs reach | as Create | done |
 | Energy | A server switch, `power` in config/glowline.json, off by default (Jan's call, 15 Nov 2026): turned on (`true`), panels take energy where an energy mod is installed to give it, found once as the game starts and logged with why, and stay free where none is: on NeoForge and Forge one of `powerMods` (Mekanism Generators, not Mekanism alone, which makes none, Thermal Expansion, Powah, Immersive Engineering, Create Crafts & Additions, Industrial Foregoing, Ender IO, Extreme Reactors, RFTools Power, Solar Flux, Actually Additions, by the ids their jars declare, checked 15 Nov 2026), as Forge Energy itself is always there; on Fabric Team Reborn Energy, its energy API. A panel taking energy keeps a store of a minute of a full 256-strip run (saved as `energy`; none saved means empty) and pays once a second `powerPerStrip` (default 4, so a full run costs 1,024 a second, about 51 a tick, under one early generator's output) for each strip it lights while its run's glow is not dark. Unable to pay, it is unpowered: its runs go dark as the dark sun makes them, their light following as redstone's does (at most every two seconds), its lamp blinks slow red and a touch gets the low note; it lights again only with two seconds' cost in store, and while its run is dark, its lever off or its sun dark, it counts as powered only while it holds that much, paying nothing, so neither a trickle nor a lever ever has its run light for a moment only to go dark. The store is filled through Forge Energy (`ForgeCapabilities.ENERGY` attached on Forge 1.20.1, `Capabilities.EnergyStorage.BLOCK` on NeoForge 1.21.1, the transfer API's `Capabilities.Energy.BLOCK` from NeoForge 1.21.11) or Team Reborn Energy's `EnergyStorage.SIDED` on Fabric, offered through `Platform` and answering nothing where power is off. Redstone is never power; with power off nothing about a panel changes. The play test `power` sees it in game with an energy mod brought (`--mods`): Create Crafts & Additions' creative energy block on 1.21.1 NeoForge and Tech Reborn's creative solar panel on 1.21.1 Fabric light a panel that stood dark, its lamp blinking red | all, by loader | done (asked for, 15 Nov 2026; decision 16) |
-| Luminel | Real coloured light cast by a panel's runs, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from the local Maven repository, so CI's jars leave it out | 1.21.1, 1.21.11 and 26.x, Fabric and NeoForge (Luminel draws on each) | done |
+| Luminel | Real coloured light cast by a panel's runs and by runs no panel lights, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from the local Maven repository, so CI's jars leave it out | 1.21.1, 1.21.11 and 26.x, Fabric and NeoForge (Luminel draws on each) | done |
 | Sable | One play test: a run aboard a ship, moved off, its chase drawn in place | 1.21.1 NeoForge | M6, done |
 
 Each integration starts on 1.21.1 NeoForge, the one node with Create, CC:Tweaked, Jade, Iris, Veil and Blockpilot
@@ -719,7 +739,8 @@ Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
     `GlowLights` waits for real coloured light, its first sink, rather than being built now for the halo alone. Since
     16 Nov 2026 the renderer works the halo out and hands it over, and it is drawn once the frame's real light is, at
     the moment the light renderer names (section 4.6), not with the panel, which put it in the picture that light is
-    laid over.
+    laid over. Overturned by Jan on 19 Nov 2026: a run no panel lights casts its halo and light too, drawn by the
+    controller's client half for the strips nothing lights (`LooseRuns`, section 4.6), the strip's model untouched.
 13. Linking and copying share one gesture: sneak-using a placed panel with a panel's item takes that panel's
     settings (its setting, its runs' own colours and its scenes) onto the item, which glints, and has the item
     remember the panel. Placed, the item makes a panel with those settings; sneak-used on a strip, it links that
