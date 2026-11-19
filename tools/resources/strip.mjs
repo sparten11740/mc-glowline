@@ -253,27 +253,84 @@ function blockTexture() {
   });
 }
 
-// The dark plastic of a strip's channel on its item's texture, which the panel's casing shares; and how bright every
-// other light is against those in its colour.
+// The dark plastic of a strip's channel on its item's texture, which the panel's casing shares, and its edge turned to
+// the light.
 export const CASING = [0x15, 0x17, 0x1c, 255];
-const DIMMER_LIGHT = 0.75;
+const CASING_LIT = [0x2a, 0x2e, 0x36, 255];
 const CLEAR = [0, 0, 0, 0];
+const WHITE = [255, 255, 255];
+// Where the item's strip runs, corner to corner as the game draws its rods, in pixels from the top left: from its
+// bottom left end to its top right one.
+const ICON_FROM = [2.5, 13.5];
+const ICON_TO = [13.5, 2.5];
+// The strip's widths out from its middle line, in pixels: its lit chips, its casing, and the glow round it.
+const ICON_CHIPS = 0.75;
+const ICON_CASING = 1.55;
+const ICON_GLOW = 2.6;
+// How far apart its chips are along it, in pixels, and how much of that each chip fills.
+const CHIP_EVERY = 2.2;
+const CHIP_SHARE = 0.55;
+// How far each chip's lit face, its top left catching the light, its glow and the gap between chips go toward white,
+// toward the casing, or show through, as shares (the glow's from its edge to the casing's).
+const CHIP_SHINE = 0.45;
+const CHIP_FACE = 0.12;
+const BETWEEN_CHIPS = 0.45;
+const GLOW_INNER = 150;
+const GLOW_OUTER = 30;
+// The spark at the strip's top right end, from its middle out, as pixels and how opaque, and how white it is.
+const SPARK = [[14, 1, 255], [13, 1, 150], [15, 1, 150], [14, 0, 150], [14, 2, 150]];
+const SPARK_WHITE = 0.75;
+
+/** A colour (red, green, blue) so far toward another, as a share. */
+function mix(from, to, share) {
+  return from.map((value, at) => Math.round(value * (1 - share) + to[at] * share));
+}
+
+/** A pixel (red, green, blue, alpha) laid over another, as paint over paint. */
+function over(under, top) {
+  const [alpha, underAlpha] = [top[3] / 255, under[3] / 255];
+  const outAlpha = alpha + underAlpha * (1 - alpha);
+  if (outAlpha === 0) {
+    return CLEAR;
+  }
+  const rgb = [0, 1, 2].map((at) => Math.round((top[at] * alpha + under[at] * underAlpha * (1 - alpha)) / outAlpha));
+  return [...rgb, Math.round(outAlpha * 255)];
+}
 
 /**
- * An item's texture, as Skyliners draws its strip's: a bar of little lights in its colour (six hex digits) across the
- * middle, in a dark casing.
+ * A pixel of the item's strip so far across its middle line (negative toward its top left) and so far along it from
+ * its first end, both in pixels, in its colour: a chip or the gap between, the casing, the glow, or nothing.
+ */
+function iconStrip(across, along, length, colour) {
+  const out = Math.abs(across);
+  if (along < -0.6 || along > length + 0.6 || out >= ICON_GLOW) {
+    return CLEAR;
+  }
+  if (out < ICON_CHIPS) {
+    const chip = ((along % CHIP_EVERY) + CHIP_EVERY) % CHIP_EVERY < CHIP_EVERY * CHIP_SHARE;
+    const face = chip ? mix(colour, WHITE, across < -0.2 ? CHIP_SHINE : CHIP_FACE)
+      : mix(colour, CASING, BETWEEN_CHIPS);
+    return [...face, 255];
+  }
+  if (out < ICON_CASING) {
+    return across < 0 ? CASING_LIT : CASING;
+  }
+  return [...colour, Math.round(GLOW_INNER * (1 - (out - ICON_CASING) / (ICON_GLOW - ICON_CASING)) + GLOW_OUTER)];
+}
+
+/**
+ * An item's texture: the strip corner to corner, its chips lit in its colour (six hex digits), a soft glow of it round
+ * the strip and a spark at its top right end, so a strip in an inventory looks lit.
  */
 function itemTexture(hex) {
   const colour = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
+  const length = Math.hypot(ICON_TO[0] - ICON_FROM[0], ICON_TO[1] - ICON_FROM[1]);
+  const [alongX, alongY] = [(ICON_TO[0] - ICON_FROM[0]) / length, (ICON_TO[1] - ICON_FROM[1]) / length];
   return png(16, 16, (x, y) => {
-    if (y < 6 || y > 9) {
-      return CLEAR;
-    }
-    if (y === 6 || y === 9) {
-      return CASING;
-    }
-    const light = x % 2 === 0 ? colour : colour.map((value) => Math.round(value * DIMMER_LIGHT));
-    return [...light, 255];
+    const [fromX, fromY] = [x + 0.5 - ICON_FROM[0], y + 0.5 - ICON_FROM[1]];
+    const strip = iconStrip(fromY * alongX - fromX * alongY, fromX * alongX + fromY * alongY, length, colour);
+    const spark = SPARK.find(([sparkX, sparkY]) => sparkX === x && sparkY === y);
+    return spark ? over(strip, [...mix(colour, WHITE, SPARK_WHITE), spark[2]]) : strip;
   });
 }
 
