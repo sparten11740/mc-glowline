@@ -18,10 +18,11 @@ public final class Reels {
     private Reels() {
     }
 
-    /** Registers the reel's item and lists it. */
+    /** Registers the reel's item, lists it, and has Glowline's tab show its coil of lit strip as the tab's icon. */
     public static void register(Platform platform) {
         reel = platform.item("light_reel", properties -> new LightReelItem(properties.stacksTo(STACK)));
         platform.list(reel);
+        platform.showAsTabIcon(reel);
     }
 
     /** The light reel's item. */

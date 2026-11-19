@@ -136,6 +136,11 @@ public final class ForgelikePlatform implements Platform {
         tab.list(item);
     }
 
+    @Override
+    public void showAsTabIcon(Supplier<? extends ItemLike> item) {
+        tab.showAsIcon(item);
+    }
+
     /** The first of the energy mods named that is loaded: Forge Energy itself is always there. */
     @Override
     public Optional<String> energyMod(List<String> energyMods) {

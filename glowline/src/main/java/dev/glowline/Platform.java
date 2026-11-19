@@ -59,9 +59,12 @@ public interface Platform {
 
     /**
      * Lists an item in Glowline's own creative menu tab, after those listed before it; the first listed is the tab's
-     * icon.
+     * icon unless one is shown as it ({@link #showAsTabIcon}).
      */
     void list(Supplier<? extends ItemLike> item);
+
+    /** Has Glowline's creative menu tab show an item as its icon, in place of the first listed. */
+    void showAsTabIcon(Supplier<? extends ItemLike> item);
 
     /**
      * Hears a player using an item on a block before the game handles it, on the client and on the server, even

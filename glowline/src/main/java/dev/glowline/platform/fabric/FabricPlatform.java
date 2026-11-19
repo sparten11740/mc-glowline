@@ -93,6 +93,11 @@ final class FabricPlatform implements Platform {
     }
 
     @Override
+    public void showAsTabIcon(Supplier<? extends ItemLike> item) {
+        tab.showAsIcon(item);
+    }
+
+    @Override
     public void usedOnBlock(UsedOnBlock heard) {
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> heard.used(level, player, hand, hit)
             ? InteractionResult.SUCCESS : InteractionResult.PASS);
