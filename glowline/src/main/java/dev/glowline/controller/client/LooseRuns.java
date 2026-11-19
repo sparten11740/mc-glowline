@@ -7,10 +7,10 @@ import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.Glow;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -22,12 +22,14 @@ import org.joml.Matrix4f;
  * The runs nothing lights on a client (docs/plan.md 4.6): strips laid with no panel beside them glow full in their own
  * colours, so they cast the halo and the coloured light a controller's still run in its strips' own colours would,
  * without one. Which strips nothing lights the strip feature tells as their block entities arrive, change and leave
- * ({@link StripLights#loose}); those near the player are walked into runs again as that changes, and once a second, as
- * a controller's runs are, so a strip turned to join one joins in. Once a tick, by the drawing clock, each run near the
- * player hands its light to the sink ({@link GlowLights}) as a panel does, owned by the run itself, and each frame its
- * halo joins the panels' ({@link HaloDrawing}); a run broken, joined to a panel, or left behind has its light taken
- * away. A run keeps its place by its lowest strip, so walking it again as it was changes its light, never its owner,
- * and a light renderer keeps easing it rather than fading it in anew.
+ * ({@link StripLights#loose}); those near the player are walked into runs again in the first frame after that changes,
+ * so a run a panel takes over has its light taken away before that frame is drawn with the panel's, and once a second
+ * besides, so a strip turned to join one, which tells its block entity nothing, joins in. Once a tick, by the drawing
+ * clock, and as it is walked, each run near the player hands its light to the sink ({@link GlowLights}) as a panel
+ * does, owned by the run itself, and each frame its halo joins the panels' ({@link HaloDrawing}); a run broken, taken
+ * over by a panel, or left behind has its light taken away. A run keeps its place by its lowest strip, which it is
+ * walked from, so walking it again as it was, though it is longer than one walk reaches, changes its light and never
+ * its owner, and a light renderer keeps easing it rather than fading it in anew.
  */
 public final class LooseRuns {
     /** How far from the player a run nothing lights casts its light and draws its halo, in blocks. */
@@ -84,31 +86,35 @@ public final class LooseRuns {
         return List.copyOf(RUNS.values());
     }
 
-    /** As a frame begins, once a tick: the runs walked again where due, and each one's light cast. */
+    /**
+     * As a frame begins: once the strips nothing lights have changed, which their block entities tell as the client
+     * ticks, or once a second, the runs walked again; then, once a tick and as they are walked, each one's light cast.
+     */
     private static void frameBeginning() {
-        long tick = (long) Math.floor(DrawingClock.ticks());
-        if (tick == castInTick) {
-            return;
-        }
-        castInTick = tick;
         Minecraft game = Minecraft.getInstance();
         Level level = game.level;
         if (level == null || game.player == null) {
             forgetAll();
             return;
         }
-        if (level != walkedIn || StripLights.looseChanges(level) != walkedAtChange
-            || tick - walkedAtTick >= WALK_TICKS) {
+        long tick = (long) Math.floor(DrawingClock.ticks());
+        boolean changed = level != walkedIn || StripLights.looseChanges(level) != walkedAtChange;
+        if (!changed && tick == castInTick) {
+            return;
+        }
+        castInTick = tick;
+        if (changed || tick - walkedAtTick >= WALK_TICKS) {
             walk(level, game.player.position(), tick);
         }
         RUNS.values().forEach(run -> GlowLights.cast(run, level, run.corner, run.frame));
     }
 
     /**
-     * Walks the strips nothing lights near the player into runs: each run walked from a strip no run has taken yet, as
-     * far as a controller's runs reach, keeping only strips nothing lights and no run has taken, so a run longer than
-     * that reach is split rather than any strip of it glowing twice; each known by its lowest strip, the same run as
-     * before keeping its place with what it draws now, and a run no longer found having its light taken away.
+     * Walks the strips nothing lights near the player into runs: each run walked from the lowest strip no run has
+     * taken yet, as far as a controller's runs reach, keeping only strips nothing lights and no run has taken, so a run
+     * longer than that reach is split, at the same strips each time, rather than any strip of it glowing twice; each
+     * known by the strip it was walked from, the same run as before keeping its place with what it draws now, and a run
+     * no longer found having its light taken away.
      */
     private static void walk(Level level, Vec3 player, long tick) {
         if (level != walkedIn) {
@@ -117,15 +123,14 @@ public final class LooseRuns {
         walkedIn = level;
         walkedAtChange = StripLights.looseChanges(level);
         walkedAtTick = tick;
-        Set<BlockPos> untaken = new HashSet<>(StripLights.loose(level));
-        untaken.removeIf(strip -> !near(strip, player));
+        TreeSet<BlockPos> untaken = new TreeSet<>(Comparator.comparingLong(BlockPos::asLong));
+        StripLights.loose(level).stream().filter(strip -> near(strip, player)).forEach(untaken::add);
         Map<BlockPos, Run> found = new HashMap<>();
         while (!untaken.isEmpty()) {
-            BlockPos strip = untaken.iterator().next();
-            Map<BlockPos, Integer> run = runFrom(level, strip, untaken);
+            BlockPos lowest = untaken.first();
+            Map<BlockPos, Integer> run = runFrom(level, lowest, untaken);
             untaken.removeAll(run.keySet());
-            BlockPos corner = run.keySet().stream().min(Comparator.comparingLong(BlockPos::asLong)).orElse(strip);
-            found.put(corner, placed(level, corner, run));
+            found.put(lowest, placed(level, lowest, run));
         }
         RUNS.keySet().stream().filter(corner -> !found.containsKey(corner)).toList()
             .forEach(corner -> GlowLights.gone(RUNS.remove(corner)));

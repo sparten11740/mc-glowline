@@ -378,9 +378,12 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   hold. A client keeps the strips nothing lights (`strip/LooseStrips`, offered as `StripLights.loose`) as their block
   entities arrive, change colour, are taken over by a panel or handed back, and leave, a strip that is its own redstone
   indicator left out, as it follows its signal alone. `controller/client/LooseRuns` walks those within 64 blocks of the
-  player into runs again when they change, and once a second besides, so a strip turned to join one (which tells its
-  block entity nothing) and a run the player walks up to come in; at most once a tick, never each frame. Each run hands
-  its light to the sink once a tick, owned by the run itself, which is known by its lowest strip, and its halos join the
+  player into runs again in the first frame after they change, so a run a panel takes over is dark in the light
+  renderer before a frame shows it lit by both, and once a second besides, so a strip turned to join one (which tells
+  its block entity nothing) and a run the player walks up to come in; block entities tell their changes only as the
+  client ticks, so at most once a tick, never each frame. Each run is walked from its lowest strip, so one longer than a
+  walk reaches splits at the same strips each time, and hands its light to the sink once a tick and as it is walked,
+  owned by the run itself, which is known by that strip, and its halos join the
   panels' in the frame (`HaloDrawing`), placed from the camera, nearest first among them all; a run broken, taken over
   by a panel or left past 64 blocks has its light taken away. Four red strips with no panel, at midnight on grey
   concrete, drew the floor beside them as past the run's end, 48.7,46.7,48.7; now 102.7,47.0,52.8 beside them and
