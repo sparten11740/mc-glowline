@@ -14,6 +14,7 @@ import dev.glowline.strip.StripColour;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.Glow;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -180,6 +181,12 @@ public final class RunLights {
     private static final int MOST_LIGHTS = 32;
     private static final int PIECE_STRIPS = 4;
     /**
+     * The order a run's strips are taken in, by their packed positions: the same each walk, so its bars, and the pieces
+     * its light is cast from, come in the same order, as a light renderer matches each light to the last by its place
+     * in the list and would ease one across into another's place and colour.
+     */
+    static final Comparator<BlockPos> BLOCK_ORDER = Comparator.comparingLong(BlockPos::asLong);
+    /**
      * How long after the server has given strips their light their meshes are drawn anew in it, in ticks: the update
      * on its way and the strips' sections rebuilt, with time to spare.
      */
@@ -224,8 +231,7 @@ public final class RunLights {
      * lies; its bars, halos and pieces are laid out from a corner, as a controller's are from its own.
      */
     public static Frame still(Level level, BlockPos corner, Map<BlockPos, Integer> strips, Glow glow) {
-        List<Bar> bars = new ArrayList<>();
-        strips.forEach((strip, step) -> addBars(level, corner, RunPixels.NONE, strip, step, bars));
+        List<Bar> bars = barsOf(level, corner, RunPixels.NONE, strips);
         List<RunStretches.Bar> laid = bars.stream().map(Bar::laid).toList();
         boolean ownColoursDiffer = bars.stream().map(Bar::own).distinct().count() > 1;
         RunLook look = new RunLook(RunLook.OWN_COLOURS, Mode.STILL, PanelControls.partner(null).rgb(), glow,
@@ -364,13 +370,20 @@ public final class RunLights {
     private static Walked walk(Level level, PanelBlockEntity panel, double ticks) {
         Map<BlockPos, Integer> steps = panel.lit(level, level == Minecraft.getInstance().level);
         int length = steps.values().stream().mapToInt(Integer::intValue).max().orElse(0);
-        List<Bar> bars = new ArrayList<>();
-        steps.forEach((strip, step) -> addBars(level, panel.getBlockPos(), panel.pixels(), strip, step, bars));
+        List<Bar> bars = barsOf(level, panel.getBlockPos(), panel.pixels(), steps);
         List<RunStretches.Bar> laid = bars.stream().map(Bar::laid).toList();
         boolean ownColoursDiffer = bars.stream().map(Bar::own).distinct().count() > 1;
         return new Walked(List.copyOf(bars), length, ticks, panel.pixels(), panel.status(),
             RunStretches.of(laid, Integer.MAX_VALUE, MOST_LIGHTS), RunStretches.of(laid, PIECE_STRIPS, MOST_LIGHTS),
             ownColoursDiffer);
+    }
+
+    /** The bars of a run's strips, each by how far along the run it lies, in block order, laid out from a corner. */
+    private static List<Bar> barsOf(Level level, BlockPos corner, RunPixels pixels, Map<BlockPos, Integer> strips) {
+        List<Bar> bars = new ArrayList<>();
+        strips.entrySet().stream().sorted(Map.Entry.comparingByKey(BLOCK_ORDER))
+            .forEach(strip -> addBars(level, corner, pixels, strip.getKey(), strip.getValue(), bars));
+        return bars;
     }
 
     /**

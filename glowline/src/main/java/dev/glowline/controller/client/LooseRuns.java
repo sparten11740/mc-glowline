@@ -5,7 +5,6 @@ import dev.glowline.client.DrawingClock;
 import dev.glowline.config.GlowlineConfig;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.Glow;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -38,8 +37,6 @@ public final class LooseRuns {
     private static final double REACH = 64;
     /** How often the runs nothing lights are walked again though nothing told of a change, in ticks. */
     private static final long WALK_TICKS = 20;
-    /** The order strips are taken in, by their packed positions: the same in every walk, whatever is near. */
-    private static final Comparator<BlockPos> BLOCK_ORDER = Comparator.comparingLong(BlockPos::asLong);
 
     /**
      * A run nothing lights: its first strip in block order, which its bars and pieces are laid out from and which it
@@ -129,14 +126,14 @@ public final class LooseRuns {
         walkedAtChange = StripLights.looseChanges(level);
         walkedAtTick = tick;
         Set<BlockPos> untaken = new HashSet<>(StripLights.loose(level));
-        TreeSet<BlockPos> nearby = new TreeSet<>(BLOCK_ORDER);
+        TreeSet<BlockPos> nearby = new TreeSet<>(RunLights.BLOCK_ORDER);
         untaken.stream().filter(strip -> near(strip, player)).forEach(nearby::add);
         Map<BlockPos, Run> found = new HashMap<>();
         while (!nearby.isEmpty()) {
             Map<BlockPos, Integer> run = runFrom(level, nearby.first(), untaken);
             untaken.removeAll(run.keySet());
             nearby.removeAll(run.keySet());
-            BlockPos first = run.keySet().stream().min(BLOCK_ORDER).orElseThrow();
+            BlockPos first = run.keySet().stream().min(RunLights.BLOCK_ORDER).orElseThrow();
             found.put(first, placed(level, first, run));
         }
         RUNS.keySet().stream().filter(corner -> !found.containsKey(corner)).toList()
