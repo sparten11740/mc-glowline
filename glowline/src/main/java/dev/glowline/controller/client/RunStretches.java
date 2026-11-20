@@ -41,9 +41,16 @@ public final class RunStretches {
      * A straight piece of a run's light: its two ends, in blocks from the controller's corner, along the middle of its
      * bars, or for corner strips a little way out of their corner ({@link #OUT_OF_CORNER}); the faces its strips lie
      * against, the one of strips on a face or the two at corner strips' edge, or none where it joins strips lying
-     * otherwise; and the bars it covers, by their places in the list it was worked out from.
+     * otherwise; the bars it covers, by their places in the list it was worked out from; and the bars whose light is
+     * its light at each end, so its light runs from the one to the other: its own end bar, and at a join with the next
+     * piece along its stretch that piece's bar there too, so the two meet in one light.
      */
-    public record Piece(Vec3 from, Vec3 to, List<Direction> faces, int[] bars) {
+    public record Piece(Vec3 from, Vec3 to, List<Direction> faces, int[] bars, int[] fromBars, int[] toBars) {
+        /** A piece in one light throughout, its bars' all together at either end. */
+        public Piece(Vec3 from, Vec3 to, List<Direction> faces, int[] bars) {
+            this(from, to, faces, bars, bars, bars);
+        }
+
         /**
          * The way its light faces, one block long: out of the face its strips lie on, or straight out of the corner
          * where the two faces at corner strips' edge meet, half out of each; nothing where it joins strips lying
@@ -96,17 +103,17 @@ public final class RunStretches {
         return joined;
     }
 
-    /** A piece's light: the average of its bars' lights, each red, green and blue, found by its bar's place. */
-    public static int colour(Piece piece, int[] lights) {
+    /** The light of some bars together: the average of their lights, each red, green and blue, found by place. */
+    public static int colour(int[] bars, int[] lights) {
         long red = 0;
         long green = 0;
         long blue = 0;
-        for (int bar : piece.bars()) {
+        for (int bar : bars) {
             red += lights[bar] >> 16 & 0xFF;
             green += lights[bar] >> 8 & 0xFF;
             blue += lights[bar] & 0xFF;
         }
-        int count = piece.bars().length;
+        int count = bars.length;
         return average(red, count) << 16 | average(green, count) << 8 | average(blue, count);
     }
 
@@ -154,37 +161,49 @@ public final class RunStretches {
         return stretches;
     }
 
-    /** A stretch cut into pieces of at most so many strips each, in order along it. */
+    /**
+     * A stretch cut into pieces of at most so many strips each, in order along it, each meeting the next in one light.
+     */
     private static List<Piece> cut(List<Integer> stretch, List<Bar> bars, int mostStrips) {
-        List<Piece> pieces = new ArrayList<>();
+        List<List<Integer>> cuts = new ArrayList<>();
         List<Integer> piece = new ArrayList<>();
         Set<BlockPos> strips = new HashSet<>();
         for (int bar : stretch) {
             BlockPos strip = bars.get(bar).strip();
             if (strips.size() == mostStrips && !strips.contains(strip)) {
-                pieces.add(piece(piece, bars));
+                cuts.add(piece);
                 piece = new ArrayList<>();
                 strips.clear();
             }
             piece.add(bar);
             strips.add(strip);
         }
-        pieces.add(piece(piece, bars));
+        cuts.add(piece);
+        List<Piece> pieces = new ArrayList<>();
+        for (int at = 0; at < cuts.size(); at++) {
+            pieces.add(piece(cuts, at, bars));
+        }
         return pieces;
     }
 
     /**
-     * A piece over bars along one line, from the nearest end of any to the farthest, along their middle, or out of
-     * their corner where they lie against two faces.
+     * The piece over one cut of a stretch's bars along one line, from the nearest end of any to the farthest, along
+     * their middle, or out of their corner where they lie against two faces; its light at each end its end bar's, and
+     * at a join the bar's across it too, the bars lying in order along the stretch.
      */
-    private static Piece piece(List<Integer> piece, List<Bar> bars) {
+    private static Piece piece(List<List<Integer>> cuts, int at, List<Bar> bars) {
+        List<Integer> piece = cuts.get(at);
         Bar first = bars.get(piece.get(0));
         Direction.Axis along = first.edge().getAxis();
         double from = piece.stream().mapToDouble(bar -> bars.get(bar).box().min(along)).min().orElseThrow();
         double to = piece.stream().mapToDouble(bar -> bars.get(bar).box().max(along)).max().orElseThrow();
         Vec3 line = lineThrough(first);
+        int[] fromBars = at == 0 ? new int[] {piece.get(0)}
+            : new int[] {piece.get(0), cuts.get(at - 1).get(cuts.get(at - 1).size() - 1)};
+        int[] toBars = at == cuts.size() - 1 ? new int[] {piece.get(piece.size() - 1)}
+            : new int[] {piece.get(piece.size() - 1), cuts.get(at + 1).get(0)};
         return new Piece(line.with(along, from), line.with(along, to), first.faces(),
-            piece.stream().mapToInt(Integer::intValue).toArray());
+            piece.stream().mapToInt(Integer::intValue).toArray(), fromBars, toBars);
     }
 
     /**
@@ -223,7 +242,7 @@ public final class RunStretches {
     /**
      * Pieces as one: between the two of their ends farthest apart along the way they spread farthest, so pieces of one
      * line join into exactly their stretch; against their faces where all lie against the same; covering every bar each
-     * covers.
+     * covers, in their light all together at either end.
      */
     private static Piece joined(List<Piece> pieces) {
         if (pieces.size() == 1) {

@@ -10,18 +10,21 @@ import dev.glowline.client.OverLight;
 import dev.glowline.client.TestHandOver;
 import dev.glowline.client.VertexSink;
 import dev.glowline.controller.client.Halos;
+import dev.glowline.controller.client.RunLights;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.strip.rules.Glow;
 import dev.luminel.api.LightStatus;
 import dev.luminel.api.LitFrame;
 import dev.luminel.api.LitQuads;
 import dev.luminel.api.LuminelApi;
+import dev.luminel.api.SegmentLight;
 import dev.luminel.testkit.TestLuminel;
 import dev.luminel.testkit.TestLuminel.Corner;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -94,6 +97,27 @@ class LuminelSinkTest {
             LuminelSink.ofItsGlow(Mode.scaled(red, Mode.FLOOR * Glow.MID.looks()), Glow.MID),
             "a red run glowing mid, breathing at its dimmest");
         assertEquals(red, LuminelSink.ofItsGlow(red, Glow.FULL), "a still red run, full");
+    }
+
+    /**
+     * A piece of a run's light goes to Luminel as one segment light, in world blocks from its owner's corner, its light
+     * running from the piece's at one end to its light at the other, each as a share of its glow's look, standing in at
+     * its glow's level and reaching as far, facing out of its strips' face: red to blue along a floor run glowing full
+     * as they are; at mid glow each end handed at full of its own, standing in for light of level 9.
+     */
+    @Test
+    void aPieceGoesToLuminelInItsLightAtEachEndStandingInAtItsGlowsLevel() {
+        BlockPos corner = new BlockPos(10, 64, 20);
+        RunLights.Shine full = new RunLights.Shine(new Vec3(0.5, 0.03, 0), new Vec3(0.5, 0.03, 4), new Vec3(0, 1, 0),
+            0xFF0000, 0x0000FF);
+        SegmentLight along = SegmentLight.between(10.5, 64.03, 20, 10.5, 64.03, 24);
+        assertEquals(along.colours(0xFF0000, 0x0000FF).standingInFor(Glow.FULL.light()).facing(0, 1, 0),
+            LuminelSink.light(corner, full, Glow.FULL), "red to blue, glowing full");
+        int red = Mode.scaled(0xFF0000, Glow.MID.looks());
+        int blue = Mode.scaled(0x0000FF, Glow.MID.looks());
+        RunLights.Shine mid = new RunLights.Shine(full.from(), full.to(), full.facing(), red, blue);
+        assertEquals(along.colours(0xFF0000, 0x0000FF).standingInFor(Glow.MID.light()).facing(0, 1, 0),
+            LuminelSink.light(corner, mid, Glow.MID), "red to blue, glowing mid");
     }
 
     @Test

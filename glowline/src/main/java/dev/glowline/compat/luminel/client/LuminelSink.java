@@ -28,11 +28,15 @@ import net.minecraft.world.phys.Vec3;
  * on what is round them, in place of their halo. Each panel keeps a group of Luminel's lights, given whole each client
  * tick of the panel, whether or not it is in view, so its light goes on falling on what is in view though the panel and
  * its runs are not; that renews the group's lease, so its light goes soon after the panel stops ticking, and the group
- * is cleared once the panel leaves the client's level. Luminel eases each light's colour and brightness from one tick
+ * is cleared once the panel leaves the client's level, made for that level so Luminel clears it too as the client
+ * leaves, only ever for the client's own level, so a contraption's world casts none. Luminel eases each light's colour
+ * and brightness from one tick
  * to the next, frame by frame, so the modes move in it as smoothly as on the strips. One segment light along each
  * straight piece of its runs ({@link RunLights.Shine}), facing out of its strips' face or corner, so a strip on a wall
- * lights the room and not the far side of the wall; in its piece's light this tick, its true colour, which fades over a
- * few ticks whatever changes it, so the modes' flashing limits and calm lights hold in the light cast as well; reaching
+ * lights the room and not the far side of the wall; in its piece's light this tick, its true colour, running from the
+ * light at its one end to that at its other, so a rainbow or a chase lights the wall beside it without steps where its
+ * pieces meet, which fades over a few ticks whatever changes it, so the modes' flashing limits and calm lights hold in
+ * the light cast as well; reaching
  * as far as the run's glow lights blocks, the brighter look's while one fades into another; and standing in for the
  * game light its strips give off ({@link Light#standingIn}), so the floor beside a light-blue run reads blue rather
  * than pale cyan under the strips' own warm white, though the world keeps their light for mob spawning. Every piece
@@ -82,11 +86,10 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
             gone(owner);
             return;
         }
-        float reach = Light.reachOfLevel(frame.glow().light());
         LightGroup group = groups.computeIfAbsent(owner,
-            key -> LuminelApi.owner(Glowline.MOD_ID).group().lease(LEASE_TICKS));
+            key -> LuminelApi.owner(Glowline.MOD_ID).group(level).lease(LEASE_TICKS));
         Glow glow = frame.glow();
-        group.set(frame.shines().stream().map(shine -> light(corner, shine, reach, glow)).toList());
+        group.set(frame.shines().stream().map(shine -> light(corner, shine, glow)).toList());
     }
 
     @Override
@@ -180,17 +183,18 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
     }
 
     /**
-     * A piece of a run's light as Luminel's, in world blocks from the panel's corner, end to end: in the piece's light
-     * now as its glow shows it ({@link #ofItsGlow}), standing in for its strips' game light, facing as the piece faces,
-     * out of its strips' face or corner.
+     * A piece of a run's light as Luminel's, in world blocks from its owner's corner, end to end: its light running
+     * from the piece's at one end to its light at the other, each as its glow shows it ({@link #ofItsGlow}), so pieces
+     * meeting along a stretch meet in one light; standing in for its strips' game light at their glow's level, reaching
+     * as far as that light does; facing as the piece faces, out of its strips' face or corner.
      */
-    private static SegmentLight light(BlockPos origin, RunLights.Shine shine, float reach, Glow glow) {
+    static SegmentLight light(BlockPos origin, RunLights.Shine shine, Glow glow) {
         Vec3 corner = Vec3.atLowerCornerOf(origin);
         Vec3 from = corner.add(shine.from());
         Vec3 to = corner.add(shine.to());
         SegmentLight light = SegmentLight.between(from.x, from.y, from.z, to.x, to.y, to.z)
-            .colour(ofItsGlow(shine.rgb(), glow))
-            .reach(reach).standingIn(true);
+            .colours(ofItsGlow(shine.fromRgb(), glow), ofItsGlow(shine.toRgb(), glow))
+            .standingInFor(glow.light());
         Vec3 facing = shine.facing();
         return facing == null ? light : light.facing(facing.x, facing.y, facing.z);
     }

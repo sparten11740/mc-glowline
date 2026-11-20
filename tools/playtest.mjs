@@ -1628,6 +1628,40 @@ const LONG_RUN_REACH = 64;
 const LONG_RUN_TICKS = 40;
 const LONG_RUN_CHANGE = 8;
 
+// With Luminel installed, a piece of a run's light runs from its colour at one end to its colour at the other
+// (docs/plan.md 4.6): at midnight, a run of two red strips and then two blue on the ground a block from a white wall,
+// with no panel, one piece of light, lights the wall beside its red end red and beside its blue end blue, where one
+// light of the piece's average colour drew the wall the same purple beside both ends.
+function checkLuminelGradient(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [west, row] = [Math.max(x, 0) + GRADIENT_EAST, z + GRADIENT_SOUTH];
+  const east = west + 3;
+  const lay = (from, to, colour) => `server fill ${from} ${y} ${row + 1} ${to} ${y} ${row + 1} `
+    + `${STRIP}[path=${ACROSS_THE_TOP}]{colour:"${colour}"}`;
+  must(node, `server tp @p ${west + 1.5} ${y} ${row + 6.5} 180 0; wait 20t; `
+    + `server fill ${west - 3} ${y - 1} ${row - 1} ${east + 3} ${y - 1} ${row + 5} minecraft:gray_concrete; `
+    + `server fill ${west - 3} ${y} ${row} ${east + 3} ${y + 3} ${row} minecraft:white_concrete; `
+    + `${lay(west, west + 1, "red")}; ${lay(west + 2, east, "blue")}; server time set 18000; wait 60t`);
+  const wall = (along) => `@${along},${y + GRADIENT_WALL_HEIGHT},${row + 1.01} r=0.1`;
+  const read = must(node, `camera at ${west + 2},${y + 1.5},${row + 4.5} look ${west + 2},${y + 0.5},${row + 1}; `
+    + `wait 30t; pixels redEnd=${wall(west + 0.5)} blueEnd=${wall(east + 0.5)}`);
+  must(node, "camera reset; server time set 1000");
+  const lean = (region) => region.r - region.b;
+  expect(lean(read.redEnd) - lean(read.blueEnd) >= GRADIENT_APART,
+    "with Luminel, a piece of red and blue strips lights the wall beside its red end red and its blue end blue",
+    `wall drawn ${rgb(read.redEnd)} beside the red end, ${rgb(read.blueEnd)} beside the blue end`);
+}
+
+// How far east of the player, at the least, and south the gradient check's run lies, in blocks, clear of every other
+// check's scene; how high up the wall it is read, in blocks; and how much redder over blue, out of 255, the wall
+// beside the run's red end must be drawn than beside its blue end: 108.7 with the piece's light running from red to
+// blue (127,62,106 against 72,81,161), none in one light of its average (101,71,134 beside both), on 26.3-neoforge
+// with Luminel 0.1.0-alpha.12 (20 Nov 2026).
+const GRADIENT_EAST = 20;
+const GRADIENT_SOUTH = 136;
+const GRADIENT_WALL_HEIGHT = 0.6;
+const GRADIENT_APART = 50;
+
 // How far south of the player the capped check's run lies, in blocks, beside the Luminel check's room and beyond its
 // run's light, which reaches 12 blocks; how many of Luminel's test lights fill Luminel's cap, as many as its command
 // places, how far apart they hang, in blocks, and how far each reaches, so that each ranks above the run's light; how
@@ -2201,6 +2235,10 @@ const CHECKS = {
   power: {
     run: checkPower, smoke: false, needs: Object.keys(ENDLESS_ENERGY), settings: { power: true },
     about: "with power on and an energy mod, a panel with no energy stays dark and blinks red, given energy lights",
+  },
+  "luminel-gradient": {
+    run: checkLuminelGradient, smoke: false, readsLuminel: true, needs: "luminel",
+    about: "with Luminel, a piece of red and blue strips lights the wall red by its red end, blue by its blue end",
   },
   "loose-long": {
     run: checkLooseLong, smoke: false, readsLuminel: true, needs: "luminel",

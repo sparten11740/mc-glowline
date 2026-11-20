@@ -12,7 +12,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Where a sink shows a run's light piece by piece (docs/plan.md 4.6, decision 15), a bar keeps its halo as strongly as
  * the light of the piece it lies in does not show: every bar whole where no piece's light shows, as where no light
- * renderer draws, none where every piece's shows whole, and fading between as a piece's light fades in or out.
+ * renderer draws, none where every piece's shows whole, and fading between as a piece's light fades in or out; and each
+ * piece's light runs from its light at one end to its light at the other.
  */
 class RunLightsTest {
     /** How many quads of halo each bar has, one either side of it, and how many numbers place a quad's corners. */
@@ -57,6 +58,23 @@ class RunLightsTest {
         assertEquals(List.of(quarter, quarter, HALO_ALPHA, HALO_ALPHA, quarter, quarter),
             fading.stream().map(halo -> halo.argb() >>> 24).toList());
         assertEquals(List.of(HALO_RGB), fading.stream().map(halo -> halo.argb() & 0xFFFFFF).distinct().toList());
+    }
+
+    /**
+     * Each piece's light runs from the light of its bars at one end to theirs at the other: red to the purple of the
+     * join with the next piece, and on from that purple to blue, so the two meet in one light.
+     */
+    @Test
+    void eachPiecesLightRunsFromOneEndsBarsToTheOthers() {
+        int[] lights = {0xFF0000, 0xFF0000, 0x0000FF, 0x0000FF};
+        RunLights.Frame frame = new RunLights.Frame(List.of(), List.of(), Glow.FULL, List.of(
+            new RunStretches.Piece(Vec3.ZERO, Vec3.ZERO, List.of(Direction.DOWN), new int[] {0, 1}, new int[] {0},
+                new int[] {1, 2}),
+            new RunStretches.Piece(Vec3.ZERO, Vec3.ZERO, List.of(Direction.DOWN), new int[] {2, 3}, new int[] {1, 2},
+                new int[] {3})), lights);
+        List<RunLights.Shine> shines = frame.shines();
+        assertEquals(List.of(0xFF0000, 0x800080), List.of(shines.get(0).fromRgb(), shines.get(0).toRgb()));
+        assertEquals(List.of(0x800080, 0x0000FF), List.of(shines.get(1).fromRgb(), shines.get(1).toRgb()));
     }
 
     /** Each bar's quads of halo, bar by bar. */

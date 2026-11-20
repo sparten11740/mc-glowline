@@ -63,10 +63,13 @@ public final class RunLights {
         /** A frame of no runs at all. */
         public static final Frame NONE = new Frame(List.of(), List.of(), Glow.DARK, List.of(), new int[0]);
 
-        /** The light the runs cast now: each straight piece of them, in the average of its bars' light. */
+        /**
+         * The light the runs cast now: each straight piece of them, its light running from its bars' at one end to
+         * theirs at the other, so pieces meeting along a stretch meet in one light.
+         */
         public List<Shine> shines() {
             return pieces.stream().map(piece -> new Shine(piece.from(), piece.to(), piece.facing(),
-                RunStretches.colour(piece, lights))).toList();
+                RunStretches.colour(piece.fromBars(), lights), RunStretches.colour(piece.toBars(), lights))).toList();
         }
 
         /**
@@ -89,10 +92,10 @@ public final class RunLights {
     /**
      * A straight piece of a run's light now: its two ends, in blocks from the controller's corner; the way it faces,
      * one block long, out of the face its strips lie on or straight out of the corner corner strips lie in, or nothing
-     * where it joins strips lying otherwise (see {@link RunStretches.Piece#facing}); and its light, as red, green and
-     * blue.
+     * where it joins strips lying otherwise (see {@link RunStretches.Piece#facing}); and its light at each end, as red,
+     * green and blue, running straight from the one to the other along it.
      */
-    public record Shine(Vec3 from, Vec3 to, @Nullable Vec3 facing, int rgb) {
+    public record Shine(Vec3 from, Vec3 to, @Nullable Vec3 facing, int fromRgb, int toRgb) {
     }
 
     /**

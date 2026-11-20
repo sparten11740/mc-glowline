@@ -11,6 +11,8 @@ import dev.glowline.strip.rules.StripPath;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -85,6 +87,35 @@ class RunStretchesTest {
     }
 
     /**
+     * Cut strip by strip, the two pieces of a run of five meet in one light: at the join, the light of the bars either
+     * side of it, the fourth strip's and the fifth's, for both pieces; at the run's own ends, its end strip's alone.
+     */
+    @Test
+    void piecesMeetInOneLightAtAJoin() {
+        List<RunStretches.Bar> bars = northward(0, 5);
+        List<RunStretches.Piece> pieces = RunStretches.of(bars, PIECE_STRIPS, MOST_PIECES);
+        assertEquals(Set.of(0), stripsAt(bars, pieces.get(0).fromBars()));
+        assertEquals(Set.of(3, 4), stripsAt(bars, pieces.get(0).toBars()));
+        assertArrayEquals(Arrays.stream(pieces.get(0).toBars()).sorted().toArray(),
+            Arrays.stream(pieces.get(1).fromBars()).sorted().toArray());
+        assertEquals(Set.of(4), stripsAt(bars, pieces.get(1).toBars()));
+    }
+
+    /**
+     * A run lit as one is one piece from end to end, its light at either end its end strip's own: the first strip's
+     * at the end it starts from, z = 0, and the last strip's at the end it runs to, z = 5.
+     */
+    @Test
+    void wholeRunTakesItsEndStripsLightAtItsEnds() {
+        List<RunStretches.Bar> bars = northward(0, 5);
+        RunStretches.Piece piece = RunStretches.of(bars, WHOLE, MOST_PIECES).get(0);
+        assertEquals(0, piece.from().z, DELTA, "starting where the first strip lies");
+        assertEquals(Set.of(0), stripsAt(bars, piece.fromBars()));
+        assertEquals(5, piece.to().z, DELTA, "running to where the last strip lies");
+        assertEquals(Set.of(4), stripsAt(bars, piece.toBars()));
+    }
+
+    /**
      * A run going south and turning east is two stretches: one along x = 0.5 to just past the turning strip's middle,
      * and one along z = 2.5 from just before it; a run lying a block to the side of another stays apart from it.
      */
@@ -145,12 +176,19 @@ class RunStretchesTest {
         assertNull(one.get(0).facing());
     }
 
-    /** A piece's light is the average of its bars': half red and half blue make purple. */
+    /** Bars' light together is the average of theirs: half red and half blue make purple. */
     @Test
-    void pieceLightIsItsBarsAverage() {
+    void barsLightIsTheirAverage() {
+        assertEquals(0x800080, RunStretches.colour(new int[] {0, 2}, new int[] {0xFF0000, 0x00FF00, 0x0000FF}));
+    }
+
+    /** A piece made in one light has its bars' light all together at either end. */
+    @Test
+    void pieceInOneLightTakesAllItsBarsAtEitherEnd() {
         RunStretches.Piece piece = new RunStretches.Piece(Vec3.ZERO, Vec3.ZERO, List.of(Direction.DOWN),
             new int[] {0, 2});
-        assertEquals(0x800080, RunStretches.colour(piece, new int[] {0xFF0000, 0x00FF00, 0x0000FF}));
+        assertArrayEquals(piece.bars(), piece.fromBars());
+        assertArrayEquals(piece.bars(), piece.toBars());
     }
 
     /** The bars of a straight run of floor strips running north from z = 0, so many long, at x. */
@@ -179,6 +217,11 @@ class RunStretchesTest {
         AABB east = new AABB(0.5 - overMiddle, 1 - CORNER_DEPTH, 0, 1, 1, CORNER_DEPTH);
         return List.of(new RunStretches.Bar(west.move(at.getX(), at.getY(), at.getZ()), corner, Direction.WEST, at),
             new RunStretches.Bar(east.move(at.getX(), at.getY(), at.getZ()), corner, Direction.EAST, at));
+    }
+
+    /** The strips, by their z, of the bars chosen. */
+    private static Set<Integer> stripsAt(List<RunStretches.Bar> bars, int[] chosen) {
+        return Arrays.stream(chosen).mapToObj(bar -> bars.get(bar).strip().getZ()).collect(Collectors.toSet());
     }
 
     private static void assertEveryBarOnce(List<RunStretches.Bar> bars, List<RunStretches.Piece> pieces) {

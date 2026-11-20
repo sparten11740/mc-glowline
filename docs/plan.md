@@ -450,8 +450,12 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   frame the panel is drawn, the halo is drawn round each piece of it as strongly as the sink did not show its
   light, so the halo fades out as the light fades in, and back. That light is the straight pieces of the runs, worked
   out once a walk (`RunStretches`: each straight stretch of bars on one face, or in one corner for corner strips, cut
-  into pieces of at most four strips where the runs are lit strip by strip, no more than 32 a panel), each in the
-  average of its bars' light at that tick, facing out of its face, or out of its corner, half out of each face there.
+  into pieces of at most four strips where the runs are lit strip by strip, no more than 32 a panel), each in its
+  light at that tick running from its light at one end to its light at the other: its end bar's at a stretch's end,
+  and at a join the two bars' either side of it together, so pieces meet in one light and a rainbow or two colours
+  side by side light the wall beside them without steps where the pieces meet (Luminel's `SegmentLight.colours`, from
+  0.1.0-alpha.12; pieces joined past 32 keep their bars' average at either end); facing out of its face, or out of
+  its corner, half out of each face there.
   A piece of corner strips is cast from a quarter block out of their corner that way (`RunStretches.OUT_OF_CORNER`),
   still within their blocks (decision 17). Cast from the middle of their bars, a sixteenth of a block out of each face,
   its light lit the wall and the ceiling beside a cove brightest against the bars and reached the rest at a grazing
@@ -770,9 +774,9 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the minor Glowline compiles against, as Luminel asks of its consumers during 0.x, whose minors may change the API:
-    NeoForge's `[0.1.0-alpha.10,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
-    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.10,0.2)` would take 0.2's
-    alphas); Fabric `suggests` it from `0.1.0-alpha.10` below `0.2.0-` and `breaks` it below `0.1.0-alpha.10` and from
+    NeoForge's `[0.1.0-alpha.12,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
+    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.12,0.2)` would take 0.2's
+    alphas); Fabric `suggests` it from `0.1.0-alpha.12` below `0.2.0-` and `breaks` it below `0.1.0-alpha.12` and from
     `0.2.0-` (either breaks), as Fabric enforces no `suggests`: breaking only from `0.2.0-` until 17 Nov 2026, it loaded
     beside alpha.2 to alpha.5, whose frames take no quads, and every halo vanished for the session. Luminel raises its
     version with every change to its API (from 0.1.0-alpha.1, 16 Nov 2026), and Glowline raises both with it: to
@@ -827,7 +831,16 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     drew every wall cream; and recolours the game light a light stands in for by whose blocks give it there. Glowline
     needed no change for it but its checks: the play test `luminel-walls`, the room's west wall red and east orange
     (90,55,53 and 90,73,46, where alpha.10 drew 229,206,179 and 229,219,168), and a lower bar for a cove's light on the
-    wall and ceiling beside it (`corner`). The first range, Jan's `[0.1,1)` started at an alpha, took
+    wall and ceiling beside it (`corner`). And to 0.1.0-alpha.12 the same day, whose API Glowline asked for: a
+    segment's colour running from one end to the other (`SegmentLight.colours`), each piece of a run handed its light
+    at either end, so a piece of two red strips and two blue lights the wall beside its red end red and beside its blue
+    end blue (127,62,106 against 72,81,161, where one light of the piece's average drew 101,71,134 beside both; the play
+    test `luminel-gradient`); standing in by level (`standingInFor`), which sets the reach Glowline worked out itself,
+    though each piece's light is still handed as a share of its glow's look (`LuminelSink.ofItsGlow`), as the glow's own
+    scale is Glowline's; and groups made for a level (`group(level)`), cleared by Luminel as the client leaves it, which
+    Glowline makes only for the client's own level, its check kept, so a contraption's world never makes one and every
+    player's log keeps clear of Luminel's warning for a group made for another level. The first range, Jan's `[0.1,1)`
+    started at an alpha, took
     every 0.x; it was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is
     built against the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its
     lights given
