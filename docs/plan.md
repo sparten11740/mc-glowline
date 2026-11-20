@@ -818,7 +818,13 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     read in place of decoding Luminel's bytes themselves; and the first version sure to hold the fixes of alpha.9's last
     jars: the game's particles beside a light standing in take its colour, where they came out grey as the game's light
     of the blocks it stands in for filled them (Glowline's puff of smoke beside a lit run), and items in frames, dropped
-    or on display take it on 1.21.1 and 1.21.11 as on 26.x. The first range, Jan's `[0.1,1)` started at an alpha, took
+    or on display take it on 1.21.1 and 1.21.11 as on 26.x. Luminel 0.1.0-alpha.11 (20 Nov 2026), within the range,
+    draws every light at 0.6 and fading fast (falloff 16), the look Jan chose from nine in a room with three runs, red,
+    cyan and orange, on its floor, where alpha.10's light, fading little and three times the game light's brightness,
+    drew every wall cream; and recolours the game light a light stands in for by whose blocks give it there. Glowline
+    needed no change for it but its checks: the play test `luminel-walls`, the room's west wall red and east orange
+    (90,55,53 and 90,73,46, where alpha.10 drew 229,206,179 and 229,219,168), and a lower bar for a cove's light on the
+    wall and ceiling beside it (`corner`). The first range, Jan's `[0.1,1)` started at an alpha, took
     every 0.x; it was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is
     built against the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its
     lights given

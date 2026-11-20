@@ -1332,9 +1332,11 @@ const ALONG_THE_WALL = "up-north:west up-north:east";
 // wall 78 redder and the ceiling 81; cast a quarter block out of the corner, 115 to 120 and 122 to 124, in a fresh
 // world's early morning and at the hour the other checks leave alike, where the wall's saturation (chroma over the
 // brightest channel) swung with the hour from 0.58 to 0.53 (26.3-fabric and 1.21.11-neoforge, Luminel 0.1.0-alpha.4,
-// 16 Nov 2026).
+// 16 Nov 2026). Luminel 0.1.0-alpha.11 draws every light at 0.6 and fading fast, as Jan chose: from the middle of the
+// bars the wall 52 redder and the ceiling 45, from a quarter block out 65 and 69, on 26.3-neoforge, 1.21.11-neoforge
+// and 26.3-fabric alike (20 Nov 2026).
 const BESIDE_COVE = 1 - ON_FLOOR;
-const COVE_LIT_REDDER = 100;
+const COVE_LIT_REDDER = 58;
 
 /**
  * Builds a corner check's room, a stone wall and a stone ceiling over it reaching out over the ground south of it, the
@@ -1540,6 +1542,48 @@ function checkLooseLuminel(node) {
 
 // How far south of the player the room of the run no panel lights lies, in blocks, clear of the Luminel check's room.
 const LOOSE_ROOM_SOUTH = 14;
+
+// With Luminel installed, three runs with no panel colour the walls nearest them, as Jan expects (19 Nov 2026): at
+// midnight in a closed white room, three runs on its floor two blocks apart, red to the west, cyan in the middle and
+// orange to the east, light the west wall red and the east wall orange, from the middle of the room, and neither wall
+// is washed out towards white. Luminel's light to 0.1.0-alpha.10, fading little over its reach and three times the
+// game light's brightness, drew both walls cream: the west 229,206,179, the east 229,219,168; 0.1.0-alpha.11's, the
+// look Jan chose, 90,55,53 and 90,73,46 on 26.3-neoforge, 1.21.11-neoforge and 26.3-fabric alike.
+function checkLuminelWalls(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [west, north] = [x - WALLS_ROOM_WEST, z];
+  const [east, south, top] = [west + 10, north + 12, y + 4];
+  must(node, `server fill ${west} ${y - 1} ${north} ${east} ${top} ${south} minecraft:white_concrete; `
+    + `server fill ${west + 1} ${y} ${north + 1} ${east - 1} ${top - 1} ${south - 1} minecraft:air; `
+    + `server fill ${west + 1} ${y - 1} ${north + 1} ${east - 1} ${y - 1} ${south - 1} minecraft:polished_andesite`);
+  for (const [colour, across] of [["red", 3], ["cyan", 5], ["orange", 7]]) {
+    must(node, `server fill ${west + across} ${y} ${north + 2} ${west + across} ${y} ${south - 2} `
+      + `${STRIP}[path=0]{colour:"${colour}"}`);
+  }
+  must(node, `server tp @p ${west + 5.5} ${y} ${south - 0.7} 180 0; server time set 18000; wait 80t; `
+    + `camera at ${west + 5.5},${y + 2.2},${south - 0.6} look ${west + 5.5},${y + 1.5},${north + 1}; wait 40t`);
+  const wall = (along) => `@${along},${y + 1.5},${north + 3.5} r=0.15`;
+  const walls = must(node, `pixels west=${wall(west + 1.01)} east=${wall(east - 0.01)}`);
+  must(node, "camera reset; server time set 1000");
+  const share = (region, channel) => region[channel] / (region.r + region.g + region.b);
+  const brightest = (region) => Math.max(region.r, region.g, region.b);
+  expect(share(walls.west, "r") - share(walls.west, "g") >= WALL_REDDER
+      && share(walls.east, "r") - share(walls.east, "b") >= WALL_ORANGER
+      && Math.max(brightest(walls.west), brightest(walls.east)) <= WALL_UNWASHED,
+    "with Luminel, three runs no panel lights colour the walls nearest them: the west red, the east orange, not white",
+    `west wall drawn ${rgb(walls.west)}, east ${rgb(walls.east)}`);
+}
+
+// How far west of the player the walls check's room lies, in blocks, clear of every other Luminel check's room.
+const WALLS_ROOM_WEST = 100;
+// How much more of the west wall's light is red than green, beside the red run, as a share of all its light: today's
+// cream reads 0.03, the light Jan chose 0.17.
+const WALL_REDDER = 0.1;
+// How much more of the east wall's light is red than blue, beside the orange run, as a share: today 0.10, chosen 0.21.
+const WALL_ORANGER = 0.16;
+// The brightest a channel of either wall may be drawn, out of 255, so its colour is not washed out towards white: today
+// 229, chosen 90, the game light alone 81.
+const WALL_UNWASHED = 200;
 
 // How far south of the player the capped check's run lies, in blocks, beside the Luminel check's room and beyond its
 // run's light, which reaches 12 blocks; how many of Luminel's test lights fill Luminel's cap, as many as its command
@@ -2114,6 +2158,10 @@ const CHECKS = {
   power: {
     run: checkPower, smoke: false, needs: Object.keys(ENDLESS_ENERGY), settings: { power: true },
     about: "with power on and an energy mod, a panel with no energy stays dark and blinks red, given energy lights",
+  },
+  "luminel-walls": {
+    run: checkLuminelWalls, smoke: false, readsLuminel: true, needs: "luminel",
+    about: "with Luminel, three runs colour the walls nearest them, red and orange, not washed white",
   },
   "loose-luminel": {
     run: checkLooseLuminel, smoke: false, readsLuminel: true, needs: "luminel",
