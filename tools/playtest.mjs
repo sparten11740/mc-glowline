@@ -1585,6 +1585,49 @@ const WALL_ORANGER = 0.16;
 // 229, chosen 90, the game light alone 81.
 const WALL_UNWASHED = 200;
 
+// With Luminel installed, a long run no panel lights keeps its light as the player walks along it (docs/plan.md 4.6): a
+// red run of 90 strips laid along the ground at midnight, its west end just inside the 64 blocks round the player
+// within which runs nothing lights cast their light, and the player moves on east until that end is out of them. The
+// floor beside a strip near its east end, watched tick by tick from overhead, keeps its red, where the run was known
+// by its first strip among those near the player, so the run became another as that end left them, its light taken
+// away and cast anew, the one fading in over the other: the floor flashed from 116.5 red to 151.3, 148.9 and 134.9 over
+// three ticks on 26.3-neoforge with Luminel 0.1.0-alpha.11 (20 Nov 2026).
+function checkLooseLong(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [west, row] = [Math.max(x, 0) + LONG_RUN_EAST, z + LONG_RUN_SOUTH];
+  const east = west + LONG_RUN_STRIPS - 1;
+  const near = west + LONG_RUN_STRIPS - 10;
+  must(node, `server tp @p ${west + LONG_RUN_REACH - 2 + 0.5} ${y} ${row + 0.5}; wait 20t; `
+    + `server fill ${west - 1} ${y - 1} ${row - 2} ${east + 1} ${y - 1} ${row + 2} minecraft:gray_concrete; `
+    + `server fill ${west} ${y} ${row} ${east} ${y} ${row} ${STRIP}[path=${ACROSS_THE_TOP}]{colour:"red"}; `
+    + `server time set 18000; wait 60t`);
+  const edge = `edge=@${near + 0.5},${y + ON_FLOOR},${row + BESIDE_STRIP[1]} r=0.01`;
+  try {
+    const overhead = `camera at ${near + 0.5},${y + CAPPED_CAMERA_HEIGHT},${row + 0.5} `
+      + `look ${near + 0.5},${y},${row + 0.49}`;
+    const steady = must(node, `${overhead}; wait 20t; pixels ${edge}`).edge;
+    const walking = must(node, `server tp @p ${west + LONG_RUN_REACH + 3 + 0.5} ${y} ${row + 0.5}; `
+      + `sample pixels ${edge} every 1t x${LONG_RUN_TICKS} clock=client`).rows.map((read) => read.edge.r);
+    expect(walking.every((red) => Math.abs(red - steady.r) <= LONG_RUN_CHANGE),
+      "with Luminel, a long run no panel lights keeps its light as the player walks along it, its far end left behind",
+      `red beside a strip ${steady.r} before, then ${walking.join(", ")} a tick as the player moved on`);
+  } finally {
+    send(node, "?camera reset; ?server time set 1000");
+  }
+}
+
+// How far east of the player, at the least, and south the long run lies, in blocks, clear of every other check's
+// scene; how many strips it has, more than the 64 blocks round the player its light is cast within (LooseRuns.REACH),
+// which the player stands just inside of its west end and then moves out of; how many ticks the floor is watched for,
+// more than the once a second the runs are walked again; and how much more or less red, out of 255, the floor may be
+// drawn as it is watched than before, where a run's light taken away and cast anew flashed it 35 brighter.
+const LONG_RUN_EAST = 20;
+const LONG_RUN_SOUTH = 120;
+const LONG_RUN_STRIPS = 90;
+const LONG_RUN_REACH = 64;
+const LONG_RUN_TICKS = 40;
+const LONG_RUN_CHANGE = 8;
+
 // How far south of the player the capped check's run lies, in blocks, beside the Luminel check's room and beyond its
 // run's light, which reaches 12 blocks; how many of Luminel's test lights fill Luminel's cap, as many as its command
 // places, how far apart they hang, in blocks, and how far each reaches, so that each ranks above the run's light; how
@@ -2158,6 +2201,10 @@ const CHECKS = {
   power: {
     run: checkPower, smoke: false, needs: Object.keys(ENDLESS_ENERGY), settings: { power: true },
     about: "with power on and an energy mod, a panel with no energy stays dark and blinks red, given energy lights",
+  },
+  "loose-long": {
+    run: checkLooseLong, smoke: false, readsLuminel: true, needs: "luminel",
+    about: "with Luminel, a long run no panel lights keeps its light as the player walks along it",
   },
   "luminel-walls": {
     run: checkLuminelWalls, smoke: false, readsLuminel: true, needs: "luminel",

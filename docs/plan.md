@@ -381,9 +381,12 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   player into runs again in the first frame after they change, so a run a panel takes over is dark in the light
   renderer before a frame shows it lit by both, and once a second besides, so a strip turned to join one (which tells
   its block entity nothing) and a run the player walks up to come in; block entities tell their changes only as the
-  client ticks, so at most once a tick, never each frame. Each run is walked from its lowest strip, so one longer than a
-  walk reaches splits at the same strips each time, and hands its light to the sink once a tick and as it is walked,
-  owned by the run itself, which is known by that strip, and its halos join the
+  client ticks, so at most once a tick, never each frame. A run with a strip that near is walked whole, its strips far
+  off among it, and is known by its first strip in block order, so the player walking along a long run leaves it the
+  same run: known by its first strip near the player, a run of 90 strips became another as its far end was left behind,
+  its light cast anew over the old, and the floor beside it flashed from 116 red to 151 for three ticks (the play test
+  `loose-long`, found by the Luminel session reading the code, 20 Nov 2026). Each hands its light to the sink once a
+  tick and as it is walked, owned by the run itself, and its halos join the
   panels' in the frame (`HaloDrawing`), placed from the camera, nearest first among them all; a run broken, taken over
   by a panel or left past 64 blocks has its light taken away. Four red strips with no panel, at midnight on grey
   concrete, drew the floor beside them as past the run's end, 48.7,46.7,48.7; now 102.7,47.0,52.8 beside them and

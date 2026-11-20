@@ -7,6 +7,7 @@ import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.Glow;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,19 +28,22 @@ import org.joml.Matrix4f;
  * besides, so a strip turned to join one, which tells its block entity nothing, joins in. Once a tick, by the drawing
  * clock, and as it is walked, each run near the player hands its light to the sink ({@link GlowLights}) as a panel
  * does, owned by the run itself, and each frame its halo joins the panels' ({@link HaloDrawing}); a run broken, taken
- * over by a panel, or left behind has its light taken away. A run keeps its place by its lowest strip, which it is
- * walked from, so walking it again as it was, though it is longer than one walk reaches, changes its light and never
- * its owner, and a light renderer keeps easing it rather than fading it in anew.
+ * over by a panel, or left behind has its light taken away. A run near the player is walked whole, its strips far off
+ * among it, and keeps its place by its first strip in block order, so walking it again as it was, as the player walks
+ * along it or the runs are walked again, changes its light and never its owner, and a light renderer keeps easing it
+ * rather than casting it anew, one light fading in over the other.
  */
 public final class LooseRuns {
     /** How far from the player a run nothing lights casts its light and draws its halo, in blocks. */
     private static final double REACH = 64;
     /** How often the runs nothing lights are walked again though nothing told of a change, in ticks. */
     private static final long WALK_TICKS = 20;
+    /** The order strips are taken in, by their packed positions: the same in every walk, whatever is near. */
+    private static final Comparator<BlockPos> BLOCK_ORDER = Comparator.comparingLong(BlockPos::asLong);
 
     /**
-     * A run nothing lights: its lowest strip, which its bars and pieces are laid out from and which it is known by, and
-     * what it draws now. It owns its light, so it keeps the same one while it lasts.
+     * A run nothing lights: its first strip in block order, which its bars and pieces are laid out from and which it
+     * is known by, and what it draws now. It owns its light, so it keeps the same one while it lasts.
      */
     static final class Run {
         private final BlockPos corner;
@@ -63,7 +67,7 @@ public final class LooseRuns {
         }
     }
 
-    /** The runs nothing lights near the player, by their lowest strips, as last walked, in the level last walked in. */
+    /** The runs nothing lights near the player, by their first strips, as last walked, in the level last walked in. */
     private static final Map<BlockPos, Run> RUNS = new HashMap<>();
     @Nullable
     private static Level walkedIn;
@@ -110,11 +114,12 @@ public final class LooseRuns {
     }
 
     /**
-     * Walks the strips nothing lights near the player into runs: each run walked from the lowest strip no run has
-     * taken yet, as far as a controller's runs reach, keeping only strips nothing lights and no run has taken, so a run
-     * longer than that reach is split, at the same strips each time, rather than any strip of it glowing twice; each
-     * known by the strip it was walked from, the same run as before keeping its place with what it draws now, and a run
-     * no longer found having its light taken away.
+     * Walks the runs nothing lights that come near the player: each from the first of their strips near the player no
+     * run has taken yet, as far as a controller's runs reach, whole, its strips far off among it, keeping only strips
+     * nothing lights and no run has taken, so no strip glows twice; each known by its first strip in block order, which
+     * the player walking along it does not change, the same run as before keeping its place with what it draws now,
+     * and a run no longer found having its light taken away. Only a run longer than a controller's runs reach is split
+     * where the player stands.
      */
     private static void walk(Level level, Vec3 player, long tick) {
         if (level != walkedIn) {
@@ -123,14 +128,16 @@ public final class LooseRuns {
         walkedIn = level;
         walkedAtChange = StripLights.looseChanges(level);
         walkedAtTick = tick;
-        TreeSet<BlockPos> untaken = new TreeSet<>(Comparator.comparingLong(BlockPos::asLong));
-        StripLights.loose(level).stream().filter(strip -> near(strip, player)).forEach(untaken::add);
+        Set<BlockPos> untaken = new HashSet<>(StripLights.loose(level));
+        TreeSet<BlockPos> nearby = new TreeSet<>(BLOCK_ORDER);
+        untaken.stream().filter(strip -> near(strip, player)).forEach(nearby::add);
         Map<BlockPos, Run> found = new HashMap<>();
-        while (!untaken.isEmpty()) {
-            BlockPos lowest = untaken.first();
-            Map<BlockPos, Integer> run = runFrom(level, lowest, untaken);
+        while (!nearby.isEmpty()) {
+            Map<BlockPos, Integer> run = runFrom(level, nearby.first(), untaken);
             untaken.removeAll(run.keySet());
-            found.put(lowest, placed(level, lowest, run));
+            nearby.removeAll(run.keySet());
+            BlockPos first = run.keySet().stream().min(BLOCK_ORDER).orElseThrow();
+            found.put(first, placed(level, first, run));
         }
         RUNS.keySet().stream().filter(corner -> !found.containsKey(corner)).toList()
             .forEach(corner -> GlowLights.gone(RUNS.remove(corner)));
