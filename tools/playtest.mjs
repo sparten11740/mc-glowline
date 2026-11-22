@@ -1299,6 +1299,61 @@ function checkLooseHalo(node) {
     `floor west of a strip drawn ${rgb(panelled)} with the panel, ${rgb(again)} once it is gone`);
 }
 
+// How far west and south of the player the far halo check's run lies, in blocks, clear of the other checks and well
+// within the 64 blocks round the player that runs nothing lights are walked in; how many strips it has; how far off
+// the check looks at it from, in blocks, past the 20 to 40 where a halo's lift off its floor stops being more than a
+// step of the depth, and how high above the floor's plane, in degrees, where Luminel's sweep found that lift fight its
+// face worst (a view straight down meets it at one depth across the screen, which ties alike everywhere); the camera's
+// field of view, in degrees, narrow enough there for the halo a pixel out from each bar to be many pixels wide; where
+// along each strip, as a share of it, the halo is read, a pixel at a time; and the share of those pixels that must show
+// it.
+const FAR_HALO_WEST = 20;
+const FAR_HALO_SOUTH = 40;
+const FAR_HALO_STRIPS = 8;
+const FAR_HALO_DISTANCE = 100;
+const FAR_HALO_ELEVATION = 60;
+const FAR_HALO_FOV = 8;
+const FAR_HALO_ALONG = [0.15, 0.35, 0.55, 0.75, 0.95];
+const FAR_HALO_PIXEL = 0.004;
+const FAR_HALO_SHOWN = 0.9;
+
+// A run's halo shows from far off, not in stripes where the depth can no longer tell it from its floor: a red run no
+// panel lights, at midnight on grey concrete, its halo first seen close by, as loose-halo sees it, then looked at from
+// 100 blocks off and 60 degrees up through a narrow lens, and the floor a pixel either side of its strips' bars drawn
+// redder than the floor past its end at nine in ten of the pixels read along them.
+function checkFarHalo(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, start] = [x - FAR_HALO_WEST, z + FAR_HALO_SOUTH];
+  const run = Array.from({ length: FAR_HALO_STRIPS }, (_, at) => start + at);
+  must(node, `server fill ${column - 1} ${y - 1} ${start - 3} ${column + 2} ${y - 1} ${start + FAR_HALO_STRIPS + 1} `
+    + `minecraft:gray_concrete; `
+    + run.map((at) => `server setblock ${column} ${y} ${at} ${STRIP}[path=0]{colour:"red"}`).join("; ")
+    + "; wait 10t; server time set 18000; wait 20t");
+  const floor = (across, along, r = 0.02) => `@${column + across},${y + ON_FLOOR},${along} r=${r}`;
+  const far = floor(BESIDE_STRIP[0], start - 1.5);
+  const close = floor(BESIDE_STRIP[0], start + 0.5);
+  const near = must(node, `camera at ${column + 0.5},${y + HALO_CAMERA_HEIGHT},${start + 0.5} look ${column + 0.5},`
+    + `${y},${start + 0.5}; wait 20t; pixels close=${close} far=${far}`);
+  const pixel = (at, part, across) => floor(across, at + part, FAR_HALO_PIXEL);
+  const spots = run.flatMap((at) => FAR_HALO_ALONG.flatMap((part, along) => BESIDE_STRIP.map((across, side) =>
+    [`s${at - start}${along}${side}`, pixel(at, part, across)])));
+  const middle = start + FAR_HALO_STRIPS / 2;
+  const up = (FAR_HALO_ELEVATION * Math.PI) / 180;
+  const [height, back] = [FAR_HALO_DISTANCE * Math.sin(up), FAR_HALO_DISTANCE * Math.cos(up)];
+  const pixels = must(node, `camera at ${column + 0.5},${y + height},${middle + back} look ${column + 0.5},${y},`
+    + `${middle} fov=${FAR_HALO_FOV}; wait 20t; pixels ${spots.map(([name, spot]) => `${name}=${spot}`).join(" ")} `
+    + `far=${far}`);
+  must(node, "camera reset; server time set 1000");
+  const redness = (region) => region.r - region.g;
+  const lit = (region, past) => redness(region) >= redness(past) + HALO_REDDER;
+  const read = spots.map(([name]) => pixels[name]);
+  const shown = read.filter((spot) => lit(spot, pixels.far)).length;
+  expect(lit(near.close, near.far) && shown >= FAR_HALO_SHOWN * read.length,
+    "a red run's halo, shown close by, shows from 100 blocks off too, not in stripes against its floor",
+    `close by ${rgb(near.close)} against ${rgb(near.far)}; from 100 blocks ${shown} of ${read.length} pixels beside `
+      + `its strips redder than the floor past its end ${rgb(pixels.far)}`);
+}
+
 // Where the corner checks' rooms lie, in blocks east and south of the player's start, the snapping one east of the
 // other; how high their stone ceilings hang over the ground, so a cove under one is in reach of a player standing on
 // the ground three blocks off; how far the ceiling reaches out from the wall, over where they stand; and how many
@@ -2178,6 +2233,10 @@ const CHECKS = {
   halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
   "loose-halo": {
     run: checkLooseHalo, smoke: false, about: "a run no panel lights casts a soft halo of its own colour all the same",
+  },
+  "far-halo": {
+    run: checkFarHalo, smoke: false,
+    about: "a run's halo seen from far off shows whole, not in stripes against its floor",
   },
   underwater: {
     run: checkUnderwater, smoke: false, without: "luminel", since: "26.3",

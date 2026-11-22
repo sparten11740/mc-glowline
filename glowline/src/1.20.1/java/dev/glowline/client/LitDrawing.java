@@ -32,7 +32,9 @@ public final class LitDrawing {
         return pose -> draw(pose, light.get());
     }
 
-    /** Draws light into the level, by the pose the level is drawn in. */
+    /**
+     * Draws light into the level, by the pose the level is drawn in, a hair nearer the camera ({@link DrawnNearer}).
+     */
     private static void draw(PoseStack pose, LitQuads light) {
         if (light.isEmpty()) {
             return;
@@ -42,7 +44,7 @@ public final class LitDrawing {
         MultiBufferSource.BufferSource buffers = game.renderBuffers().bufferSource();
         RenderType layer = RenderType.entityTranslucentEmissive(WHITE);
         VertexConsumer consumer = buffers.getBuffer(layer);
-        light.draw((x, y, z, argb) -> vertex(consumer, x, y, z, argb), pose.last().pose(), camera);
+        light.draw(DrawnNearer.into((x, y, z, argb) -> vertex(consumer, x, y, z, argb)), pose.last().pose(), camera);
         buffers.endBatch(layer);
     }
 

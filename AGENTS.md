@@ -68,7 +68,9 @@ plan and its milestones; `README.md` is for players and stays short.
   blocks; the ghost and the chevrons, by `OverLight.overlay`, into its `overlayQuads()`, drawn once those are), boxes by
   their faces turned to the camera (`Boxes`), else drawn within the frame where that batch belongs (the frame's pass,
   `ClientPlatform.worldDrawingInPass`, for what lies on faces; after translucent blocks for what stands over the
-  world), each helper registering both together. A feature reaches another
+  world), a hair nearer the camera than it lies (`client/DrawnNearer`, by the numbers Luminel pulls its quads by, so a
+  halo seen from far off does not stripe against its face), each helper registering both together. A feature reaches
+  another
   only through what it offers: the controller lights strips through `strip/StripLights` and hears of strips changing
   through its watchers, so the strip knows nothing of controllers.
   Server settings are in `config/GlowlineConfig`, a JSON file of Glowline's own read as the game starts.

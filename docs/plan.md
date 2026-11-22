@@ -475,6 +475,17 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   the Moody brightness, the black concrete a block beside a red run giving off light of level 5 reads 5 of red against
   the white's 58 with Luminel 0.1.0-alpha.5, where alpha.4 drew it 50, a flat red fog (the play test `haze`, 16 Nov
   2026).
+- What glows of itself and is drawn within the frame, where no light renderer draws it over its light, is drawn a hair
+  nearer the camera than it lies (`DrawnNearer`): each corner moved toward the camera along its own line of sight, so it
+  stays where it was on the screen, by two steps of a 24-bit depth at its distance, up to a 32nd of a block, reached at
+  about 115 blocks; the numbers Luminel pulls the quads it draws for Glowline by, so a glow looks alike with Luminel and
+  without it. A halo lies 0.002 blocks off its face, which the depth tells apart only near by: it steps every
+  2^-24 d² / 0.05 blocks at a distance d, 0.012 at 100 blocks. Seen from 100 blocks off and 60 degrees above the floor
+  (where Luminel's sweep found that lift fight its face worst; straight down, the face and the halo meet at one depth
+  across the screen and tie alike everywhere), a red run's halo showed at 65 of 80 pixels read along it on
+  1.21.11-neoforge and 54 of 80 on 26.3-neoforge, the rest the bare floor in stripes, and at 80 of 80 on both drawn
+  nearer (the play test `far-halo`, 22 Nov 2026). Past the 32nd's distance four steps no longer fit in a 16th, so a
+  glow under a carpet seen square-on there may show through it, the price of a glow that never stripes.
 
 ## 5. Redstone (milestone M3)
 

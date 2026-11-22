@@ -67,10 +67,10 @@ public final class LitDrawing {
         return RenderTypes.entityTranslucentEmissive(WHITE);
     }
 
-    /** Draws light, from the camera, by a pose. */
+    /** Draws light, from the camera, by a pose, a hair nearer the camera ({@link DrawnNearer}). */
     private static void draw(LitQuads light, Matrix4f pose, VertexConsumer consumer) {
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().position();
-        light.draw((x, y, z, argb) -> vertex(consumer, x, y, z, argb), pose, camera);
+        light.draw(DrawnNearer.into((x, y, z, argb) -> vertex(consumer, x, y, z, argb)), pose, camera);
     }
 
     /** A corner of a quad, in one colour, at full brightness. */
