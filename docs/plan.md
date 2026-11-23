@@ -519,7 +519,9 @@ The controller's redstone page, each setting a picture:
 - **Off** (redstone dust struck through): redstone does nothing.
 - **Switch** (a lever and a lamp): powered, the run lights; a second picture inverts it. **Toggle** (a copper bulb):
   each pulse flips it, so buttons at both ends of a hall work.
-- **Dimmer** (a torch beside a growing sun): signal 0 to 15 sets the visible brightness in 16 steps.
+- **Dimmer** (a torch beside a growing sun): signal 0 to 15 sets the visible brightness in 16 steps. Its strips are
+  painted no dimmer while lit than the panel's low glow looks, nor at no signal than a dark strip, so a weak signal
+  still looks lit; the light round them and cast follows the signal all the way down (Jan, 23 Nov 2026).
 - **Scenes** (four numbered bars): four saved scenes of colour, mode and brightness, picked by signal bands 1 to 4, 5 to
   8, 9 to 12 and 13 to 15, so a traffic-light indicator takes one controller.
 - **Gauge** (a bar filling up): the signal lights that share of the run from the controller out, the unlit share dim

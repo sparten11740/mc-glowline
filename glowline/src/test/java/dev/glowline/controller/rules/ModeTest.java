@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  * takes at least 3 ticks over every rise and fall and never drops below 35% of its peak. So does what changes the
  * light, as a client draws it through its fade ({@link LookFade}): a switch on a redstone clock, a dimmer's jumps,
  * power lost and back, and the alarm, each as often as a controller tells its clients, never switch a run in a tick nor
- * flash it too often.
+ * flash it too often, in its light nor in the colour its strips are painted.
  */
 class ModeTest {
     /** How long each mode is watched, and how many samples a tick, and how many ticks a second. */
@@ -99,9 +99,16 @@ class ModeTest {
         assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
     }
 
-    /** What switches in a tick as a cause changes a still run's light in a colour. */
+    /** What switches in a tick as a cause changes a still run in a colour, in its light and in its paint. */
     private static List<String> causeSwitches(String name, Cause cause, int colour) {
-        int sudden = suddenest(new Drawn(cause, Mode.STILL, colour), colour);
+        List<String> faults = new ArrayList<>(drawnSwitches(name + ", its light,", cause, colour, false));
+        faults.addAll(drawnSwitches(name + ", its paint,", cause, colour, true));
+        return faults;
+    }
+
+    /** What switches in a tick in a still run's light, or its paint, as a cause changes it in a colour. */
+    private static List<String> drawnSwitches(String name, Cause cause, int colour, boolean painted) {
+        int sudden = suddenest(new Drawn(cause, Mode.STILL, colour, painted), colour);
         return sudden == 0 ? List.of() : List.of(String.format(
             "%s in %06X: a channel changes %d past a third of its range in a tick", name, colour, sudden));
     }
@@ -123,13 +130,23 @@ class ModeTest {
         assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
     }
 
-    /** What flashes too often as a cause changes a run's light in a mode and a colour, the first strip found. */
+    /**
+     * What flashes too often as a cause changes a run in a mode and a colour, in its light and in the colour its strips
+     * are painted, the first strip found in each.
+     */
     private static List<String> causeFlashes(String name, Cause cause, Mode mode, int colour) {
+        List<String> faults = new ArrayList<>(drawnFlashes(name + ", its light,", cause, mode, colour, false));
+        faults.addAll(drawnFlashes(name + ", its paint,", cause, mode, colour, true));
+        return faults;
+    }
+
+    /** What flashes too often in a run's light, or its paint, as a cause changes it, the first strip found. */
+    private static List<String> drawnFlashes(String name, Cause cause, Mode mode, int colour, boolean painted) {
         int length = LENGTHS[0];
         for (int step = 0; step <= length; step++) {
             List<Integer> turns = new ArrayList<>();
             List<Integer> reds = new ArrayList<>();
-            watch(new Drawn(cause, mode, colour), colour, partnerOf(colour), length, step, turns, reds);
+            watch(new Drawn(cause, mode, colour, painted), colour, partnerOf(colour), length, step, turns, reds);
             if (worstSecond(turns) > 2 * FLASHES || worstSecond(reds) > RED_CHANGES) {
                 return List.of(String.format("%s with %s in %06X, strip %d: %d swings, %d red changes a second", name,
                     mode, colour, step, worstSecond(turns), worstSecond(reds)));
@@ -216,23 +233,28 @@ class ModeTest {
 
     /**
      * What a client draws of a strip as a cause changes what it is told of a run in a mode and a colour, through the
-     * fade it draws by, from the look it is told at first; asked for moments in order, as a client draws them.
+     * fade it draws by, from the look it is told at first: its light, or the colour it is painted; asked for moments in
+     * order, as a client draws them.
      */
     private static final class Drawn implements Lights {
         private final Cause cause;
         private final Mode mode;
+        private final boolean painted;
         private LookFade<RunLook> fade;
 
-        Drawn(Cause cause, Mode mode, int colour) {
+        Drawn(Cause cause, Mode mode, int colour, boolean painted) {
             this.cause = cause;
             this.mode = mode;
+            this.painted = painted;
             this.fade = LookFade.showing(cause.told(0, mode, colour));
         }
 
         @Override
         public int light(double tick, int step, int length, int colour, int partner) {
             fade = fade.asked(cause.told(tick, mode, colour), tick);
-            return RunLook.light(fade, fade.share(tick), tick, step, length, colour);
+            double share = fade.share(tick);
+            return painted ? RunLook.paint(fade, share, tick, step, length, colour)
+                : RunLook.light(fade, share, tick, step, length, colour);
         }
     }
 

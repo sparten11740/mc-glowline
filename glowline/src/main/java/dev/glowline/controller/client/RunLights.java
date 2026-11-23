@@ -125,7 +125,16 @@ public final class RunLights {
     private record Look(LookFade<RunLook> fade, double share, double time, double waved, int length) {
         /** A bar's light now, as red, green and blue, a passing wave mixed in. */
         int light(Bar bar) {
-            int rgb = RunLook.light(fade, share, time, bar.step(), length, bar.own());
+            return withWave(RunLook.light(fade, share, time, bar.step(), length, bar.own()), bar);
+        }
+
+        /** A bar's colour as it is painted over its strip now, a passing wave mixed in. */
+        int paint(Bar bar) {
+            return withWave(RunLook.paint(fade, share, time, bar.step(), length, bar.own()), bar);
+        }
+
+        /** A bar's colour with a passing wave mixed in, brightening it toward white. */
+        private int withWave(int rgb, Bar bar) {
             return Mode.mixed(rgb, 0xFFFFFF, WAVE_WHITE * band(waved, bar.step(), length));
         }
     }
@@ -224,7 +233,8 @@ public final class RunLights {
             && waved > waveTicks(walked.length()) && fade.since(ticks) > meshesFollowTicks(walked);
         Look look = new Look(fade, share, ticks + Math.floorMod(panel.getBlockPos().hashCode(), PHASES), waved,
             walked.length());
-        return framed(walked.bars(), look::light, !settled, RunLook.glow(fade, share), walked.castBy(fade, share));
+        return framed(walked.bars(), look::light, look::paint, !settled, RunLook.glow(fade, share),
+            walked.castBy(fade, share));
     }
 
     /**
@@ -241,29 +251,32 @@ public final class RunLights {
             glow.looks(), RunLook.NO_GAUGE, CalmLights.on(), false);
         LookFade<RunLook> fade = LookFade.showing(look);
         int length = strips.values().stream().mapToInt(Integer::intValue).max().orElse(0);
-        return framed(bars, bar -> RunLook.light(fade, 1, 0, bar.step(), length, bar.own()), false, glow,
+        ToIntFunction<Bar> light = bar -> RunLook.light(fade, 1, 0, bar.step(), length, bar.own());
+        return framed(bars, light, light, false, glow,
             RunStretches.of(laid, ownColoursDiffer ? PIECE_STRIPS : Integer.MAX_VALUE, MOST_LIGHTS));
     }
 
     /**
-     * A frame of bars in their light now: each bar's light, its box lit over its strip where it is drawn over, and its
-     * halo, with how brightly the runs glow and the pieces their light comes from.
+     * A frame of bars in their light now: each bar's light and its halo in it, and its box over its strip in the colour
+     * it is painted where it is drawn over, with how brightly the runs glow and the pieces their light comes from.
      */
-    private static Frame framed(List<Bar> bars, ToIntFunction<Bar> light, boolean drawnOver, Glow glow,
-        List<RunStretches.Piece> pieces) {
+    private static Frame framed(List<Bar> bars, ToIntFunction<Bar> light, ToIntFunction<Bar> paint, boolean drawnOver,
+        Glow glow, List<RunStretches.Piece> pieces) {
         int[] lights = new int[bars.size()];
-        List<Lit> lit = new ArrayList<>(lights.length);
+        List<Lit> lit = new ArrayList<>(drawnOver ? lights.length : 0);
         List<Halo> halos = new ArrayList<>(lights.length * 2);
         for (int at = 0; at < lights.length; at++) {
             Bar bar = bars.get(at);
             int rgb = light.applyAsInt(bar);
             lights[at] = rgb;
-            lit.add(new Lit(bar.box(), 0xFF000000 | rgb));
+            if (drawnOver) {
+                lit.add(new Lit(bar.box(), 0xFF000000 | paint.applyAsInt(bar)));
+            }
             for (float[] quad : bar.halo()) {
                 halos.add(new Halo(quad, haloColour(rgb), at));
             }
         }
-        return new Frame(drawnOver ? lit : List.of(), halos, glow, pieces, lights);
+        return new Frame(lit, halos, glow, pieces, lights);
     }
 
     /**

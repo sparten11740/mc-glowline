@@ -968,6 +968,44 @@ function checkGlows(node) {
     `drawn ${rgb(full)} full, ${rgb(mid)} mid, ${rgb(low)} low`);
 }
 
+// Where the dimmer check's run lies, west and south of the player, in blocks; how many blocks of dust its weakest
+// signal runs through to its panel from a block of redstone, each taking one from it; and how much redder, 0-255, the
+// floor beside its run must be drawn at the strongest signal than at the weakest, for its light to follow the signal:
+// about half the least seen, 77 without Luminel on 1.21.11-neoforge, 85 with it on 1.21.1-fabric (23 Nov 2026).
+const DIMMER_WEST = 40;
+const DIMMER_SOUTH = 60;
+const WEAKEST_DUST = 15;
+const DIMMER_LIGHT_FALLS = 35;
+
+// A run a redstone dimmer lights is painted no dimmer than one glowing low, however weak the signal, while its light
+// follows the signal down (docs/plan.md 5, Jan, 23 Nov 2026): a red run of four on grey concrete at midnight, its
+// panel set to dimmer and fed signal 1 through a line of dust from a block of redstone, then signal 15 from a block of
+// redstone beside it, its strip and the floor beside it read from above each time. Painted at the signal's share, as to
+// 0.1.0-alpha.4, the run at signal 1 was drawn nearly black.
+function checkDimmer(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - DIMMER_WEST, z + DIMMER_SOUTH];
+  const [middle, source] = [row + 2.5, column + 2 + WEAKEST_DUST];
+  must(node, `server fill ${column - 2} ${y - 1} ${row - 1} ${source + 1} ${y - 1} ${row + 4} minecraft:gray_concrete; `
+    + `server fill ${column} ${y} ${row} ${column} ${y} ${row + 3} ${STRIP}[path=0]; `
+    + `server setblock ${column + 1} ${y} ${row} ${MOD_ID}:led_panel[face=floor,facing=north]`
+    + `{colour:"red",redstone:"dimmer"}; `
+    + `server fill ${column + 2} ${y} ${row} ${source - 1} ${y} ${row} minecraft:redstone_wire; `
+    + `server setblock ${source} ${y} ${row} minecraft:redstone_block; server time set 18000; wait 60t`);
+  const read = () => must(node, `camera at ${column + 0.5},${y + HALO_CAMERA_HEIGHT},${middle} `
+    + `look ${column + 0.5},${y},${middle - 0.01}; wait 20t; `
+    + `pixels strip=@${column + 0.5},${y + 0.05},${middle} r=0.03 `
+    + `floor=@${column + BESIDE_STRIP[1]},${y + ON_FLOOR},${middle} r=0.01`);
+  const weak = read();
+  must(node, `server setblock ${column + 2} ${y} ${row} minecraft:redstone_block; wait 60t`);
+  const strong = read();
+  must(node, "camera reset; server time set 1000");
+  expect(weak.strip.r >= LOW_DRAWN * strong.strip.r && strong.floor.r - weak.floor.r >= DIMMER_LIGHT_FALLS,
+    "a run a dimmer lights at signal 1 is painted nearly as bright as at 15, as a low glow is, while its light dims",
+    `the strip drawn ${rgb(weak.strip)} at signal 1, ${rgb(strong.strip)} at 15; the floor beside it `
+      + `${rgb(weak.floor)} and ${rgb(strong.floor)}`);
+}
+
 // A long run, the longest a panel walks (the server's bound, 256 strips), laid back and forth on the floor: how many
 // rows it has, and how many strips each row; and the paths of a row's strips by their ends, along the row and, at each
 // end, turning into the row before it (north) or the next one (south).
@@ -2254,6 +2292,8 @@ const CHECKS = {
   colours: { run: checkColours, smoke: false, about: "coloured strips keep their colours and are drawn in them" },
   glows: { run: checkGlows, smoke: false,
     about: "a strip is drawn at full brightness at midnight, and nearly so glowing mid or low" },
+  dimmer: { run: checkDimmer, smoke: false,
+    about: "a run a weak redstone signal dims is painted as bright as a low glow, its light dimming further" },
   refused: { run: checkRefused, smoke: false, about: "a strip refused where nothing holds it thunks and puffs smoke" },
   scenarios: { run: checkScenarios, smoke: false, about: "every scenario plays in game as its file says, by a player" },
   dyes: { run: checkDyes, smoke: false, about: "a dye used on a strip lays its whole run in that colour" },
