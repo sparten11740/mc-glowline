@@ -2156,6 +2156,40 @@ function checkGhost(node) {
     `the spot drawn ${rgb(held)} holding the strip, ${rgb(empty)} holding nothing`);
 }
 
+// How much redder, 0-255 of red over green, the floor under water where a red strip would lie must be drawn while the
+// player holds one and looks there than while they hold nothing, for its ghost to show through the water: about half
+// the least seen, 46 with Luminel on 1.21.1-fabric, 49 without on 1.21.11-neoforge, where it was none drawn after the
+// water (23 Nov 2026).
+const GHOST_UNDERWATER_REDDER = 20;
+
+// The laying ghost shows under water too (docs/plan.md 3): a player on the rim of a pool a block deep, holding a red
+// strip and looking down through the water at its white concrete floor, the HUD hidden, sees a faint red strip where
+// theirs would lie, gone once they hold nothing. Drawn after the water, the ghost lay behind its surface, which hid it
+// as a block would. The crosshair, drawn inverted over the spot, would turn any colour there grey. The HUD is put back
+// after.
+function checkGhostUnderwater(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - 16, z + 40];
+  const spot = `@${column + 0.5},${y + 0.05},${row + 1.5} r=0.03`;
+  const hud = must(node, "option hud").value;
+  try {
+    must(node, `server fill ${column - 2} ${y - 1} ${row - 2} ${column + 2} ${y} ${row + 4} minecraft:white_concrete; `
+      + `server fill ${column - 1} ${y} ${row - 1} ${column + 1} ${y} ${row + 3} minecraft:water; `
+      + `server give @p ${MOD_ID}:red_led_strip 2; wait 5t; select 0; `
+      + `server tp @p ${column + 0.5} ${y + 1} ${row + 4.5} 180 45; option hud off; wait 20t; `
+      + `face ${column},${y - 1},${row + 1} at 0.5,1,0.5; wait 10t`);
+    const held = must(node, `pixels spot=${spot}`).spot;
+    const empty = must(node, `select 8; wait 10t; pixels spot=${spot}`).spot;
+    const redness = (region) => region.r - region.g;
+    expect(redness(held) >= redness(empty) + GHOST_UNDERWATER_REDDER,
+      "holding a red strip over a pool, a player sees a faint red ghost on its floor under the water, gone holding "
+        + "nothing",
+      `the spot drawn ${rgb(held)} holding the strip, ${rgb(empty)} holding nothing`);
+  } finally {
+    send(node, `?option hud ${hud}`);
+  }
+}
+
 // Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next
 // that a player standing at arm's length from one is clear of the others; in blocks from the player's start.
 const SCENARIO_ROW = 4;
@@ -2237,6 +2271,10 @@ const CHECKS = {
   "far-halo": {
     run: checkFarHalo, smoke: false,
     about: "a run's halo seen from far off shows whole, not in stripes against its floor",
+  },
+  "ghost-underwater": {
+    run: checkGhostUnderwater, smoke: false,
+    about: "the laying ghost shows on the floor of a pool, under the water",
   },
   underwater: {
     run: checkUnderwater, smoke: false, without: "luminel", since: "26.3",

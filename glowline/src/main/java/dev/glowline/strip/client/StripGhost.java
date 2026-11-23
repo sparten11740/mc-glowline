@@ -12,10 +12,12 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -30,7 +32,9 @@ import net.minecraft.world.phys.HitResult;
  * colour held; or, while a light renderer lays its light on the picture and draws over it, over that light, as what
  * stands over the world ({@link OverLight#overlay}), so it keeps the colour held beside a run that Luminel lights in
  * another, and shows in front of the glass, ice or water it is held on, as without Luminel, wherever Luminel lays its
- * light ({@link OverLight.Batches}).
+ * light ({@link OverLight.Batches}). What of it lies in water is drawn as what lies on faces ({@link
+ * OverLight#onFaces}), before translucent blocks, so the water over it shows it through as it shows the floor beneath:
+ * drawn after the water, it lay behind the water's surface, which hid it as a block would.
  */
 public final class StripGhost {
     /** How strongly the strip laid shows, and the strips it turns, as alpha, 0 to 255. */
@@ -46,13 +50,20 @@ public final class StripGhost {
     private StripGhost() {
     }
 
-    /** Has the ghost drawn each frame after the level's translucent blocks, or over a light renderer's light. */
+    /**
+     * Has the ghost drawn each frame: what of it lies in water before the level's translucent blocks, the rest after
+     * them; or each over a light renderer's light, in the batch it belongs to.
+     */
     public static void register(ClientPlatform platform) {
-        OverLight.overlay(platform, () -> Boxes.inLevel(now()));
+        OverLight.onFaces(platform, () -> Boxes.inLevel(now(true)));
+        OverLight.overlay(platform, () -> Boxes.inLevel(now(false)));
     }
 
-    /** The ghost's boxes now, for this client's player; none while they hold no strip or look where none could lie. */
-    public static List<Boxes.Lit> now() {
+    /**
+     * The ghost's boxes now, for this client's player, of the strips lying in water or of those lying out of it; none
+     * while they hold no strip or look where none could lie.
+     */
+    private static List<Boxes.Lit> now(boolean inWater) {
         Minecraft game = Minecraft.getInstance();
         Player player = game.player;
         if (player == null || game.level == null || !(game.hitResult instanceof BlockHitResult hit)
@@ -68,8 +79,18 @@ public final class StripGhost {
         BlockPos pos = laid.keySet().iterator().next();
         int colour = LAID_ALPHA << 24 | Strips.colourOf(held.getItem()).rgb();
         List<Boxes.Lit> ghosts = new ArrayList<>();
-        laid.forEach((at, strip) -> addBoxes(at, strip, at.equals(pos) ? colour : TURNED_ALPHA << 24 | TURNED, ghosts));
+        for (Map.Entry<BlockPos, BlockState> strip : laid.entrySet()) {
+            BlockPos at = strip.getKey();
+            if (inWater(game.level, at) == inWater) {
+                addBoxes(at, strip.getValue(), at.equals(pos) ? colour : TURNED_ALPHA << 24 | TURNED, ghosts);
+            }
+        }
         return ghosts;
+    }
+
+    /** Whether a block holds water, as a strip laid in a pool or a waterlogged strip there does. */
+    private static boolean inWater(Level level, BlockPos at) {
+        return level.getFluidState(at).is(FluidTags.WATER);
     }
 
     /**

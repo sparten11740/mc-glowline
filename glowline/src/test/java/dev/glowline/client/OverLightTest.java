@@ -169,14 +169,15 @@ class OverLightTest {
 
     /**
      * The halos lie on the faces of blocks, so water and stained glass in front of them show them through; the laying
-     * ghost and the chevrons stand over the world, so they show in front of the water and stained glass behind them.
+     * ghost and the chevrons stand over the world, so they show in front of the water and stained glass behind them,
+     * but what of the ghost lies in water lies on faces too, so the water over it shows it through.
      */
     @Test
-    void theHalosLieOnFacesAndTheGhostAndTheChevronsStandOverTheWorld() {
+    void theHalosAndTheGhostInWaterLieOnFacesAndTheRestStandsOverTheWorld() {
         assertEquals(List.of("frameBeginning", "worldDrawingInPass"), Hooks.calledBy(HaloDrawing::register),
             "the halos handed over as lying on faces");
-        assertEquals(List.of("worldDrawing"), Hooks.calledBy(StripGhost::register),
-            "the laying ghost handed over as standing over the world");
+        assertEquals(List.of("worldDrawingInPass", "worldDrawing"), Hooks.calledBy(StripGhost::register),
+            "the laying ghost handed over as lying on faces where it lies in water, else standing over the world");
         assertEquals(List.of("worldDrawing"), Hooks.calledBy(ChevronDrawing::register),
             "the chevrons handed over as standing over the world");
     }

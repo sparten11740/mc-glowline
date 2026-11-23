@@ -126,7 +126,9 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   shows how it will lie and which neighbours will turn (M2): the strip in the colour held, the strips it turns in faint
   white, worked out on the client by the rule laying keeps and drawn after the level's translucent blocks, through each
   loader's own hook, or over a light renderer's light while one draws over it (`OverLight`, section 4.6), so it keeps
-  its own colour.
+  its own colour. What of it lies in water is drawn before translucent blocks instead, as the halos are, so the water
+  over it shows it through: drawn after them, it lay behind the water's surface, which hid it as a block would (Jan,
+  23 Nov 2026).
 - Sneaking while laying gives a strip that joins and turns nothing. Shears on a strip's end cut that joint, saved in its
   block state (so structures, contraptions and schematics turn it with the strip) and drawn as an end cap, so two runs
   can meet end to end in different colours; shears on a cut end mend it, with a snap.
@@ -447,7 +449,15 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   whole); so a box is written over the light by its faces turned to the camera only (`Boxes.drawFacingCamera`), which
   looks as the ghost does without Luminel bar the faint far edges, the nearest box first, each whole while Luminel's
   frame has room for all its faces, else none: a box checked only for room for one more quad wrote up to three, Luminel
-  dropping those past its cap, so a box could show with a face missing.
+  dropping those past its cap, so a box could show with a face missing. What of the ghost lies in water goes as the
+  halos do (`OverLight.onFaces`): drawn after translucent blocks, or into Luminel's overlay, it lay behind the water's
+  surface, hidden as behind any block, the floor of a pool a block deep where a red strip would lie reading
+  62.8,83.5,135.9 holding one and 63.5,85.0,139.1 holding nothing on 1.21.1-fabric with Luminel, and 64.5,86.1,150.5
+  against 64.0,85.0,146.0 on 1.21.11-neoforge without; ahead of them, the water over it shows it through,
+  90.5,64.4,118.0 against 61.5,81.0,130.5 with Luminel, 88.5,60.6,118.8 against 63.8,84.4,146.9 on 1.21.11-neoforge
+  and 92.1,60.9,113.4 against 63.5,85.0,139.1 on 1.21.1-fabric without (Luminel 0.1.0-alpha.17's release candidate,
+  the play test `ghost-underwater`, 23 Nov 2026). Before 26.3 water hides a halo drawn within the frame's pass, yet the
+  ghost, drawn more strongly than a halo, shows through it there all the same.
 - Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
   15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
   frame the panel is drawn, the halo is drawn round each piece of it as strongly as the sink did not show its
