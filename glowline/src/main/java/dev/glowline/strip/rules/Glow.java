@@ -10,8 +10,8 @@ import net.minecraft.util.StringRepresentable;
  */
 public enum Glow implements StringRepresentable {
     DARK("dark", 0, 0.16F),
-    LOW("low", 5, 0.5F),
-    MID("mid", 9, 0.75F),
+    LOW("low", 5, 0.75F),
+    MID("mid", 9, 0.875F),
     FULL("full", 12, 1);
 
     private final String name;
@@ -26,7 +26,9 @@ public enum Glow implements StringRepresentable {
 
     /**
      * How bright a strip glowing so looks, as a share of its colour at full: dark still shows its colour faintly, as an
-     * LED switched off does.
+     * LED switched off does; low and mid keep most of it, so a dim strip still looks lit beside what its light falls
+     * on, which the game's brightness setting may draw nearly as bright as at full. At half its colour, low looked a
+     * dark bar under the wall its own light lit (Jan, 23 Nov 2026).
      */
     public float looks() {
         return looks;

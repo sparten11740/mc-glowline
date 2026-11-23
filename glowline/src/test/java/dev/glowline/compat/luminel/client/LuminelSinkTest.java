@@ -86,7 +86,7 @@ class LuminelSinkTest {
 
     /**
      * A run's light goes to Luminel as a share of how bright its glow looks, the glow's own brightness coming from its
-     * strips' game light: a still red run glowing mid, drawn at three quarters of red, at full red; one breathing at
+     * strips' game light: a still red run glowing mid, drawn at seven eighths of red, at full red; one breathing at
      * its dimmest, at the breath's share of full red; a full glow's light as it is.
      */
     @Test

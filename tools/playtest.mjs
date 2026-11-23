@@ -938,20 +938,34 @@ function checkDisplay(node) {
 // face is; one lit only by its own light, as a lamp lights a block, is drawn darker.
 const FULLBRIGHT_RED = 240;
 
-// A strip is drawn at full brightness, however dark round it: a warm white strip laid on grey concrete at midnight, far
-// from every other check's lights, is drawn as bright as by day.
+// The least share of a strip's red glowing full that one glowing mid, and one glowing low, are drawn with, so a dim
+// strip still looks lit: drawn at three quarters and half, as they were to 0.1.0-alpha.4, the low strip read as a dark
+// bar under the wall its own light lit brighter (Jan, 23 Nov 2026).
+const MID_DRAWN = 0.85;
+const LOW_DRAWN = 0.7;
+// How far apart along the row the strips glowing full, mid and low lie, in blocks, so each is read alone.
+const GLOWS_APART = 2;
+
+// A strip is drawn at full brightness, however dark round it, and nearly so at a dim glow: warm white strips laid on
+// grey concrete at midnight, far from every other check's lights, one glowing full as laid, one mid and one low, the
+// first drawn as bright as by day and the dim ones not much darker.
 function checkGlows(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - 8, z + 20];
-  must(node, `server time set 18000; server setblock ${column} ${y - 1} ${row} minecraft:gray_concrete; `
-    + `server give @p ${STRIP} 1; wait 5t; select 0; server tp @p ${column + 0.5} ${y} ${row + 2.5} 180 50; wait 5t; `
-    + `place ${STRIP} ${column},${y},${row}; wait 10t`);
-  const strip = `@${column + 0.5},${y + 0.05},${row + 0.5} r=0.04`;
-  const pixels = must(node, `camera at ${column + 0.5},${y + 1.5},${row + 1.5} look ${column + 0.5},${y},${row + 0.5}; `
-    + `wait 20t; pixels strip=${strip}`);
+  const [midAt, lowAt] = [column - GLOWS_APART, column + GLOWS_APART];
+  must(node, `server time set 18000; server fill ${midAt} ${y - 1} ${row} ${lowAt} ${y - 1} ${row} `
+    + `minecraft:gray_concrete; server give @p ${STRIP} 1; wait 5t; select 0; `
+    + `server tp @p ${column + 0.5} ${y} ${row + 2.5} 180 50; wait 5t; place ${STRIP} ${column},${y},${row}; `
+    + `server setblock ${midAt} ${y} ${row} ${STRIP}[path=0,glow=mid]; `
+    + `server setblock ${lowAt} ${y} ${row} ${STRIP}[path=0,glow=low]; wait 10t`);
+  const drawn = (at) => must(node, `camera at ${at + 0.5},${y + 1.5},${row + 1.5} look ${at + 0.5},${y},${row + 0.5}; `
+    + `wait 20t; pixels strip=@${at + 0.5},${y + 0.05},${row + 0.5} r=0.04`).strip;
+  const [full, mid, low] = [column, midAt, lowAt].map(drawn);
   must(node, "camera reset; server time set 1000");
-  expect(pixels.strip.r >= FULLBRIGHT_RED, "a warm white strip is drawn at full brightness at midnight",
-    `drawn ${rgb(pixels.strip)}`);
+  expect(full.r >= FULLBRIGHT_RED, "a warm white strip is drawn at full brightness at midnight", `drawn ${rgb(full)}`);
+  expect(mid.r >= MID_DRAWN * full.r && low.r >= LOW_DRAWN * full.r,
+    "a strip glowing mid or low is drawn nearly as bright as one glowing full, so it still looks lit",
+    `drawn ${rgb(full)} full, ${rgb(mid)} mid, ${rgb(low)} low`);
 }
 
 // A long run, the longest a panel walks (the server's bound, 256 strips), laid back and forth on the floor: how many
@@ -2238,7 +2252,8 @@ const CHECKS = {
   shears: { run: checkShears, smoke: false, about: "shears near a joint cut both strips' ends there, with a snip" },
   mends: { run: checkMends, smoke: false, about: "shears on a cut joint mend it, with a snap and a glint" },
   colours: { run: checkColours, smoke: false, about: "coloured strips keep their colours and are drawn in them" },
-  glows: { run: checkGlows, smoke: false, about: "a strip is drawn at full brightness at midnight" },
+  glows: { run: checkGlows, smoke: false,
+    about: "a strip is drawn at full brightness at midnight, and nearly so glowing mid or low" },
   refused: { run: checkRefused, smoke: false, about: "a strip refused where nothing holds it thunks and puffs smoke" },
   scenarios: { run: checkScenarios, smoke: false, about: "every scenario plays in game as its file says, by a player" },
   dyes: { run: checkDyes, smoke: false, about: "a dye used on a strip lays its whole run in that colour" },

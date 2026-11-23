@@ -143,7 +143,10 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   blocked.
 - A glow in its block state: dark, low, mid or full, giving light 0, 5, 9 or 12 (full keeps mobs from spawning along
   a path, even in the Nether); laid, a strip glows full. The controller picks it for its run, in M2 (Jan, 14 Nov 2026;
-  decision 9).
+  decision 9). Its face shows a share of its colour by its glow (`Glow.looks`): dark 0.16, faintly, as an LED switched
+  off does; low 0.75 and mid 0.875, most of it, so a dim strip still looks lit beside the wall it lights, which the
+  game's brightness setting may draw nearly as bright as at full. At half its colour, low looked a dark bar under the
+  wall its own light lit (Jan, 23 Nov 2026).
 - 17 items, one per colour: undyed warm white and the 16 dyes (white dye cool white, black dye UV violet). One item per
   colour keeps recipes and item models plain JSON on every version, with no item data.
 - **The corner strip** (asked for by Jan, 16 Nov 2026; decision 17): a second kind of strip, tucked into the edge where

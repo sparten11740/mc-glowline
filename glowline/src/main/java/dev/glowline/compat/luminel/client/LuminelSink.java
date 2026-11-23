@@ -176,7 +176,7 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
     /**
      * A piece's light as a share of how bright its glow looks, so it carries the mode's own rise and fall and a
      * dimmer's step within its glow alone: the glow's own brightness Luminel takes from the strips' game light, which
-     * the light stands in for, and from its reach, so a mid glow handed at three quarters would be dimmed twice.
+     * the light stands in for, and from its reach, so a mid glow handed as it is drawn would be dimmed twice.
      */
     static int ofItsGlow(int rgb, Glow glow) {
         return Mode.scaled(rgb, 1 / glow.looks());
