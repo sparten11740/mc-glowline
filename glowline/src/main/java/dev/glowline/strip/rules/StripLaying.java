@@ -135,15 +135,16 @@ public final class StripLaying {
     }
 
     /**
-     * The ends a strip's block could have, lying on the face laid against or on a face round the corner from it that is
-     * held; not one at the edge where the two meet.
+     * The ends a strip's block could have, lying on the face laid against first, then on a face round the corner from
+     * it that is held, not at the edge where the two meet. A strip beside it that can be met either way is so met
+     * along the face laid against: at a room's corner under its ceiling or along its floor, the run along one wall
+     * turns onto the other, rather than the two meeting on the ceiling or the floor.
      */
     private static List<StripPath.End> endsAt(StripWorld world, BlockPos pos, Direction face) {
-        List<StripPath.End> ends = new ArrayList<>();
+        List<StripPath.End> ends = new ArrayList<>(StripPath.endsOf(face));
         for (Direction on : Direction.values()) {
-            boolean lies = on == face || on.getAxis() != face.getAxis() && world.holds(pos, on);
-            if (lies) {
-                StripPath.endsOf(on).stream().filter(end -> on == face || end.edge() != face).forEach(ends::add);
+            if (on.getAxis() != face.getAxis() && world.holds(pos, on)) {
+                StripPath.endsOf(on).stream().filter(end -> end.edge() != face).forEach(ends::add);
             }
         }
         return ends;

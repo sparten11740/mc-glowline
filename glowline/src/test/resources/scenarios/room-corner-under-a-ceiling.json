@@ -1,0 +1,20 @@
+{
+  "about": "Under a ceiling, a run laid along one wall out from a room's corner, and a run along the other wall laid up to it, turn into each other round the corner, rather than both climbing onto the ceiling to meet there.",
+  "steps": [
+    {"fill": [[0, 0, 0], [7, 0, 7]], "block": "minecraft:stone"},
+    {"fill": [[0, 1, 1], [7, 4, 1]], "block": "minecraft:stone"},
+    {"fill": [[1, 1, 2], [1, 4, 7]], "block": "minecraft:stone"},
+    {"fill": [[0, 4, 1], [7, 4, 7]], "block": "minecraft:stone"},
+    {"lay": {"click": [2, 3, 1], "face": "south", "hit": [0.5, 0.5, 1], "yaw": 180, "pitch": 0}},
+    {"lay": {"click": [3, 3, 1], "face": "south", "hit": [0.5, 0.5, 1], "yaw": 180, "pitch": 0}},
+    {"lay": {"click": [4, 3, 1], "face": "south", "hit": [0.5, 0.5, 1], "yaw": 180, "pitch": 0}},
+    {"lay": {"click": [1, 3, 5], "face": "east", "hit": [1, 0.5, 0.5], "yaw": 90, "pitch": 0}},
+    {"lay": {"click": [1, 3, 4], "face": "east", "hit": [1, 0.5, 0.5], "yaw": 90, "pitch": 0}},
+    {"lay": {"click": [1, 3, 3], "face": "east", "hit": [1, 0.5, 0.5], "yaw": 90, "pitch": 0}}
+  ],
+  "expect": [
+    {"at": [2, 3, 2], "path": "north:east west:south"},
+    {"at": [2, 3, 3], "path": "west:north west:south"},
+    {"at": [3, 3, 2], "path": "north:east north:west"}
+  ]
+}

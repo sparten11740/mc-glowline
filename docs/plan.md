@@ -118,12 +118,15 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   ends), committed, and a unit test fails if any number's ends change.
 - Bars 1 px thick and 2 px wide, outlined as drawn for aiming and breaking, and walked over and through as rails are:
   no collision (Jan, 14 Nov 2026).
-- Laid by hand it joins as track does: strips already running toward it first, then those with an end free to turn;
-  with none, the way the player looks, up a wall when they look steeply. A joint forming plays a snap and a brief
-  glint, and each strip it joins glints too, so a player sees what turned. A translucent ghost shows how it will lie
-  and which neighbours will turn (M2): the strip in the colour held, the strips it turns in faint white, worked out on
-  the client by the rule laying keeps and drawn after the level's translucent blocks, through each loader's own hook,
-  or over a light renderer's light while one draws over it (`OverLight`, section 4.6), so it keeps its own colour.
+- Laid by hand it joins as track does: strips already running toward it first, then those with an end free to turn; with
+  none, the way the player looks, up a wall when they look steeply. A strip beside it is met along the face it is laid
+  against before round a corner onto another, so at a room's corner under its ceiling or along its floor a run along one
+  wall turns onto the other, rather than the two meeting on the ceiling or the floor (Jan, 23 Nov 2026). A joint forming
+  plays a snap and a brief glint, and each strip it joins glints too, so a player sees what turned. A translucent ghost
+  shows how it will lie and which neighbours will turn (M2): the strip in the colour held, the strips it turns in faint
+  white, worked out on the client by the rule laying keeps and drawn after the level's translucent blocks, through each
+  loader's own hook, or over a light renderer's light while one draws over it (`OverLight`, section 4.6), so it keeps
+  its own colour.
 - Sneaking while laying gives a strip that joins and turns nothing. Shears on a strip's end cut that joint, saved in its
   block state (so structures, contraptions and schematics turn it with the strip) and drawn as an end cap, so two runs
   can meet end to end in different colours; shears on a cut end mend it, with a snap.
