@@ -897,18 +897,20 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     player sets a number, so a later default reaches them too), kept in config/glowline-client.json (`LightReach`, Jan,
     23 Nov 2026), so runs lying near each other mix their colours less on what lies between them: each piece still
     stands in for its strips' game light at their glow's level, which keeps monsters away as far as ever, and past the
-    shorter reach that light takes the run's hue, dimly, rather than showing its warm white (Jan's pick from Luminel's
-    stills, 24 Nov 2026: in the three runs' room, every wall within 6 blocks of a run, the two looked alike, the back
-    wall's saturation 0.41, 0.58 and 0.64 at 12, 8 and 6 blocks; a hall 9 blocks from a cyan run reaching 8 read
-    31,58,64 hued against 62,49,38 warm; Luminel's default once it lands, its `luminel:standinhue`). Answered by the
-    client alone, the command works on any server and sends it nothing; at a shorter reach Luminel has fewer pixels to
-    light. Given as its colour drawn, with the glow's looks in it, a still red run glowing mid was dimmed twice: the
-    floor a block off read 131 of red against 141 to 145 with Luminel held to none, its own face 160 against 189; now
-    156, as Luminel lights any light of that level, and 189 (26.3 NeoForge, Luminel efddeaa). Each piece stands in for
-    the game light its strips give off (`Light.standingIn`, 16 Nov 2026): that warm white light, which keeps monsters
-    away, washed the coloured light pale (a light-blue run's white floor a block off read 192,214,227), so Luminel takes
-    it out of the picture where the piece's own light is as strong and turns the rest to the piece's hue, the world's
-    light untouched (106,161,215).
+    shorter reach that light shows as the blocks' warm glow, as a plain lamp's would. Jan weighed a hue there (Luminel's
+    `luminel:standinhue level`) on 24 Nov 2026: in the three runs' room, every wall within 6 blocks of a run, the two
+    looked alike, the back wall's saturation 0.41, 0.58 and 0.64 at 12, 8 and 6 blocks; a hall 9 blocks from a cyan run
+    reaching 8 read 31,58,64 hued against 62,49,38 warm. But the hue cost nearly what the shorter reach saved: 64 strips
+    at reach 6 took 8.41 ms hued against 4.22 left white and 9.06 at reach 12, 256 lights 13.71 against 6.65 and 14.63
+    (1.21.11, Luminel's dev window), so Jan kept the warm glow, and Luminel's hue stays on an unpushed branch. Answered
+    by the client alone, the command works on any server and sends it nothing; at a shorter reach Luminel has fewer
+    pixels to light. Given as its colour drawn, with the glow's looks in it, a still red run glowing mid was dimmed
+    twice: the floor a block off read 131 of red against 141 to 145 with Luminel held to none, its own face 160 against
+    189; now 156, as Luminel lights any light of that level, and 189 (26.3 NeoForge, Luminel efddeaa). Each piece stands
+    in for the game light its strips give off (`Light.standingIn`, 16 Nov 2026): that warm white light, which keeps
+    monsters away, washed the coloured light pale (a light-blue run's white floor a block off read 192,214,227), so
+    Luminel takes it out of the picture where the piece's own light is as strong and turns the rest to the piece's hue,
+    the world's light untouched (106,161,215).
     Every piece stands in, as a run casts light only while it glows and Luminel passes over a block giving none; each
     reaches right to its strips' ends, as Luminel stands a segment in for none of the blocks it only ends against, so a
     torch just past a run's end keeps its own light. Each stopped half a pixel short of its ends before, as Luminel
