@@ -110,14 +110,21 @@ function freshWorld(node) {
   return must(node, `wait 40t; settle timeout=${WORLD_SECONDS}s; status`, WORLD_SECONDS + REPLY_SECONDS).pos;
 }
 
+// How far every check has a run's coloured light reach, in blocks, by the player's own setting (/glowline reach): as
+// far as the strips' own light, as every check of Luminel's light was measured, though a player has 6 by default
+// (docs/plan.md 4.6); the reach check alone sets it shorter.
+const CHECKS_REACH = 12;
+
 /**
  * Puts the player back where every check starts, whatever the check before left: on the spot they joined the world on,
- * standing on the ground in creative mode, not flying, with nothing in their inventory and the camera their own. Each
- * check lays its blocks on a site of its own measured from there.
+ * standing on the ground in creative mode, not flying, with nothing in their inventory, the camera their own and a
+ * run's coloured light reaching as far as the checks measure it. Each check lays its blocks on a site of its own
+ * measured from there.
  */
 function backToStart(node, [x, y, z]) {
   send(node, "?server clear @p; ?fly off; ?camera reset");
-  must(node, `server gamemode creative @p; server tp @p ${x} ${y} ${z} 0 0; wait 5t`);
+  must(node, `server gamemode creative @p; server tp @p ${x} ${y} ${z} 0 0; cmd glowline reach ${CHECKS_REACH}; `
+    + "wait 5t");
 }
 
 /** Leaves the test world, and deletes it when every check on the node held. */
@@ -1050,7 +1057,7 @@ function checkSettings(node) {
         + `${JSON.stringify(slider?.label)} then ${JSON.stringify(moved?.label)}, kept ${JSON.stringify(kept)}, `
         + `Done ${JSON.stringify(done?.label)}; the screens' labels ${JSON.stringify(seen).slice(0, SEEN_SHOWN)}`);
   } finally {
-    send(node, "?close; ?wait 10t; ?close; ?wait 10t; ?close; ?wait 10t; ?cmd glowline reach default");
+    send(node, `?close; ?wait 10t; ?close; ?wait 10t; ?close; ?wait 10t; ?cmd glowline reach ${CHECKS_REACH}`);
   }
 }
 
@@ -1738,7 +1745,7 @@ function checkLuminelWalls(node) {
 const WALLS_ROOM_WEST = 100;
 // How far south of the player the reach check's room of three runs lies, in blocks, beyond the reach of the walls
 // check's runs; how far it sets a full glow's coloured light to reach, in blocks; and how much more of the west wall's
-// light must then be red than green, as a share of all its light, than at the reach of the runs' own light: about half
+// light must then be red than green, as a share of all its light, than at 12 blocks, the runs' own light's: about half
 // what was seen, 0.18 to 0.34 on 1.21.11-neoforge with Luminel's alpha.17 release candidate (23 Nov 2026).
 const REACH_ROOM_SOUTH = 40;
 const SHORT_REACH = 6;
@@ -1746,23 +1753,23 @@ const REACH_REDDER = 0.08;
 
 // A player sets the coloured light to reach shorter with /glowline reach, so runs lying near each other mix their
 // colours less (docs/plan.md 4.6, Jan, 23 Nov 2026): in the three runs' room, the west wall beside the red run, with
-// the cyan and orange runs' light reaching it less, is redder at a reach of 6 blocks than at the default. What the
-// command answers, added to the chat by the client, Blockpilot 1.3.1 does not see; the settings check reads the same
-// words on the slider. The reach is put back to the default after.
+// the cyan and orange runs' light reaching it less, is redder at a reach of 6 blocks, a player's default, than at 12,
+// as far as the strips' own light. What the command answers, added to the chat by the client, Blockpilot 1.3.1 does
+// not see; the settings check reads the same words on the slider. The reach is put back to the checks' 12 after.
 function checkLightReach(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const room = threeRunRoom(node, x - WALLS_ROOM_WEST, z + REACH_ROOM_SOUTH, y);
   try {
     const at = (reach) => must(node, `cmd glowline reach ${reach}; wait 40t; pixels ${room}`);
-    const whole = at("default");
+    const whole = at(CHECKS_REACH);
     const short = at(SHORT_REACH);
     const redness = (region) => (region.r - region.g) / (region.r + region.g + region.b);
     expect(redness(short.west) >= redness(whole.west) + REACH_REDDER,
       "/glowline reach 6 has the runs' coloured light reach shorter, so the wall beside the red run is redder",
-      `the west wall drawn ${rgb(whole.west)} at the default reach, ${rgb(short.west)} at ${SHORT_REACH}; the east `
-        + `${rgb(whole.east)} and ${rgb(short.east)}`);
+      `the west wall drawn ${rgb(whole.west)} at ${CHECKS_REACH} blocks, ${rgb(short.west)} at ${SHORT_REACH}; the `
+        + `east ${rgb(whole.east)} and ${rgb(short.east)}`);
   } finally {
-    send(node, "?cmd glowline reach default; ?camera reset; ?server time set 1000");
+    send(node, `?cmd glowline reach ${CHECKS_REACH}; ?camera reset; ?server time set 1000`);
   }
 }
 // How much more of the west wall's light is red than green, beside the red run, as a share of all its light: today's

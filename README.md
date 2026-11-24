@@ -80,10 +80,10 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 - **Calm lights**: if moving light is hard for you, set `calmLights` to `on` in `config/glowline-client.json` (it
   follows the game's "Hide Lightning Flashes" by default): every run moves slowly and softly, never flashing. A server
   can set `calmWorld` in `config/glowline.json` to make it so for everyone.
-- **Light reach** (with Luminel): if runs lying near each other mix their colours too much, move the slider in
-  Glowline's settings (the mod list's Config button; Mod Menu's on Fabric) or type `/glowline reach 6`: 1 to 12 blocks
-  from a strip glowing full, 12 as far as their own light. Shorter can also save your graphics card some work. It
-  changes only what you see, on any server, and is kept in `config/glowline-client.json`.
+- **Light reach** (with Luminel): how far the strips' coloured light spreads, 1 to 12 blocks from a strip glowing
+  full, 6 by default and 12 as far as their own light. Move the slider in Glowline's settings (the mod list's Config
+  button; Mod Menu's on Fabric) or type `/glowline reach 8`. Shorter keeps runs of different colours apart and saves
+  your graphics card work. It changes only what you see, on any server, and is kept in `config/glowline-client.json`.
 - Strips lie under water as rails do, and panels as signs do; both come off, giving themselves back, when what holds
   them goes, and the water stays.
 

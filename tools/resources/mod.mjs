@@ -8,6 +8,7 @@ export function modResources(out) {
     [`itemGroup.${out.modId}`]: "Glowline",
     [`${out.modId}.settings`]: "Glowline Settings",
     [`${out.modId}.reach`]: "Coloured light reach: %s blocks",
-    [`${out.modId}.reach.farthest`]: "Coloured light reach: %s blocks (default)",
+    [`${out.modId}.reach.default`]: "Coloured light reach: %s blocks (default)",
+    [`${out.modId}.reach.farthest`]: "Coloured light reach: %s blocks, as far as their light",
   });
 }
