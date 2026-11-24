@@ -7,12 +7,12 @@ import net.minecraft.network.chat.Component;
 /**
  * How far the coloured light a light renderer casts from a run reaches, a player's own setting (docs/plan.md 4.6, Jan,
  * 23 Nov 2026): so many blocks from a strip glowing full, from 1 to 12, a dimmer glow reaching shorter in proportion;
- * by default 6, half as far as the strips' own light, so the colours of runs lying near each other mix less on what lies
- * between them and the light renderer has fewer pixels to light (Jan, 24 Nov 2026, after a 4K test on Windows: 16 runs
- * 66 to 83 frames a second, 256 lights 31 to 64). The strips' own light, which keeps monsters away, reaches as far as
- * ever. In config/glowline-client.json as {@code lightReach} ({@link ClientSettings}): {@code default} until the player
- * sets a number, so a later default reaches them too; set in game on the settings screen's slider
- * ({@link GlowlineSettingsScreen}) or by {@code /glowline reach} ({@link GlowlineCommand}).
+ * by default 6, half as far as the strips' own light, so the colours of runs lying near each other mix less on what
+ * lies between them and the light renderer has fewer pixels to light (Jan, 24 Nov 2026, after a 4K test on Windows: 16
+ * runs 66 to 83 frames a second, 256 lights 31 to 64). The strips' own light, which keeps monsters away, reaches as far
+ * as ever. In config/glowline-client.json as {@code lightReach} ({@link ClientSettings}): {@code default} until the
+ * player sets a number, so a later default reaches them too; set in game on the settings screen's slider ({@link
+ * GlowlineSettingsScreen}) or by {@code /glowline reach} ({@link GlowlineCommand}).
  */
 public final class LightReach {
     /** The farthest a strip glowing full may be set to reach, in blocks, as far as its own light, and the nearest. */
