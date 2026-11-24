@@ -80,6 +80,10 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 - **Calm lights**: if moving light is hard for you, set `calmLights` to `on` in `config/glowline-client.json` (it
   follows the game's "Hide Lightning Flashes" by default): every run moves slowly and softly, never flashing. A server
   can set `calmWorld` in `config/glowline.json` to make it so for everyone.
+- **Light reach** (with Luminel): if runs lying near each other mix their colours too much, move the slider in
+  Glowline's settings (the mod list's Config button; Mod Menu's on Fabric) or type `/glowline reach 6`: 1 to 12 blocks
+  from a strip glowing full, 12 as far as their own light. Shorter can also save your graphics card some work. It
+  changes only what you see, on any server, and is kept in `config/glowline-client.json`.
 - Strips lie under water as rails do, and panels as signs do; both come off, giving themselves back, when what holds
   them goes, and the water stays.
 
@@ -92,6 +96,7 @@ Each of these is optional: Glowline works without them and picks them up when th
 | Luminel | Strips cast real coloured light on the floor, walls and anything near them, in place of their halo (1.21.1 and newer). |
 | Create | Strips ride along on contraptions with the blocks they lie on, a panel carried with its run keeps it moving in its mode, schematics keep their colours, and the wrench picks up strips and panels, sneaking. A Display Link's progress bar or percentage sets how much of a run a panel set to gauge lights. |
 | Create Aeronautics (Sable) | A run aboard a ship keeps its colours and modes wherever the ship flies. |
+| Mod Menu (Fabric) | Its Config button for Glowline opens Glowline's settings, as the mod list's does on NeoForge and Forge. |
 | Jade | Looking at a strip or a panel shows how many strips its run has and, where a panel lights it, the panel's colour, mode, redstone setting and alarm. |
 | Energy mods (Forge Energy; Team Reborn Energy on Fabric) | LED Panels take energy from cables and generators for the strips they light (see Power above). |
 | CC:Tweaked | A computer beside a panel, or on a wired modem, works it: `peripheral.find("led_panel")` gives `setColour`, `setBrightness`, `setMode`, `setRedstone`, `setAlarm` and `saveScene`, each with its getter, `setPixels` to colour the run strip by strip from the panel out (`{"red", "lime", ...}`), and `getRunLength`, `getRedstoneInput` and `isAlarmRinging`. A program's changes show at most once a second, so none can make a run flash. |

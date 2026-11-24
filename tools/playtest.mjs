@@ -1006,6 +1006,54 @@ function checkDimmer(node) {
       + `${rgb(weak.floor)} and ${rgb(strong.floor)}`);
 }
 
+// Where the settings check's slider of the coloured light's reach stands once clicked at its middle, in blocks: half
+// way from 1 to 12, 6.5, rounded up.
+const SETTINGS_REACH = 7;
+// How much of the labels the settings check saw on its way it says when it fails, in characters.
+const SEEN_SHOWN = 600;
+
+// The widget of a screen, among the rows Blockpilot's screen lists, whose label matches, or nothing.
+function widgetLabelled(screen, pattern) {
+  return (screen.rows ?? []).find((widget) => pattern.test(widget.label ?? ""));
+}
+
+// A player's own settings open from the mod list (docs/plan.md 4.6, Jan, 23 Nov 2026): from the pause menu, Mods, then
+// Glowline (from 26.3 its row says "Mod Glowline with version ..."), then its Config button opens Glowline's settings,
+// whose slider of the coloured light's reach, clicked at its middle, stands at 7 blocks, says so and keeps it in
+// config/glowline-client.json; Done goes back to the mod list. The reach is put back to the default after.
+function checkSettings(node) {
+  const seen = [];
+  const press = (pattern) => {
+    const screen = must(node, "screen");
+    seen.push((screen.rows ?? []).map((row) => row.label));
+    const widget = widgetLabelled(screen, pattern);
+    if (widget) {
+      must(node, `click ${widget.key}; wait 20t`);
+    }
+    return widget;
+  };
+  try {
+    must(node, "key press escape; wait 20t");
+    const found = [/^Mods$/, /^(Mod )?Glowline\b/, /^Config$/].map(press);
+    const slider = widgetLabelled(must(node, "screen"), /^Coloured light reach/);
+    if (slider) {
+      must(node, `click ${slider.key}; wait 10t`);
+    }
+    const moved = slider && widgetLabelled(must(node, "screen"), /^Coloured light reach/);
+    const file = join(nodeDir(node), "run", "config", "glowline-client.json");
+    const kept = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+    const done = press(/^Done$/);
+    expect(found.every(Boolean) && moved?.label.includes(`${SETTINGS_REACH} blocks`)
+        && kept.lightReach === `${SETTINGS_REACH}` && done,
+      "the mod list's Config button opens Glowline's settings, whose reach slider keeps where it is set",
+      `found ${JSON.stringify(found.map((widget) => widget?.label ?? null))}, the slider `
+        + `${JSON.stringify(slider?.label)} then ${JSON.stringify(moved?.label)}, kept ${JSON.stringify(kept)}, `
+        + `Done ${JSON.stringify(done?.label)}; the screens' labels ${JSON.stringify(seen).slice(0, SEEN_SHOWN)}`);
+  } finally {
+    send(node, "?close; ?wait 10t; ?close; ?wait 10t; ?close; ?wait 10t; ?cmd glowline reach default");
+  }
+}
+
 // A long run, the longest a panel walks (the server's bound, 256 strips), laid back and forth on the floor: how many
 // rows it has, and how many strips each row; and the paths of a row's strips by their ends, along the row and, at each
 // end, turning into the row before it (north) or the next one (south).
@@ -1650,15 +1698,10 @@ function checkLooseLuminel(node) {
 // How far south of the player the room of the run no panel lights lies, in blocks, clear of the Luminel check's room.
 const LOOSE_ROOM_SOUTH = 14;
 
-// With Luminel installed, three runs with no panel colour the walls nearest them, as Jan expects (19 Nov 2026): at
-// midnight in a closed white room, three runs on its floor two blocks apart, red to the west, cyan in the middle and
-// orange to the east, light the west wall red and the east wall orange, from the middle of the room, and neither wall
-// is washed out towards white. Luminel's light to 0.1.0-alpha.10, fading little over its reach and three times the
-// game light's brightness, drew both walls cream: the west 229,206,179, the east 229,219,168; 0.1.0-alpha.11's, the
-// look Jan chose, 90,55,53 and 90,73,46 on 26.3-neoforge, 1.21.11-neoforge and 26.3-fabric alike.
-function checkLuminelWalls(node) {
-  const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const [west, north] = [x - WALLS_ROOM_WEST, z];
+// The three runs' room (docs/plan.md 4.6): a closed white room, its floor polished andesite, three runs no panel
+// lights on it two blocks apart, red to the west, cyan in the middle and orange to the east; at midnight, seen from the
+// middle of its south end. Answers the spots on its west and east walls beside the runs, to read with pixels.
+function threeRunRoom(node, west, north, y) {
   const [east, south, top] = [west + 10, north + 12, y + 4];
   must(node, `server fill ${west} ${y - 1} ${north} ${east} ${top} ${south} minecraft:white_concrete; `
     + `server fill ${west + 1} ${y} ${north + 1} ${east - 1} ${top - 1} ${south - 1} minecraft:air; `
@@ -1670,7 +1713,17 @@ function checkLuminelWalls(node) {
   must(node, `server tp @p ${west + 5.5} ${y} ${south - 0.7} 180 0; server time set 18000; wait 80t; `
     + `camera at ${west + 5.5},${y + 2.2},${south - 0.6} look ${west + 5.5},${y + 1.5},${north + 1}; wait 40t`);
   const wall = (along) => `@${along},${y + 1.5},${north + 3.5} r=0.15`;
-  const walls = must(node, `pixels west=${wall(west + 1.01)} east=${wall(east - 0.01)}`);
+  return `west=${wall(west + 1.01)} east=${wall(east - 0.01)}`;
+}
+
+// With Luminel installed, three runs with no panel colour the walls nearest them, as Jan expects (19 Nov 2026): in the
+// three runs' room, the west wall red and the east wall orange, from the middle of the room, and neither wall washed
+// out towards white. Luminel's light to 0.1.0-alpha.10, fading little over its reach and three times the game light's
+// brightness, drew both walls cream: the west 229,206,179, the east 229,219,168; 0.1.0-alpha.11's, the look Jan chose,
+// 90,55,53 and 90,73,46 on 26.3-neoforge, 1.21.11-neoforge and 26.3-fabric alike.
+function checkLuminelWalls(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const walls = must(node, `pixels ${threeRunRoom(node, x - WALLS_ROOM_WEST, z, y)}`);
   must(node, "camera reset; server time set 1000");
   const share = (region, channel) => region[channel] / (region.r + region.g + region.b);
   const brightest = (region) => Math.max(region.r, region.g, region.b);
@@ -1683,6 +1736,35 @@ function checkLuminelWalls(node) {
 
 // How far west of the player the walls check's room lies, in blocks, clear of every other Luminel check's room.
 const WALLS_ROOM_WEST = 100;
+// How far south of the player the reach check's room of three runs lies, in blocks, beyond the reach of the walls
+// check's runs; how far it sets a full glow's coloured light to reach, in blocks; and how much more of the west wall's
+// light must then be red than green, as a share of all its light, than at the reach of the runs' own light: about half
+// what was seen, 0.18 to 0.34 on 1.21.11-neoforge with Luminel's alpha.17 release candidate (23 Nov 2026).
+const REACH_ROOM_SOUTH = 40;
+const SHORT_REACH = 6;
+const REACH_REDDER = 0.08;
+
+// A player sets the coloured light to reach shorter with /glowline reach, so runs lying near each other mix their
+// colours less (docs/plan.md 4.6, Jan, 23 Nov 2026): in the three runs' room, the west wall beside the red run, with
+// the cyan and orange runs' light reaching it less, is redder at a reach of 6 blocks than at the default. What the
+// command answers, added to the chat by the client, Blockpilot 1.3.1 does not see; the settings check reads the same
+// words on the slider. The reach is put back to the default after.
+function checkLightReach(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const room = threeRunRoom(node, x - WALLS_ROOM_WEST, z + REACH_ROOM_SOUTH, y);
+  try {
+    const at = (reach) => must(node, `cmd glowline reach ${reach}; wait 40t; pixels ${room}`);
+    const whole = at("default");
+    const short = at(SHORT_REACH);
+    const redness = (region) => (region.r - region.g) / (region.r + region.g + region.b);
+    expect(redness(short.west) >= redness(whole.west) + REACH_REDDER,
+      "/glowline reach 6 has the runs' coloured light reach shorter, so the wall beside the red run is redder",
+      `the west wall drawn ${rgb(whole.west)} at the default reach, ${rgb(short.west)} at ${SHORT_REACH}; the east `
+        + `${rgb(whole.east)} and ${rgb(short.east)}`);
+  } finally {
+    send(node, "?cmd glowline reach default; ?camera reset; ?server time set 1000");
+  }
+}
 // How much more of the west wall's light is red than green, beside the red run, as a share of all its light: today's
 // cream reads 0.03, the light Jan chose 0.17.
 const WALL_REDDER = 0.1;
@@ -2279,9 +2361,10 @@ function scenarioCorner([x, y, z], number) {
 // mod it needs beside Glowline, or the mods any one of which will do, where it needs one (it plays on the nodes whose
 // development clients run with that mod, those marked deps.<mod>.runs=true: see integrations.gradle.kts, or where
 // --mods brings it), the mod it must play without, where one changes what it reads, the first Minecraft version it
-// plays on, where what it reads is drawn only from then, whether it reads Luminel's light (so skips under a shader
-// pack, which Luminel leaves the light to), the server settings it needs in config/glowline.json, which the client it
-// plays in starts with, and what it says held. A check that does not play on a node says so, and why.
+// plays on, where what it reads is drawn only from then, the loaders it plays on, where it reads what only they have,
+// whether it reads Luminel's light (so skips under a shader pack, which Luminel leaves the light to), the server
+// settings it needs in config/glowline.json, which the client it plays in starts with, and what it says held. A check
+// that does not play on a node says so, and why.
 const CHECKS = {
   loads: { run: checkLoads, smoke: true, about: "the game starts with Glowline loaded on the node's loader" },
   "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
@@ -2416,6 +2499,14 @@ const CHECKS = {
     run: checkCrossfade, smoke: false, readsLuminel: true, needs: "luminel",
     about: "with Luminel, a run's halo and its light returning past Luminel's cap cross-fade without a flash",
   },
+  settings: {
+    run: checkSettings, smoke: false, on: ["neoforge", "forge"],
+    about: "the mod list's Config button opens Glowline's settings, whose light reach slider keeps where it is set",
+  },
+  reach: {
+    run: checkLightReach, smoke: false, readsLuminel: true, needs: "luminel",
+    about: "with Luminel, /glowline reach 6 has three runs' coloured light reach shorter, mixing less on the walls",
+  },
   haze: {
     run: checkHaze, smoke: false, readsLuminel: true, needs: "luminel",
     about: "with Luminel, a run at a low glow in a dark room at Moody brightness leaves the floor its texture",
@@ -2492,14 +2583,17 @@ function luminelDraws(node, brought) {
 
 /**
  * Why a check does not play on a node, or nothing where it does: the node's Minecraft version comes before the first it
- * plays on, by the nodes' order; the mod it needs is neither in the node's client nor brought, or the mod it must play
- * without is; or it reads Luminel's light and a mod bringing shader packs is brought, under which Luminel leaves the
- * light to the pack.
+ * plays on, by the nodes' order, or its loader is not one it plays on; the mod it needs is neither in the node's client
+ * nor brought, or the mod it must play without is; or it reads Luminel's light and a mod bringing shader packs is
+ * brought, under which Luminel leaves the light to the pack.
  */
 function whyNot(name, node, brought) {
-  const { since, needs, without, readsLuminel } = CHECKS[name];
+  const { since, on, needs, without, readsLuminel } = CHECKS[name];
   if (since && nodes().indexOf(node) < nodes().findIndex((other) => other.startsWith(`${since}-`))) {
     return `plays from Minecraft ${since} on, where what it reads is first drawn`;
+  }
+  if (on && !on.some((loader) => node.endsWith(`-${loader}`))) {
+    return `plays on ${on.join(" and ")} only, which alone have what it reads`;
   }
   const present = (mod) => runsWith(node, mod, brought);
   if (needs && ![].concat(needs).some(present)) {

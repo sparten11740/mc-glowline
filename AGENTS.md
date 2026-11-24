@@ -60,7 +60,10 @@ plan and its milestones; `README.md` is for players and stays short.
   walks, `Reeling` laying each strip through the strip item's own placing and picking it up through the player's own
   breaking, so claims refuse it as they refuse a hand, and `LightReelItem` in each version tree). What
   moves on a client goes by `client/DrawingClock`, never the level's time; `client/CalmLights` is the player's
-  calm-lights setting; to `client/OverLight` a feature's client half hands what glows of itself (the halos, the
+  calm-lights setting, and `client/LightReach` how far they have a run's coloured light reach, set on their own settings
+  screen's slider (`client/GlowlineSettingsScreen`, handed to the game by `ClientPlatform.settingsScreen`) or by their
+  own client's command `/glowline reach` (`client/GlowlineCommand`, by `ClientPlatform.clientCommand`), both kept in
+  `client/ClientSettings`; to `client/OverLight` a feature's client half hands what glows of itself (the halos, the
   laying ghost, the chevrons), written as corners into the quads a light renderer draws over the light it lays on the
   picture once it has laid it (`OverLight.Renderer`, which `LuminelSink` is: the one drawing handed to Luminel's
   `drawAfterLights`, while the handle it gave says Luminel calls it), into the batch it is handed over for
@@ -87,11 +90,12 @@ plan and its milestones; `README.md` is for players and stays short.
   with a mod made for one loader alone, which names that loader's API as the mod does (Team Reborn Energy's, Fabric
   API's transactions). `dev/glowline/compat/<mod>/` holds the optional integrations (Create's `CreateCompat`,
   CC:Tweaked's `PanelPeripheral`, on a client only Luminel's `LuminelSink`, and on Fabric, entered with each energy
-  store offered, Team Reborn Energy's `RebornEnergy`), each entered by name from `compat/Compat`'s tables only when
-  its mod is loaded, or found by the mod itself where it looks for plugins (Jade's `JadePlugin`, by its annotation and
-  the `jade` entry point), and left out of a node whose `gradle.properties` names no build of it
-  (`deps.<mod>=<Modrinth project>:<version>`, or a whole Maven coordinate from a repository `integrations.gradle.kts`
-  names, which it compiles against; `deps.<mod>.runs=true` runs it beside Glowline in development too). Luminel's API
+  store offered, Team Reborn Energy's `RebornEnergy`), each entered by name from `compat/Compat`'s tables only when its
+  mod is loaded, or found by the mod itself where it looks for plugins (Jade's `JadePlugin`, by its annotation and the
+  `jade` entry point; Mod Menu's `ModMenuPlugin`, by the `modmenu` entry point, opening the player's own settings), and
+  left out of a node whose `gradle.properties` names no build of it (`deps.<mod>=<Modrinth project>:<version>`, or a
+  whole Maven coordinate from a repository `integrations.gradle.kts` names, which it compiles against;
+  `deps.<mod>.runs=true` runs it beside Glowline in development too). Luminel's API
   is in no public repository yet: a node saying `luminel=true` compiles against `dev.luminel:luminel-api` from the
   local Maven repository where it is there (`./gradlew :luminel-api:publishToMavenLocal` in Luminel's repository),
   else leaves the integration out, as CI does. Its unit tests run against Luminel's test kit,

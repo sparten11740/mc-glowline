@@ -16,7 +16,8 @@ import java.util.function.Consumer;
 public final class GlowlineClient {
     /** Every feature's client half, each handing the game what it draws by through the loader's client platform. */
     private static final List<Consumer<ClientPlatform>> FEATURES = List.of(StripTint::register,
-        StripGhost::register, ChevronDrawing::register, PanelClient::register);
+        StripGhost::register, ChevronDrawing::register, PanelClient::register, GlowlineCommand::register,
+        GlowlineSettingsScreen::register);
 
     private GlowlineClient() {
     }

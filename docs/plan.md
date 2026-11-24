@@ -607,6 +607,7 @@ Luminel's, whose API is 0.x (decision 15).
 | Create contraptions | Strips carried keep their colour, and a panel carried with its runs keeps them moving in its mode (15 Nov 2026, the play test `aboard`): Create draws a carried block entity's renderer in a copy of the world where blocks keep their places in the contraption, while each strip names its controller by its place in the world, so there the panel's renderer lights every strip its runs reach | as Create | done |
 | Energy | A server switch, `power` in config/glowline.json, off by default (Jan's call, 15 Nov 2026): turned on (`true`), panels take energy where an energy mod is installed to give it, found once as the game starts and logged with why, and stay free where none is: on NeoForge and Forge one of `powerMods` (Mekanism Generators, not Mekanism alone, which makes none, Thermal Expansion, Powah, Immersive Engineering, Create Crafts & Additions, Industrial Foregoing, Ender IO, Extreme Reactors, RFTools Power, Solar Flux, Actually Additions, by the ids their jars declare, checked 15 Nov 2026), as Forge Energy itself is always there; on Fabric Team Reborn Energy, its energy API. A panel taking energy keeps a store of a minute of a full 256-strip run (saved as `energy`; none saved means empty) and pays once a second `powerPerStrip` (default 4, so a full run costs 1,024 a second, about 51 a tick, under one early generator's output) for each strip it lights while its run's glow is not dark. Unable to pay, it is unpowered: its runs go dark as the dark sun makes them, their light following as redstone's does (at most every two seconds), its lamp blinks slow red and a touch gets the low note; it lights again only with two seconds' cost in store, and while its run is dark, its lever off or its sun dark, it counts as powered only while it holds that much, paying nothing, so neither a trickle nor a lever ever has its run light for a moment only to go dark. The store is filled through Forge Energy (`ForgeCapabilities.ENERGY` attached on Forge 1.20.1, `Capabilities.EnergyStorage.BLOCK` on NeoForge 1.21.1, the transfer API's `Capabilities.Energy.BLOCK` from NeoForge 1.21.11) or Team Reborn Energy's `EnergyStorage.SIDED` on Fabric, offered through `Platform` and answering nothing where power is off. Redstone is never power; with power off nothing about a panel changes. The play test `power` sees it in game with an energy mod brought (`--mods`): Create Crafts & Additions' creative energy block on 1.21.1 NeoForge and Tech Reborn's creative solar panel on 1.21.1 Fabric light a panel that stood dark, its lamp blinking red | all, by loader | done (asked for, 15 Nov 2026; decision 16) |
 | Luminel | Real coloured light cast by a panel's runs and by runs no panel lights, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from the local Maven repository, so CI's jars leave it out | 1.21.1, 1.21.11 and 26.x, Fabric and NeoForge (Luminel draws on each) | done |
+| Mod Menu | Its Config button for Glowline opens the player's own settings (`GlowlineSettingsScreen`, the light reach's slider), as NeoForge's and Forge's mod list do with no other mod (Jan, 23 Nov 2026); found by Mod Menu through Glowline's `modmenu` entry point (`compat/modmenu/client/ModMenuPlugin`), compiled against it, never run in development | every Fabric node | M6 |
 | Sable | One play test: a run aboard a ship, moved off, its chase drawn in place | 1.21.1 NeoForge | M6, done |
 
 Each integration starts on 1.21.1 NeoForge, the one node with Create, CC:Tweaked, Jade, Iris, Veil and Blockpilot
@@ -888,13 +889,23 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     share of how bright its glow looks (`LuminelSink.ofItsGlow`), by whose brightness Luminel ranks it at its cap and
     gives back its strips' game light (Luminel's stand-in strength, 17 Nov 2026), so a mode's rise and fall and a
     dimmer's step within its glow show in the light; its reach is the glow's light level, which carries the glow's own
-    brightness. Given as its colour drawn, with the glow's looks in it, a still red run glowing mid was dimmed twice:
-    the floor a block off read 131 of red against 141 to 145 with Luminel held to none, its own face 160 against 189;
-    now 156, as Luminel lights any light of that level, and 189 (26.3 NeoForge, Luminel efddeaa). Each piece stands in
-    for the game light its strips give off (`Light.standingIn`, 16 Nov 2026): that warm white light, which keeps
-    monsters away, washed the coloured light pale (a light-blue run's white floor a block off read 192,214,227), so
-    Luminel takes it out of the picture where the piece's own light is as strong and turns the rest to the piece's hue,
-    the world's light untouched (106,161,215).
+    brightness, unless the player has set it shorter, on a slider like the render distance's on their own settings
+    screen (`GlowlineSettingsScreen`, from the mod list's Config button, Mod Menu's on Fabric) or by their own client's
+    command, `/glowline reach <blocks>` (1 to 12 for a full glow, a dimmer glow shorter in proportion; 12, as far as
+    that light, by default and by `default`), kept in config/glowline-client.json (`LightReach`, Jan, 23 Nov 2026), so
+    runs lying near each other mix their colours less on what lies between them: each piece still stands in for its
+    strips' game light at their glow's level, which keeps monsters away as far as ever, and past the shorter reach that
+    light takes the run's hue, dimly, rather than showing its warm white (Jan's pick from Luminel's stills, 24 Nov 2026:
+    in the three runs' room, every wall within 6 blocks of a run, the two looked alike, the back wall's saturation 0.41,
+    0.58 and 0.64 at 12, 8 and 6 blocks; a hall 9 blocks from a cyan run reaching 8 read 31,58,64 hued against 62,49,38
+    warm; Luminel's default once it lands, its `luminel:standinhue`). Answered by the client alone, the command works on
+    any server and sends it nothing; at a shorter reach Luminel has fewer pixels to light. Given as its colour drawn,
+    with the glow's looks in it, a still red run glowing mid was dimmed twice: the floor a block off read 131 of red
+    against 141 to 145 with Luminel held to none, its own face 160 against 189; now 156, as Luminel lights any light of
+    that level, and 189 (26.3 NeoForge, Luminel efddeaa). Each piece stands in for the game light its strips give off
+    (`Light.standingIn`, 16 Nov 2026): that warm white light, which keeps monsters away, washed the coloured light pale
+    (a light-blue run's white floor a block off read 192,214,227), so Luminel takes it out of the picture where the
+    piece's own light is as strong and turns the rest to the piece's hue, the world's light untouched (106,161,215).
     Every piece stands in, as a run casts light only while it glows and Luminel passes over a block giving none; each
     reaches right to its strips' ends, as Luminel stands a segment in for none of the blocks it only ends against, so a
     torch just past a run's end keeps its own light. Each stopped half a pixel short of its ends before, as Luminel

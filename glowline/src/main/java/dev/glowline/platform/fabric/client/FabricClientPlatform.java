@@ -1,10 +1,15 @@
 package dev.glowline.platform.fabric.client;
 
 import dev.glowline.client.BlockTint;
+import dev.glowline.client.ClientCommand;
 import dev.glowline.client.ClientPlatform;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -135,5 +140,16 @@ final class FabricClientPlatform implements ClientPlatform {
     public void glowing(Supplier<? extends Block> block) {
         //? if <1.21.4
         TintGlow.register(block);
+    }
+
+    @Override
+    public void clientCommand(ClientCommand command) {
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) ->
+            dispatcher.register(command.tree(FabricClientCommandSource::sendFeedback)));
+    }
+
+    /** Nothing: Mod Menu finds the screen itself, through Glowline's {@code modmenu} entry point. */
+    @Override
+    public void settingsScreen(UnaryOperator<Screen> screen) {
     }
 }

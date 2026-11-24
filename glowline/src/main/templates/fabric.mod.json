@@ -9,7 +9,8 @@
   "entrypoints": {
     "main": ["dev.glowline.platform.fabric.FabricEntrypoint"],
     "client": ["dev.glowline.platform.fabric.client.FabricClientEntrypoint"],
-    "jade": ["dev.glowline.compat.jade.JadePlugin"]
+    "jade": ["dev.glowline.compat.jade.JadePlugin"],
+    "modmenu": ["dev.glowline.compat.modmenu.client.ModMenuPlugin"]
   },
   "depends": {
     "fabricloader": ">=${fabric_loader_min_version}",
@@ -20,6 +21,7 @@
   "suggests": {
     "create": "*",
     "jade": "*",
+    "modmenu": "*",
     "computercraft": "*",
     "team_reborn_energy": "*",
     "luminel": ">=0.1.0-alpha.12 <0.2.0-"

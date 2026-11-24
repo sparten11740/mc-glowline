@@ -1,11 +1,15 @@
 package dev.glowline.platform.forgelike.client;
 
+import dev.glowline.Glowline;
 import dev.glowline.client.BlockTint;
+import dev.glowline.client.ClientCommand;
 import dev.glowline.client.ClientPlatform;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -18,10 +22,12 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 //?} else {
 /*import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -172,4 +178,32 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
     @Override
     public void glowing(Supplier<? extends Block> block) {
     }
+
+    /**
+     * As the game gathers client commands, each answering its player in their chat as a command's success, which a
+     * client command's source shows there.
+     */
+    @Override
+    public void clientCommand(ClientCommand command) {
+        GAME_EVENTS.addListener((RegisterClientCommandsEvent event) -> event.getDispatcher()
+            .register(command.tree((source, answer) -> source.sendSuccess(() -> answer, false))));
+    }
+
+    //? if neoforge {
+    /** By NeoForge's button for Glowline's settings in its mod list. */
+    @Override
+    public void settingsScreen(UnaryOperator<Screen> screen) {
+        ModList.get().getModContainerById(Glowline.MOD_ID).ifPresent(container -> container.registerExtensionPoint(
+            net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, (mod, parent) -> screen.apply(parent)));
+    }
+    //?} else {
+    /*/^* By Forge's button for Glowline's settings in its mod list, registered as Glowline is made. ^/
+    @Override
+    public void settingsScreen(UnaryOperator<Screen> screen) {
+        net.minecraftforge.fml.ModLoadingContext.get().registerExtensionPoint(
+            net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
+            () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((game, parent) ->
+                screen.apply(parent)));
+    }
+    *///?}
 }

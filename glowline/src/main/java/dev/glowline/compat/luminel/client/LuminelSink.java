@@ -2,6 +2,7 @@ package dev.glowline.compat.luminel.client;
 
 import dev.glowline.Glowline;
 import dev.glowline.client.ClientPlatform;
+import dev.glowline.client.LightReach;
 import dev.glowline.client.OverLight;
 import dev.glowline.client.VertexSink;
 import dev.glowline.controller.client.GlowLights;
@@ -89,7 +90,8 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
         LightGroup group = groups.computeIfAbsent(owner,
             key -> LuminelApi.owner(Glowline.MOD_ID).group(level).lease(LEASE_TICKS));
         Glow glow = frame.glow();
-        group.set(frame.shines().stream().map(shine -> light(corner, shine, glow)).toList());
+        float reach = LightReach.of(glow);
+        group.set(frame.shines().stream().map(shine -> light(corner, shine, glow, reach)).toList());
     }
 
     @Override
@@ -186,15 +188,16 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
      * A piece of a run's light as Luminel's, in world blocks from its owner's corner, end to end: its light running
      * from the piece's at one end to its light at the other, each as its glow shows it ({@link #ofItsGlow}), so pieces
      * meeting along a stretch meet in one light; standing in for its strips' game light at their glow's level, reaching
-     * as far as that light does; facing as the piece faces, out of its strips' face or corner.
+     * as far as the player has it reach ({@link LightReach}), as far as that light does unless they set it shorter;
+     * facing as the piece faces, out of its strips' face or corner.
      */
-    static SegmentLight light(BlockPos origin, RunLights.Shine shine, Glow glow) {
+    static SegmentLight light(BlockPos origin, RunLights.Shine shine, Glow glow, float reach) {
         Vec3 corner = Vec3.atLowerCornerOf(origin);
         Vec3 from = corner.add(shine.from());
         Vec3 to = corner.add(shine.to());
         SegmentLight light = SegmentLight.between(from.x, from.y, from.z, to.x, to.y, to.z)
             .colours(ofItsGlow(shine.fromRgb(), glow), ofItsGlow(shine.toRgb(), glow))
-            .standingInFor(glow.light());
+            .standingInFor(glow.light()).reach(reach);
         Vec3 facing = shine.facing();
         return facing == null ? light : light.facing(facing.x, facing.y, facing.z);
     }

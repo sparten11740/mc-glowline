@@ -1,6 +1,8 @@
 package dev.glowline.client;
 
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -68,4 +70,17 @@ public interface ClientPlatform {
      * those are taken.
      */
     void frameBeginning(Runnable beginning);
+
+    /**
+     * Hands the game a command the player's own client answers ({@link ClientCommand}), sending the server nothing:
+     * through Fabric API's client commands on Fabric, as the game gathers client commands on NeoForge and Forge.
+     */
+    void clientCommand(ClientCommand command);
+
+    /**
+     * Hands the game the screen of the player's own settings, opened from the mod list, made from the screen it opens
+     * over: by the button NeoForge and Forge give each mod's settings; on Fabric by Mod Menu's, which finds the screen
+     * itself through Glowline's {@code modmenu} entry point, so there nothing is done here.
+     */
+    void settingsScreen(UnaryOperator<Screen> screen);
 }

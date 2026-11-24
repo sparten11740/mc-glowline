@@ -112,12 +112,27 @@ class LuminelSinkTest {
             0xFF0000, 0x0000FF);
         SegmentLight along = SegmentLight.between(10.5, 64.03, 20, 10.5, 64.03, 24);
         assertEquals(along.colours(0xFF0000, 0x0000FF).standingInFor(Glow.FULL.light()).facing(0, 1, 0),
-            LuminelSink.light(corner, full, Glow.FULL), "red to blue, glowing full");
+            LuminelSink.light(corner, full, Glow.FULL, Glow.FULL.light()), "red to blue, glowing full");
         int red = Mode.scaled(0xFF0000, Glow.MID.looks());
         int blue = Mode.scaled(0x0000FF, Glow.MID.looks());
         RunLights.Shine mid = new RunLights.Shine(full.from(), full.to(), full.facing(), red, blue);
         assertEquals(along.colours(0xFF0000, 0x0000FF).standingInFor(Glow.MID.light()).facing(0, 1, 0),
-            LuminelSink.light(corner, mid, Glow.MID), "red to blue, glowing mid");
+            LuminelSink.light(corner, mid, Glow.MID, Glow.MID.light()), "red to blue, glowing mid");
+    }
+
+    /**
+     * A piece of a run's light set by its player to reach shorter than its strips' own light still stands in for that
+     * light, at its glow's level, but reaches only as far as set: a red run glowing full set to reach 7 blocks.
+     */
+    @Test
+    void aPieceSetToReachShorterStandsInForItsGlowsLevelReachingAsSet() {
+        RunLights.Shine red = new RunLights.Shine(new Vec3(0.5, 0.03, 0), new Vec3(0.5, 0.03, 4), new Vec3(0, 1, 0),
+            0xFF0000, 0xFF0000);
+        SegmentLight shorter = LuminelSink.light(new BlockPos(10, 64, 20), red, Glow.FULL, 7);
+        assertEquals(7, shorter.reach(), "reaching 7 blocks");
+        assertTrue(shorter.standsIn(), "standing in for its strips' light");
+        assertEquals(SegmentLight.between(10.5, 64.03, 20, 10.5, 64.03, 24).colours(0xFF0000, 0xFF0000)
+            .standingInFor(Glow.FULL.light()).reach(7).facing(0, 1, 0), shorter, "as Luminel is asked for it");
     }
 
     @Test
