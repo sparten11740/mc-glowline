@@ -1975,16 +1975,22 @@ function checkCrossfade(node) {
 // own game light, on 1.21.11-neoforge and 1.21.1-fabric, with Luminel (main 0e12f174) and without; and that panel
 // broken, the run loose again, flashed 22 to 35 redder for a tick or two with Luminel, two lights fading over each
 // other, and not at all without it; and with the light taken on but the panel's halo drawn whole until its first tick,
-// the run taken over flashed to 148 to 150 for a tick (27 Nov 2026).
+// the run taken over flashed to 148 to 150 for a tick (27 Nov 2026). And within how many ticks of the panel switched
+// dark, and how near, 0-255 of red, the floor must be drawn as dark as it settles: 6 ticks with Luminel, 3 without;
+// with the light given up for a taker that could not come, held still for its lease, 33 for six ticks, 12; and with
+// Luminel 0819d131 the first tick flashed to 159 to 163 on 1.21.1-fabric, 108 lit (27 Nov).
 const HANDOVER_SOUTH = 48;
 const HANDOVER_TICKS = 30;
 const HANDOVER_UNDER = 6;
 const HANDOVER_OVER = 6;
+const HANDOVER_DARK_TICKS = 9;
+const HANDOVER_DARK_NEAR = 2;
 
 // A run changing hands keeps its halo and its light (docs/plan.md 4.6): a red run no panel lights, at midnight on grey
 // concrete, taken over by a red panel placed beside it, and the floor a pixel west of a strip, read every tick, never
-// much darker nor much redder than settled before and after; then the panel broken, the run loose again, and that
-// floor never much redder. With Luminel, its light goes on through both; without it, the halo.
+// much darker nor much redder than settled before and after; switched dark, the floor dark again soon, its light not
+// held; lit again and broken, the run loose again, and that floor never much redder. With Luminel, its light goes on
+// through the hand-overs; without it, the halo.
 function checkHandover(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - LUMINEL_WEST, z + HANDOVER_SOUTH];
@@ -2009,11 +2015,18 @@ function checkHandover(node) {
       "a red panel placed beside a red run nothing lit takes its halo and light over with no gap nor flash",
       `red beside a strip ${loose} with the run loose, then ${taking.join(", ")} a tick as the panel took it, `
         + `${lit} with the panel`);
+    const darkening = through(`server data merge block ${panel} {glow:"dark"}`);
+    const dark = settled();
+    const darkAt = darkening.findIndex((red) => Math.abs(red - dark) <= HANDOVER_DARK_NEAR);
+    expect(darkAt >= 0 && darkAt <= HANDOVER_DARK_TICKS && Math.max(...darkening) <= lit + HANDOVER_OVER,
+      "that panel switched dark lets its run's light go at once, not held for a taker nor flashing",
+      `red beside a strip ${lit} lit, then ${darkening.join(", ")} a tick as it went dark, ${dark} dark`);
+    const relit = must(node, `server data merge block ${panel} {glow:"full"}; wait 40t; ${edge}`).edge.r;
     const leaving = through(`server setblock ${panel} minecraft:air destroy`);
     const again = settled();
-    expect(Math.max(...leaving) <= Math.max(lit, again) + HANDOVER_OVER,
+    expect(Math.max(...leaving) <= Math.max(relit, again) + HANDOVER_OVER,
       "that panel broken, the run loose again keeps its halo and light without a flash",
-      `red beside a strip ${lit} with the panel, then ${leaving.join(", ")} a tick as it went, ${again} loose again`);
+      `red beside a strip ${relit} with the panel, then ${leaving.join(", ")} a tick as it went, ${again} loose again`);
   } finally {
     send(node, "?camera reset; ?server time set 1000");
   }

@@ -94,7 +94,7 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
         boolean casting = LuminelApi.drawing() && frame.glow().light() > 0 && !frame.pieces().isEmpty()
             && level == Minecraft.getInstance().level;
         if (!casting) {
-            gone(owner);
+            letGo(owner);
             return;
         }
         PieceOrder order = PieceOrder.of(corner, frame.shines());
@@ -138,6 +138,19 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
         PieceOrder order = PieceOrder.of(corner, frame.shines());
         LightGroup still = givenUp.find(level, GivenUpGroups.blocksUnder(corner, order.shines()), now);
         return still == null ? GlowLights.Shown.NONE : piece -> still.shown(order.lightOf(piece));
+    }
+
+    /**
+     * Lets the lights of an owner still there but casting none now go at once, each fading out over three ticks: its
+     * run gone dark, Luminel drawing nothing, or its runs empty. No other owner takes that run over meanwhile, so none
+     * is kept for one; kept, a run switched dark held its dimmed light still for the lease before it faded on, the
+     * floor beside it staying at 33 red for six ticks (27 Nov 2026).
+     */
+    private void letGo(Object owner) {
+        Held lights = held.remove(owner);
+        if (lights != null) {
+            lights.group.clear();
+        }
     }
 
     /**

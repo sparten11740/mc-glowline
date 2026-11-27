@@ -423,7 +423,10 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   least end first, by its least end in the world (`PieceOrder`), so a light taken on keeps its index and ends, where
   pieces in the new owner's own order slid each light along the run for a tick and set it standing in afresh
   (Luminel's review). And until the new owner's first cast its halo is faded by the light given up over its strips,
-  still lit: drawn whole meanwhile, the run a panel took over flashed to 148 to 150 red for a tick.
+  still lit: drawn whole meanwhile, the run a panel took over flashed to 148 to 150 red for a tick. Only an owner gone
+  gives its group up; one still there casting none (its run switched dark, Luminel drawing nothing) lets its lights go
+  at once, as no taker can come: given up too, a run switched dark held its dimmed light at 33 red for six ticks before
+  it faded on.
 - The laying ghost and the chevrons glow of themselves too, and are handed to `OverLight` the same way: written over
   Luminel's light while it draws over it, else drawn after the level's translucent blocks as before. On 26.3 Luminel
   lays its light only once the whole level is drawn, so drawn after translucent blocks they were in the picture as it
