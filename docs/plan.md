@@ -330,10 +330,12 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   light faded in and the halo out, the floor at a strip's edge read 104 red with the halo alone, 175 with the light
   alone and up to 194 a tick as they crossed, a flash (the play test `crossfade`, on 1.21.11- and 26.3-neoforge, and
   1.21.1-fabric, where the renderer's halo was often drawn after Luminel's pass already but faded a frame late, 16 Nov
-  2026); now it rises smoothly, never 3 above the light alone. Luminel calls that moment every frame its own renderer
-  lays its light, whether or not a light is placed, on the client's main thread, and then draws the quads every mod
-  added: blended by their opacity, as the halos are within the frame's pass, against the level's depth without writing
-  it, seen from both sides, faded by the game's fog, and at most 8,192 a frame, every mod's together, the rest left out.
+  2026); now it rises smoothly, never 3 above the light alone nor 1 under the halo alone (the check fails a dip of 2.5,
+  as a Luminel build caught dimming the edge 2 to 6 for a tick of the hand-over showed, 27 Nov 2026). Luminel calls
+  that moment every frame its own renderer lays its light, whether or not a light is placed, on the client's main
+  thread, and then draws the quads every mod added: blended by their opacity, as the halos are within the frame's
+  pass, against the level's depth without writing it, seen from both sides, faded by the game's fog, and at most
+  8,192 a frame, every mod's together, the rest left out.
   Past that cap the panels' halos written last went, in the order the game drew the panels, which changes as the camera
   turns, so they could flicker; now the nearest panel's halos are written first, and none once Luminel's frame has no
   room (`VertexSink.room`), so it is the farthest panels' halos that are left out, the same ones frame after frame.

@@ -1919,16 +1919,24 @@ function checkCapped(node) {
 // panel was drawn, it lagged a frame behind the light; the edge read 104 with the halo alone, 174 to 176 with the light
 // alone and 188 to 194 a tick as they crossed (1.21.11- and 26.3-neoforge; 143, 176 and 200 on 1.21.1-fabric, whose
 // spot falls nearer the strip); drawn over the light and faded then, never more than 2.4 above the light alone
-// (1.21.1-fabric, 1.21.11-neoforge, 26.3-fabric and -neoforge, three runs each, 16 Nov 2026).
+// (1.21.1-fabric, 1.21.11-neoforge, 26.3-fabric and -neoforge, three runs each, 16 Nov 2026). And how much darker,
+// 0-255 of red, it may be drawn than the darker of the two, so the edge does not dim for a tick as one hands over to
+// the other: Luminel's main from 0.1.0-alpha.20 on never more than 0.9 under (23 runs, 1.21.11-neoforge and
+// 1.21.1-fabric, 26-27 Nov 2026); a Luminel build counting the fade of a light standing in once where it had counted
+// it twice (standin-jump a4cef4ee) 2 to 6 under on its light's first tick or two of fade, 4 to 6 on 1.21.1-fabric in
+// four runs, which this fails every time, and 2 to 5.8 on 1.21.11-neoforge in four, three of them failed, a tick's
+// reading landing at times past the dip's deepest frame.
 const CROSSFADE_SOUTH = 32;
 const CROSSFADE_TICKS = 10;
 const CROSSFADE_OVER = 6;
+const CROSSFADE_UNDER = 2.5;
 
-// With Luminel installed, a run's halo and its light cross-fade without a flash (docs/plan.md 4.5, 4.6, decision 15): a
-// red run on grey concrete at midnight, pushed past Luminel's cap by its test lights hung in the ground, as the capped
-// check does, so it shows its halo alone; then the test lights are taken away and Luminel's light returns, fading in as
-// the halo fades out, and the floor a pixel east of a strip, read every tick, is never drawn much redder than with the
-// halo alone or, once the light is back, with the light alone.
+// With Luminel installed, a run's halo and its light cross-fade without a flash or a dip (docs/plan.md 4.5, 4.6,
+// decision 15): a red run on grey concrete at midnight, pushed past Luminel's cap by its test lights hung in the
+// ground, as the capped check does, so it shows its halo alone; then the test lights are taken away and Luminel's light
+// returns, fading in as the halo fades out, and the floor a pixel east of a strip, read every tick, is never drawn much
+// redder than with the halo alone or, once the light is back, with the light alone, nor much darker than the darker of
+// the two.
 function checkCrossfade(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - LUMINEL_WEST, z + CROSSFADE_SOUTH];
@@ -1948,8 +1956,10 @@ function checkCrossfade(node) {
       .map((row) => row.edge.r);
     const light = must(node, `wait 40t; ${edge}`).edge;
     const steady = Math.max(halo.r, light.r);
-    expect(Math.max(...fading) <= steady + CROSSFADE_OVER,
-      "a run's halo and Luminel's light, returning past its cap, cross-fade on the floor beside it without a flash",
+    const darker = Math.min(halo.r, light.r);
+    expect(Math.max(...fading) <= steady + CROSSFADE_OVER && Math.min(...fading) >= darker - CROSSFADE_UNDER,
+      "a run's halo and Luminel's light, returning past its cap, cross-fade on the floor beside it without a flash "
+        + "or a dip",
       `red at a strip's edge ${halo.r} with the halo alone, then ${fading.join(", ")} a tick as the light returned, `
         + `${light.r} with the light alone`);
   } finally {
@@ -2504,7 +2514,7 @@ const CHECKS = {
   },
   crossfade: {
     run: checkCrossfade, smoke: false, readsLuminel: true, needs: "luminel",
-    about: "with Luminel, a run's halo and its light returning past Luminel's cap cross-fade without a flash",
+    about: "with Luminel, a run's halo and its light returning past Luminel's cap cross-fade without a flash or a dip",
   },
   settings: {
     run: checkSettings, smoke: false, on: ["neoforge", "forge"],
