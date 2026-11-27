@@ -330,12 +330,12 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   light faded in and the halo out, the floor at a strip's edge read 104 red with the halo alone, 175 with the light
   alone and up to 194 a tick as they crossed, a flash (the play test `crossfade`, on 1.21.11- and 26.3-neoforge, and
   1.21.1-fabric, where the renderer's halo was often drawn after Luminel's pass already but faded a frame late, 16 Nov
-  2026); now it rises smoothly, never 3 above the light alone nor 1 under the halo alone (the check fails a dip of 2.5,
-  as a Luminel build caught dimming the edge 2 to 6 for a tick of the hand-over showed, 27 Nov 2026). Luminel calls
-  that moment every frame its own renderer lays its light, whether or not a light is placed, on the client's main
-  thread, and then draws the quads every mod added: blended by their opacity, as the halos are within the frame's
-  pass, against the level's depth without writing it, seen from both sides, faded by the game's fog, and at most
-  8,192 a frame, every mod's together, the rest left out.
+  2026); now it rises smoothly, seen never 3 above the light alone nor 1 under the halo alone (the check fails 6 over
+  and 2.5 under the darker end, as a Luminel build caught dimming the edge 2 to 6 for a tick showed, 27 Nov 2026).
+  Luminel calls that moment every frame its own renderer lays its light, whether or not a light is placed, on the
+  client's main thread, and then draws the quads every mod added: blended by their opacity, as the halos are within the
+  frame's pass, against the level's depth without writing it, seen from both sides, faded by the game's fog, and at
+  most 8,192 a frame, every mod's together, the rest left out.
   Past that cap the panels' halos written last went, in the order the game drew the panels, which changes as the camera
   turns, so they could flicker; now the nearest panel's halos are written first, and none once Luminel's frame has no
   room (`VertexSink.room`), so it is the farthest panels' halos that are left out, the same ones frame after frame.
@@ -408,6 +408,22 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   and with no light cast 149.8,135.8,114.4 (`loose-luminel`). From 1.21.5, `/setblock` and `/fill` replacing a panel
   skip what a block does as it goes, so its strips stay named as its and glow on unlit by it, casting nothing; broken as
   a player breaks it, the panel hands them back, and they glow and cast as any run nothing lights.
+- A run changing hands keeps its halo and light (Jan, 27 Nov 2026). A panel placed beside a run nothing lit is told
+  which strips it lights only a moment after it is placed, while `LooseRuns` lets the run go at once; it walked its
+  runs once at once, found none, and not again for a second, so the run drew neither halo nor light for 19 to 22 ticks,
+  the floor beside it 103.7 red with the halo alone (111 with Luminel's light) falling to 48.7, with Luminel and
+  without (the play test `handover`, 1.21.11-neoforge and 1.21.1-fabric). Now strips count each change to what lights
+  them as their block entities tell it (`strip/StripOwners`, offered as `StripLights.litByChanges`), and a panel walks
+  its runs again the frame the count moves. And with Luminel a group an owner gives up (`LuminelSink.gone`: a panel
+  broken or leaving the level, a run broken, taken over or left behind) is kept five ticks, its lease cut to two more,
+  enough for a client catching up several ticks before its next frame, for what casts light over any of the same
+  strips next to take on (`GivenUpGroups`), so its lights go on as they were; given up and cast anew in the same tick,
+  the panel's light fading out over the loose run's fading in, the floor flashed 22 to 35 redder for a tick or two as a
+  panel was broken and its run left loose. Each owner hands its pieces over in one order whoever it is, each turned
+  least end first, by its least end in the world (`PieceOrder`), so a light taken on keeps its index and ends, where
+  pieces in the new owner's own order slid each light along the run for a tick and set it standing in afresh
+  (Luminel's review). And until the new owner's first cast its halo is faded by the light given up over its strips,
+  still lit: drawn whole meanwhile, the run a panel took over flashed to 148 to 150 red for a tick.
 - The laying ghost and the chevrons glow of themselves too, and are handed to `OverLight` the same way: written over
   Luminel's light while it draws over it, else drawn after the level's translucent blocks as before. On 26.3 Luminel
   lays its light only once the whole level is drawn, so drawn after translucent blocks they were in the picture as it

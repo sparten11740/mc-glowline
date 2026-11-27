@@ -39,6 +39,9 @@ public abstract class StripBlockEntity extends BlockEntity {
     private StripColour shown;
     @Nullable
     private BlockPos litBy;
+    /** On a client, what lights it as last counted for the controllers' clients (see {@link StripOwners}). */
+    @Nullable
+    private BlockPos toldLitBy;
     private boolean indicator;
     /** The end of its path its chevron points to, back along a light reel's trail (see {@link StripChevrons}). */
     @Nullable
@@ -71,7 +74,7 @@ public abstract class StripBlockEntity extends BlockEntity {
     /** Takes whether it is its own indicator from a save or an update. */
     protected void loadIndicator(boolean on) {
         indicator = on;
-        noteLoose();
+        noteLighting();
     }
 
     /** The end of its path its chevron points to; nothing for a strip with none. */
@@ -111,13 +114,21 @@ public abstract class StripBlockEntity extends BlockEntity {
     }
 
     /**
-     * On a client, has the strips nothing lights know whether it is one of them, as it arrives, changes or leaves:
-     * nothing lights it, and it is not its own indicator (see {@link LooseStrips}).
+     * On a client, as it arrives, changes or leaves: has the strips nothing lights know whether it is one of them,
+     * nothing lighting it and it not its own indicator (see {@link LooseStrips}); and counts a change of what lights
+     * it, itself arriving or leaving among them, for the controllers' clients to walk their runs again (see
+     * {@link StripOwners}).
      */
-    private void noteLoose() {
+    private void noteLighting() {
         Level level = getLevel();
-        if (level != null && level.isClientSide()) {
-            LooseStrips.noted(level, getBlockPos(), litBy == null && !indicator && !isRemoved(), colour);
+        if (level == null || !level.isClientSide()) {
+            return;
+        }
+        LooseStrips.noted(level, getBlockPos(), litBy == null && !indicator && !isRemoved(), colour);
+        BlockPos lighting = isRemoved() ? null : litBy;
+        if (!Objects.equals(toldLitBy, lighting)) {
+            toldLitBy = lighting;
+            StripOwners.changed(level);
         }
     }
 
@@ -125,14 +136,14 @@ public abstract class StripBlockEntity extends BlockEntity {
     public void setRemoved() {
         super.setRemoved();
         noteChevron();
-        noteLoose();
+        noteLighting();
     }
 
     @Override
     public void clearRemoved() {
         super.clearRemoved();
         noteChevron();
-        noteLoose();
+        noteLighting();
     }
 
     /** The colour it shows: the one something lights it in, else its own. */
@@ -197,7 +208,7 @@ public abstract class StripBlockEntity extends BlockEntity {
         if (level != null && level.isClientSide()) {
             tellClients();
         }
-        noteLoose();
+        noteLighting();
     }
 
     /** A position as packed for a client, or nothing where not understood. */

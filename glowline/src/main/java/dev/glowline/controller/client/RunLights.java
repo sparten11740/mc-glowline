@@ -36,10 +36,12 @@ import net.minecraft.world.phys.Vec3;
  * touch sets it; and after any change to what the run shows, whatever made it (a touch, redstone, a computer, power or
  * the alarm), which fades in over a few ticks ({@link LookFade}) rather than switching in a frame (plan 4.5), until the
  * strips' own meshes have surely followed it from the server. The client walks the runs itself, from the strips beside
- * the controller, on its own level, again every second, so a strip laid or broken joins in; each strip is known by how
- * far along its run from the controller it lies, as modes and waves count. Each frame also carries the light the runs
- * cast, from straight pieces of them worked out once a walk ({@link RunStretches}), for a sink of real coloured light
- * ({@link GlowLights}), fading as the bars do. What it watches of each controller is kept while the controller is.
+ * the controller, on its own level, again every second, so a strip laid or broken joins in, and at once when strips
+ * tell it what lights them changed, so a panel placed beside strips nothing lit takes their halo and light over in the
+ * frame they are told it lights them, with no gap; each strip is known by how far along its run from the controller it
+ * lies, as modes and waves count. Each frame also carries the light the runs cast, from straight pieces of them worked
+ * out once a walk ({@link RunStretches}), for a sink of real coloured light ({@link GlowLights}), fading as the bars
+ * do. What it watches of each controller is kept while the controller is.
  */
 public final class RunLights {
     /** A bar lit, as a box in blocks from the controller's corner, and its colour now, opaque. */
@@ -141,10 +143,11 @@ public final class RunLights {
 
     /**
      * A controller's runs as last walked: its bars, the most joints any strip it lights lies from it, when, by the
-     * drawing clock, the runs' own colours a computer had set and whether it lit a run then; the straight pieces their
-     * light comes from, each stretch whole and cut short; and whether the strips' own colours differ.
+     * drawing clock, the runs' own colours a computer had set, whether it lit a run then and how many changes to what
+     * lights strips its level had told then ({@link StripLights#litByChanges}); the straight pieces their light comes
+     * from, each stretch whole and cut short; and whether the strips' own colours differ.
      */
-    private record Walked(List<Bar> bars, int length, double at, RunPixels pixels, PanelStatus status,
+    private record Walked(List<Bar> bars, int length, double at, RunPixels pixels, PanelStatus status, int litByChange,
         List<RunStretches.Piece> stretches, List<RunStretches.Piece> pieces, boolean ownColoursDiffer) {
         /**
          * The pieces the runs' light comes from as a look fades into another, so far through: short where either lights
@@ -365,11 +368,15 @@ public final class RunLights {
         return (length + 2 * WAVE_RISE_TICKS * speed) / speed;
     }
 
-    /** A controller's runs, walked again where they were last walked over a second ago. */
+    /**
+     * A controller's runs, walked again where they were last walked over a second ago, or before what lights strips in
+     * its level last changed.
+     */
     private static Walked walked(PanelBlockEntity panel, Level level, double ticks) {
         Walked walked = WALKED.get(panel);
         boolean stale = walked == null || ticks - walked.at() > WALK_TICKS || ticks < walked.at()
-            || !walked.pixels().equals(panel.pixels()) || walked.status() != panel.status();
+            || !walked.pixels().equals(panel.pixels()) || walked.status() != panel.status()
+            || walked.litByChange() != StripLights.litByChanges(level);
         if (stale) {
             walked = walk(level, panel, ticks);
             WALKED.put(panel, walked);
@@ -390,8 +397,8 @@ public final class RunLights {
         List<RunStretches.Bar> laid = bars.stream().map(Bar::laid).toList();
         boolean ownColoursDiffer = bars.stream().map(Bar::own).distinct().count() > 1;
         return new Walked(List.copyOf(bars), length, ticks, panel.pixels(), panel.status(),
-            RunStretches.of(laid, Integer.MAX_VALUE, MOST_LIGHTS), RunStretches.of(laid, PIECE_STRIPS, MOST_LIGHTS),
-            ownColoursDiffer);
+            StripLights.litByChanges(level), RunStretches.of(laid, Integer.MAX_VALUE, MOST_LIGHTS),
+            RunStretches.of(laid, PIECE_STRIPS, MOST_LIGHTS), ownColoursDiffer);
     }
 
     /** The bars of a run's strips, each by how far along the run it lies, in block order, laid out from a corner. */

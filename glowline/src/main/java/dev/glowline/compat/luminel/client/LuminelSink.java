@@ -2,6 +2,7 @@ package dev.glowline.compat.luminel.client;
 
 import dev.glowline.Glowline;
 import dev.glowline.client.ClientPlatform;
+import dev.glowline.client.DrawingClock;
 import dev.glowline.client.LightReach;
 import dev.glowline.client.OverLight;
 import dev.glowline.client.VertexSink;
@@ -15,6 +16,8 @@ import dev.luminel.api.LitFrame;
 import dev.luminel.api.LitQuads;
 import dev.luminel.api.LuminelApi;
 import dev.luminel.api.SegmentLight;
+import java.lang.ref.WeakReference;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
@@ -29,8 +32,10 @@ import net.minecraft.world.phys.Vec3;
  * on what is round them, in place of their halo. Each panel keeps a group of Luminel's lights, given whole each client
  * tick of the panel, whether or not it is in view, so its light goes on falling on what is in view though the panel and
  * its runs are not; that renews the group's lease, so its light goes soon after the panel stops ticking, and the group
- * is cleared once the panel leaves the client's level, made for that level so Luminel clears it too as the client
- * leaves, only ever for the client's own level, so a contraption's world casts none. Luminel eases each light's colour
+ * is given up once the panel leaves the client's level, kept a moment for what casts the same run's light next to take
+ * on ({@link GivenUpGroups}), so a run changing hands keeps its lights as they were, else taken away as its lease runs
+ * out; made for that level so Luminel clears it too as the client leaves, only ever for the client's own level, so a
+ * contraption's world casts none. Luminel eases each light's colour
  * and brightness from one tick
  * to the next, frame by frame, so the modes move in it as smoothly as on the strips. One segment light along each
  * straight piece of its runs ({@link RunLights.Shine}), facing out of its strips' face or corner, so a strip on a wall
@@ -55,16 +60,21 @@ import net.minecraft.world.phys.Vec3;
  * drawn, else drawn within the frame's pass, as without Luminel.
  * Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips, and
  * on a Create contraption, whose world is not the player's, the panel keeps all its halo. A run nothing lights casts
- * its light the same way, its group owned by the run while it is near and cleared once it is broken or far, its strips'
- * own colours standing in for their game light as a panel's do. Entered by {@link dev.glowline.compat.Compat}'s client
- * table where Luminel is loaded.
+ * its light the same way, its group owned by the run while it is near and given up once it is broken or far, its
+ * strips' own colours standing in for their game light as a panel's do. Entered by
+ * {@link dev.glowline.compat.Compat}'s client table where Luminel is loaded.
  */
 public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, Consumer<ClientPlatform> {
     /** How long an owner's lights outlast its last client tick, in client ticks, should nothing take them away. */
     private static final int LEASE_TICKS = 10;
 
-    /** Each owner's lights, a panel's or a run's that nothing lights, kept no longer than their owner. */
-    private final Map<Object, LightGroup> groups = new WeakHashMap<>();
+    /**
+     * Each owner's lights, a panel's or a run's that nothing lights, kept no longer than their owner, with where they
+     * were last cast.
+     */
+    private final Map<Object, Held> held = new WeakHashMap<>();
+    /** The groups owners gave up a moment ago, for what casts the same runs' light next to take on. */
+    private final GivenUpGroups<LightGroup> givenUp = new GivenUpGroups<>();
     /**
      * Luminel's handle on what is drawn over its light, which says each frame whether Luminel calls it, and stops it;
      * null until that is handed over as the client starts, then asked on the thread drawing. Named in full, as
@@ -87,24 +97,94 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
             gone(owner);
             return;
         }
-        LightGroup group = groups.computeIfAbsent(owner,
-            key -> LuminelApi.owner(Glowline.MOD_ID).group(level).lease(LEASE_TICKS));
+        PieceOrder order = PieceOrder.of(corner, frame.shines());
+        Held lights = held.get(owner);
+        if (lights == null) {
+            lights = new Held(takenOverOrNew(level, corner, order.shines()));
+            held.put(owner, lights);
+        }
+        lights.castAt(level, corner, order);
         Glow glow = frame.glow();
         float reach = LightReach.of(glow);
-        group.set(frame.shines().stream().map(shine -> light(corner, shine, glow, reach)).toList());
+        lights.group.set(order.shines().stream().map(shine -> light(corner, shine, glow, reach)).toList());
     }
 
+    /**
+     * The group of an owner casting its light the first time: one given up of late whose lights lay over any of the
+     * same strips, so a run changing hands keeps its lights as they were, else one anew; leased for as long as an
+     * owner's lights outlast its last tick.
+     */
+    private LightGroup takenOverOrNew(Level level, BlockPos corner, List<RunLights.Shine> shines) {
+        LightGroup taken = givenUp.take(level, GivenUpGroups.blocksUnder(corner, shines), DrawingClock.ticks());
+        LightGroup group = taken != null ? taken : LuminelApi.owner(Glowline.MOD_ID).group(level);
+        return group.lease(LEASE_TICKS);
+    }
+
+    /**
+     * How strongly each piece's light shows, by the light the order handed over for it ({@link PieceOrder}); for an
+     * owner yet to cast, a run changing hands, by the light the last owner gave up over the same strips, still lit
+     * until the new owner's tick takes it on, so its halo does not show whole over it meanwhile.
+     */
     @Override
-    public GlowLights.Shown shown(Object owner) {
-        LightGroup group = groups.get(owner);
-        return group == null ? GlowLights.Shown.NONE : group::shown;
+    public GlowLights.Shown shown(Object owner, Level level, BlockPos corner, RunLights.Frame frame) {
+        Held lights = held.get(owner);
+        if (lights != null) {
+            return lights::shown;
+        }
+        double now = DrawingClock.ticks();
+        if (level == null || !givenUp.any(now)) {
+            return GlowLights.Shown.NONE;
+        }
+        PieceOrder order = PieceOrder.of(corner, frame.shines());
+        LightGroup still = givenUp.find(level, GivenUpGroups.blocksUnder(corner, order.shines()), now);
+        return still == null ? GlowLights.Shown.NONE : piece -> still.shown(order.lightOf(piece));
     }
 
+    /**
+     * Gives an owner's lights up: kept a moment, its lease cut to a little longer, for what casts the same run's light
+     * next to take on as they are (see {@link GivenUpGroups}); else Luminel takes them away as the lease runs out, each
+     * fading out over three ticks.
+     */
     @Override
     public void gone(Object owner) {
-        LightGroup group = groups.remove(owner);
-        if (group != null) {
-            group.clear();
+        Held lights = held.remove(owner);
+        if (lights == null) {
+            return;
+        }
+        lights.group.lease(GivenUpGroups.LEASED_TICKS);
+        Level level = lights.level.get();
+        if (level != null) {
+            givenUp.add(lights.group, level, GivenUpGroups.blocksUnder(lights.corner, lights.order.shines()),
+                DrawingClock.ticks());
+        }
+    }
+
+    /**
+     * An owner's lights, and where they were last cast: in which level, held weakly, as the level holds the panel that
+     * keys them, from which corner, and the pieces in the order handed over.
+     */
+    private static final class Held {
+        final LightGroup group;
+        WeakReference<Level> level = new WeakReference<>(null);
+        BlockPos corner = BlockPos.ZERO;
+        PieceOrder order = PieceOrder.of(BlockPos.ZERO, List.of());
+
+        Held(LightGroup group) {
+            this.group = group;
+        }
+
+        /** Notes where the lights are cast now. */
+        void castAt(Level castIn, BlockPos castFrom, PieceOrder castInOrder) {
+            if (level.get() != castIn) {
+                level = new WeakReference<>(castIn);
+            }
+            corner = castFrom;
+            order = castInOrder;
+        }
+
+        /** How strongly a piece of the frame's light shows, by the light handed over for it; 0 for one with none. */
+        float shown(int piece) {
+            return group.shown(order.lightOf(piece));
         }
     }
 

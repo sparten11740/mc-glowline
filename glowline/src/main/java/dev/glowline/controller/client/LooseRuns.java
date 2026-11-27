@@ -60,7 +60,7 @@ public final class LooseRuns {
         HaloDrawing.Drawn drawn(Matrix4f pose, Vec3 camera) {
             Matrix4f placed = new Matrix4f(pose).translate((float) (corner.getX() - camera.x),
                 (float) (corner.getY() - camera.y), (float) (corner.getZ() - camera.z));
-            return new HaloDrawing.Drawn(placed, frame, GlowLights.shown(this));
+            return new HaloDrawing.Drawn(placed, frame, GlowLights.shown(this, walkedIn, corner, frame));
         }
     }
 
@@ -108,6 +108,20 @@ public final class LooseRuns {
             walk(level, game.player.position(), tick);
         }
         RUNS.values().forEach(run -> GlowLights.cast(run, level, run.corner, run.frame));
+    }
+
+    /**
+     * Before a panel in a level casts its light: where the strips nothing lights have changed since they were last
+     * walked, the runs walked again now, so that a run the panel takes over gives its light up before the panel casts,
+     * for the panel to take on, though a client fallen behind runs the panel's tick before the next frame begins; given
+     * up after, it found the panel cast anew already, two lights over the run for a moment.
+     */
+    static void walkBefore(Level level) {
+        Minecraft game = Minecraft.getInstance();
+        boolean changed = level != walkedIn || StripLights.looseChanges(level) != walkedAtChange;
+        if (changed && level == game.level && game.player != null) {
+            walk(level, game.player.position(), (long) Math.floor(DrawingClock.ticks()));
+        }
     }
 
     /**

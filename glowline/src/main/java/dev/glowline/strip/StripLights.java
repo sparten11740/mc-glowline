@@ -206,6 +206,14 @@ public final class StripLights {
         return LooseStrips.changes(level);
     }
 
+    /**
+     * On a client, how many times which block lights a strip in a level has changed, told by a count: a strip arriving,
+     * leaving, or lit by another block or none (see {@link StripOwners}).
+     */
+    public static int litByChanges(Level level) {
+        return StripOwners.changes(level);
+    }
+
     /** Where the block lighting the strip in a block is, as the server told; nothing where nothing lights it. */
     @Nullable
     public static BlockPos litBy(BlockGetter level, BlockPos pos) {

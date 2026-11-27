@@ -68,7 +68,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         state.view = PanelLook.first(panel, look, ticks);
         state.second = PanelLook.second(panel, look, ticks);
         state.lights = RunLights.of(panel, look.control(), ticks);
-        state.shown = GlowLights.shown(panel);
+        state.shown = GlowLights.shown(panel, state.lights);
     }
 
     /** Drawn wherever its runs may be seen, though the panel itself is not. */

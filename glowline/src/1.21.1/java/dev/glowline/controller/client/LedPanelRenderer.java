@@ -48,7 +48,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         }
         RunLights.Frame lights = RunLights.of(panel, look.control(), ticks);
         lights.lit().forEach(lit -> Boxes.draw(sink, at, lit.box(), lit.argb()));
-        HaloDrawing.handOver(panel, at, lights, GlowLights.shown(panel));
+        HaloDrawing.handOver(panel, at, lights, GlowLights.shown(panel, lights));
     }
 
     /** Drawn wherever its runs may be seen, though the panel itself is not. */

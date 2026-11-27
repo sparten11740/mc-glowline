@@ -1967,6 +1967,58 @@ function checkCrossfade(node) {
   }
 }
 
+// How far south of the player the hand-over check's run lies, in blocks, beyond the cross-fade check's; how many client
+// ticks it reads the floor beside a strip for after each change, past the second a panel placed beside strips once
+// waited to walk them; and how much darker, then redder, 0-255 of red, that floor may be drawn than the darker, then
+// the redder, of it settled before and after. A red panel placed beside a lit red run nothing lit drew neither halo nor
+// light for 19 to 22 ticks, the floor 103.7 with the halo alone (111 with Luminel's light) falling to 48.7, the strips'
+// own game light, on 1.21.11-neoforge and 1.21.1-fabric, with Luminel (main 0e12f174) and without; and that panel
+// broken, the run loose again, flashed 22 to 35 redder for a tick or two with Luminel, two lights fading over each
+// other, and not at all without it; and with the light taken on but the panel's halo drawn whole until its first tick,
+// the run taken over flashed to 148 to 150 for a tick (27 Nov 2026).
+const HANDOVER_SOUTH = 48;
+const HANDOVER_TICKS = 30;
+const HANDOVER_UNDER = 6;
+const HANDOVER_OVER = 6;
+
+// A run changing hands keeps its halo and its light (docs/plan.md 4.6): a red run no panel lights, at midnight on grey
+// concrete, taken over by a red panel placed beside it, and the floor a pixel west of a strip, read every tick, never
+// much darker nor much redder than settled before and after; then the panel broken, the run loose again, and that
+// floor never much redder. With Luminel, its light goes on through both; without it, the halo.
+function checkHandover(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - LUMINEL_WEST, z + HANDOVER_SOUTH];
+  const end = row + 3;
+  const middle = row + 2.5;
+  const panel = `${column + 1} ${y} ${row}`;
+  must(node, `server fill ${column - 4} ${y - 1} ${row - 1} ${column + 4} ${y - 1} ${end + 4} minecraft:gray_concrete; `
+    + `server fill ${column} ${y} ${row} ${column} ${y} ${end} ${STRIP}[path=0]{colour:"red"}; `
+    + `server time set 18000; server tp @p ${column + 0.5} ${y} ${end + 5.5} 180 30; wait 40t`);
+  const edge = `pixels edge=@${column + BESIDE_STRIP[0]},${y + ON_FLOOR},${middle} r=0.01`;
+  const settled = () => must(node, `wait 40t; ${edge}`).edge.r;
+  const through = (change) => must(node, `${change}; sample ${edge} every 1t x${HANDOVER_TICKS} clock=client`).rows
+    .map((row) => row.edge.r);
+  try {
+    must(node, `camera at ${column + 0.5},${y + CAPPED_CAMERA_HEIGHT},${middle} look ${column + 0.5},${y},`
+      + `${middle - 0.01}; wait 20t`);
+    const loose = settled();
+    const taking = through(`server setblock ${panel} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}`);
+    const lit = settled();
+    expect(Math.min(...taking) >= Math.min(loose, lit) - HANDOVER_UNDER
+      && Math.max(...taking) <= Math.max(loose, lit) + HANDOVER_OVER,
+      "a red panel placed beside a red run nothing lit takes its halo and light over with no gap nor flash",
+      `red beside a strip ${loose} with the run loose, then ${taking.join(", ")} a tick as the panel took it, `
+        + `${lit} with the panel`);
+    const leaving = through(`server setblock ${panel} minecraft:air destroy`);
+    const again = settled();
+    expect(Math.max(...leaving) <= Math.max(lit, again) + HANDOVER_OVER,
+      "that panel broken, the run loose again keeps its halo and light without a flash",
+      `red beside a strip ${lit} with the panel, then ${leaving.join(", ")} a tick as it went, ${again} loose again`);
+  } finally {
+    send(node, "?camera reset; ?server time set 1000");
+  }
+}
+
 // How far south of the player the haze check's closed room lies, in blocks, as far west as the Luminel check's room and
 // beyond the cross-fade check's run and its light; the brightness setting it plays at, Moody, the darkest; and the most
 // red the black concrete a block beside a red run at a low glow may be drawn, as a share of the white's a block beside
@@ -2511,6 +2563,10 @@ const CHECKS = {
   capped: {
     run: checkCapped, smoke: false, readsLuminel: true, needs: "luminel",
     about: "with Luminel, a run whose light Luminel leaves out past its cap keeps its halo",
+  },
+  handover: {
+    run: checkHandover, smoke: false,
+    about: "a run changing hands, a panel placed beside it or broken, keeps its halo and light, no gap nor flash",
   },
   crossfade: {
     run: checkCrossfade, smoke: false, readsLuminel: true, needs: "luminel",

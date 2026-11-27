@@ -27,8 +27,12 @@ public final class GlowLights {
          */
         void cast(Object owner, Level level, BlockPos corner, RunLights.Frame frame);
 
-        /** How strongly the light cast for each piece of an owner's runs shows in the frame being drawn, when asked. */
-        Shown shown(Object owner);
+        /**
+         * How strongly the light cast for each piece of an owner's runs shows in the frame being drawn, when asked: the
+         * owner's, as a frame of its runs laid out from a corner in a level has them, so that before its first cast, a
+         * run changing hands, the light the last owner gave up over the same strips counts, still lit.
+         */
+        Shown shown(Object owner, Level level, BlockPos corner, RunLights.Frame frame);
 
         /** Takes the light of an owner's runs away: the panel gone from the client's level, or the run broken. */
         void gone(Object owner);
@@ -56,7 +60,7 @@ public final class GlowLights {
         }
 
         @Override
-        public Shown shown(Object owner) {
+        public Shown shown(Object owner, Level level, BlockPos corner, RunLights.Frame frame) {
             return Shown.NONE;
         }
 
@@ -78,12 +82,15 @@ public final class GlowLights {
 
     /**
      * Each client tick of a panel, whether or not it is in view: the light its runs give now, as they are drawn at this
-     * moment, handed to the sink, where one casts any.
+     * moment, handed to the sink, where one casts any, the runs nothing lights walked again first where they changed,
+     * so a run the panel takes over has given its light up for the panel to take on ({@link LooseRuns#walkBefore}).
      */
     static void tick(PanelBlockEntity panel) {
         Sink casting = sink;
-        if (casting != NONE && panel.getLevel() != null) {
-            casting.cast(panel, panel.getLevel(), panel.getBlockPos(),
+        Level level = panel.getLevel();
+        if (casting != NONE && level != null) {
+            LooseRuns.walkBefore(level);
+            casting.cast(panel, level, panel.getBlockPos(),
                 RunLights.of(panel, PanelLook.of(panel).control(), DrawingClock.ticks()));
         }
     }
@@ -93,9 +100,18 @@ public final class GlowLights {
         sink.cast(run, level, corner, frame);
     }
 
-    /** How strongly the light cast for each piece of an owner's runs shows in the frame being drawn, when asked. */
-    static Shown shown(Object owner) {
-        return sink.shown(owner);
+    /** How strongly the light cast for each piece of a panel's runs shows in the frame being drawn, when asked. */
+    static Shown shown(PanelBlockEntity panel, RunLights.Frame frame) {
+        Level level = panel.getLevel();
+        return level == null ? Shown.NONE : sink.shown(panel, level, panel.getBlockPos(), frame);
+    }
+
+    /**
+     * How strongly the light cast for each piece of a run nothing lights shows in the frame being drawn, when asked:
+     * the run's, as its frame laid out from its corner in a level has them.
+     */
+    static Shown shown(Object run, Level level, BlockPos corner, RunLights.Frame frame) {
+        return sink.shown(run, level, corner, frame);
     }
 
     /** Takes the light of an owner's runs away: the panel gone from the client's level, or the run broken or far. */
