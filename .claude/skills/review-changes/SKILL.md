@@ -1,6 +1,6 @@
 ---
 name: review-changes
-description: Review Glowline's uncommitted changes (staged, unstaged and untracked) against this repo's own rules (AGENTS.md, docs/plan.md) for correctness, open/closed design, modular architecture, simplicity, consistency, duplication and hygiene, and report ranked findings. Use before every commit, when asked to check or review the working tree, and when the Stop hook asks for it. Pass "fix" to apply the findings afterwards.
+description: Review Glowline's uncommitted changes (staged, unstaged and untracked) against this repo's own rules (docs/plan.md, and what the build, the lint and the git hooks check) for correctness, open/closed design, modular architecture, simplicity, consistency, duplication and hygiene, and report ranked findings. Use before every commit, when asked to check or review the working tree, and when the Stop hook asks for it. Pass "fix" to apply the findings afterwards.
 ---
 
 # Review changes
@@ -10,10 +10,12 @@ rewrite: do not edit files unless the arguments contain `fix` (see the end).
 
 ## 0. Project rules
 
-Read `AGENTS.md` at the repo root first: it holds the rules this review enforces (sides, saves, network, the layout of
-shared logic, version trees and loader halves, code style and workflow). Then read the sections of `docs/plan.md` the
-change touches: what it decides is what the change must do, and a change that does otherwise must say so in the plan.
-The checks below apply on top of the general ones; where they are more specific, they win.
+The rules a machine can check are checked by machine: the build (`BoundariesTest`, the unit tests, the GameTests and
+their save fixtures), `node tools/lint.mjs`, and the git hooks in `.githooks/` (each commit linted as it is staged and
+its message checked by `tools/commit-msg.mjs`, each push gated by `tools/gate.mjs`). This review is for what they
+cannot see. Read the sections of `docs/plan.md` the change touches: what it decides is what the change must do, and a
+change that does otherwise must say so in the plan. The checks below apply on top of the general ones; where they are
+more specific, they win.
 
 If the directory is not a git repository, or has no commits yet, say so and stop: there is nothing to diff against.
 
@@ -54,25 +56,29 @@ Run these and treat any failure as a finding:
 - **Boundaries:** the build's `BoundariesTest` fails naming each file and import that crosses a layer: each feature's
   rules know no level, loader or version tree; loaders are reached only from their own halves under `platform/`, and
   from an integration with a mod made for one loader alone, which names that loader's API as the mod does (Team Reborn
-  Energy's, on Fabric, in `compat/rebornenergy/`); and nothing outside a `client/` folder loads a client class.
-- **Width:** no comment line passes 120 columns, and code lines stay within it too:
-  `git diff HEAD --name-only --diff-filter=d | grep -E '\.(java|kts|mjs)$' | xargs awk 'length > 120 {print FILENAME": "FNR}'`
-  (add untracked files to the list).
-- **Stonecutter:** the checked-in node is still `1.21.1-neoforge` (`stonecutter active` in
-  `glowline/stonecutter.gradle.kts`), every `//? if` block is closed, and a version tree holds no condition for
-  versions outside its range.
+  Energy's, on Fabric, in `compat/rebornenergy/`); nothing outside a `client/` folder loads a client class; an
+  integration is imported only from its own folder under `compat/`, entered by name everywhere else; and no packet API
+  is imported.
+- **Lint:** `node tools/lint.mjs` (the tracked files) and `node tools/lint.mjs $(git ls-files --others
+  --exclude-standard)` (the untracked ones) print nothing: lines within 120 columns, no tabs, four-space indents, a doc
+  comment on every type, loops and ifs at most two deep, no lambda of more than one statement in a call, no enum saved
+  by its place, and Stonecutter's active node the one `settings.gradle.kts` checks in. Where the tools, the hooks or
+  the lint's fixtures changed, `node --test tools/*.test.mjs` passes too.
+- **Stonecutter:** every `//? if` block is closed, and a version tree holds no condition for versions outside its
+  range.
 - **Lang keys:** every block, item and translatable key in the diff has its lang entry, written by the generator for
   every data format, and no key in the diff is left unused.
 - **Save format:** block state properties and block entity keys keep their names; data is read exactly as it is
   written, a missing key gets a sensible default, and enums go by name with a fallback, never by ordinal.
-- **Network:** no custom packets (plan 2.3). A payload would be a design change for the plan first.
+- **Network:** no custom packets (plan 2.3; `BoundariesTest` catches their APIs' imports). A payload would be a design
+  change for the plan first.
 - **Version bump:** code or assets changed means `mod_version` goes up before a build is handed out, in its own
   `chore(release)` commit straight after the change: a note for the commit split, not a defect.
 - **Checks:** a bug found in play gets a check with its fix (a scenario, a GameTest or a play test in
   `tools/playtest.mjs`), seen failing without the fix on the node where it was found; a ported feature is shown failing
   with the rule it guards broken on purpose. Say what guards the change. Run `node tools/playtest.mjs --node <node>
   <checks>` for the checks touching it; before a build is handed out, `--nodes all`.
-- **Docs:** `README.md` (players, short), `AGENTS.md` (agents) and `docs/plan.md` still say what the code does.
+- **Docs:** `README.md` (players, short) and `docs/plan.md` still say what the code does.
 
 ## 3. Review
 
@@ -130,10 +136,9 @@ surrounding code does not share.
   places is one constant.
 
 ### Quality and hygiene
-- Every class has javadoc, and so does every member whose purpose is not obvious: plain English with British spelling,
-  saying what the thing is in the game and why. No comments narrating the next line.
-- Methods nest loops and ifs at most two deep; no multi-statement lambdas inside calls; a tunable number is a named
-  constant with its meaning and unit.
+- Every member whose purpose is not obvious has javadoc, as every type must (the lint checks types): plain English
+  with British spelling, saying what the thing is in the game and why. No comments narrating the next line.
+- A tunable number is a named constant with its meaning and unit.
 - No unused imports, fields, methods, keys or files; no debug output, commented-out code, TODOs without an owner, or
   stray files (logs, jars, worlds).
 
@@ -147,7 +152,7 @@ Lead with a one-line verdict: ready to commit, or not and why. Then list finding
 
 Each finding gives `path:line`, what is wrong, why it matters and the suggested fix, in a sentence or two. Finish with
 what was checked mechanically (build and tests, audit, boots, regeneration, the frozen table, Java 17, boundaries,
-width, lang keys, version bump, docs) and the result of each. If nothing is wrong in an area, say so in one line.
+lint, lang keys, version bump, docs) and the result of each. If nothing is wrong in an area, say so in one line.
 
 Then say what the change still needs checked in game that the build cannot show (the look of a strip, the ghost, the
 controller, sounds), or that it needs none.

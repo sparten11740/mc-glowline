@@ -711,8 +711,10 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 
 ## 11. Docs and conventions
 
-`README.md` is short and for players. `AGENTS.md` holds the conventions for agents. `docs/` holds building notes, the
-release checklist and this plan. Commits are atomic Conventional Commits, each reviewed with the review-changes skill.
+`README.md` is short and for players. `docs/` holds building notes, the release checklist and this plan. The
+conventions a machine can check are checked: by the build, by `tools/lint.mjs`, and by the git hooks in `.githooks/`
+(each commit linted as it is staged and its message held to atomic Conventional Commits, each push gated by the local
+checks, `tools/gate.mjs`), which any build turns on. Each commit is reviewed with the review-changes skill too.
 
 ## 12. Milestones
 
