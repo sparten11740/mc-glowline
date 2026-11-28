@@ -62,12 +62,19 @@ class ModeTest {
         List<String> faults = new ArrayList<>();
         for (Mode mode : Mode.values()) {
             for (int colour : colours()) {
-                for (int length : LENGTHS) {
-                    faults.addAll(flashes(mode, colour, partnerOf(colour), length));
-                }
+                faults.addAll(flashesAtEveryLength(mode, colour));
             }
         }
         assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
+    }
+
+    /** How a mode in a colour, with its partner, flashes too often on a run of each length tried. */
+    private static List<String> flashesAtEveryLength(Mode mode, int colour) {
+        List<String> faults = new ArrayList<>();
+        for (int length : LENGTHS) {
+            faults.addAll(flashes(mode, colour, partnerOf(colour), length));
+        }
+        return faults;
     }
 
     /** The alarm pulses within the flashing limits, never below 45%, and in its calm form stays steady. */
@@ -387,20 +394,32 @@ class ModeTest {
 
     /** What rises or falls in less than 3 ticks, or drops below the floor, in a one-colour mode. */
     private static List<String> gentle(Mode mode, int colour, int length) {
-        double peak = brightest(colour);
-        double step = peak * (1 - Mode.FLOOR) / 3 + 1;
         for (int strip = 0; strip <= length; strip++) {
-            double before = brightest(mode.light(0, strip, length, colour, colour));
-            for (int tick = 1; tick <= TICKS; tick++) {
-                double now = brightest(mode.light(tick, strip, length, colour, colour));
-                if (Math.abs(now - before) > step || now < Mode.FLOOR * peak - 1) {
-                    return List.of(String.format("%s in %06X, strip %d, tick %d: %.0f after %.0f of %.0f", mode,
-                        colour, strip, tick, now, before, peak));
-                }
-                before = now;
+            String fault = harshOnStrip(mode, colour, strip, length);
+            if (fault != null) {
+                return List.of(fault);
             }
         }
         return List.of();
+    }
+
+    /**
+     * The first tick a one-colour mode rises or falls in less than 3 ticks, or drops below the floor, on one strip of
+     * a run; null for none.
+     */
+    private static String harshOnStrip(Mode mode, int colour, int strip, int length) {
+        double peak = brightest(colour);
+        double step = peak * (1 - Mode.FLOOR) / 3 + 1;
+        double before = brightest(mode.light(0, strip, length, colour, colour));
+        for (int tick = 1; tick <= TICKS; tick++) {
+            double now = brightest(mode.light(tick, strip, length, colour, colour));
+            if (Math.abs(now - before) > step || now < Mode.FLOOR * peak - 1) {
+                return String.format("%s in %06X, strip %d, tick %d: %.0f after %.0f of %.0f", mode, colour, strip,
+                    tick, now, before, peak);
+            }
+            before = now;
+        }
+        return null;
     }
 
     /** The strip's colours, from the table the mod reads, as red, green and blue. */

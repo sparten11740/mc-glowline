@@ -52,15 +52,20 @@ class HalosTest {
     void everyHaloFacesOutOfItsFace() {
         for (StripPath path : StripPath.ALL) {
             for (StripLights.Bar bar : StripLights.bars(Strip.plain(path))) {
-                for (float[] quad : Halos.beside(bar.box(), bar.face(), bar.edge())) {
-                    assertTrue(Halos.faces(quad, bar.face().getOpposite()), path + " " + bar.face() + ":" + bar.edge());
-                    Direction.Axis across = Halos.across(bar.face(), bar.edge());
-                    int at = across.ordinal();
-                    boolean sideFirst = quad[at] == quad[3 + at] && (quad[at] == (float) bar.box().min(across)
-                        || quad[at] == (float) bar.box().max(across));
-                    assertTrue(sideFirst, path + ": the colour's corners lie at the bar's side");
-                }
+                assertHalosFaceOut(path, bar);
             }
+        }
+    }
+
+    /** Each of a bar's halo quads faces out of its face, its colour's corners at the bar's side. */
+    private static void assertHalosFaceOut(StripPath path, StripLights.Bar bar) {
+        for (float[] quad : Halos.beside(bar.box(), bar.face(), bar.edge())) {
+            assertTrue(Halos.faces(quad, bar.face().getOpposite()), path + " " + bar.face() + ":" + bar.edge());
+            Direction.Axis across = Halos.across(bar.face(), bar.edge());
+            int at = across.ordinal();
+            boolean sideFirst = quad[at] == quad[3 + at] && (quad[at] == (float) bar.box().min(across)
+                || quad[at] == (float) bar.box().max(across));
+            assertTrue(sideFirst, path + ": the colour's corners lie at the bar's side");
         }
     }
 }

@@ -34,12 +34,17 @@ class PanelControlsTest {
             PanelTiles.Layout layout = PanelControls.layout(face.page(), face.part());
             assertEquals(PanelControls.controls(face.page(), face.part()).size(), layout.size(),
                 face + " has a tile per control");
-            for (int one = 0; one < layout.size(); one++) {
-                PanelTiles.Tile tile = layout.get(one);
-                assertTrue(tile.left() >= 0 && tile.bottom() >= 0 && tile.right() <= 1 && tile.top() <= 1);
-                for (int other = one + 1; other < layout.size(); other++) {
-                    assertFalse(overlap(tile, layout.get(other)), face + ": tiles " + one + " and " + other);
-                }
+            assertTilesApart(face, layout);
+        }
+    }
+
+    /** Each tile of a face's layout lies on the face, and no two overlap. */
+    private static void assertTilesApart(Face face, PanelTiles.Layout layout) {
+        for (int one = 0; one < layout.size(); one++) {
+            PanelTiles.Tile tile = layout.get(one);
+            assertTrue(tile.left() >= 0 && tile.bottom() >= 0 && tile.right() <= 1 && tile.top() <= 1);
+            for (int other = one + 1; other < layout.size(); other++) {
+                assertFalse(overlap(tile, layout.get(other)), face + ": tiles " + one + " and " + other);
             }
         }
     }
