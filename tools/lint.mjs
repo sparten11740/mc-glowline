@@ -211,7 +211,7 @@ export function lintFiles(root, paths) {
 function main(args) {
   const rootAt = args.indexOf("--root");
   const root = resolve(rootAt >= 0 ? args[rootAt + 1] : ".");
-  const given = args.filter((arg, index) => arg !== "--root" && index !== rootAt + 1);
+  const given = rootAt < 0 ? args : args.filter((arg, index) => index !== rootAt && index !== rootAt + 1);
   const paths = given.length > 0 ? given
     : execFileSync("git", ["ls-files"], { encoding: "utf8" }).split("\n").filter(Boolean);
   const findings = lintFiles(root, paths);

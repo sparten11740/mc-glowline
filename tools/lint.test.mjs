@@ -3,11 +3,16 @@
 // misses beside it, each fixture linted as if at the path given.
 
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { lintText, vcsVersion } from "./lint.mjs";
 
 const FIXTURES = new URL("./lint/fixtures/", import.meta.url);
+const LINT = fileURLToPath(new URL("./lint.mjs", import.meta.url));
 const CHECKED_IN = "1.21.1-neoforge";
 
 /** The rules that fire on a fixture, linted as if at a path, each with its line, in order. */
@@ -49,6 +54,22 @@ test("Stonecutter's active node switched away from the one the sources are check
   const stonecutter = "glowline/stonecutter.gradle.kts";
   assert.deepEqual(findings("stonecutter-switched.gradle.kts", stonecutter), ["active-node@1"]);
   assert.deepEqual(findings("stonecutter-kept.gradle.kts", stonecutter), []);
+});
+
+test("every file named is linted, the first as well as the rest, with no root given", () => {
+  const root = mkdtempSync(join(tmpdir(), "glowline-lint-"));
+  try {
+    writeFileSync(join(root, "settings.gradle.kts"), `vcsVersion = "${CHECKED_IN}"\n`);
+    copyFileSync(new URL("Wide.java", FIXTURES), join(root, "Wide.java"));
+    writeFileSync(join(root, "Clean.java"), "/** Clean. */\nfinal class Clean {\n}\n");
+    for (const named of [["Wide.java", "Clean.java"], ["Clean.java", "Wide.java"]]) {
+      const run = spawnSync("node", [LINT, ...named], { cwd: root, encoding: "utf8" });
+      assert.equal(run.status, 1, named.join(" "));
+      assert.match(run.stdout, /^Wide\.java:3 width/m, named.join(" "));
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("the node the sources are checked in for, read from settings.gradle.kts, is one of the nodes", () => {
