@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 /**
@@ -30,6 +32,16 @@ final class Sources {
     /** The trees whose code goes into the jars: all but the unit tests and the GameTests. */
     static List<Path> codeTrees() throws IOException {
         return trees().stream().filter(tree -> !tree.endsWith("test") && !tree.endsWith("gametest")).toList();
+    }
+
+    /** The lines of the Java files of these trees, by each file's path under src, in order. */
+    static Map<Path, List<String>> javaSources(List<Path> trees) throws IOException {
+        Path src = project().resolve("src");
+        Map<Path, List<String>> sources = new LinkedHashMap<>();
+        for (Path file : javaFiles(trees)) {
+            sources.put(src.relativize(file), Files.readAllLines(file));
+        }
+        return sources;
     }
 
     /** The Java files of these trees. */
