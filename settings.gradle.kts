@@ -14,6 +14,22 @@ plugins {
 
 rootProject.name = "glowline-monorepo"
 
+// Glowline's git hooks (.githooks): each commit linted as staged and its message checked, each push gated by the local
+// checks (tools/gate.mjs). Any build in a clone turns them on.
+if (settingsDir.resolve(".git").exists()) {
+    val hooks = providers.exec {
+        workingDir = settingsDir
+        commandLine("git", "config", "--get", "core.hooksPath")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim()
+    if (hooks != ".githooks") {
+        providers.exec {
+            workingDir = settingsDir
+            commandLine("git", "config", "core.hooksPath", ".githooks")
+        }.result.get()
+    }
+}
+
 // The mod is built once per Minecraft version and loader from the one source tree: each node is named
 // <minecraft>-<loader> and built by that loader's script. See glowline/stonecutter.gradle.kts and docs/plan.md 2.1.
 stonecutter {

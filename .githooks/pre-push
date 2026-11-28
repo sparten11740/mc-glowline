@@ -1,0 +1,3 @@
+#!/bin/sh
+# Gates each commit the push sends with the local checks (tools/gate.mjs), unless it passed them already.
+exec node tools/gate.mjs --push

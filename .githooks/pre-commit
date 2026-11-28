@@ -1,0 +1,13 @@
+#!/bin/sh
+# Lints what the commit takes, as it is staged rather than as the working tree has it (tools/lint.mjs); and where the
+# commit changes the tools, the hooks or the node the sources are checked in for, runs the tools' own tests on that
+# copy too (tools/*.test.mjs).
+set -eu
+staged=$(mktemp -d)
+trap 'rm -rf "$staged"' EXIT INT TERM
+git ls-files -z -- '*.java' '*.kts' '*.mjs' '.githooks/*' 'glowline/versions/*/gradle.properties' \
+    | git checkout-index -z --stdin --prefix="$staged/"
+node "$staged/tools/lint.mjs" --root "$staged"
+if ! git diff --cached --quiet -- tools .githooks settings.gradle.kts; then
+    node --test "$staged"/tools/*.test.mjs > "$staged/tests.log" 2>&1 || { cat "$staged/tests.log"; exit 1; }
+fi

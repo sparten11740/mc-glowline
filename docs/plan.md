@@ -682,8 +682,10 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   2026, Glowline having used about 1,390 of them that month). On GitHub's Ubuntu runners: a generator check; one build
   job with JDK 17, 21 and 25 (`-Porg.gradle.java.installations.fromEnv=...`) building every node with unit tests, the
   jar audit (only its own loader's classes, metadata pins its game version), and every node's GameTest server; the
-  production-boot matrix. A run on `main` writes the Gradle cache. Every push is gated locally instead: the generator
-  check, `./gradlew build` and the jar audit, and the production boots where a change touches what they start.
+  production-boot matrix, with the lint and the tools' own tests beside the generator check. A run on `main` writes
+  the Gradle cache. Every push is gated locally instead, by the pre-push hook (`tools/gate.mjs`, which a run by hand
+  before pushing spares): the generator check, the lint and the tools' tests, `./gradlew build` and the jar audit, and
+  the production boots where a change touches what they start.
 - Nightly, not blocking at first, and not set up yet: headless clients and the Blockpilot smoke on its twelve nodes
   under xvfb (26.x under xvfb is an M0 spike).
 - Before each alpha, locally: `playtest.mjs --nodes all --status`, which posts a `playtest/<node>` commit status per

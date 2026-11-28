@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Nobody edited a generated file by hand, and nobody forgot to rerun the generator.
+  # Nobody edited a generated file by hand, nobody forgot to rerun the generator, and the sources keep the lint.
   generated:
     runs-on: ubuntu-latest
     steps:
@@ -35,6 +35,10 @@ jobs:
             echo "::error::tools/generate_resources.mjs writes something other than what is committed"
             exit 1
           fi
+      - name: Lint the sources
+        run: node tools/lint.mjs
+      - name: The lint's, the hooks' and the gate's own tests
+        run: node --test tools/*.test.mjs
 
   # Every node built and its GameTests run on a headless GameTest server, then its jar audited. A run on main writes
   # the Gradle cache; a run on any other branch only reads it.
