@@ -432,7 +432,11 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   either side, each step bounded on both. The two sides kept step to the tick through every hand-over, with Luminel
   1615cf49 and without, on 1.21.11-neoforge and 1.21.1-fabric (29 Nov 2026); there 1.21.1-fabric with Luminel flashed
   to 158 red from 108 on both sides alike as the panel was switched dark, `handover` too: Luminel's textures of the
-  game's light leading the picture by a frame, which Luminel is fixing on its side.
+  game's light leading the picture by a frame. Luminel 0.1.0-alpha.23 (8da0b636) takes each change of the game's light
+  as the section showing it is drawn anew, or a frame later where it sees none drawn, as under Sodium, and the flash is
+  gone: with these lights, in every play of both checks on both nodes, quiet, under eleven busy threads and with
+  Sodium, the floor's first frame dark is drawn darker than lit, either side of the border alike, and every other step
+  held as before (29 Nov 2026).
 - The laying ghost and the chevrons glow of themselves too, and are handed to `OverLight` the same way: written over
   Luminel's light while it draws over it, else drawn after the level's translucent blocks as before. On 26.3 Luminel
   lays its light only once the whole level is drawn, so drawn after translucent blocks they were in the picture as it
