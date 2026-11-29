@@ -1985,6 +1985,10 @@ const HANDOVER_UNDER = 6;
 const HANDOVER_OVER = 6;
 const HANDOVER_DARK_TICKS = 9;
 const HANDOVER_DARK_NEAR = 2;
+// How far south of the player the hand-over check across a section's border starts looking for the next border, in
+// blocks, beyond the ghost-on-glass check's floor; and how many blocks a section of the world spans along each axis.
+const HANDOVER_BORDER_SOUTH = 104;
+const SECTION_BLOCKS = 16;
 
 // A run changing hands keeps its halo and its light (docs/plan.md 4.6): a red run no panel lights, at midnight on grey
 // concrete, taken over by a red panel placed beside it, and the floor a pixel west of a strip, read every tick, never
@@ -1993,40 +1997,63 @@ const HANDOVER_DARK_NEAR = 2;
 // through the hand-overs; without it, the halo.
 function checkHandover(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const [column, row] = [x - LUMINEL_WEST, z + HANDOVER_SOUTH];
+  const row = z + HANDOVER_SOUTH;
+  handOver(node, x - LUMINEL_WEST, y, row, [["", row + 2.5]]);
+}
+
+// The hand-over with its run laid across the border between two sections of the world, two strips on either side, and
+// the floor read beside the strip each side of the border: the game draws each section from a picture of its own, built
+// again as its blocks or light change, so a light standing in for the blocks of both is to be taken on and let go in
+// step with each, leaving no seam at the border for a frame.
+function checkHandoverBorder(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const border = Math.ceil((z + HANDOVER_BORDER_SOUTH) / SECTION_BLOCKS) * SECTION_BLOCKS;
+  handOver(node, x - LUMINEL_WEST, y, border - 2,
+    [[", north of a section's border", border - 0.5], [", south of it", border + 0.5]]);
+}
+
+// Plays the hand-over on a red run of four strips from row southwards in column, reading the floor a pixel west of a
+// strip at each side's place along the run, each side's name added to what it says (none for one alone).
+function handOver(node, column, y, row, sides) {
   const end = row + 3;
   const middle = row + 2.5;
   const panel = `${column + 1} ${y} ${row}`;
   must(node, `server fill ${column - 4} ${y - 1} ${row - 1} ${column + 4} ${y - 1} ${end + 4} minecraft:gray_concrete; `
     + `server fill ${column} ${y} ${row} ${column} ${y} ${end} ${STRIP}[path=0]{colour:"red"}; `
     + `server time set 18000; server tp @p ${column + 0.5} ${y} ${end + 5.5} 180 30; wait 40t`);
-  const edge = `pixels edge=@${column + BESIDE_STRIP[0]},${y + ON_FLOOR},${middle} r=0.01`;
-  const settled = () => must(node, `wait 40t; ${edge}`).edge.r;
-  const through = (change) => must(node, `${change}; sample ${edge} every 1t x${HANDOVER_TICKS} clock=client`).rows
-    .map((row) => row.edge.r);
+  const probe = ([, along], at) => `edge${at}=@${column + BESIDE_STRIP[0]},${y + ON_FLOOR},${along} r=0.01`;
+  const edges = `pixels ${sides.map(probe).join(" ")}`;
+  const reds = (read) => sides.map((_, at) => read[`edge${at}`].r);
+  const settled = () => reds(must(node, `wait 40t; ${edges}`));
+  const through = (change) => {
+    const rows = must(node, `${change}; sample ${edges} every 1t x${HANDOVER_TICKS} clock=client`).rows.map(reds);
+    return sides.map((_, at) => rows.map((reading) => reading[at]));
+  };
   try {
     must(node, `camera at ${column + 0.5},${y + CAPPED_CAMERA_HEIGHT},${middle} look ${column + 0.5},${y},`
       + `${middle - 0.01}; wait 20t`);
     const loose = settled();
     const taking = through(`server setblock ${panel} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}`);
     const lit = settled();
-    expect(Math.min(...taking) >= Math.min(loose, lit) - HANDOVER_UNDER
-      && Math.max(...taking) <= Math.max(loose, lit) + HANDOVER_OVER,
-      "a red panel placed beside a red run nothing lit takes its halo and light over with no gap nor flash",
-      `red beside a strip ${loose} with the run loose, then ${taking.join(", ")} a tick as the panel took it, `
-        + `${lit} with the panel`);
+    sides.forEach(([side], at) => expect(Math.min(...taking[at]) >= Math.min(loose[at], lit[at]) - HANDOVER_UNDER
+      && Math.max(...taking[at]) <= Math.max(loose[at], lit[at]) + HANDOVER_OVER,
+      `a red panel placed beside a red run nothing lit takes its halo and light over with no gap nor flash${side}`,
+      `red beside a strip ${loose[at]} with the run loose, then ${taking[at].join(", ")} a tick as the panel took it, `
+        + `${lit[at]} with the panel`));
     const darkening = through(`server data merge block ${panel} {glow:"dark"}`);
     const dark = settled();
-    const darkAt = darkening.findIndex((red) => Math.abs(red - dark) <= HANDOVER_DARK_NEAR);
-    expect(darkAt >= 0 && darkAt <= HANDOVER_DARK_TICKS && Math.max(...darkening) <= lit + HANDOVER_OVER,
-      "that panel switched dark lets its run's light go at once, not held for a taker nor flashing",
-      `red beside a strip ${lit} lit, then ${darkening.join(", ")} a tick as it went dark, ${dark} dark`);
-    const relit = must(node, `server data merge block ${panel} {glow:"full"}; wait 40t; ${edge}`).edge.r;
+    const darkAt = darkening.map((fall, at) => fall.findIndex((red) => Math.abs(red - dark[at]) <= HANDOVER_DARK_NEAR));
+    sides.forEach(([side], at) => expect(darkAt[at] >= 0 && darkAt[at] <= HANDOVER_DARK_TICKS
+      && Math.max(...darkening[at]) <= lit[at] + HANDOVER_OVER,
+      `that panel switched dark lets its run's light go at once, not held for a taker nor flashing${side}`,
+      `red beside a strip ${lit[at]} lit, then ${darkening[at].join(", ")} a tick as it went dark, ${dark[at]} dark`));
+    const relit = reds(must(node, `server data merge block ${panel} {glow:"full"}; wait 40t; ${edges}`));
     const leaving = through(`server setblock ${panel} minecraft:air destroy`);
     const again = settled();
-    expect(Math.max(...leaving) <= Math.max(relit, again) + HANDOVER_OVER,
-      "that panel broken, the run loose again keeps its halo and light without a flash",
-      `red beside a strip ${relit} with the panel, then ${leaving.join(", ")} a tick as it went, ${again} loose again`);
+    sides.forEach(([side], at) => expect(Math.max(...leaving[at]) <= Math.max(relit[at], again[at]) + HANDOVER_OVER,
+      `that panel broken, the run loose again keeps its halo and light without a flash${side}`,
+      `red beside a strip ${relit[at]} with the panel, then ${leaving[at].join(", ")} a tick as it went, `
+        + `${again[at]} loose again`));
   } finally {
     send(node, "?camera reset; ?server time set 1000");
   }
@@ -2580,6 +2607,10 @@ const CHECKS = {
   handover: {
     run: checkHandover, smoke: false,
     about: "a run changing hands, a panel placed beside it or broken, keeps its halo and light, no gap nor flash",
+  },
+  "handover-border": {
+    run: checkHandoverBorder, smoke: false,
+    about: "a run laid across a section's border changing hands keeps its halo and light either side, with no seam",
   },
   crossfade: {
     run: checkCrossfade, smoke: false, readsLuminel: true, needs: "luminel",

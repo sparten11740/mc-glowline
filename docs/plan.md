@@ -426,7 +426,13 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   still lit: drawn whole meanwhile, the run a panel took over flashed to 148 to 150 red for a tick. Only an owner gone
   gives its group up; one still there casting none (its run switched dark, Luminel drawing nothing) lets its lights go
   at once, as no taker can come: given up too, a run switched dark held its dimmed light at 33 red for six ticks before
-  it faded on.
+  it faded on. The game draws each section of the world (16 blocks a side) from a picture of its own, built again as
+  its blocks or light change, so a run across a section's border could be taken on or let go a frame apart either side
+  of it; `handover-border` plays the same hand-overs on a run with two strips each side of a border and reads the floor
+  either side, each step bounded on both. The two sides kept step to the tick through every hand-over, with Luminel
+  1615cf49 and without, on 1.21.11-neoforge and 1.21.1-fabric (29 Nov 2026); there 1.21.1-fabric with Luminel flashed
+  to 158 red from 108 on both sides alike as the panel was switched dark, `handover` too: Luminel's textures of the
+  game's light leading the picture by a frame, which Luminel is fixing on its side.
 - The laying ghost and the chevrons glow of themselves too, and are handed to `OverLight` the same way: written over
   Luminel's light while it draws over it, else drawn after the level's translucent blocks as before. On 26.3 Luminel
   lays its light only once the whole level is drawn, so drawn after translucent blocks they were in the picture as it
