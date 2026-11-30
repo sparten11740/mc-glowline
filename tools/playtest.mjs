@@ -117,14 +117,15 @@ const CHECKS_REACH = 12;
 
 /**
  * Puts the player back where every check starts, whatever the check before left: on the spot they joined the world on,
- * standing on the ground in creative mode, not flying, with nothing in their inventory, the camera their own and a
- * run's coloured light reaching as far as the checks measure it. Each check lays its blocks on a site of its own
- * measured from there.
+ * standing on the ground in creative mode, not flying, with nothing in their inventory, the camera their own, the HUD
+ * hidden and a run's coloured light reaching as far as the checks measure it. Each check lays its blocks on a site of
+ * its own measured from there. With the HUD hidden, what a check reads is never covered by the chat, where a command's
+ * reply stays about ten seconds, nor by the crosshair or the hand; a check reading the HUD itself shows it.
  */
 function backToStart(node, [x, y, z]) {
   send(node, "?server clear @p; ?fly off; ?camera reset");
-  must(node, `server gamemode creative @p; server tp @p ${x} ${y} ${z} 0 0; cmd glowline reach ${CHECKS_REACH}; `
-    + "wait 5t");
+  must(node, `option hud off; server gamemode creative @p; server tp @p ${x} ${y} ${z} 0 0; `
+    + `cmd glowline reach ${CHECKS_REACH}; wait 5t`);
 }
 
 /** Leaves the test world, and deletes it when every check on the node held. */
@@ -654,14 +655,15 @@ function jadeColours(pixels) {
 // of the tooltip's cells are clearly red while the panel is red than once it is blue, and more are clearly blue then.
 // Counted against each other, the rest of the tooltip, the panel's many-coloured picture and the blue name of the mod
 // among it, counts alike both times. The player looks down at the run's far strip from close by, so the run and the
-// panel stay below the tooltip on screen and only the ground, never the blue sky, lies behind it.
+// panel stay below the tooltip on screen and only the ground, never the blue sky, lies behind it. The tooltip is part
+// of the HUD, which this check alone shows.
 function checkJade(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x + CONTROLLER_WEST, z - 14];
   const { run, panel } = layLitRun(node, column, y, panelAt);
   const look = `server tp @p ${column + 0.5} ${y} ${panelAt + 2.1} 180 45; wait 5t; `
     + `face ${column},${y},${run[3]} at 0.5,0.03,0.5; wait 20t; pixels ${jadeGrid()}`;
-  const red = jadeColours(must(node, `use ${panel} at ${RED_SWATCH}; wait 10t; ${look}`));
+  const red = jadeColours(must(node, `option hud on; use ${panel} at ${RED_SWATCH}; wait 10t; ${look}`));
   must(node, `server tp @p ${column + 1.5} ${y} ${panelAt + 2.5} 180 50; wait 5t; use ${panel} at ${BLUE_SWATCH}; `
     + "wait 10t");
   const blue = jadeColours(must(node, look));
@@ -2131,20 +2133,19 @@ const GHOST_SHOWN = 100;
 // at midnight, on black concrete, a player holding a warm white strip looks at the floor two blocks east of a run that
 // its panel lights red, the HUD hidden, and the ghost there is drawn about as red as once the panel is taken away, the
 // run then glowing its strips' own warm white, for which Luminel draws no light; and it is drawn then, bright over the
-// black floor. The HUD is put back after.
+// black floor.
 function checkGhostColour(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - LUMINEL_WEST, z + GHOST_COLOUR_SOUTH];
   const end = row + 3;
   const ghostAt = column + GHOST_ASIDE;
   const panel = `${column + 1} ${y} ${row}`;
-  const hud = must(node, "option hud").value;
   try {
     must(node, `server fill ${column - 2} ${y - 1} ${row - 1} ${ghostAt + 2} ${y - 1} ${end + 4} `
       + `minecraft:black_concrete; server fill ${column} ${y} ${row} ${column} ${y} ${end} ${STRIP}[path=0]; `
       + `server setblock ${panel} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}; `
       + `server give @p ${STRIP} 1; wait 5t; select 0; server tp @p ${ghostAt + 0.5} ${y} ${end + 2.5} 180 45; `
-      + `server time set 18000; option hud off; wait 5t; face ${ghostAt},${y - 1},${row + 2} at 0.5,1,0.5; wait 40t`);
+      + `server time set 18000; wait 5t; face ${ghostAt},${y - 1},${row + 2} at 0.5,1,0.5; wait 40t`);
     const spot = `pixels spot=@${ghostAt + 0.5},${y + 0.05},${row + 2.5} r=0.03`;
     const lit = must(node, spot).spot;
     const dark = must(node, `server setblock ${panel} minecraft:air; wait 40t; ${spot}`).spot;
@@ -2155,7 +2156,7 @@ function checkGhostColour(node) {
       "with Luminel, a warm white ghost beside a red run keeps its own colour, not lit red by the run's light",
       `the ghost drawn ${rgb(lit)} beside the run lit red, ${rgb(dark)} beside it dark`);
   } finally {
-    send(node, `?option hud ${hud}; ?server time set 1000`);
+    send(node, "?server time set 1000");
   }
 }
 
@@ -2218,17 +2219,16 @@ function drawnOverLuminelsLight(node) {
 // glowing full lies on each block, carrying a chevron, and seen from above, the chevron on the glass is drawn about as
 // warm as the one on the concrete, and that one bright. All the while Luminel draws them over its light, as it says:
 // where it does not, they are drawn within the frame, in front of the glass too, so their readings alone would hold.
-// The HUD and the camera are put back after.
+// The camera is put back after.
 function checkGhostGlass(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [glass, row] = [x - LUMINEL_WEST, z + GHOST_GLASS_SOUTH];
   const black = glass + 2;
-  const hud = must(node, "option hud").value;
   try {
     must(node, `server fill ${glass - 3} ${y - 1} ${row - 3} ${black + 3} ${y - 1} ${row + 3} `
       + `minecraft:black_concrete; server setblock ${glass} ${y} ${row} minecraft:light_blue_stained_glass; `
       + `server setblock ${black} ${y} ${row} minecraft:black_concrete; server give @p ${STRIP} 1; wait 5t; select 0; `
-      + `server tp @p ${glass + 1.5} ${y} ${row - 2.5} 0 40; server time set 18000; option hud off; wait 20t`);
+      + `server tp @p ${glass + 1.5} ${y} ${row - 2.5} 0 40; server time set 18000; wait 20t`);
     const ghost = (column) => `face ${column},${y},${row} at 0.5,1,0.5; wait 30t; `
       + `pixels spot=@${column + 0.5},${y + 1.04},${row + 0.5} r=0.03`;
     const onGlass = must(node, ghost(glass)).spot;
@@ -2255,7 +2255,7 @@ function checkGhostGlass(node) {
       "with Luminel, a chevron on stained glass shows in front of it in its strip's own colour, not behind it",
       `a wing drawn ${rgb(chevronOnGlass)} on light blue stained glass, ${rgb(chevronOnBlack)} on black concrete`);
   } finally {
-    send(node, `?camera reset; ?option hud ${hud}; ?server time set 1000`);
+    send(node, "?camera reset; ?server time set 1000");
   }
 }
 
@@ -2420,29 +2420,23 @@ const GHOST_UNDERWATER_REDDER = 20;
 // The laying ghost shows under water too (docs/plan.md 3): a player on the rim of a pool a block deep, holding a red
 // strip and looking down through the water at its white concrete floor, the HUD hidden, sees a faint red strip where
 // theirs would lie, gone once they hold nothing. Drawn after the water, the ghost lay behind its surface, which hid it
-// as a block would. The crosshair, drawn inverted over the spot, would turn any colour there grey. The HUD is put back
-// after.
+// as a block would. The crosshair, drawn inverted over the spot, would turn any colour there grey.
 function checkGhostUnderwater(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - 16, z + 40];
   const spot = `@${column + 0.5},${y + 0.05},${row + 1.5} r=0.03`;
-  const hud = must(node, "option hud").value;
-  try {
-    must(node, `server fill ${column - 2} ${y - 1} ${row - 2} ${column + 2} ${y} ${row + 4} minecraft:white_concrete; `
-      + `server fill ${column - 1} ${y} ${row - 1} ${column + 1} ${y} ${row + 3} minecraft:water; `
-      + `server give @p ${MOD_ID}:red_led_strip 2; wait 5t; select 0; `
-      + `server tp @p ${column + 0.5} ${y + 1} ${row + 4.5} 180 45; option hud off; wait 20t; `
-      + `face ${column},${y - 1},${row + 1} at 0.5,1,0.5; wait 10t`);
-    const held = must(node, `pixels spot=${spot}`).spot;
-    const empty = must(node, `select 8; wait 10t; pixels spot=${spot}`).spot;
-    const redness = (region) => region.r - region.g;
-    expect(redness(held) >= redness(empty) + GHOST_UNDERWATER_REDDER,
-      "holding a red strip over a pool, a player sees a faint red ghost on its floor under the water, gone holding "
-        + "nothing",
-      `the spot drawn ${rgb(held)} holding the strip, ${rgb(empty)} holding nothing`);
-  } finally {
-    send(node, `?option hud ${hud}`);
-  }
+  must(node, `server fill ${column - 2} ${y - 1} ${row - 2} ${column + 2} ${y} ${row + 4} minecraft:white_concrete; `
+    + `server fill ${column - 1} ${y} ${row - 1} ${column + 1} ${y} ${row + 3} minecraft:water; `
+    + `server give @p ${MOD_ID}:red_led_strip 2; wait 5t; select 0; `
+    + `server tp @p ${column + 0.5} ${y + 1} ${row + 4.5} 180 45; wait 20t; `
+    + `face ${column},${y - 1},${row + 1} at 0.5,1,0.5; wait 10t`);
+  const held = must(node, `pixels spot=${spot}`).spot;
+  const empty = must(node, `select 8; wait 10t; pixels spot=${spot}`).spot;
+  const redness = (region) => region.r - region.g;
+  expect(redness(held) >= redness(empty) + GHOST_UNDERWATER_REDDER,
+    "holding a red strip over a pool, a player sees a faint red ghost on its floor under the water, gone holding "
+      + "nothing",
+    `the spot drawn ${rgb(held)} holding the strip, ${rgb(empty)} holding nothing`);
 }
 
 // Where the scenarios' sites lie: in rows of a few, north of every other check's blocks, each far enough from the next
