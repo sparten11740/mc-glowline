@@ -2,6 +2,7 @@ package dev.glowline.compat.luminel.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,6 +14,7 @@ import dev.glowline.controller.client.Halos;
 import dev.glowline.controller.client.RunLights;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.strip.rules.Glow;
+import dev.luminel.api.LightKey;
 import dev.luminel.api.LightStatus;
 import dev.luminel.api.LitFrame;
 import dev.luminel.api.LitQuads;
@@ -21,6 +23,7 @@ import dev.luminel.api.SegmentLight;
 import dev.luminel.testkit.TestLuminel;
 import dev.luminel.testkit.TestLuminel.Corner;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
@@ -62,6 +65,10 @@ class LuminelSinkTest {
     private static final int COORDINATES = 3;
     /** How near a corner read back must lie to where it was written, in blocks. */
     private static final float NEAR = 1e-4F;
+    /** How high above its block's floor a floor strip's light runs, in blocks: through the middle of its bar. */
+    private static final double ON_FLOOR = 1 / 32.0;
+    /** The way a floor strip's light faces. */
+    private static final Vec3 UP = new Vec3(0, 1, 0);
 
     /** A drawing over Luminel's light that writes nothing, for a sink that is only to be called. */
     private static final BiConsumer<OverLight.Batches, Vec3> NOTHING = (batches, camera) -> { };
@@ -71,11 +78,11 @@ class LuminelSinkTest {
 
     /**
      * The kit put back as each test begins, calling none of the drawings over its light that tests before it handed
-     * over, which it keeps across its resets.
+     * over.
      */
     @BeforeEach
     void start() {
-        luminel = TestLuminel.start().dropAfterLights();
+        luminel = TestLuminel.start();
     }
 
     /** What glows of itself put back as a client starts it, for the tests after it in the same JVM. */
@@ -135,6 +142,39 @@ class LuminelSinkTest {
             .standingInFor(Glow.FULL.light()).reach(7).facing(0, 1, 0), shorter, "as Luminel is asked for it");
     }
 
+    /**
+     * A run's pieces lie alike to Luminel whichever owner casts them: laid out from the run's own corner, or from a
+     * panel's a block east, each the other way round, so a run changing hands keeps its lights as they were.
+     */
+    @Test
+    void aRunsPiecesLieAlikeWhicheverOwnerLaysThemOut() {
+        BlockPos runCorner = new BlockPos(10, 64, 20);
+        BlockPos panelCorner = new BlockPos(11, 64, 20);
+        Set<LightKey> asLoose = Set.of(
+            LuminelSink.placeOf(runCorner, new Vec3(0.5, ON_FLOOR, 0), new Vec3(0.5, ON_FLOOR, 4), null),
+            LuminelSink.placeOf(runCorner, new Vec3(0.5, ON_FLOOR, 4), new Vec3(4.5, ON_FLOOR, 4), null));
+        Set<LightKey> asPanels = Set.of(
+            LuminelSink.placeOf(panelCorner, new Vec3(3.5, ON_FLOOR, 4), new Vec3(-0.5, ON_FLOOR, 4), null),
+            LuminelSink.placeOf(panelCorner, new Vec3(-0.5, ON_FLOOR, 4), new Vec3(-0.5, ON_FLOOR, 0), null));
+        assertEquals(asLoose, asPanels, "each piece where it lies, either way round, from either corner");
+    }
+
+    /**
+     * The halo asks for each piece's light where Luminel keeps the light cast along it, whatever its colours, glow and
+     * reach; a piece lying further or facing otherwise lies apart.
+     */
+    @Test
+    void theHaloAsksForEachPieceWhereItsLightIsKept() {
+        BlockPos corner = new BlockPos(10, 64, 20);
+        Vec3 from = new Vec3(0.5, ON_FLOOR, 0);
+        Vec3 to = new Vec3(0.5, ON_FLOOR, 4);
+        RunLights.Shine shine = new RunLights.Shine(from, to, UP, 0xFF0000, 0x0000FF);
+        LightKey kept = LightKey.at(LuminelSink.light(corner, shine, Glow.MID, 6));
+        assertEquals(kept, LuminelSink.placeOf(corner, from, to, UP), "where its light is kept");
+        assertNotEquals(kept, LuminelSink.placeOf(corner, from, new Vec3(0.5, ON_FLOOR, 5), UP), "ends apart");
+        assertNotEquals(kept, LuminelSink.placeOf(corner, from, to, null), "facing apart");
+    }
+
     @Test
     void aHalosCornersReachLuminelInOrderFromTheCameraClearAtTheirSoftEdge() {
         float[] quad = haloQuad();
@@ -146,7 +186,7 @@ class LuminelSinkTest {
         writing(halo);
         LitFrame frame = frame();
         assertEquals(new Vec3(CAMERA[0], CAMERA[1], CAMERA[2]), told[0], "told where the frame's camera is");
-        List<Corner> corners = TestLuminel.corners(frame);
+        List<Corner> corners = TestLuminel.cornersBeforeTranslucents(frame);
         assertEquals(CORNERS, corners.size(), "one whole quad");
         for (int corner = 0; corner < CORNERS; corner++) {
             Corner read = corners.get(corner);
@@ -169,11 +209,12 @@ class LuminelSinkTest {
         TestHandOver.onFaces(Halo::new);
         OverLight.drawThrough(new LuminelSink());
         LitFrame frame = frame();
-        List<Integer> overlay = colours(TestLuminel.overlayCorners(frame));
+        List<Integer> overlay = colours(TestLuminel.cornersAfterTranslucents(frame));
         assertFalse(overlay.isEmpty(), "the ghost's box written over the light");
         assertTrue(overlay.stream().allMatch(colour -> colour == Corner.blended(GHOST)),
             "into the overlay quads, alone there");
-        assertEquals(List.of(Corner.blended(HALO), Corner.blended(HALO), 0, 0), colours(TestLuminel.corners(frame)),
+        assertEquals(List.of(Corner.blended(HALO), Corner.blended(HALO), 0, 0),
+            colours(TestLuminel.cornersBeforeTranslucents(frame)),
             "the halo's quad into the quads, alone there");
     }
 
@@ -187,9 +228,9 @@ class LuminelSinkTest {
         boolean[] room = new boolean[2];
         writing((batches, camera) -> fillAllButOne(batches.overlay(), batches.onFaces(), room));
         LitFrame frame = frame();
-        assertEquals(LitQuads.max() - 1, quadsIn(TestLuminel.overlayCorners(frame)),
+        assertEquals(LitQuads.max() - 1, quadsIn(TestLuminel.cornersAfterTranslucents(frame)),
             "the frame filled but for one quad, in its overlay quads");
-        assertEquals(0, quadsIn(TestLuminel.corners(frame)), "none in its quads");
+        assertEquals(0, quadsIn(TestLuminel.cornersBeforeTranslucents(frame)), "none in its quads");
         assertTrue(room[0], "with room for that one in the quads");
         assertFalse(room[1], "and none for two");
     }
@@ -253,9 +294,9 @@ class LuminelSinkTest {
         OverLight.drawThrough(joined);
         assertTrue(inFrame.get().isEmpty(), "what is handed over waits for Luminel's call");
         LitFrame written = frame();
-        assertTrue(quadsIn(TestLuminel.overlayCorners(written)) > 0,
+        assertTrue(quadsIn(TestLuminel.cornersAfterTranslucents(written)) > 0,
             "and is written over Luminel's light in it, in its overlay");
-        assertEquals(0, quadsIn(TestLuminel.corners(written)), "none of it in its quads");
+        assertEquals(0, quadsIn(TestLuminel.cornersBeforeTranslucents(written)), "none of it in its quads");
 
         LightStatus laying = LuminelApi.status();
         luminel.status(LightStatus.none());
@@ -353,7 +394,7 @@ class LuminelSinkTest {
 
     /** A drawing over the light failing as it would with a Luminel missing what Glowline calls. */
     private static void missingFromLuminel(OverLight.Batches batches, Vec3 camera) {
-        throw new NoSuchMethodError("dev.luminel.api.LitFrame.quads()");
+        throw new NoSuchMethodError("dev.luminel.api.LitFrame.beforeTranslucents()");
     }
 
     /**

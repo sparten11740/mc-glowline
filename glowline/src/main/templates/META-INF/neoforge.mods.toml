@@ -47,7 +47,7 @@ side="CLIENT"
 [[dependencies.${mod_id}]]
 modId="luminel"
 type="optional"
-versionRange="[0.1.0-alpha.12,0.2-alpha)"
+versionRange="[0.1.0-alpha.25,0.2-alpha)"
 ordering="NONE"
 side="CLIENT"
 

@@ -145,7 +145,7 @@ class BoundariesTest {
         String sink = "import dev.glowline.compat.luminel.client.LuminelSink;";
         assertCaught(INTEGRATIONS, sink, "main/java/dev/glowline/controller/client/GlowLights.java");
         assertCaught(INTEGRATIONS, sink, "main/java/dev/glowline/compat/jade/client/LightsTooltip.java");
-        assertLetBy(INTEGRATIONS, sink, "main/java/dev/glowline/compat/luminel/client/GivenUpGroups.java");
+        assertLetBy(INTEGRATIONS, sink, "test/java/dev/glowline/compat/luminel/client/LuminelSinkTest.java");
         assertLetBy(INTEGRATIONS, "import dev.glowline.compat.Compat;", "main/java/dev/glowline/Glowline.java");
     }
 

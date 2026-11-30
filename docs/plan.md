@@ -409,34 +409,38 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   skip what a block does as it goes, so its strips stay named as its and glow on unlit by it, casting nothing; broken as
   a player breaks it, the panel hands them back, and they glow and cast as any run nothing lights.
 - A run changing hands keeps its halo and light (Jan, 27 Nov 2026). A panel placed beside a run nothing lit is told
-  which strips it lights only a moment after it is placed, while `LooseRuns` lets the run go at once; it walked its
-  runs once at once, found none, and not again for a second, so the run drew neither halo nor light for 19 to 22 ticks,
-  the floor beside it 103.7 red with the halo alone (111 with Luminel's light) falling to 48.7, with Luminel and
-  without (the play test `handover`, 1.21.11-neoforge and 1.21.1-fabric). Now strips count each change to what lights
-  them as their block entities tell it (`strip/StripOwners`, offered as `StripLights.litByChanges`), and a panel walks
-  its runs again the frame the count moves. And with Luminel a group an owner gives up (`LuminelSink.gone`: a panel
-  broken or leaving the level, a run broken, taken over or left behind) is kept five ticks, its lease cut to two more,
-  enough for a client catching up several ticks before its next frame, for what casts light over any of the same
-  strips next to take on (`GivenUpGroups`), so its lights go on as they were; given up and cast anew in the same tick,
-  the panel's light fading out over the loose run's fading in, the floor flashed 22 to 35 redder for a tick or two as a
-  panel was broken and its run left loose. Each owner hands its pieces over in one order whoever it is, each turned
-  least end first, by its least end in the world (`PieceOrder`), so a light taken on keeps its index and ends, where
-  pieces in the new owner's own order slid each light along the run for a tick and set it standing in afresh
-  (Luminel's review). And until the new owner's first cast its halo is faded by the light given up over its strips,
-  still lit: drawn whole meanwhile, the run a panel took over flashed to 148 to 150 red for a tick. Only an owner gone
-  gives its group up; one still there casting none (its run switched dark, Luminel drawing nothing) lets its lights go
-  at once, as no taker can come: given up too, a run switched dark held its dimmed light at 33 red for six ticks before
-  it faded on. The game draws each section of the world (16 blocks a side) from a picture of its own, built again as
-  its blocks or light change, so a run across a section's border could be taken on or let go a frame apart either side
-  of it; `handover-border` plays the same hand-overs on a run with two strips each side of a border and reads the floor
-  either side, each step bounded on both. The two sides kept step to the tick through every hand-over, with Luminel
-  1615cf49 and without, on 1.21.11-neoforge and 1.21.1-fabric (29 Nov 2026); there 1.21.1-fabric with Luminel flashed
-  to 158 red from 108 on both sides alike as the panel was switched dark, `handover` too: Luminel's textures of the
-  game's light leading the picture by a frame. Luminel 0.1.0-alpha.23 (8da0b636) takes each change of the game's light
-  as the section showing it is drawn anew, or a frame later where it sees none drawn, as under Sodium, and the flash is
-  gone: with these lights, in every play of both checks on both nodes, quiet, under eleven busy threads and with
-  Sodium, the floor's first frame dark is drawn darker than lit, either side of the border alike, and every other step
-  held as before (29 Nov 2026).
+  which strips it lights only a moment after it is placed, while `LooseRuns` lets the run go at once; it walked its runs
+  once at once, found none, and not again for a second, so the run drew neither halo nor light for 19 to 22 ticks, the
+  floor beside it 103.7 red with the halo alone (111 with Luminel's light) falling to 48.7, with Luminel and without
+  (the play test `handover`, 1.21.11-neoforge and 1.21.1-fabric). Now strips count each change to what lights them as
+  their block entities tell it (`strip/StripOwners`, offered as `StripLights.litByChanges`), and a panel walks its runs
+  again the frame the count moves. And with Luminel each light is kept by where it lies (Luminel's `setByPlace`, from
+  0.1.0-alpha.25), every owner's group sharing keys, so a light an owner lets go (`LuminelSink.gone`: a panel broken or
+  leaving the level, a run broken, taken over or left behind) waits under its place, fading out, for what casts over the
+  same strips next, which takes it on as it was, laid out from its own corner and either way round: Luminel keeps a
+  piece handed over the other way round as it lay, its colours with it. A panel taking over a run casts in the frame the
+  run is let go in (`LooseRuns.takersOf`), as Luminel's guide asks a key be dropped and set in the same place: cast at
+  its own tick, a frame or more later, it found the light faded that far, the floor beside the run dipping 2.6 to 3.4 of
+  red for a tick (1.21.1-fabric and 1.21.11-neoforge, 30 Nov 2026). Until Glowline 0.1.0-alpha.6 a group given up was
+  kept a few ticks for a taker to find by index (`GivenUpGroups`, `PieceOrder`): given up and cast anew in the same
+  tick, the panel's light fading out over the loose run's fading in, the floor had flashed 22 to 35 redder for a tick or
+  two as a panel was broken and its run left loose, and pieces in the new owner's own order slid each light along the
+  run for a tick and set it standing in afresh (Luminel's review). And until the new owner's first cast its halo is
+  faded by the light let go over its strips, still lit: drawn whole meanwhile, the run a panel took over flashed to 148
+  to 150 red for a tick. An owner still there casting none (its run switched dark, Luminel drawing nothing) lets its
+  lights go as an owner gone does, each fading out at once and waiting under its place only while it fades; until
+  Glowline 0.1.0-alpha.6 only an owner gone gave its group up, as a run switched dark whose group was held kept its
+  dimmed light at 33 red for six ticks before it faded on. The game draws each section of the world (16 blocks a side)
+  from a picture of its own, built again as its blocks or light change, so a run across a section's border could be
+  taken on or let go a frame apart either side of it; `handover-border` plays the same hand-overs on a run with two
+  strips each side of a border and reads the floor either side, each step bounded on both. The two sides kept step to
+  the tick through every hand-over, with Luminel 1615cf49 and without, on 1.21.11-neoforge and 1.21.1-fabric (29 Nov
+  2026); there 1.21.1-fabric with Luminel flashed to 158 red from 108 on both sides alike as the panel was switched
+  dark, `handover` too: Luminel's textures of the game's light leading the picture by a frame. Luminel 0.1.0-alpha.23
+  (8da0b636) takes each change of the game's light as the section showing it is drawn anew, or a frame later where it
+  sees none drawn, as under Sodium, and the flash is gone: with these lights, in every play of both checks on both
+  nodes, quiet, under eleven busy threads and with Sodium, the floor's first frame dark is drawn darker than lit, either
+  side of the border alike, and every other step held as before (29 Nov 2026).
 - The laying ghost and the chevrons glow of themselves too, and are handed to `OverLight` the same way: written over
   Luminel's light while it draws over it, else drawn after the level's translucent blocks as before. On 26.3 Luminel
   lays its light only once the whole level is drawn, so drawn after translucent blocks they were in the picture as it
@@ -839,9 +843,9 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the minor Glowline compiles against, as Luminel asks of its consumers during 0.x, whose minors may change the API:
-    NeoForge's `[0.1.0-alpha.12,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
-    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.12,0.2)` would take 0.2's
-    alphas); Fabric `suggests` it from `0.1.0-alpha.12` below `0.2.0-` and `breaks` it below `0.1.0-alpha.12` and from
+    NeoForge's `[0.1.0-alpha.25,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
+    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.25,0.2)` would take 0.2's
+    alphas); Fabric `suggests` it from `0.1.0-alpha.25` below `0.2.0-` and `breaks` it below `0.1.0-alpha.25` and from
     `0.2.0-` (either breaks), as Fabric enforces no `suggests`: breaking only from `0.2.0-` until 17 Nov 2026, it loaded
     beside alpha.2 to alpha.5, whose frames take no quads, and every halo vanished for the session. Luminel raises its
     version with every change to its API (from 0.1.0-alpha.1, 16 Nov 2026), and Glowline raises both with it: to
@@ -904,12 +908,14 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     though each piece's light is still handed as a share of its glow's look (`LuminelSink.ofItsGlow`), as the glow's own
     scale is Glowline's; and groups made for a level (`group(level)`), cleared by Luminel as the client leaves it, which
     Glowline makes only for the client's own level, its check kept, so a contraption's world never makes one and every
-    player's log keeps clear of Luminel's warning for a group made for another level. The first range, Jan's `[0.1,1)`
+    player's log keeps clear of Luminel's warning for a group made for another level. And to 0.1.0-alpha.25 (30 Nov
+    2026), whose lights kept by where they lie (`LightKey`, `LightGroup.setByPlace`) carry a run's light across a change
+    of hands (see 4.6), in place of Glowline's own keys. The first range, Jan's `[0.1,1)`
     started at an alpha, took
     every 0.x; it was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is
     built against the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its
-    lights given
-    whole (`set`) each client tick of the panel, whether or not it is drawn, which renews the lease, so its light goes
+    lights given whole each client tick of the panel (`set`, by where each lies with `setByPlace` from 0.1.0-alpha.25),
+    whether or not it is drawn, which renews the lease, so its light goes
     soon after the panel stops ticking, and cleared once the panel leaves the client's level; one segment light per
     straight piece of its runs, facing out of the face its strips lie on. The lights were first given from the panel's
     renderer, as the modes move them frame by frame with the drawing clock and from a tick they would have stepped

@@ -3,14 +3,18 @@ package dev.glowline.controller.client;
 import dev.glowline.client.ClientPlatform;
 import dev.glowline.client.DrawingClock;
 import dev.glowline.config.GlowlineConfig;
+import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.Glow;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -23,7 +27,8 @@ import org.joml.Matrix4f;
  * colours, so they cast the halo and the coloured light a controller's still run in its strips' own colours would,
  * without one. Which strips nothing lights the strip feature tells as their block entities arrive, change and leave
  * ({@link StripLights#loose}); those near the player are walked into runs again in the first frame after that changes,
- * so a run a panel takes over has its light taken away before that frame is drawn with the panel's, and once a second
+ * so a run a panel takes over has its light let go, and the panel casts to take it on, before that frame is drawn with
+ * the panel's, and once a second
  * besides, so a strip turned to join one, which tells its block entity nothing, joins in. Once a tick, by the drawing
  * clock, and as it is walked, each run near the player hands its light to the sink ({@link GlowLights}) as a panel
  * does, owned by the run itself, and each frame its halo joins the panels' ({@link HaloDrawing}); a run broken, taken
@@ -89,7 +94,8 @@ public final class LooseRuns {
 
     /**
      * As a frame begins: once the strips nothing lights have changed, which their block entities tell as the client
-     * ticks, or once a second, the runs walked again; then, once a tick and as they are walked, each one's light cast.
+     * ticks, or once a second, the runs walked again, and each panel that took over a run let go casts at once
+     * ({@link #takersOf}); then, once a tick and as they are walked, each one's light cast.
      */
     private static void frameBeginning() {
         Minecraft game = Minecraft.getInstance();
@@ -105,7 +111,7 @@ public final class LooseRuns {
         }
         castInTick = tick;
         if (changed || tick - walkedAtTick >= WALK_TICKS) {
-            walk(level, game.player.position(), tick);
+            takersOf(level, walk(level, game.player.position(), tick)).forEach(GlowLights::tick);
         }
         RUNS.values().forEach(run -> GlowLights.cast(run, level, run.corner, run.frame));
     }
@@ -129,10 +135,10 @@ public final class LooseRuns {
      * run has taken yet, as far as a controller's runs reach, whole, its strips far off among it, keeping only strips
      * nothing lights and no run has taken, so no strip glows twice; each known by its first strip in block order, which
      * the player walking along it does not change, the same run as before keeping its place with what it draws now,
-     * and a run no longer found having its light taken away. Only a run longer than a controller's runs reach is split
-     * where the player stands.
+     * and a run no longer found having its light taken away, which it answers. Only a run longer than a controller's
+     * runs reach is split where the player stands.
      */
-    private static void walk(Level level, Vec3 player, long tick) {
+    private static List<Run> walk(Level level, Vec3 player, long tick) {
         if (level != walkedIn) {
             forgetAll();
         }
@@ -150,9 +156,24 @@ public final class LooseRuns {
             BlockPos first = run.keySet().stream().min(RunLights.BLOCK_ORDER).orElseThrow();
             found.put(first, placed(level, first, run));
         }
-        RUNS.keySet().stream().filter(corner -> !found.containsKey(corner)).toList()
-            .forEach(corner -> GlowLights.gone(RUNS.remove(corner)));
+        List<Run> letGo = RUNS.keySet().stream().filter(corner -> !found.containsKey(corner)).map(RUNS::get).toList();
+        letGo.forEach(run -> GlowLights.gone(RUNS.remove(run.corner)));
         RUNS.putAll(found);
+        return letGo;
+    }
+
+    /**
+     * The panels lighting the runs a walk let go, each once: cast at once as the frame begins, so the light a run let
+     * go is taken on in the frame it was let go in, never drawn fading meanwhile. A walk at a frame may come between
+     * two of the client's ticks, as the server's word that a panel lights the strips can, and the panel's own tick, a
+     * frame or more later, found the light let go faded that far: the floor beside a run a panel took over dipped 2.6
+     * to 3.4 of red for a tick, its halo following the fading light (1.21.1-fabric and 1.21.11-neoforge, Luminel
+     * 0.1.0-alpha.25, 30 Nov 2026).
+     */
+    private static Set<PanelBlockEntity> takersOf(Level level, List<Run> letGo) {
+        return letGo.stream().map(run -> StripLights.litBy(level, run.corner)).filter(Objects::nonNull)
+            .map(level::getBlockEntity).filter(PanelBlockEntity.class::isInstance).map(PanelBlockEntity.class::cast)
+            .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     /** Whether a strip's block is within reach of the player, measured from its middle. */

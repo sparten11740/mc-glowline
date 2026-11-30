@@ -1981,10 +1981,13 @@ function checkCrossfade(node) {
 // the run taken over flashed to 148 to 150 for a tick (27 Nov 2026). And within how many ticks of the panel switched
 // dark, and how near, 0-255 of red, the floor must be drawn as dark as it settles: 6 ticks with Luminel, 3 without;
 // with the light given up for a taker that could not come, held still for its lease, 33 for six ticks, 12; and with
-// Luminel 0819d131 the first tick flashed to 159 to 163 on 1.21.1-fabric, 108 lit (27 Nov).
+// Luminel 0819d131 the first tick flashed to 159 to 163 on 1.21.1-fabric, 108 lit (27 Nov). With each light kept by
+// where it lies, a panel taking over a run let go at a frame took its light on at its own tick, a frame or more later,
+// faded that far, until it cast in that frame (`LooseRuns.takersOf`): the floor dipped 2.6 to 3.4 under for a tick
+// (Luminel 0.1.0-alpha.25, 30 Nov), where Glowline 0.1.0-alpha.6's hand-overs never read more than 1.0 under.
 const HANDOVER_SOUTH = 48;
 const HANDOVER_TICKS = 30;
-const HANDOVER_UNDER = 6;
+const HANDOVER_UNDER = 2.5;
 const HANDOVER_OVER = 6;
 const HANDOVER_DARK_TICKS = 9;
 const HANDOVER_DARK_NEAR = 2;
