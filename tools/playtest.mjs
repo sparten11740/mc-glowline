@@ -417,12 +417,18 @@ function layLitRun(node, column, y, panelAt, { item = `${MOD_ID}:led_panel`, pan
   return { run, panel };
 }
 
+// How far north of the player the captions check lays its run, in blocks: on a site of its own. On the controller
+// check's, 6 north, it found that check's floor and strips already laid, and its fill failed ("No blocks were filled",
+// on every node playing both, 30 Nov 2026); 38 north, the computer check's run, 22 north, lies beyond the 12 blocks a
+// run's light reaches.
+const CAPTIONS_NORTH = 38;
+
 // Resting the crosshair on a panel's tile says, over the hotbar, what the tile is and what touching it does, for
 // players who read (docs/plan.md 7): the red swatch and the redstone page's switch each in their own words; and once
 // the crosshair has left the panel, nothing more is said.
 function checkCaptions(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const [column, panelAt] = [x - CONTROLLER_WEST, z - 6];
+  const [column, panelAt] = [x - CONTROLLER_WEST, z - CAPTIONS_NORTH];
   const { panel } = layLitRun(node, column, y, panelAt);
   const said = (since) => (must(node, `messages since=${since} kind=actionbar`).rows ?? []).map((row) => row.text);
   let since = now(node);
