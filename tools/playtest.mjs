@@ -444,9 +444,12 @@ function checkCaptions(node) {
 }
 
 // How much a strip's red must change over the frames watched while it chases, 0-255; how many frames are watched, and
-// how many ticks apart: longer than a chasing strip stays dim between comets (20 ticks).
+// how many ticks apart: a whole comet spacing (12 strips at a quarter strip a tick, 48 ticks), so a frame falls within
+// a frame's gap of a comet's head whenever the watch begins. Watched for 24 ticks, a little longer than a strip stays
+// dim between comets (20), the frames could catch only the faint end of one comet's tail and the start of the next's
+// head: "chasing red 115 88 88 88 88 88 98" (far, 1.21.11-neoforge, Luminel 0.1.0-alpha.23 at a6b49960, 29 Nov 2026).
 const CHASING = 30;
-const CHASE_FRAMES = 7;
+const CHASE_FRAMES = 13;
 const CHASE_FRAME_TICKS = 4;
 
 // How far west of the player a controller check's run lies, in blocks: beyond the light of any other check's strips,
