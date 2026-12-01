@@ -98,6 +98,22 @@ function reachGame(node, clientProperties) {
   throw new GameGone(`${node}'s dev client did not come up within ${START_SECONDS} s`);
 }
 
+// The game rules the test world is made with, each by its name before 1.21.11 and from then on, with its value: the day
+// and the weather stand still, no animal spawns, none grazes, and nothing grows by random ticks, so the world changes
+// only where a check changes it. The game refuses a rule it does not know without failing the world's making, so given
+// only the old names, as it was until 1 Dec 2026, the day went on from 1.21.11 and sheep turned grass to dirt that grew
+// back, each change rebuilding a section, some inside the perf check's measured window. The animals a flat world is
+// made with are taken away once it is, so none wanders through a check's scene: killed, then what they dropped.
+const WORLD_RULES = [
+  ["doDaylightCycle", "advance_time", false],
+  ["doWeatherCycle", "advance_weather", false],
+  ["doMobSpawning", "spawn_mobs", false],
+  ["mobGriefing", "mob_griefing", false],
+  ["randomTickSpeed", "random_tick_speed", 0],
+];
+// The first Minecraft version that knows the game rules by their new names.
+const RULES_RENAMED_IN = [1, 21, 11];
+
 /**
  * A fresh flat world, the player standing in it, with the chunks in view arrived and drawn, so the first check finds
  * the ground where it clicks; a world already open is saved and left first. Where the player stands in it: where every
@@ -106,8 +122,22 @@ function reachGame(node, clientProperties) {
 function freshWorld(node) {
   send(node, "?leave", WORLD_SECONDS);
   send(node, `?delete world ${WORLD}`);
-  must(node, `create world ${WORLD} flat peaceful rule:doDaylightCycle=false rule:doMobSpawning=false`, WORLD_SECONDS);
-  return must(node, `wait 40t; settle timeout=${WORLD_SECONDS}s; status`, WORLD_SECONDS + REPLY_SECONDS).pos;
+  const renamed = rulesRenamed(node);
+  const rules = WORLD_RULES.map(([old, now, value]) => `rule:${renamed ? now : old}=${value}`).join(" ");
+  must(node, `create world ${WORLD} flat peaceful ${rules}`, WORLD_SECONDS);
+  const { pos, time } = must(node, `wait 40t; settle timeout=${WORLD_SECONDS}s; status`, WORLD_SECONDS + REPLY_SECONDS);
+  send(node, "?server kill @e[type=!minecraft:player]; wait 2t; ?server kill @e[type=!minecraft:player]");
+  const later = must(node, "wait 20t; status").time;
+  expect(later === time, "the test world's day stands still, as the game rules it is made with have it",
+    `the time of day ${time}, then ${later}, made with ${rules}`);
+  return pos;
+}
+
+/** Whether a node's game knows the game rules by the names 1.21.11 gave them, a part it lacks counting as 0. */
+function rulesRenamed(node) {
+  const version = nodeProperties(node).minecraft_version.split(".").map(Number);
+  const at = RULES_RENAMED_IN.findIndex((part, place) => (version[place] ?? 0) !== part);
+  return at < 0 || (version[at] ?? 0) > RULES_RENAMED_IN[at];
 }
 
 // How far every check has a run's coloured light reach, in blocks, by the player's own setting (/glowline reach): as
