@@ -28,7 +28,7 @@ import {
 import { playScenario, readyPlayer, scenarios, stripIn } from "./scenarios.mjs";
 
 // The Blockpilot release the dev clients run, from its GitHub releases (see glowline/blockpilot.gradle.kts).
-const BLOCKPILOT_VERSION = "1.3.1";
+const BLOCKPILOT_VERSION = "1.5.0";
 // The mod's id, for its coloured strips' items.
 const MOD_ID = treeProperties().mod_id;
 // The sound a strip makes when it joins another, a lever's click pitched up, and the sparks of the glint it shows.
@@ -98,21 +98,15 @@ function reachGame(node, clientProperties) {
   throw new GameGone(`${node}'s dev client did not come up within ${START_SECONDS} s`);
 }
 
-// The game rules the test world is made with, each by its name before 1.21.11 and from then on, with its value: the day
-// and the weather stand still, no animal spawns, none grazes, and nothing grows by random ticks, so the world changes
-// only where a check changes it. The game refuses a rule it does not know without failing the world's making, so given
-// only the old names, as it was until 1 Dec 2026, the day went on from 1.21.11 and sheep turned grass to dirt that grew
-// back, each change rebuilding a section, some inside the perf check's measured window. The animals a flat world is
-// made with are taken away once it is, so none wanders through a check's scene: killed, then what they dropped.
-const WORLD_RULES = [
-  ["doDaylightCycle", "advance_time", false],
-  ["doWeatherCycle", "advance_weather", false],
-  ["doMobSpawning", "spawn_mobs", false],
-  ["mobGriefing", "mob_griefing", false],
-  ["randomTickSpeed", "random_tick_speed", 0],
-];
-// The first Minecraft version that knows the game rules by their new names.
-const RULES_RENAMED_IN = [1, 21, 11];
+// The game rules the test world is made with, by the names 1.21.11 gave them, which Blockpilot maps to the old ones on
+// older versions: the day and the weather stand still, no animal spawns, none grazes, and nothing grows by random
+// ticks, so the world changes only where a check changes it. Until 1 Dec 2026 they went by their old names, which from
+// 1.21.11 set nothing: the day went on and sheep turned grass to dirt that grew back, each change rebuilding a section,
+// some inside the perf check's measured window. Since 1.5.0 Blockpilot fails a rule it does not know. The animals a
+// flat world is made with are taken away once it is, so none wanders through a check's scene: killed, then what they
+// dropped.
+const WORLD_RULES = "rule:advance_time=false rule:advance_weather=false rule:spawn_mobs=false rule:mob_griefing=false"
+  + " rule:random_tick_speed=0";
 
 /**
  * A fresh flat world, the player standing in it, with the chunks in view arrived and drawn, so the first check finds
@@ -122,22 +116,13 @@ const RULES_RENAMED_IN = [1, 21, 11];
 function freshWorld(node) {
   send(node, "?leave", WORLD_SECONDS);
   send(node, `?delete world ${WORLD}`);
-  const renamed = rulesRenamed(node);
-  const rules = WORLD_RULES.map(([old, now, value]) => `rule:${renamed ? now : old}=${value}`).join(" ");
-  must(node, `create world ${WORLD} flat peaceful ${rules}`, WORLD_SECONDS);
+  must(node, `create world ${WORLD} flat peaceful ${WORLD_RULES}`, WORLD_SECONDS);
   const { pos, time } = must(node, `wait 40t; settle timeout=${WORLD_SECONDS}s; status`, WORLD_SECONDS + REPLY_SECONDS);
   send(node, "?server kill @e[type=!minecraft:player]; wait 2t; ?server kill @e[type=!minecraft:player]");
   const later = must(node, "wait 20t; status").time;
   expect(later === time, "the test world's day stands still, as the game rules it is made with have it",
-    `the time of day ${time}, then ${later}, made with ${rules}`);
+    `the time of day ${time}, then ${later}, made with ${WORLD_RULES}`);
   return pos;
-}
-
-/** Whether a node's game knows the game rules by the names 1.21.11 gave them, a part it lacks counting as 0. */
-function rulesRenamed(node) {
-  const version = nodeProperties(node).minecraft_version.split(".").map(Number);
-  const at = RULES_RENAMED_IN.findIndex((part, place) => (version[place] ?? 0) !== part);
-  return at < 0 || (version[at] ?? 0) > RULES_RENAMED_IN[at];
 }
 
 // How far every check has a run's coloured light reach, in blocks, by the player's own setting (/glowline reach): as
@@ -1795,8 +1780,9 @@ const REACH_REDDER = 0.08;
 // A player sets the coloured light to reach shorter with /glowline reach, so runs lying near each other mix their
 // colours less (docs/plan.md 4.6, Jan, 23 Nov 2026): in the three runs' room, the west wall beside the red run, with
 // the cyan and orange runs' light reaching it less, is redder at a reach of 6 blocks, a player's default, than at 12,
-// as far as the strips' own light. What the command answers, added to the chat by the client, Blockpilot 1.3.1 does
-// not see; the settings check reads the same words on the slider. The reach is put back to the checks' 12 after.
+// as far as the strips' own light. What the command answers in the chat is not read here: Blockpilot sees what the
+// client adds to the chat only since 1.4.2, and the settings check reads the same words on the slider. The reach is
+// put back to the checks' 12 after.
 function checkLightReach(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const room = threeRunRoom(node, x - WALLS_ROOM_WEST, z + REACH_ROOM_SOUTH, y);
