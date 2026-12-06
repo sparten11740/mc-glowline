@@ -887,10 +887,10 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the minor Glowline compiles against, as Luminel asks of its consumers during 0.x, whose minors may change the API:
-    NeoForge's `[0.1.0-alpha.25,0.2-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
-    below 0.2's first alpha, as Maven counts a version's alphas before it (`[0.1.0-alpha.25,0.2)` would take 0.2's
-    alphas); Fabric `suggests` it from `0.1.0-alpha.25` below `0.2.0-` and `breaks` it below `0.1.0-alpha.25` and from
-    `0.2.0-` (either breaks), as Fabric enforces no `suggests`: breaking only from `0.2.0-` until 17 Nov 2026, it loaded
+    NeoForge's `[0.2.0-alpha.1,0.3-alpha)`, from the alpha whose API Glowline compiles against (`luminel_api_version`),
+    below 0.3's first alpha, as Maven counts a version's alphas before it (`[0.2.0-alpha.1,0.3)` would take 0.3's
+    alphas); Fabric `suggests` it from `0.2.0-alpha.1` below `0.3.0-` and `breaks` it below `0.2.0-alpha.1` and from
+    `0.3.0-` (either breaks), as Fabric enforces no `suggests`: breaking only from `0.2.0-` until 17 Nov 2026, it loaded
     beside alpha.2 to alpha.5, whose frames take no quads, and every halo vanished for the session. Luminel raises its
     version with every change to its API (from 0.1.0-alpha.1, 16 Nov 2026), and Glowline raises both with it: to
     0.1.0-alpha.4 the same day, the API Luminel settled on, whose groups take their lights as a list (`set(List)`, the
@@ -954,10 +954,12 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     Glowline makes only for the client's own level, its check kept, so a contraption's world never makes one and every
     player's log keeps clear of Luminel's warning for a group made for another level. And to 0.1.0-alpha.25 (30 Nov
     2026), whose lights kept by where they lie (`LightKey`, `LightGroup.setByPlace`) carry a run's light across a change
-    of hands (see 4.6), in place of Glowline's own keys. The first range, Jan's `[0.1,1)`
-    started at an alpha, took
-    every 0.x; it was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is
-    built against the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its
+    of hands (see 4.6), in place of Glowline's own keys. And to 0.2.0-alpha.1 (Jan, 6 Dec 2026), Luminel's API in
+    American spelling, released as a new minor so a Glowline built for 0.1 refuses it at start instead of failing as a
+    run first lights: of its renames Glowline calls only `SegmentLight.colors`; Glowline's own names stay British. The
+    first range, Jan's `[0.1,1)` started at an alpha, took every 0.x; it was narrowed to the minor on 16 Nov 2026, as
+    Luminel's guide now asks, and to the alpha Glowline is built against the same day, once Luminel's versions said its
+    API. Each panel keeps one Luminel group, leased, its
     lights given whole each client tick of the panel (`set`, by where each lies with `setByPlace` from 0.1.0-alpha.25),
     whether or not it is drawn, which renews the lease, so its light goes
     soon after the panel stops ticking, and cleared once the panel leaves the client's level; one segment light per

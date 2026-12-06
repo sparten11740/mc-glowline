@@ -263,7 +263,7 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
      */
     static SegmentLight light(BlockPos origin, RunLights.Shine shine, Glow glow, float reach) {
         return lying(origin, shine.from(), shine.to(), shine.facing())
-            .colours(ofItsGlow(shine.fromRgb(), glow), ofItsGlow(shine.toRgb(), glow))
+            .colors(ofItsGlow(shine.fromRgb(), glow), ofItsGlow(shine.toRgb(), glow))
             .standingInFor(glow.light()).reach(reach);
     }
 
