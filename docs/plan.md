@@ -346,6 +346,11 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   1.21.1-fabric, where the renderer's halo was often drawn after Luminel's pass already but faded a frame late, 16 Nov
   2026); now it rises smoothly, seen never 3 above the light alone nor 1 under the halo alone (the check fails 6 over
   and 2.5 under the darker end, as a Luminel build caught dimming the edge 2 to 6 for a tick showed, 27 Nov 2026).
+  Spread wide (6 Dec 2026), the halo shows brighter than the light at a strip's edge, 116.6 against 112.1, and as one
+  hands over to the other the floor there dips 2.5 to 3.0 under the light for a tick, the halo's blend dimming the light
+  under it while both are half faded; so the check reads a quarter block past the strip's block, in the halo's spread,
+  where the two show about alike and the floor never dipped nor flashed more than 0.8 (Luminel 0.2.0-alpha.1, four
+  nodes, 7 Dec 2026).
   Luminel calls that moment every frame its own renderer lays its light, whether or not a light is placed, on the
   client's main thread, and then draws the quads every mod added: blended by their opacity, as the halos are within the
   frame's pass, against the level's depth without writing it, seen from both sides, faded by the game's fog, and at

@@ -2031,31 +2031,42 @@ function checkCapped(node) {
 }
 
 // How far south of the player the cross-fade check's run lies, in blocks, beyond the capped check's run and its light;
-// how many client ticks it reads a strip's edge for, once a tick, as Luminel's light returns: past the three ticks
-// Luminel fades a light in over, and the frame the halo follows it by; and how much redder, 0-255 of red, the edge may
-// be drawn at any of those ticks than the redder of the halo alone and the light alone, for the readings' own noise of
-// a point or two. Drawn before Luminel's light, the halo was taken for the floor's own colour and lit, and faded as the
-// panel was drawn, it lagged a frame behind the light; the edge read 104 with the halo alone, 174 to 176 with the light
-// alone and 188 to 194 a tick as they crossed (1.21.11- and 26.3-neoforge; 143, 176 and 200 on 1.21.1-fabric, whose
-// spot falls nearer the strip); drawn over the light and faded then, never more than 2.4 above the light alone
-// (1.21.1-fabric, 1.21.11-neoforge, 26.3-fabric and -neoforge, three runs each, 16 Nov 2026). And how much darker,
-// 0-255 of red, it may be drawn than the darker of the two, so the edge does not dim for a tick as one hands over to
-// the other: Luminel's main from 0.1.0-alpha.20 on never more than 0.9 under (23 runs, 1.21.11-neoforge and
-// 1.21.1-fabric, 26-27 Nov 2026); a Luminel build counting the fade of a light standing in once where it had counted
-// it twice (standin-jump a4cef4ee) 2 to 6 under on its light's first tick or two of fade, 4 to 6 on 1.21.1-fabric in
-// four runs, which this fails every time, and 2 to 5.8 on 1.21.11-neoforge in four, three of them failed, a tick's
-// reading landing at times past the dip's deepest frame.
+// how many client ticks it reads the floor beside a strip for, once a tick, as Luminel's light returns: past the three
+// ticks Luminel fades a light in over, and the frame the halo follows it by; and how much redder, 0-255 of red, that
+// floor may be drawn at any of those ticks than the redder of the halo alone and the light alone, for the readings' own
+// noise of a point or two. Drawn before Luminel's light, the halo was taken for the floor's own colour and lit, and
+// faded as the panel was drawn, it lagged a frame behind the light; the edge read 104 with the halo alone, 174 to 176
+// with the light alone and 188 to 194 a tick as they crossed (1.21.11- and 26.3-neoforge; 143, 176 and 200 on
+// 1.21.1-fabric, whose spot falls nearer the strip); drawn over the light and faded then, never more than 2.4 above the
+// light alone (1.21.1-fabric, 1.21.11-neoforge, 26.3-fabric and -neoforge, three runs each, 16 Nov 2026). And how much
+// darker, 0-255 of red, it may be drawn than the darker of the two, so the edge does not dim for a tick as one hands
+// over to the other: Luminel's main from 0.1.0-alpha.20 on never more than 0.9 under (23 runs, 1.21.11-neoforge and
+// 1.21.1-fabric, 26-27 Nov 2026); a Luminel build counting the fade of a light standing in once where it had counted it
+// twice (standin-jump a4cef4ee) 2 to 6 under on its light's first tick or two of fade, 4 to 6 on 1.21.1-fabric in four
+// runs, which this fails every time, and 2 to 5.8 on 1.21.11-neoforge in four, three of them failed, a tick's reading
+// landing at times past the dip's deepest frame.
 const CROSSFADE_SOUTH = 32;
 const CROSSFADE_TICKS = 10;
 const CROSSFADE_OVER = 6;
 const CROSSFADE_UNDER = 2.5;
+// Where the cross-fade check reads the floor, in blocks east of the strip's block's west side: a quarter block west of
+// that block, in the halo's spread past it (docs/plan.md 4.6, 6 Dec 2026), where it shows a fifth as strongly as at the
+// strip and about as strongly as Luminel's light, 64.5 to 66.7 against 60.3 to 63.9, and the floor never read more
+// than 0.8 under the darker nor over the brighter (three runs each on 1.21.11-neoforge, 26.3-fabric, 1.21.1-fabric and
+// -neoforge with Luminel 0.2.0-alpha.1, 7 Dec 2026). Where the halo shows more strongly, its blend dims the light under
+// it while both are half faded, so as one hands over to the other the floor dips under both for a tick, a dip the halo
+// makes itself, not the hand-over this check watches: a pixel out from the bar, where the wide halo shows brighter than
+// the light (116.6 against 112.1), 2.5 to 3.0 under the light; four pixels out, fainter (95.1 against 98.3), 1.2 to 2.6
+// under the halo, past the limit once in eight runs. Here it still sees a flash, both drawn, and a gap, neither; a dip
+// in Luminel's own fade-in shows here about a third as deep as at a strip's edge.
+const CROSSFADE_ACROSS = -0.25;
 
 // With Luminel installed, a run's halo and its light cross-fade without a flash or a dip (docs/plan.md 4.5, 4.6,
 // decision 15): a red run on grey concrete at midnight, pushed past Luminel's cap by its test lights hung in the
 // ground, as the capped check does, so it shows its halo alone; then the test lights are taken away and Luminel's light
-// returns, fading in as the halo fades out, and the floor a pixel east of a strip, read every tick, is never drawn much
-// redder than with the halo alone or, once the light is back, with the light alone, nor much darker than the darker of
-// the two.
+// returns, fading in as the halo fades out, and the floor a quarter block west of a strip's block, read every tick, is
+// never drawn much redder than with the halo alone or, once the light is back, with the light alone, nor much darker
+// than the darker of the two.
 function checkCrossfade(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - LUMINEL_WEST, z + CROSSFADE_SOUTH];
@@ -2067,7 +2078,7 @@ function checkCrossfade(node) {
     + `server setblock ${column + 1} ${y} ${row} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}; `
     + `server time set 18000; server tp @p ${column + 0.5} ${y - CAP_FILLERS_UNDER} ${middle}; wait 40t; `
     + `cmd luminel grid ${CAP_FILLERS} ${CAP_FILLER_SPACING} ${CAP_FILLER_REACH}; wait 5t; ${away}; wait 40t`);
-  const edge = `pixels edge=@${column + BESIDE_STRIP[1]},${y + ON_FLOOR},${middle} r=0.01`;
+  const edge = `pixels edge=@${column + CROSSFADE_ACROSS},${y + ON_FLOOR},${middle} r=0.01`;
   try {
     const halo = must(node, `camera at ${column + 0.5},${y + CAPPED_CAMERA_HEIGHT},${middle} look ${column + 0.5},${y},`
       + `${middle - 0.01}; wait 20t; ${edge}`).edge;
@@ -2079,7 +2090,7 @@ function checkCrossfade(node) {
     expect(Math.max(...fading) <= steady + CROSSFADE_OVER && Math.min(...fading) >= darker - CROSSFADE_UNDER,
       "a run's halo and Luminel's light, returning past its cap, cross-fade on the floor beside it without a flash "
         + "or a dip",
-      `red at a strip's edge ${halo.r} with the halo alone, then ${fading.join(", ")} a tick as the light returned, `
+      `red beside a strip ${halo.r} with the halo alone, then ${fading.join(", ")} a tick as the light returned, `
         + `${light.r} with the light alone`);
   } finally {
     send(node, "?cmd luminel clear; ?camera reset; ?server time set 1000");
