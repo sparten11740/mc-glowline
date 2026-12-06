@@ -79,8 +79,10 @@ function box(spanOf, ...lying) {
 const STRIP_UV = [8, 7, 9, 9];
 const CHANNEL_UV = [0, 0, 2, 1];
 
-/** How a bar looks: the diffuser's middle, tinted for the strip's colour, unshaded, glowing as the format lets it. */
-const lit = (glow) => ({ uv: STRIP_UV, tinted: true, element: { shade: false, ...glow } });
+/** How a bar's elements are lit in a format: unshaded, and glowing as the format lets them. */
+const barLighting = (format) => ({ ...format.unshaded, ...format.glow });
+/** How a bar looks: the diffuser's middle, tinted for the strip's colour, lit as barLighting says. */
+const lit = (lighting) => ({ uv: STRIP_UV, tinted: true, element: lighting });
 /** How a cap looks: the plain channel, untinted and unlit, shaded as any block is. */
 const CAPPED = { uv: CHANNEL_UV, tinted: false, element: {} };
 
@@ -109,7 +111,7 @@ function arms([first, second]) {
 // the outside of a block, lit as the bar is; when cut, the cap.
 const PAST_ENDS = {
   plain: () => [],
-  round: (face, edge, glow) => [element(box(cornerSpan, face, edge), [], lit(glow))],
+  round: (face, edge, lighting) => [element(box(cornerSpan, face, edge), [], lit(lighting))],
   cut: (face, edge) => [element(box(capSpan, face, edge), [face], CAPPED)],
 };
 /** Each pair of kinds a strip's ends can be, its first end's first, as its block state keeps them. */
@@ -134,9 +136,9 @@ function stripModelName(modId, number, first, second) {
 }
 
 /** The model of a strip lying along a path: its bars, and past each end what the end's kind draws there. */
-function stripModel(modId, ends, kinds, glow) {
-  const bars = arms(ends).map(([face, edge]) => element(box(span, face, edge), [face], lit(glow)));
-  const past = ends.flatMap(({ face, edge }, which) => PAST_ENDS[kinds[which]](face, edge, glow));
+function stripModel(modId, ends, kinds, lighting) {
+  const bars = arms(ends).map(([face, edge]) => element(box(span, face, edge), [face], lit(lighting)));
+  const past = ends.flatMap(({ face, edge }, which) => PAST_ENDS[kinds[which]](face, edge, lighting));
   return modelOf(modId, [...bars, ...past]);
 }
 
@@ -222,9 +224,9 @@ function cornerBlockstate(modId) {
  * bars are, its faces against the faces holding it left out where those are solid; and past each end what the end's
  * kind draws there.
  */
-function cornerModel(modId, ends, kinds, glow) {
+function cornerModel(modId, ends, kinds, lighting) {
   const bars = cornerArms(ends).map(({ faces, toward }) => element(box(cornerBarSpan, faces, toward), faces,
-    lit(glow)));
+    lit(lighting)));
   const past = ends.flatMap(({ faces, toward }, which) => CORNER_PAST_ENDS[kinds[which]](faces, toward));
   return modelOf(modId, [...bars, ...past]);
 }
@@ -349,7 +351,7 @@ export function stripResources(out) {
   out.json("main", `assets/${modId}/blockstates/led_strip.json`, blockstate(modId));
   PATHS.forEach((ends, number) => KIND_PAIRS.forEach((kinds) => out.json("main",
     `assets/${modId}/models/block/led_strip/${number}_${kinds.join("_")}.json`,
-    stripModel(modId, ends, kinds, format.glow))));
+    stripModel(modId, ends, kinds, barLighting(format)))));
   stripColours().forEach((colour) => colourItem(out, colour));
   out.write("main", `assets/${modId}/textures/block/led_strip.png`, blockTexture());
   out.json("main", `data/${modId}/${format.lootTables}/blocks/led_strip.json`, lootTable(out));
@@ -369,7 +371,7 @@ function cornerResources(out) {
   out.json("main", `assets/${modId}/blockstates/corner_led_strip.json`, cornerBlockstate(modId));
   CORNER_PATHS.forEach((ends, number) => CORNER_KIND_PAIRS.forEach((kinds) => out.json("main",
     `assets/${modId}/models/block/corner_led_strip/${number}_${kinds.join("_")}.json`,
-    cornerModel(modId, ends, kinds, format.glow))));
+    cornerModel(modId, ends, kinds, barLighting(format)))));
   out.json("main", `data/${modId}/${format.lootTables}/blocks/corner_led_strip.json`, lootTable(out));
   out.lang({ [`block.${modId}.corner_led_strip`]: "Corner LED Strip" });
 }

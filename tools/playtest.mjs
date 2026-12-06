@@ -1525,6 +1525,11 @@ const ALONG_THE_WALL = "up-north:west up-north:east";
 // and 26.3-fabric alike (20 Nov 2026).
 const BESIDE_COVE = 1 - ON_FLOOR;
 const COVE_LIT_REDDER = 58;
+// The least the brightest channel of a corner strip's underside reads, 0-255, seen from the floor as it glows its own
+// warm white: as bright as a strip's face turned up, its elements unshaded whichever way they face. 232 where they are;
+// 125 on 26.3-fabric, half as bright as a downward face is shaded, when its models said so only as shade false, which
+// 26.3 drops without a word (Luminel 0.1.0-alpha.23, 30 Nov 2026).
+const COVE_UNSHADED = 200;
 
 /**
  * Builds a corner check's room, a stone wall and a stone ceiling over it reaching out over the ground south of it, the
@@ -1552,10 +1557,10 @@ function cornerAt(node, [x, y, z]) {
 // strips tucked into it (docs/plan.md 3): the first clicked on the wall a pixel under the ceiling, the third on the
 // ceiling a pixel off the wall, and the second and fourth anywhere on the ceiling, in its middle, each running on from
 // the corner strips beside it, all four one run lying straight along the edge; a red LED panel on the ceiling at the
-// cove's end lights them red, as a player sees them in the corner, where they showed their own warm white before. With
-// Luminel, the cove's red light, cast a little way out of its corner (docs/plan.md 4.6, decision 17), colours the
-// wall a block under it and the ceiling a block out from it, which a light cast from the corner itself reached at a
-// grazing angle.
+// cove's end lights them red, as a player sees them in the corner, where they showed their own warm white before, as
+// bright from below as a strip's face turned up. With Luminel, the cove's red light, cast a little way out of its
+// corner (docs/plan.md 4.6, decision 17), colours the wall a block under it and the ceiling a block out from it, which
+// a light cast from the corner itself reached at a grazing angle.
 function checkCorner(node, brought) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x + CORNER_EAST, z + CORNER_SOUTH];
@@ -1584,6 +1589,9 @@ function checkCorner(node, brought) {
     "clicks from the floor at a ceiling's edge by a wall, on either face, and beside the cove lay a cove of corner "
       + "strips there, which a panel lights red",
     `laid ${laid.join(", ")}; drawn ${rgb(own.near)} on their own, ${rgb(lit.near)} and ${rgb(lit.far)} lit`);
+  expect(Math.max(own.near.r, own.near.g, own.near.b) >= COVE_UNSHADED,
+    "a corner strip's underside glows as bright as a strip's face turned up, unshaded",
+    `the underside drawn ${rgb(own.near)} on its own`);
   const redness = (region) => region.r - region.g;
   if (luminelDraws(node, brought)) {
     expect(redness(lit.wall) >= COVE_LIT_REDDER && redness(lit.ceiling) >= COVE_LIT_REDDER,

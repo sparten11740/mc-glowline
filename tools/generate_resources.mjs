@@ -23,7 +23,9 @@ const MOD_ID = treeProperties().mod_id;
 // written at (newer versions upgrade it as they load it), the folders structures, loot tables, recipes and block and
 // item tags sit in, whether items need a definition beside their model, what a model element says to glow at full
 // brightness whatever the light round it (Forge's and NeoForge's own data before 1.21.4, which Fabric does not read;
-// vanilla's from 1.21.4), how a recipe names an ingredient, an item or a tag (#), and its result, how a loot table
+// vanilla's from 1.21.4), what it says to be drawn as bright whichever way its faces turn (shade false up to 26.2; from
+// 26.3, which drops that without a word and shades every face, the face whose shade it takes instead: up, shaded
+// least), how a recipe names an ingredient, an item or a tag (#), and its result, how a loot table
 // says when a pool or entry applies (see lootWhen), and a dye of a
 // colour as an ingredient, other mods' dyes in the convention tags taken too: Forge's and Fabric's own tags beside
 // vanilla's dye on 1.20.1, whose one format both read; the common c:dyes/<colour> from 1.21 on every loader, alone
@@ -32,7 +34,7 @@ const FORMATS = {
   // 1.20.1: plural folders.
   "1.20.1": {
     dataVersion: 3465, structures: "structures", lootTables: "loot_tables", blockTags: "tags/blocks",
-    itemDefinitions: false, glow: { forge_data: { block_light: 15, sky_light: 15 } },
+    itemDefinitions: false, glow: { forge_data: { block_light: 15, sky_light: 15 } }, unshaded: { shade: false },
     recipes: "recipes", itemTags: "tags/items", ingredient: ingredientObject,
     result: (id, count) => ({ item: id, count }), when: listedWhen,
     dye: (colour) => [`minecraft:${colour}_dye`, `#forge:dyes/${colour}`, `#c:${colour}_dyes`],
@@ -40,15 +42,15 @@ const FORMATS = {
   // 1.21.1: singular folders.
   "1.21.1": {
     dataVersion: 3955, structures: "structure", lootTables: "loot_table", blockTags: "tags/block",
-    itemDefinitions: false, glow: { neoforge_data: { block_light: 15, sky_light: 15 } },
+    itemDefinitions: false, glow: { neoforge_data: { block_light: 15, sky_light: 15 } }, unshaded: { shade: false },
     recipes: "recipe", itemTags: "tags/item", ingredient: ingredientObject, result: (id, count) => ({ id, count }),
     when: listedWhen, dye: (colour) => [`minecraft:${colour}_dye`, `#c:dyes/${colour}`],
   },
-  // 1.21.4 and later (1.21.11 and 26.x): item model definitions in assets/<id>/items; loot conditions in both the
-  // old spelling and 26.3's.
+  // 1.21.4 and later (1.21.11 and 26.x): item model definitions in assets/<id>/items; loot conditions and unshaded
+  // elements in both the old spelling and 26.3's.
   "1.21.4": {
     dataVersion: 4189, structures: "structure", lootTables: "loot_table", blockTags: "tags/block",
-    itemDefinitions: true, glow: { light_emission: 15 },
+    itemDefinitions: true, glow: { light_emission: 15 }, unshaded: { shade: false, shade_direction_override: "up" },
     recipes: "recipe", itemTags: "tags/item", ingredient: (ref) => ref, result: (id, count) => ({ id, count }),
     when: bothWhens, dye: (colour) => `#c:dyes/${colour}`,
   },

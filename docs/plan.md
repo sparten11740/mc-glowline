@@ -295,7 +295,9 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
 - Strips are meshed once with their effective tint. Faces are fullbright by each node's own means: `forge_data` on
   Forge 1.20.1, `neoforge_data` on NeoForge 1.21.1, the element's `light_emission` from 1.21.2 on every loader, and a
   Fabric Rendering API emissive material on Fabric 1.20.1 and 1.21.1 (Sodium 0.5 on 1.20.1 needs Indium). Not
-  `emissiveRendering`, which makes the wall under a dim strip fullbright at night.
+  `emissiveRendering`, which makes the wall under a dim strip fullbright at night. The bars are unshaded too, as bright
+  whichever way they face: `shade: false`, and from 26.3, which ignores that and shades every face, the face whose
+  shade they take, `shade_direction_override: up`, shaded least (both written from 1.21.4; the play check `corner`).
 - Animated modes mesh the run dimmed (single-colour modes at their colour's 30%, multi-colour ones a neutral dim white)
   and the controller's block entity renderer adds the moving light on top, in vanilla's eyes render type (which Iris and
   Oculus draw glowing). Its quads are built from `StripPath.arms()` and the corner pieces, clipped so arms meeting at a
