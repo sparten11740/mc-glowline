@@ -56,7 +56,7 @@ public final class HaloDrawing {
                 if (!sink.room(1)) {
                     return false;
                 }
-                Halos.draw(sink, pose, halo.quad(), halo.argb());
+                Halos.draw(sink, pose, halo.quad(), halo.argb(), halo.shares());
             }
             return true;
         }

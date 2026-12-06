@@ -82,7 +82,8 @@ class RunLightsTest {
         List<RunLights.Halo> halos = new ArrayList<>();
         for (int bar = 0; bar < barCount; bar++) {
             for (int quad = 0; quad < QUADS_A_BAR; quad++) {
-                halos.add(new RunLights.Halo(new float[QUAD_NUMBERS], HALO_ALPHA << 24 | HALO_RGB, bar));
+                halos.add(new RunLights.Halo(new float[QUAD_NUMBERS], HALO_ALPHA << 24 | HALO_RGB, bar,
+                    new float[] {1, 1, 0, 0}));
             }
         }
         return halos;

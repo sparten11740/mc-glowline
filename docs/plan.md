@@ -317,9 +317,21 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
 - Each version range's tree writes the vertices (`vertex().endVertex()` on 1.20.1, `addVertex` on 1.21.1, render
   states and the submit collector on 26.x); the quads and colours come from shared code.
 - A soft halo: a faint wash of the run's colour on the face each strip lies on (both faces at a corner strip's edge),
-  either side of each bar, fading out three pixels off, in a translucent layer of its own, for most of the look of
-  coloured light at almost no cost and on a Mac (decision 12). The panel's renderer hands over its runs each frame with
-  the pose it draws the panel in (`HaloDrawing`), and every panel's halos are written together, as the corners of quads,
+  in a translucent layer of its own, for most of the look of coloured light at almost no cost and on a Mac (decision
+  12). It spreads wide and fades out softly (Jan, 6 Dec 2026, from stills; it reached three pixels beside each bar
+  before): laid out once for each face a strip lies on, in the four quarters of the face round its middle, each whole at
+  the middle and along the bars bounding it and 30% at the block's edge away from them, so a bend's outer corner is lit
+  as softly as its inner one and a branch adds no quad over another; then a block further past each edge where the face
+  goes on (the block beside showing no whole face to the strip, no wall, holding no strip, whose own halo covers it, and
+  the one behind it a whole face, no drop), fading to nothing, and a block and a half past a run's end, but where the
+  strips either side of a bend both reach the block inside its corner, each only the triangle of it toward its own
+  block, split from the corner they share, so that block is lit once and shows no brighter square; and past a corner of
+  the block where the face goes on both ways and past it (`Halos.around`, `HalosTest`, the play check `halo-spread`). A
+  corner strip's lies beside its bars along its block's edge, spreading the same way across the face and onto the next
+  block (`Halos.spread`). Where the face goes on is read as the run is walked, so a block placed or broken beside a run
+  shows in its halo within a second. Four to sixteen quads a strip face where four were, all in Luminel's one frame of
+  8,192 with Luminel present. The panel's renderer hands over its runs each frame with the pose
+  it draws the panel in (`HaloDrawing`), and every panel's halos are written together, as the corners of quads,
   into the quads a light renderer draws over the light it lays on the picture once that light is laid (`OverLight`,
   shared client code any feature's client half hands what it draws to, naming the batch it goes into: the drawing
   Glowline hands Luminel's `drawAfterLights`, the halos into its frame's `quads()`, `OverLight.Batches.onFaces`, which

@@ -55,6 +55,10 @@ class LuminelSinkTest {
     private static final AABB BAR = new AABB(7 / 16.0, 0, 0, 9 / 16.0, 1 / 16.0, 1);
     /** The halo's colour at the bar: red, faint. */
     private static final int HALO = 0x66FF0000;
+    /** How strongly a halo's quad shows at each corner: whole at the bar, clear at its soft edge. */
+    private static final float[] FADING = {1, 1, 0, 0};
+    /** The face beside a bar's block going on neither way, so its halo stays on the bar's own block. */
+    private static final Halos.Open CLOSED = new Halos.Open(false, false);
     /** The laying ghost's colour: warm white, as faint as the strip it shows. */
     private static final int GHOST = 0x99FFE0B0;
     /** A box of light filling the strip's block, where it lies in the world, in blocks, as the laying ghost is. */
@@ -181,7 +185,7 @@ class LuminelSinkTest {
         Vec3[] told = new Vec3[1];
         BiConsumer<OverLight.Batches, Vec3> halo = (batches, camera) -> {
             told[0] = camera;
-            Halos.draw(batches.onFaces(), panelPose(), quad, HALO);
+            Halos.draw(batches.onFaces(), panelPose(), quad, HALO, FADING);
         };
         writing(halo);
         LitFrame frame = frame();
@@ -343,7 +347,7 @@ class LuminelSinkTest {
 
     /** A halo's quad beside the bar of a floor strip, as Glowline's halos lay it out. */
     private static float[] haloQuad() {
-        return Halos.beside(BAR, Direction.DOWN, Direction.NORTH).get(0);
+        return Halos.spread(BAR, Direction.DOWN, Direction.NORTH, CLOSED).get(0).corners();
     }
 
     /** The pose the strip's panel's renderer draws it in, which places the strip's block from the camera. */
@@ -367,7 +371,7 @@ class LuminelSinkTest {
 
         @Override
         public void draw(VertexSink sink, Matrix4f pose, Vec3 camera) {
-            Halos.draw(sink, panelPose(), haloQuad(), HALO);
+            Halos.draw(sink, panelPose(), haloQuad(), HALO, FADING);
         }
     }
 

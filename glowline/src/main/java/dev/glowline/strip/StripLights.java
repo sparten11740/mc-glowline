@@ -87,6 +87,11 @@ public final class StripLights {
         WATCHERS.forEach(watcher -> watcher.changed(level, pos));
     }
 
+    /** Whether a strip of either kind lies in a block, which draws its own halo there. */
+    public static boolean isLaid(BlockGetter level, BlockPos pos) {
+        return new LevelStrips(level).laidAt(pos) != null;
+    }
+
     /** Whether a strip lies in a block. */
     public static boolean isStrip(BlockGetter level, BlockPos pos) {
         return level.getBlockState(pos).getBlock() instanceof StripBlock;

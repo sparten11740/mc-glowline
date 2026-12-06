@@ -1366,8 +1366,10 @@ function checkChevron(node) {
 }
 
 // How much redder, 0-255 of red over green, the floor just beside a red run's strip must be drawn than the floor past
-// its end, for its halo to show.
+// its halo's reach, for its halo to show; and where that floor is read, in blocks from the strip's block's west side:
+// two and a half east, past the block beside it that the halo spreads across (docs/plan.md 4.6).
 const HALO_REDDER = 15;
+const PAST_HALO = 2.5;
 
 // How far above a floor's surface a spot read on it lies, in blocks: a hair, as Blockpilot takes a whole coordinate for
 // the middle of its block, and the floor's top is a whole coordinate; and where the floor beside a north to south strip
@@ -1380,7 +1382,7 @@ const HALO_CAMERA_HEIGHT = 3;
 
 // A run a panel lights casts a soft halo of its colour on the floor round it (docs/plan.md 4.6): a red run at midnight
 // on grey concrete, looked straight down on, and the floor a pixel either side of a strip, west and east alike, is
-// drawn redder than the floor half a block past the run's end.
+// drawn redder than the floor past the halo's reach.
 function checkHalo(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x + 8, z + 20];
@@ -1391,18 +1393,18 @@ function checkHalo(node) {
   const [west, east] = BESIDE_STRIP.map((across) => floor(across, run[2] + 0.5));
   const between = panelAt + 0.5;
   const pixels = must(node, `camera at ${column + 0.5},${y + HALO_CAMERA_HEIGHT},${between} look ${column + 0.5},${y},`
-    + `${between}; wait 20t; pixels west=${west} east=${east} far=${floor(BESIDE_STRIP[0], panelAt - 0.5)}`);
+    + `${between}; wait 20t; pixels west=${west} east=${east} far=${floor(PAST_HALO, run[2] + 0.5)}`);
   must(node, "camera reset; server time set 1000");
   const redness = (region) => region.r - region.g;
   const lit = (side) => redness(side) >= redness(pixels.far) + HALO_REDDER;
   expect(lit(pixels.west) && lit(pixels.east), "a red run a panel lights casts a red halo on the floor either side",
-    `floor west of a strip drawn ${rgb(pixels.west)}, east ${rgb(pixels.east)}, past the run's end ${rgb(pixels.far)}`);
+    `floor west of a strip drawn ${rgb(pixels.west)}, east ${rgb(pixels.east)}, past the halo ${rgb(pixels.far)}`);
 }
 
 // A run no panel lights glows in its own colour all the same, still and full (docs/plan.md 4.6): four red strips laid
 // with no panel beside them, at midnight on grey concrete, looked straight down on, and the floor a pixel either side
-// of a strip, west and east alike, is drawn redder than the floor half a block past the run's end, as round a run a
-// panel lights. A panel set to blue put beside it takes the run over, its halo blue and no longer red; broken as a
+// of a strip, west and east alike, is drawn redder than the floor past the halo's reach, as round a run a panel
+// lights. A panel set to blue put beside it takes the run over, its halo blue and no longer red; broken as a
 // player breaks it (a plain setblock skips what a block does as it goes from 1.21.5), the run glows red once more.
 function checkLooseHalo(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
@@ -1418,7 +1420,7 @@ function checkLooseHalo(node) {
   const between = start + 0.5;
   const look = `camera at ${column + 0.5},${y + HALO_CAMERA_HEIGHT},${between} look ${column + 0.5},${y},${between}; `
     + "wait 20t";
-  const pixels = must(node, `${look}; pixels west=${west} east=${east} far=${floor(BESIDE_STRIP[0], start - 1.5)}`);
+  const pixels = must(node, `${look}; pixels west=${west} east=${east} far=${floor(PAST_HALO, run[2] + 0.5)}`);
   const panelled = must(node, `server setblock ${panel} ${MOD_ID}:led_panel[face=floor,facing=north]`
     + `{colour:"blue"}; wait 60t; pixels west=${west}`).west;
   const again = must(node, `server setblock ${panel} minecraft:air destroy; wait 60t; pixels west=${west}`).west;
@@ -1426,10 +1428,86 @@ function checkLooseHalo(node) {
   const redness = (region) => region.r - region.g;
   const lit = (side) => redness(side) >= redness(pixels.far) + HALO_REDDER;
   expect(lit(pixels.west) && lit(pixels.east), "a red run no panel lights casts a red halo on the floor either side",
-    `floor west of a strip drawn ${rgb(pixels.west)}, east ${rgb(pixels.east)}, past the run's end ${rgb(pixels.far)}`);
+    `floor west of a strip drawn ${rgb(pixels.west)}, east ${rgb(pixels.east)}, past the halo ${rgb(pixels.far)}`);
   expect(panelled.b > panelled.r && lit(again),
     "a panel set to blue takes that run over, its halo blue and not red, and taken away leaves it red again",
     `floor west of a strip drawn ${rgb(panelled)} with the panel, ${rgb(again)} once it is gone`);
+}
+
+// How far east and north of the player the halo spread check's runs lie, in blocks, on a site of their own; how much
+// redder, 0-255 of red over green, the floor a quarter block past a strip's block must be drawn than the floor past the
+// halo's reach, for the halo to reach onto the block beside, and the most the floor at the foot of a drop beside a run
+// may be, for none to hang over the drop.
+const HALO_SPREAD_EAST = 230;
+const HALO_SPREAD_NORTH = 200;
+const SPREAD_REDDER = 8;
+// The paths, as a strip's block state numbers them (strip_paths.json), of a floor strip running south to north, one
+// bending round from south to east, and one running west to east.
+const SOUTH_TO_NORTH = 0;
+const SOUTH_TO_EAST = 13;
+const WEST_TO_EAST = 23;
+// How far west of the bend's block the floor past its halo is read, in blocks: half a block past its reach, and near
+// enough the camera straight above the bend, three blocks up, to be in view; the floor inside its corner is read a
+// fifth of a block east and a tenth south of its block's south east corner, and beside its east leg a block further.
+const BEND_FAR = 1.5;
+
+// A run's halo spreads past its strip's block onto the floor beside it, where the floor goes on, and past the run's
+// end, fading out softly, round a bend's outer corner as well as its inner one, but never out over a drop (docs/plan.md
+// 4.6, Jan, 6 Dec 2026): three red runs a panel lights, at midnight on grey concrete, one in the open, one along a drop
+// a block deep and one bending round from south to east, each looked straight down on. Beside the first, the floor a
+// quarter block past the strip's block, and half a block past the run's end, are drawn redder than the floor past the
+// halo's reach; beside the second, the drop's floor is drawn no redder than it is past it; and the floor in the third's
+// outer corner, across from both its bars, is drawn redder than past its halo, and the floor inside its corner, which
+// the halos of the strips either side of the bend both reach, no redder than beside a straight stretch of it, as it is
+// lit once and not twice. Luminel's light would colour all of them, so it plays without Luminel.
+function checkHaloSpread(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [cx, cz] = [x + HALO_SPREAD_EAST, z - HALO_SPREAD_NORTH];
+  const dropAt = cx + 6;
+  const bendAt = cx - 5;
+  const run = (column, panelAside) => `server fill ${column} ${y} ${cz + 1} ${column} ${y} ${cz + 6} ${STRIP}[path=0]; `
+    + `server setblock ${column + panelAside} ${y} ${cz + 1} ${MOD_ID}:led_panel[face=floor,facing=north]`
+    + `{colour:"red"}; `;
+  must(node, `server tp @p ${cx + 0.5} ${y} ${cz + 14.5} 180 0; wait 60t; `
+    + `server fill ${bendAt - 4} ${y - 2} ${cz - 2} ${dropAt + 4} ${y - 1} ${cz + 9} minecraft:gray_concrete; `
+    + `server fill ${dropAt} ${y - 1} ${cz - 2} ${dropAt + 4} ${y - 1} ${cz + 9} minecraft:air; `
+    + run(cx, 1) + run(dropAt - 1, -1)
+    + `server fill ${bendAt} ${y} ${cz + 3} ${bendAt} ${y} ${cz + 6} ${STRIP}[path=${SOUTH_TO_NORTH}]; `
+    + `server setblock ${bendAt} ${y} ${cz + 2} ${STRIP}[path=${SOUTH_TO_EAST}]; `
+    + `server fill ${bendAt + 1} ${y} ${cz + 2} ${bendAt + 3} ${y} ${cz + 2} ${STRIP}[path=${WEST_TO_EAST}]; `
+    + `server setblock ${bendAt - 1} ${y} ${cz + 6} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}; `
+    + "server time set 18000; wait 80t");
+  try {
+    const floor = (east, north, below = 0) => `@${east},${y - below + ON_FLOOR},${north} r=0.02`;
+    const middle = cz + 3.5;
+    const above = `${cx + 1.5},${y + HALO_CAMERA_HEIGHT},${cz + 2}`;
+    const open = must(node, `camera at ${above} look ${cx + 1.5},${y},${cz + 2}; wait 20t; `
+      + `pixels spread=${floor(cx + 1.25, middle)} end=${floor(cx + 0.5, cz + 0.5)} `
+      + `far=${floor(cx + PAST_HALO, middle)}`);
+    const drop = must(node, `camera at ${dropAt + 1},${y + HALO_CAMERA_HEIGHT},${middle} look ${dropAt + 1},${y},`
+      + `${middle}; wait 20t; pixels over=${floor(dropAt + 0.25, middle, 1)} past=${floor(dropAt + 2.5, middle, 1)}`);
+    const bend = must(node, `camera at ${bendAt + 0.35},${y + HALO_CAMERA_HEIGHT},${cz + 2.7} look ${bendAt + 0.35},`
+      + `${y},${cz + 2.7}; wait 20t; pixels outer=${floor(bendAt + 0.25, cz + 2.25)} `
+      + `far=${floor(bendAt - BEND_FAR, cz + 2.5)} inner=${floor(bendAt + 1.2, cz + 3.1)} `
+      + `straight=${floor(bendAt + 2.2, cz + 3.1)}`);
+    const redness = (region) => region.r - region.g;
+    expect(redness(open.spread) >= redness(open.far) + SPREAD_REDDER
+      && redness(open.end) >= redness(open.far) + HALO_REDDER,
+    "a run's halo spreads past its strip's block onto the floor beside it and past the run's end",
+    `the floor a quarter block past a strip's block drawn ${rgb(open.spread)}, half a block past the run's end `
+      + `${rgb(open.end)}, past the halo ${rgb(open.far)}`);
+    expect(redness(drop.over) < redness(drop.past) + SPREAD_REDDER,
+      "a run's halo does not hang out over a drop beside it",
+      `the drop's floor drawn ${rgb(drop.over)} beside the run, ${rgb(drop.past)} past it`);
+    expect(redness(bend.outer) >= redness(bend.far) + SPREAD_REDDER,
+      "a run's halo lights a bend's outer corner too",
+      `the floor in a bend's outer corner drawn ${rgb(bend.outer)}, past its halo ${rgb(bend.far)}`);
+    expect(redness(bend.inner) < redness(bend.straight) + SPREAD_REDDER,
+      "a run's halo lights the floor inside a bend's corner once, no redder than beside a straight stretch of it",
+      `the floor inside a bend's corner drawn ${rgb(bend.inner)}, beside the run past it ${rgb(bend.straight)}`);
+  } finally {
+    send(node, "?camera reset; ?wait 5t; ?server time set 1000");
+  }
 }
 
 // How far west and south of the player the far halo check's run lies, in blocks, clear of the other checks and well
@@ -1453,7 +1531,7 @@ const FAR_HALO_SHOWN = 0.9;
 // A run's halo shows from far off, not in stripes where the depth can no longer tell it from its floor: a red run no
 // panel lights, at midnight on grey concrete, its halo first seen close by, as loose-halo sees it, then looked at from
 // 100 blocks off and 60 degrees up through a narrow lens, and the floor a pixel either side of its strips' bars drawn
-// redder than the floor past its end at nine in ten of the pixels read along them.
+// redder than the floor past its end, past the halo's reach, at nine in ten of the pixels read along them.
 function checkFarHalo(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, start] = [x - FAR_HALO_WEST, z + FAR_HALO_SOUTH];
@@ -1463,7 +1541,7 @@ function checkFarHalo(node) {
     + run.map((at) => `server setblock ${column} ${y} ${at} ${STRIP}[path=0]{colour:"red"}`).join("; ")
     + "; wait 10t; server time set 18000; wait 20t");
   const floor = (across, along, r = 0.02) => `@${column + across},${y + ON_FLOOR},${along} r=${r}`;
-  const far = floor(BESIDE_STRIP[0], start - 1.5);
+  const far = floor(BESIDE_STRIP[0], start - PAST_HALO);
   const close = floor(BESIDE_STRIP[0], start + 0.5);
   const near = must(node, `camera at ${column + 0.5},${y + HALO_CAMERA_HEIGHT},${start + 0.5} look ${column + 0.5},`
     + `${y},${start + 0.5}; wait 20t; pixels close=${close} far=${far}`);
@@ -1898,24 +1976,29 @@ const GRADIENT_APART = 50;
 // places, how far apart they hang, in blocks, and how far each reaches, so that each ranks above the run's light; how
 // far under the floor the player stands to place them, in blocks, so they hang inside the ground, where they light
 // nothing the camera sees; how high over the run the camera looks straight down, in blocks, near enough for a strip's
-// halo to cover many pixels and far enough for the lights in the ground to outrank the run's. Its spots lie ON_FLOOR
-// over the floor, as the halo check's do.
+// halo to cover many pixels and far enough for the lights in the ground to outrank the run's; and how far west of the
+// run's strips' blocks the floor its light lights is read, in blocks: a quarter block past the halo's reach
+// (docs/plan.md 4.6), so its halo, back once the light goes out, does not redden it. Its spots lie ON_FLOOR over the
+// floor, as the halo check's do.
 const CAPPED_SOUTH = 16;
 const CAP_FILLERS = 1024;
 const CAP_FILLER_SPACING = 0.5;
 const CAP_FILLER_REACH = 32;
 const CAP_FILLERS_UNDER = 3;
 const CAPPED_CAMERA_HEIGHT = 3;
-// How much redder, 0-255 of red over green, the grey floor a block beside the run must be drawn while Luminel draws the
-// run's light than once Luminel leaves it out: Luminel lights a grey surface in the surface's own colour, more weakly
-// than white, so there its red light reads about 36 redder than none (16 Nov 2026), short of LIT_REDDER on white.
-const CAPPED_LIT_REDDER = 20;
+const CAPPED_BESIDE = 1.25;
+// How much redder, 0-255 of red over green, the grey floor beside the run must be drawn while Luminel draws the run's
+// light than once Luminel leaves it out: Luminel lights a grey surface in the surface's own colour, more weakly than
+// white, and past the halo's reach its red light reads 20.1 to 21.1 redder than none (1.21.11-neoforge, 26.3-fabric and
+// 1.21.1-fabric with Luminel 0.1.0-alpha.25, 6 Dec 2026; about 36 half a block out, 16 Nov 2026), where a light
+// Luminel went on drawing past its cap would leave it as red: half that.
+const CAPPED_LIT_REDDER = 10;
 
 // With Luminel installed, a run whose light Luminel leaves out keeps its halo (docs/plan.md 4.6, decision 15): a red
 // run on grey concrete at midnight, lit by Luminel, is then pushed past Luminel's cap by a grid of its test lights
 // hung in the ground round the camera, every one ranking above the run's light though none lights anything in view;
-// the floor a block beside the run, lit red while Luminel drew the run, goes dark, and the floor two pixels east of a
-// strip is drawn redder than it, the run's halo back, where it first showed neither light nor halo.
+// the floor beside the run past its halo's reach, lit red while Luminel drew the run, goes dark, and the floor two
+// pixels east of a strip is drawn redder than it, the run's halo back, where it first showed neither light nor halo.
 function checkCapped(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - LUMINEL_WEST, z + CAPPED_SOUTH];
@@ -1928,7 +2011,8 @@ function checkCapped(node) {
   const middle = row + 2.5;
   const floor = (across, r) => `@${across},${y + ON_FLOOR},${middle} r=${r}`;
   const look = `camera at ${column + 0.5},${y + CAPPED_CAMERA_HEIGHT},${middle} look ${column + 0.5},${y},`
-    + `${middle - 0.01}; wait 20t; pixels near=${floor(column + 11 / 16, 0.01)} beside=${floor(column - 0.5, 0.1)}`;
+    + `${middle - 0.01}; wait 20t; pixels near=${floor(column + 11 / 16, 0.01)} `
+    + `beside=${floor(column - CAPPED_BESIDE, 0.1)}`;
   const redness = (region) => region.r - region.g;
   try {
     const drawn = must(node, look);
@@ -1937,10 +2021,10 @@ function checkCapped(node) {
     const capped = must(node, look);
     expect(redness(drawn.beside) >= redness(capped.beside) + CAPPED_LIT_REDDER,
       "a red run's light, drawn by Luminel, goes out once Luminel's cap is filled with lights ranking above it",
-      `floor a block beside the run drawn ${rgb(drawn.beside)} before, ${rgb(capped.beside)} past the cap`);
+      `floor beside the run past its halo drawn ${rgb(drawn.beside)} before, ${rgb(capped.beside)} past the cap`);
     expect(redness(capped.near) >= redness(capped.beside) + HALO_REDDER,
       "a run whose light Luminel leaves out past its cap casts its red halo on the floor beside it again",
-      `floor two pixels east of a strip drawn ${rgb(capped.near)}, a block beside it ${rgb(capped.beside)}`);
+      `floor two pixels east of a strip drawn ${rgb(capped.near)}, past its halo ${rgb(capped.beside)}`);
   } finally {
     send(node, "?cmd luminel clear; ?camera reset; ?server time set 1000");
   }
@@ -2609,6 +2693,11 @@ const CHECKS = {
   halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
   "loose-halo": {
     run: checkLooseHalo, smoke: false, about: "a run no panel lights casts a soft halo of its own colour all the same",
+  },
+  "halo-spread": {
+    run: checkHaloSpread, smoke: false, without: "luminel",
+    about: "a run's halo spreads past its strip's block and its run's end and round a bend's outer corner, fading "
+      + "out, lights the floor inside a bend's corner once, and does not spread over a drop",
   },
   "far-halo": {
     run: checkFarHalo, smoke: false,

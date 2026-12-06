@@ -72,7 +72,7 @@ class HaloDrawingTest {
     private static HaloDrawing.Drawn panel(float east, int argb) {
         List<RunLights.Halo> halos = new ArrayList<>();
         for (int quad = 0; quad < QUADS_A_BAR; quad++) {
-            halos.add(new RunLights.Halo(new float[QUAD_NUMBERS], argb, 0));
+            halos.add(new RunLights.Halo(new float[QUAD_NUMBERS], argb, 0, new float[] {1, 1, 0, 0}));
         }
         RunLights.Frame lights = new RunLights.Frame(List.of(), halos, Glow.FULL, List.of(), new int[1]);
         return new HaloDrawing.Drawn(new Matrix4f().translation(east, 0, 0), lights, GlowLights.Shown.NONE);

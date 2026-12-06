@@ -15,15 +15,20 @@ import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.Glow;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.ToIntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -52,7 +57,7 @@ public final class RunLights {
      * A bar of a run: the box it is lit by from the controller's corner, how far along the run its strip lies, its own
      * colour, the quads of its halo ({@link Halos}), and the bar as it lies, for the pieces its light comes from.
      */
-    private record Bar(AABB box, int step, int own, List<float[]> halo, RunStretches.Bar laid) {
+    private record Bar(AABB box, int step, int own, List<Halos.Quad> halo, RunStretches.Bar laid) {
     }
 
     /**
@@ -101,17 +106,17 @@ public final class RunLights {
     }
 
     /**
-     * A quad of a bar's halo, as {@link Halos} lays it out from the controller's corner, its colour at the bar, and the
-     * bar's place among the bars walked.
+     * A quad of a bar's halo, as {@link Halos} lays it out from the controller's corner, its colour at the bar, the
+     * bar's place among the bars walked, and how strongly it shows at each corner, as shares of that colour.
      */
-    public record Halo(float[] quad, int argb, int bar) {
+    public record Halo(float[] quad, int argb, int bar, float[] shares) {
         /** The same quad as strong as a share of it, from 0 for none to 1 for whole, by its colour's opacity. */
         Halo faded(float share) {
             if (share >= 1) {
                 return this;
             }
             int alpha = Math.round((argb >>> 24) * Math.max(0, share));
-            return new Halo(quad, alpha << 24 | argb & 0xFFFFFF, bar);
+            return new Halo(quad, alpha << 24 | argb & 0xFFFFFF, bar, shares);
         }
 
         /** Whether it shows at all: not wholly clear. */
@@ -275,8 +280,8 @@ public final class RunLights {
             if (drawnOver) {
                 lit.add(new Lit(bar.box(), 0xFF000000 | paint.applyAsInt(bar)));
             }
-            for (float[] quad : bar.halo()) {
-                halos.add(new Halo(quad, haloColour(rgb), at));
+            for (Halos.Quad quad : bar.halo()) {
+                halos.add(new Halo(quad.corners(), haloColour(rgb), at, quad.shares()));
             }
         }
         return new Frame(lit, halos, glow, pieces, lights);
@@ -405,31 +410,89 @@ public final class RunLights {
     private static List<Bar> barsOf(Level level, BlockPos corner, RunPixels pixels, Map<BlockPos, Integer> strips) {
         List<Bar> bars = new ArrayList<>();
         strips.entrySet().stream().sorted(Map.Entry.comparingByKey(BLOCK_ORDER))
-            .forEach(strip -> addBars(level, corner, pixels, strip.getKey(), strip.getValue(), bars));
+            .forEach(strip -> addBars(level, corner, pixels, strip.getKey(), strip.getValue(), strips.keySet(), bars));
         return bars;
     }
 
     /**
      * Adds a strip's bars, by its fewest joints from the controller however many of its sides the run is reached from,
      * laid out from a corner, in its own colour: the one a computer set for its place along the run, else the one it
-     * was laid in.
+     * was laid in. A strip's halo on each face it lies on goes with its first bar on that face, laid out once round the
+     * strip's middle ({@link Halos#around}); a corner strip's beside each of its bars ({@link Halos#spread}).
      */
     private static void addBars(Level level, BlockPos corner, RunPixels pixels, BlockPos strip, int step,
-        List<Bar> bars) {
+        Set<BlockPos> run, List<Bar> bars) {
         StripColour pixel = pixels.colour(step);
         int own = (pixel != null ? pixel : StripLights.ownColour(level, strip)).rgb();
         BlockPos offset = strip.subtract(corner);
-        StripLights.bars(level, strip).forEach(bar -> bars.add(bar(bar, strip, offset, step, own)));
+        List<StripLights.Bar> laid = StripLights.bars(level, strip);
+        Map<Direction, Set<Direction>> arms = new EnumMap<>(Direction.class);
+        laid.stream().filter(bar -> bar.faces().size() == 1)
+            .forEach(bar -> arms.computeIfAbsent(bar.face(), face -> EnumSet.noneOf(Direction.class)).add(bar.edge()));
+        for (StripLights.Bar bar : laid) {
+            AABB box = bar.box().move(offset.getX(), offset.getY(), offset.getZ());
+            Set<Direction> onFace = bar.faces().size() == 1 ? arms.remove(bar.face()) : null;
+            List<Halos.Quad> halo = bar.faces().size() > 1 ? cornerHalo(level, strip, box, bar)
+                : onFace == null ? List.of() : around(level, run, strip, offset, bar.face(), onFace);
+            bars.add(new Bar(box.inflate(COVER), step, own, halo,
+                new RunStretches.Bar(box, bar.faces(), bar.edge(), strip)));
+        }
+    }
+
+    /** A strip of a run's halo on a face it lies on, its bars running out from the face's middle the ways given. */
+    private static List<Halos.Quad> around(Level level, Set<BlockPos> run, BlockPos strip, BlockPos offset,
+        Direction face, Set<Direction> arms) {
+        Set<Direction> open = EnumSet.noneOf(Direction.class);
+        for (Direction way : Direction.values()) {
+            if (way.getAxis() != face.getAxis() && spreadsOnto(level, strip, face, way)) {
+                open.add(way);
+            }
+        }
+        return Halos.around(Vec3.atLowerCornerOf(offset), face, arms, open,
+            (one, other) -> spreadsOnto(level, strip.relative(one), face, other),
+            (way, side) -> spreadsPlainly(level, run, strip.relative(way).relative(side), face, side.getOpposite()));
     }
 
     /**
-     * A bar of a strip so far along a run, in its own colour, moved by the strip's offset from the controller's corner,
-     * its halo on each face it lies against: a strip's on the face it lies on, a corner strip's on both at its edge.
+     * Whether a strip of a run spreads its halo on a face onto the block beside it toward a side as it does along a
+     * run's side: it lies flat on that face, no bar running out to that side, and the face goes on there.
      */
-    private static Bar bar(StripLights.Bar bar, BlockPos strip, BlockPos offset, int step, int own) {
-        AABB box = bar.box().move(offset.getX(), offset.getY(), offset.getZ());
-        List<float[]> halo = bar.faces().stream().flatMap(face -> Halos.beside(box, face, bar.edge()).stream())
+    private static boolean spreadsPlainly(Level level, Set<BlockPos> run, BlockPos strip, Direction face,
+        Direction side) {
+        List<StripLights.Bar> bars = StripLights.bars(level, strip);
+        return run.contains(strip) && !bars.isEmpty()
+            && bars.stream().allMatch(bar -> bar.faces().equals(List.of(face)) && bar.edge() != side)
+            && spreadsOnto(level, strip, face, side);
+    }
+
+    /** A corner strip's bar's halo on each of the two faces it lies against at its block's edge. */
+    private static List<Halos.Quad> cornerHalo(Level level, BlockPos strip, AABB box, StripLights.Bar bar) {
+        return bar.faces().stream()
+            .flatMap(face -> Halos.spread(box, face, bar.edge(), open(level, strip, face, bar.edge())).stream())
             .toList();
-        return new Bar(box.inflate(COVER), step, own, halo, new RunStretches.Bar(box, bar.faces(), bar.edge(), strip));
+    }
+
+    /**
+     * Which sides of a corner strip's bar on a face that face goes on past the strip's block, across the bar, for its
+     * halo to spread onto (docs/plan.md 4.6).
+     */
+    private static Halos.Open open(Level level, BlockPos strip, Direction face, Direction edge) {
+        Direction.Axis across = Halos.across(face, edge);
+        return new Halos.Open(spreadsOnto(level, strip, face, Direction.get(Direction.AxisDirection.NEGATIVE, across)),
+            spreadsOnto(level, strip, face, Direction.get(Direction.AxisDirection.POSITIVE, across)));
+    }
+
+    /**
+     * Whether a halo on a face of a block spreads onto the block beside it toward a side: that block shows no whole
+     * face toward it, as a wall would, and holds no strip, whose own halo covers it, and the block behind that one
+     * shows a whole face where the face goes on, as a floor does where no ledge drops away. Read as the run is walked,
+     * so a block placed or broken there shows in the halo once the run is walked again, within a second.
+     */
+    private static boolean spreadsOnto(Level level, BlockPos from, Direction face, Direction side) {
+        BlockPos beside = from.relative(side);
+        BlockPos behind = beside.relative(face);
+        return !level.getBlockState(beside).isFaceSturdy(level, beside, side.getOpposite(), SupportType.FULL)
+            && !StripLights.isLaid(level, beside)
+            && level.getBlockState(behind).isFaceSturdy(level, behind, face.getOpposite(), SupportType.FULL);
     }
 }
