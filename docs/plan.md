@@ -341,10 +341,11 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   Past that cap the panels' halos written last went, in the order the game drew the panels, which changes as the camera
   turns, so they could flicker; now the nearest panel's halos are written first, and none once Luminel's frame has no
   room (`VertexSink.room`), so it is the farthest panels' halos that are left out, the same ones frame after frame.
-  What is written over the light goes in the order the features handed it over, the laying ghost's, the chevrons' and
-  then the halos, as `GlowlineClient` starts the features, whichever of Luminel's batches each goes into, as since
-  0.1.0-alpha.8 they share its 8,192 quads a frame (alpha.9's `LitQuads.room` counts both), so past the cap the halos
-  are left out first, all but the last quad or two: a box of the ghost's or the chevrons' is left out whole where the
+  What is written over the light goes in the order the features handed it over, the laying ghost's, the chevrons',
+  the halos and then the panels' faces, as `GlowlineClient` starts the features, whichever of Luminel's batches each
+  goes into, as since 0.1.0-alpha.8 they share its 8,192 quads a frame (alpha.9's `LitQuads.room` counts both), so
+  past the cap the faces are left out first, a face left out still drawn beneath, then the halos, all but the last
+  quad or two: a box of the ghost's or the chevrons' is left out whole where the
   frame has no room for all its faces turned to the camera, at most three, and what comes after it may take the room it
   leaves.
   Each halo's corners are placed from the camera by the pose its panel's renderer drew the panel in, which from 1.21.1,
@@ -384,6 +385,30 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   run, 36.4,42.6,102.0 beside the white); from under the water the floor beside the red run is lit alike on every
   version (115.8,31.1,61.1 on 26.3-neoforge, 116.5,31.7,62.4 on 1.21.11-neoforge, 126.6,34.3,61.7 on 1.21.1-fabric,
   17 Nov 2026).
+- The panel's face is written over a light renderer's light as well, near the camera (`FaceDrawing`). Luminel reads
+  each surface's colour off the picture and takes a face no brighter than the game's light could make it for a lit
+  one: it has no mark of what the game drew at full brightness. Drawn within the frame's pass alone, the face's tiles
+  were relit by the light of the runs round them, so beside a red run at midnight the green swatch read
+  62,109,82 against 63,205,94 without Luminel, cream 251,132,150 against 251,222,173, light grey 201,115,188
+  against 202,207,217, grey and brown purple and dark red, and orange, yellow, cyan, red, magenta and pink lost 11 to
+  53 green; only the six with a full green or blue (lime, light blue, blue, purple, violet, white) kept their colours,
+  11 of 17 changed (the scratch panel bursts, 1.21.11-neoforge and 26.3-fabric, Luminel d71987d2 and d1b6293b, 1 Dec
+  2026; Luminel's still-drift fix steadied them, not their colour; on 1.21.1-fabric the light grey, cream and green
+  swatches kept theirs, 2 Dec 2026). The renderer still draws the face within the frame's pass, as it always has, and
+  hands it over as well, with the frame it draws it in, which places it from the camera; `OverLight.copyOnFaces` writes
+  it into `OverLight.Batches.onFaces` while Luminel draws over its light and nowhere else, exactly on the face beneath.
+  Luminel draws those quads back to front by their middles, which put the face's layers in any order: written 0.005
+  blocks out, over the face's own depth, the glass hid the swatches whose middles lay farther off than its own: seen
+  from the panel's south side, the top two rows of the colours page (26.3-fabric and 1.21.11-neoforge, 2 Dec 2026).
+  Lying exactly on the face, each layer's copy shows only where that layer is the face's topmost, as Luminel draws a
+  quad against the depth the face's renderer wrote, two steps of a 24-bit depth nearer than it lies; with a step more
+  for the depth's rounding, that stays under the 0.001 blocks between layers to 16.7 blocks. Faces whose middles lie
+  nearer than 15 blocks are written, their far corners at most 1.1 blocks farther, where a face is about 34 pixels tall
+  at 1280×720; the nearest first, each whole or not at all, and no more once the faces have taken 4,096 quads, half of
+  Luminel's 8,192 a frame, nine faces on the redstone page (424 quads each), or the frame has no room. Handed over after
+  the halos, they give up the room first, and a face left out is the face beneath, tinted, never gone nor drawn in part.
+  The moving light the renderer adds over a run's strips is still drawn within the frame's pass alone: a run lies in its
+  own light, which relights it in its own colour.
 - A run no panel lights glows all the same (Jan, 19 Nov 2026, overturning decision 12's "a strip no panel lights casts
   none"): laid, a strip glows full in its own colour, and its run casts the halo and, with Luminel, the coloured light a
   panel's still run in its strips' own colours would (`RunLights.still`), so nothing in it moves and the flashing limits

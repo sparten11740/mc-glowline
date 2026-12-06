@@ -29,7 +29,8 @@ import org.joml.Matrix4f;
  * terms of Minecraft 1.21.11 to 26.x: what it shows taken from its block entity each frame into a render state, then
  * drawn over the panel's casing as flat quads on a white texture at full brightness, their normal up, which the entity
  * shader lights fully, so tiles keep their colours on every face; and hands over the halos round its runs' bars, each
- * as strong as its real light does not show ({@link GlowLights}), to be drawn over that light ({@link HaloDrawing}).
+ * as strong as its real light does not show ({@link GlowLights}), to be drawn over that light ({@link HaloDrawing}),
+ * and its face, to be drawn over a light renderer's light as well ({@link FaceDrawing}).
  */
 public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlockEntity, LedPanelRenderer.State> {
     private static final Identifier WHITE = Mc.id("textures/misc/white.png");
@@ -102,6 +103,8 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         collector.submitCustomGeometry(pose, RenderTypes.entityCutout(WHITE), (last, consumer) -> draw(state,
             last.pose(), consumer));
         HaloDrawing.handOver(state.controller, pose.last().pose(), state.lights, state.shown);
+        FaceDrawing.handOver(state.controller, new Matrix4f(pose.last().pose()).mul(PanelFace.of(state.panel).frame()),
+            state.view, state.second);
     }
 
     private static void draw(State state, Matrix4f pose, VertexConsumer consumer) {

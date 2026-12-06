@@ -51,8 +51,11 @@ public final class PanelArt {
     private static final int[] OWN_STRIPES = {0xFFFF3040, 0xFFF2F6FB, 0xFF4070FF, 0xFFFFD840};
     /** The casing round the glass, in blocks on the face. */
     private static final double CASING_WIDTH = 0.025;
-    /** Lifts each layer off the one below it, in blocks. */
-    private static final float LAYER = 0.001F;
+    /**
+     * Lifts each layer off the one below it, in blocks; also how far a layer's copy over a light renderer's light may
+     * be drawn nearer than it lies and stay behind the layer over it ({@link FaceDrawing#FARTHEST}).
+     */
+    static final float LAYER = 0.001F;
     /** The tile looked at: how far its colour is brightened toward white, as a share, and how far out it stands. */
     private static final float LOOKED_LIGHTER = 0.25F;
     private static final double LOOKED_GROW = 0.006;

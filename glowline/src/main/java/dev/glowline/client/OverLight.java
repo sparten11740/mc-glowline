@@ -17,6 +17,8 @@ import org.joml.Matrix4f;
  * #overlay}), which is written into that batch of the quads the light renderer draws over its light once it has laid
  * it ({@link Batches}), while the renderer says it calls Glowline's drawing there; otherwise, and where no light
  * renderer takes the place of none, it is drawn within the frame as it always was, where that batch's drawing belongs.
+ * What a renderer draws within the frame's pass in any case, as the panel's face, it hands over as a copy ({@link
+ * #copyOnFaces}), written over the light as well and nowhere else.
  * A light renderer takes that place as the client starts, where its mod is loaded ({@link
  * dev.glowline.compat.Compat}). Luminel says so by its handle on the drawing, which says no once Luminel has stopped
  * calling it, so what waited for that call goes back to the frame's pass. Should what a feature handed over fail as it
@@ -24,10 +26,10 @@ import org.joml.Matrix4f;
  * within the frame for the rest of the session, said once in the log, and the renderer stops calling the drawing
  * ({@link Renderer#stopDrawingOverLight}), which would write nothing more. What was handed over first is written
  * first, whichever batch it goes into, as the batches share the most quads a renderer draws over its light in a frame,
- * so past that it is what was handed over last that loses its quads first: the halos, after the laying ghost and the
- * chevrons, in the order {@link GlowlineClient} starts the features; all but the last quad or two, which a box left
- * out whole, as the sink has no room for all its faces turned to the camera ({@link Boxes}), leaves to what is handed
- * over after it.
+ * so past that it is what was handed over last that loses its quads first: the panels' faces, after the halos, after
+ * the laying ghost and the chevrons, in the order {@link GlowlineClient} starts the features; all but the last quad or
+ * two, which a box left out whole, as the sink has no room for all its faces turned to the camera ({@link Boxes}),
+ * leaves to what is handed over after it.
  */
 public final class OverLight {
     /**
@@ -152,6 +154,16 @@ public final class OverLight {
     }
 
     /**
+     * Hands over a copy of what a feature's renderer draws on the faces of blocks within the frame's pass anyway, as
+     * the panel's face is, for a supplier to give each frame: written into {@link Batches#onFaces} as well while a
+     * light renderer draws over its light, so it shows there in its own colours over the light laid on the drawing
+     * beneath, and nowhere else, as the renderer's own drawing shows where none does, as it always did.
+     */
+    public static void copyOnFaces(Supplier<? extends LitQuads> copy) {
+        HANDED_OVER.add(new HandedOver(Batches::onFaces, copy));
+    }
+
+    /**
      * The hand-over {@link #onFaces} and {@link #overlay} make, each with the drawing of its own batch within the
      * frame: what a supplier gives each frame, to be written into a batch of the quads a light renderer draws over the
      * light it lays, while it says it will draw over that light; and what the frame's pass is given for it otherwise,
@@ -161,6 +173,14 @@ public final class OverLight {
     static Supplier<LitQuads> orInFrame(Function<Batches, VertexSink> batch, Supplier<? extends LitQuads> light) {
         HANDED_OVER.add(new HandedOver(batch, light));
         return () -> drawsOverLight() ? NOTHING : light.get();
+    }
+
+    /**
+     * Whether a copy handed over ({@link #copyOnFaces}) is written over the renderer's light in the frame being drawn,
+     * so a renderer hands over nothing that would be dropped unread: an answer for the whole frame.
+     */
+    public static boolean copying() {
+        return drawsOverLight();
     }
 
     /** Whether what is handed over is written over the renderer's light this frame: never once that has failed. */

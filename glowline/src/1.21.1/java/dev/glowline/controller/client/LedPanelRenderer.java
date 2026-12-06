@@ -24,7 +24,8 @@ import org.joml.Matrix4f;
  * Minecraft 1.21.1's terms: each frame, over the panel's casing, as flat quads on a white texture at full brightness,
  * their normal up, which the entity shader lights fully, so tiles keep their colours on every face; and hands over the
  * halos round its runs' bars, each as strong as its real light does not show ({@link GlowLights}), to be drawn over
- * that light ({@link HaloDrawing}).
+ * that light ({@link HaloDrawing}), and its face, to be drawn over a light renderer's light as well ({@link
+ * FaceDrawing}).
  */
 public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlockEntity> {
     private static final ResourceLocation WHITE = Mc.id("textures/misc/white.png");
@@ -41,11 +42,13 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         Matrix4f frame = new Matrix4f(at).mul(PanelFace.of(panel.getBlockState()).frame());
         PanelLook.Look look = PanelLook.of(panel);
         double ticks = DrawingClock.ticks();
-        PanelArt.draw(new Shapes(sink, frame), PanelLook.first(panel, look, ticks));
+        PanelArt.View first = PanelLook.first(panel, look, ticks);
+        PanelArt.draw(new Shapes(sink, frame), first);
         PanelArt.View second = PanelLook.second(panel, look, ticks);
         if (second != null) {
             PanelArt.draw(new Shapes(sink, new Matrix4f(frame).translate(1, 0, 0)), second);
         }
+        FaceDrawing.handOver(panel, frame, first, second);
         RunLights.Frame lights = RunLights.of(panel, look.control(), ticks);
         lights.lit().forEach(lit -> Boxes.draw(sink, at, lit.box(), lit.argb()));
         HaloDrawing.handOver(panel, at, lights, GlowLights.shown(panel, lights));

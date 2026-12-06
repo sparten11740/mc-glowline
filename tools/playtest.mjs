@@ -2283,6 +2283,71 @@ function checkGhostGlass(node) {
   }
 }
 
+// How far south of the player the panel colours check's floor lies, in blocks, as far west as the Luminel check's room
+// and beyond every other check's light; the swatches it reads on a panel lying on the floor facing north, each a tile's
+// middle as the block's own point, as PanelControls lays the paint drop's page out (light grey fourth along its third
+// row, cream second, green fifth along its first), with the name each reading goes by; and how far, 0-255 in any
+// channel, a swatch beside the red run the panel lights may be drawn from the same swatch once the run is broken, for
+// the face to keep its colours.
+const PANEL_COLOURS_SOUTH = 160;
+const PANEL_SWATCHES = [["grey", "light grey", 0.576, 0.668], ["cream", "cream", 0.274, 0.668],
+  ["green", "green", 0.727, 0.172]];
+const SWATCH_KEPT = 12;
+// How bright, 0-255 of green, each of those swatches must be drawn with the run broken, for the check to read the
+// swatches at all: about 190 and more on each, the black casing round the tiles about 20.
+const SWATCHES_SEEN = 150;
+// How far from the panel's middle the camera stands for the second reading, in blocks: within the 15 at which
+// FaceDrawing writes a face over Luminel's light, where Luminel's pull leaves the least depth between its layers.
+const PANEL_FAR = 14;
+
+// With Luminel installed, a panel's face keeps its colours beside the run it lights (docs/plan.md 4.6, decision 15):
+// at midnight, on black concrete, the light grey, cream and green swatches of a panel lighting a red run, seen from
+// above and from 14 blocks up the same line with the HUD hidden and the player looking away, are drawn about as they
+// are once the run is broken, with no light round the panel.
+function checkPanelColours(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - LUMINEL_WEST, z + PANEL_COLOURS_SOUTH];
+  const panel = [column + 1, y, row];
+  const look = `look ${column + 1.5},${y},${row + 0.5}`;
+  const near = `camera at ${column + 1.5},${y + 1.2},${row + 1.1} ${look}`;
+  const [up, back] = [PANEL_FAR * 2 / Math.sqrt(5), PANEL_FAR / Math.sqrt(5)];
+  const far = `camera at ${column + 1.5},${y + up},${row + 0.5 + back} ${look}`;
+  try {
+    must(node, `server fill ${column - 2} ${y - 1} ${row - 2} ${column + 4} ${y - 1} ${row + 8} `
+      + `minecraft:black_concrete; server fill ${column} ${y} ${row} ${column} ${y} ${row + 3} ${STRIP}[path=0]; `
+      + `server setblock ${panel.join(" ")} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}; `
+      + `server tp @p ${column + 1.5} ${y} ${row + 6.5} 180 0; server time set 18000; wait 5t; ${near}; wait 40t`);
+    const lit = { near: swatchColours(node, panel) };
+    must(node, `${far}; wait 20t`);
+    lit.far = swatchColours(node, panel);
+    must(node, `server fill ${column} ${y} ${row} ${column} ${y} ${row + 3} minecraft:air; wait 40t`);
+    const dark = { far: swatchColours(node, panel) };
+    must(node, `${near}; wait 20t`);
+    dark.near = swatchColours(node, panel);
+    const off = (one, other) => Math.max(...["r", "g", "b"].map((channel) => Math.abs(one[channel] - other[channel])));
+    const views = [["near", "from above"], ["far", `from ${PANEL_FAR} blocks`]];
+    const told = views.map(([view, from]) => `${from}: ` + PANEL_SWATCHES.map(([key, name]) =>
+      `${name} ${rgb(lit[view][key])} then ${rgb(dark[view][key])}`).join(", ")).join("; ");
+    const seen = views.map(([view, from]) => `${from}: ` + PANEL_SWATCHES.map(([key, name]) =>
+      `${name} ${rgb(dark[view][key])}`).join(", ")).join("; ");
+    const every = (test) => views.every(([view]) => PANEL_SWATCHES.every(([key]) => test(view, key)));
+    expect(every((view, key) => dark[view][key].g >= SWATCHES_SEEN), "with Luminel, a panel's swatches are read",
+      `with the run broken, ${seen}`);
+    expect(every((view, key) => off(lit[view][key], dark[view][key]) <= SWATCH_KEPT),
+      "with Luminel, a panel's light grey, cream and green swatches beside the red run it lights keep their colours, "
+        + "not relit by the run's light", `beside the run lit red, then with it broken, ${told}`);
+  } finally {
+    send(node, "?camera reset; ?server time set 1000");
+  }
+}
+
+/** The colours a panel lying on the floor facing north shows at its swatches the check reads, by their names. */
+function swatchColours(node, [px, y, pz]) {
+  const replies = mustAll(node, PANEL_SWATCHES.map(([key, , across, down]) =>
+    `pixels ${key}=@${px + across},${y + 0.07},${pz + down} r=0.02`).join("; "));
+  return Object.fromEntries(PANEL_SWATCHES.map(([key]) => [key, replies.find((reply) => reply[key])[key]]));
+}
+
 // How far west and south of the player the underwater check's pool lies, in blocks, beyond every other check's light,
 // which reaches 12 blocks; and how much redder, 0-255 of red over green, the water over the floor a pixel east of a
 // red run's strip must be drawn than beside a white run's, for the red halo to show through it: 18 where it shows,
@@ -2665,6 +2730,11 @@ const CHECKS = {
   "ghost-glass": {
     run: checkGhostGlass, smoke: false, readsLuminel: true, needs: "luminel",
     about: "with Luminel, the laying ghost and a chevron on stained glass show in front of it in their own colours",
+  },
+  "panel-colours": {
+    run: checkPanelColours, smoke: false, readsLuminel: true, needs: "luminel",
+    about: "with Luminel, a panel's swatches beside the red run it lights keep their colours, near and from 14 "
+      + "blocks, not relit by its light",
   },
 };
 
