@@ -49,7 +49,7 @@ final class StripBehaviour {
     /** How loud the click of a strip made or unmade its own indicator is. */
     private static final float INDICATOR_VOLUME = 0.6F;
     /** Every kind of strip, by which a strip the rules lay finds its block. */
-    private static final List<StripKind> KINDS = List.of(FaceKind.INSTANCE, CornerKind.INSTANCE);
+    private static final List<StripKind> KINDS = List.of(FaceKind.INSTANCE, CornerKind.INSTANCE, JunctionKind.INSTANCE);
 
     private StripBehaviour() {
     }
@@ -125,8 +125,7 @@ final class StripBehaviour {
         if (laid == null) {
             return null;
         }
-        StripKind kind = KINDS.stream().filter(one -> one.lays(laid.get(pos))).findFirst().orElseThrow();
-        return statesOf(context.getLevel(), kind, pos, laid);
+        return statesOf(context.getLevel(), kindOf(laid.get(pos)), pos, laid);
     }
 
     /**
@@ -141,9 +140,26 @@ final class StripBehaviour {
         return states;
     }
 
-    /** A strip block's state set to lie as given; any other block's as it is. */
+    /**
+     * A strip block's state set to lie as given, in the block of the strip's kind, under the same water and glowing as
+     * bright where that is another, as a strip becoming a junction is; any other block's as it is.
+     */
     private static BlockState stateOf(BlockState state, Laid strip) {
-        return state.getBlock() instanceof StripBlock block ? block.with(state, strip) : state;
+        if (!(state.getBlock() instanceof StripBlock block)) {
+            return state;
+        }
+        if (block.kind().lays(strip)) {
+            return block.with(state, strip);
+        }
+        StripBlock other = kindOf(strip).block();
+        BlockState fresh = other.defaultBlockState().setValue(StripStates.WATERLOGGED,
+            state.getValue(StripStates.WATERLOGGED)).setValue(StripStates.GLOW, state.getValue(StripStates.GLOW));
+        return other.with(fresh, strip);
+    }
+
+    /** The kind a strip, as the rules have it, is of. */
+    private static StripKind kindOf(Laid strip) {
+        return KINDS.stream().filter(kind -> kind.lays(strip)).findFirst().orElseThrow();
     }
 
     /**
@@ -327,11 +343,21 @@ final class StripBehaviour {
         strips.forEach((at, strip) -> set(level, at, strip));
     }
 
+    /**
+     * Sets a strip to lie as given, where it has changed; set in a block of another kind, it keeps its colour and all
+     * else its block entity held, which the game's new block would otherwise start afresh.
+     */
     private static void set(Level level, BlockPos at, Laid strip) {
         BlockState there = level.getBlockState(at);
         BlockState now = stateOf(there, strip);
-        if (now != there) {
-            level.setBlock(at, now, Block.UPDATE_ALL);
+        if (now == there) {
+            return;
+        }
+        StripBlockEntity.Kept kept = !now.is(there.getBlock())
+            && level.getBlockEntity(at) instanceof StripBlockEntity was ? was.kept() : null;
+        level.setBlock(at, now, Block.UPDATE_ALL);
+        if (kept != null && level.getBlockEntity(at) instanceof StripBlockEntity fresh) {
+            fresh.keep(kept);
         }
     }
 }

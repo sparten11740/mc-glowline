@@ -181,13 +181,32 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   facing out of the corner between them, from a quarter block out of it (4.6). The light reel lays strips on the floor
   only; corner strips carry no chevrons. Play tests `corner`, `corner-snap` and `corner-fades`; screenshots of a cove, a
   skirting and a room's corner turning down, lit red at midnight, were taken on 1.21.11 NeoForge (16 Nov 2026).
+- **Junctions** (asked for by Jan, 6 Dec 2026, with a third strip lying loose beside a run's bend; decision 19): a T, or
+  a cross where four strips meet, flat on one face. A strip laid by hand whose end meets the side of a strip lying flat
+  beside it on that end's face, whose ends both join strips already, plain at both (no end free to turn, none cut, none
+  going round a corner), turns that strip into a junction, with an arm to each strip it joins: the two of the strip it
+  was and one to the new strip, which runs straight out from it unless it joins another strip too; a strip laid against
+  a T's free side makes it a cross. Laying joins strips already running toward the new one first, then those with an
+  end free to turn, and only then such a side, so a strip laid by a run's end still bends that end round to it, and a
+  junction forms only by a run's middle or a bend, where a strip used to lie loose. Sneaking still lays a strip that
+  joins and turns nothing. Its arms are plain, never cut nor round, and join strips beside it on its face as a strip's
+  ends do; shears near an arm cut it off, the junction a strip again along its other two arms (a T, from a cross) and
+  the strip it joined there cut and capped, so a branch can be lit apart, and shears on that cut end mend it, the
+  junction taking its arm back. Once an arm joins no strip, as when the strip there is broken, the junction goes back
+  the same way, keeping the arms that join strips. Its own block, `led_strip_junction` ("LED Strip Junction" in lang),
+  with its shape as an integer state frozen as a strip's path is (`junction_shapes.json`, `JunctionShape`): 30 shapes,
+  each a face and the edge of it with no arm, or none for a cross; with the glow and waterlogging, 240 states, drawn
+  from one model per shape, its bars a strip's, from its face's middle out to each arm's edge. Everything else is a
+  strip's, as for the corner strip: the block entity, drops (one strip), dyes, indicators, Create and structures
+  turning it, its tags, Jade, its halo, laid out round its middle as any strip's (4.6), and the light it casts.
 
 ## 4. Colour, the controller and modes (milestone M2)
 
 ### 4.1 Runs and who owns them
 
-- A run is the strips joined end to end, found by walking the joints, bounded (256 strips, in the server config) and
-  never into unloaded chunks. Walking happens lazily, at most once a tick, after a strip in it is placed or removed by
+- A run is the strips joined end to end, branching at junctions (section 3), found by walking the joints out from one
+  strip, each strip known by its fewest joints from it, bounded (256 strips, in the server config) and never into
+  unloaded chunks. Walking happens lazily, at most once a tick, after a strip in it is placed or removed by
   any means (`onPlace` and removal, which commands, explosions, pistons, Create and WorldEdit all reach).
 - A per-level index from strip to controller lets a change find its run without scanning every controller.
 - A run has one controller: the first placed. A second controller touching it blinks its lamp grey, buzzes and controls
@@ -268,7 +287,8 @@ in the world, with no screen opening, every control a picture.
 
 Still, Breathe, Chase (soft-tailed comets), Rainbow (colours flowing along the run), Sparkle (twinkles), Club (pulses
 to a beat), Flicker (a candle), Fill and Alternate (two colours). Chase and Gauge count from the strip the controller
-touches, both ways when it touches mid-run or a ring. Each run's phase is offset by its controller's position, so
+touches, both ways when it touches mid-run or a ring, and out along every branch at a junction at once, each strip by
+its fewest joints from the controller, so a chase splits at a T (Jan, 6 Dec 2026). Each run's phase is offset by its controller's position, so
 parallel runs never form moving stripes.
 
 ### 4.5 Flashing limits and calm lights
@@ -1080,6 +1100,17 @@ Jan's ask for corner strips (16 Nov 2026), "build it fully", and what was chosen
     redstone lamp does, however fast the signal changes, outside the limits of 4.5 (Jan's call, 16 Nov 2026: "Someone
     who's doing that, empowering, utilizing Redstone in that way, wants it to flash that way"). A player builds the
     clock that flashes it on purpose; what a controller draws, and every mode, keeps the limits.
+19. A junction is a block of its own (`led_strip_junction`), not a property of the strip's: the strip's state is full
+    (decision 9) and a property of four values, no branch, either or both, would have made its 10,368 states 41,472,
+    as decision 17 kept a kind property off it. Kept in the strip's block entity, its arms would not turn with a
+    structure, which turns states only (a strip's cut ends are in its state for that, section 3), nor be drawn by its
+    block's model. Its own block's 240 states turn with everything a strip's do, with one model per shape. Its arms are
+    plain: shears take an arm off rather than cap it, so its state needs no end kinds, and a strip with an end cut or
+    going round a corner is never made one, as its arm there would lose what the end did. It forms only by laying
+    against a strip's side, after every way laying joined strips before, so a click that joined or turned a strip
+    before does the same now, and forms a junction only where its strip used to lie loose. It is walked, lit and cut
+    through the rules' `Laid` as the other two kinds are, its arms its ends, so a run's walk, its modes counting joints
+    out from the controller, and the halo's quarters take three and four arms as they take two.
 
 ## 14. Risks
 

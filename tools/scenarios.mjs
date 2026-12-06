@@ -9,14 +9,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { must, send, USE_DELAY } from "./blockpilot.mjs";
-import { CORNER, cornerPaths, STRIP, stripPaths, TREE } from "./nodes.mjs";
+import { CORNER, cornerPaths, JUNCTION, junctionShapes, STRIP, stripPaths, TREE } from "./nodes.mjs";
 
 const FOLDER = join(TREE, "src", "test", "resources", "scenarios");
 // Each kind of strip a block may hold, by its block's id: the key a scenario's expectation names such a strip's path
-// by, and its paths by their numbers, as its block state keeps them.
+// by, its paths by their numbers, and the property its block state keeps that number in.
 const KINDS = {
-  [STRIP]: { key: "path", paths: stripPaths() },
-  [CORNER]: { key: "corner", paths: cornerPaths() },
+  [STRIP]: { key: "path", paths: stripPaths(), property: "path" },
+  [CORNER]: { key: "corner", paths: cornerPaths(), property: "path" },
+  [JUNCTION]: { key: "junction", paths: junctionShapes(), property: "shape" },
 };
 // The hotbar slots the player holds a strip and shears in, as readyPlayer gives them.
 const STRIP_SLOT = 0;
@@ -69,16 +70,17 @@ export function playScenario(node, scenario, corner) {
 }
 
 /**
- * The strip of either kind a block holds, as Blockpilot's `block` reads it: the key its kind's path is named by, its
- * path by its ends ("down:north down:south", or a corner strip's "up-north:west up-north:east"), and the ends at which
- * it fills a corner round the outside of a block and those at which it is cut; nothing for no strip.
+ * The strip of any kind a block holds, as Blockpilot's `block` reads it: the key its kind's path is named by, its path
+ * by its ends ("down:north down:south", a corner strip's "up-north:west up-north:east", or a junction's arms'
+ * "down:north down:south down:west"), and the ends at which it fills a corner round the outside of a block and those at
+ * which it is cut, none for a junction; nothing for no strip.
  */
 export function stripIn(block) {
   const kind = KINDS[block.id];
   if (!kind) {
     return undefined;
   }
-  const path = kind.paths[Number(block.props.path)];
+  const path = kind.paths[Number(block.props[kind.property])];
   const ends = path.split(" ");
   const kinds = [block.props.first_end, block.props.second_end];
   const endsOf = (endKind) => ends.filter((end, i) => kinds[i] === endKind);
@@ -227,8 +229,7 @@ class Site {
 
 /**
  * What an expectation missed, as a line, when the strip found in its block, or none, is not what it asks for: a strip
- * of the kind its key names, its path its two ends, in either order, and the ends named for corners and cuts as many,
- * in any.
+ * of the kind its key names, its path its ends, in any order, and the ends named for corners and cuts as many, in any.
  */
 function missed(expected, found) {
   const sameEnds = (wanted, have) => wanted === undefined || [...wanted].sort().join() === [...have].sort().join();

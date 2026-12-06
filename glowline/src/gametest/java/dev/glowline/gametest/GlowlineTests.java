@@ -98,6 +98,11 @@ public final class GlowlineTests {
         tests.put("corner_strip_goes_when_unheld", CornerGameTests::goesWhenUnheld);
         tests.put("corner_strip_broken_alone", CornerGameTests::brokenAlone);
         tests.put("corner_strip_keeps_its_ends_when_turned", CornerGameTests::keepsItsEndsWhenTurned);
+        tests.put("junction_states_counted", JunctionGameTests::statesCounted);
+        tests.put("junction_made_by_laying_beside_a_run", JunctionGameTests::madeByLayingBesideARun);
+        tests.put("junction_a_strip_again_when_its_arm_goes", JunctionGameTests::aStripAgainWhenItsArmGoes);
+        tests.put("junction_lit_by_a_panel", JunctionGameTests::litByAPanel);
+        tests.put("junction_keeps_its_arms_when_turned", JunctionGameTests::keepsItsArmsWhenTurned);
         tests.put("controller_lights_its_run", ControllerGameTests::lightsItsRun);
         tests.put("controller_first_keeps_its_run", ControllerGameTests::firstKeepsItsRun);
         tests.put("controller_says_when_it_touches_no_run", ControllerGameTests::saysWhenItTouchesNoRun);
@@ -213,8 +218,8 @@ public final class GlowlineTests {
     }
 
     /**
-     * Glowline loads on a server and its GameTests run there: its strip block and its corner strip block are registered
-     * under their ids, and so is an item for every colour, under the name its table gives it.
+     * Glowline loads on a server and its GameTests run there: its strip block, its corner strip block and its junction
+     * block are registered under their ids, and so is an item for every colour, under the name its table gives it.
      */
     private static void loads(GameTestHelper helper) {
         if (Mc.block(Glowline.MOD_ID + ":led_strip") != Strips.block()) {
@@ -222,6 +227,9 @@ public final class GlowlineTests {
         }
         if (Mc.block(Glowline.MOD_ID + ":corner_led_strip") != Strips.cornerBlock()) {
             throw new IllegalStateException("glowline:corner_led_strip names no corner strip block");
+        }
+        if (Mc.block(Glowline.MOD_ID + ":led_strip_junction") != Strips.junctionBlock()) {
+            throw new IllegalStateException("glowline:led_strip_junction names no junction block");
         }
         List<String> unnamed = StripColours.ALL.stream()
             .filter(colour -> !BuiltInRegistries.ITEM.getKey(Strips.item(colour)).toString()

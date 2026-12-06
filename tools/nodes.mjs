@@ -57,6 +57,9 @@ export const STRIP = `${treeProperties().mod_id}:led_strip`;
 /** The corner strip's block's id: a strip's items lay it near an inside edge, and it drops the strip's. */
 export const CORNER = `${treeProperties().mod_id}:corner_led_strip`;
 
+/** The junction's block's id: a strip laid by hand against a run's side makes the strip there one (docs/plan.md 3). */
+export const JUNCTION = `${treeProperties().mod_id}:led_strip_junction`;
+
 /** The strip's paths by their numbers, each its two ends as strip_paths.json writes them ("down:north down:south"). */
 export function stripPaths() {
   return JSON.parse(readFileSync(join(TREE, "src", "test", "resources", "strip_paths.json"), "utf8")).paths;
@@ -68,6 +71,14 @@ export function stripPaths() {
  */
 export function cornerPaths() {
   return JSON.parse(readFileSync(join(TREE, "src", "test", "resources", "corner_paths.json"), "utf8")).paths;
+}
+
+/**
+ * The junction's shapes by their numbers, each its arms' ends as junction_shapes.json writes them
+ * ("down:north down:south down:west").
+ */
+export function junctionShapes() {
+  return JSON.parse(readFileSync(join(TREE, "src", "test", "resources", "junction_shapes.json"), "utf8")).shapes;
 }
 
 /**

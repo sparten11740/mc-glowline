@@ -2,6 +2,7 @@
   "block.glowline.corner_led_strip": "Corner LED Strip",
   "block.glowline.led_panel": "LED Panel",
   "block.glowline.led_strip": "LED Strip",
+  "block.glowline.led_strip_junction": "LED Strip Junction",
   "config.jade.plugin_glowline.panel": "LED Panel",
   "config.jade.plugin_glowline.strip": "LED Strip",
   "glowline.caption.alarm": "Alarm: a bell rings and the run pulses orange-red while a monster is near",

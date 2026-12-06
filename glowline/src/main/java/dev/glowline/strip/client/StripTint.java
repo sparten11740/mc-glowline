@@ -27,12 +27,13 @@ public final class StripTint {
     }
 
     /**
-     * Hands the tint of strips of either kind to the game, and has their tinted faces glow, through the loader's client
+     * Hands the tint of strips of every kind to the game, and has their tinted faces glow, through the loader's client
      * platform.
      */
     public static void register(ClientPlatform platform) {
         tintGlowing(platform, Strips::block);
         tintGlowing(platform, Strips::cornerBlock);
+        tintGlowing(platform, Strips::junctionBlock);
     }
 
     /** Hands the strip's tint to the game for a strip block, and has its tinted faces glow. */

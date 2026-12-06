@@ -146,6 +146,33 @@ public abstract class StripBlockEntity extends BlockEntity {
         noteLighting();
     }
 
+    /**
+     * What it keeps that stays with its strip as the strip's block changes kind, as a strip becomes a junction or a
+     * junction a strip again (docs/plan.md 3): its colour, the colour it shows and what lights it so, whether it is its
+     * own indicator, and its chevron.
+     */
+    public record Kept(StripColour colour, @Nullable StripColour shown, @Nullable BlockPos litBy, boolean indicator,
+        @Nullable StripPath.End chevron) {
+    }
+
+    /** What it keeps that goes with its strip into a block of another kind. */
+    Kept kept() {
+        return new Kept(colour, shown, litBy, indicator, chevron);
+    }
+
+    /** Takes what its strip kept in its block of another kind: saved, and sent to clients. */
+    void keep(Kept kept) {
+        colour = kept.colour();
+        shown = kept.shown();
+        litBy = kept.litBy();
+        indicator = kept.indicator();
+        chevron = kept.chevron();
+        setChanged();
+        noteChevron();
+        noteLighting();
+        tellClients();
+    }
+
     /** The colour it shows: the one something lights it in, else its own. */
     public StripColour shownColour() {
         return shown == null ? colour : shown;

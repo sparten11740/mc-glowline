@@ -17,9 +17,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * The strip feature's blocks and items: the LED strip block, the corner strip block, the block entity keeping either's
- * colour, and an item for each of their colours (see {@link StripColours}), laying either, registered through the
- * loader's platform and listed with the game's coloured blocks.
+ * The strip feature's blocks and items: the LED strip block, the corner strip block, the junction block, the block
+ * entity keeping each's colour, and an item for each of their colours (see {@link StripColours}), laying a strip or a
+ * corner strip, registered through the loader's platform and listed with the game's coloured blocks.
  */
 public final class Strips {
     /** How long a strip takes to break by hand, as a block's strength. */
@@ -29,6 +29,7 @@ public final class Strips {
 
     private static Supplier<LedStripBlock> block;
     private static Supplier<CornerStripBlock> cornerBlock;
+    private static Supplier<JunctionStripBlock> junctionBlock;
     private static Supplier<BlockEntityType<LedStripBlockEntity>> blockEntityType;
     /** The item a strip of each colour is laid from, by its colour. */
     private static final Map<StripColour, Supplier<Item>> ITEMS = new LinkedHashMap<>();
@@ -37,14 +38,17 @@ public final class Strips {
     }
 
     /**
-     * Registers the strip's block and the corner strip's, the block entity both keep, and the strip's items, which lay
-     * either, and lists the items in the creative menu in the table's order. The undyed item is registered last, so it
-     * is the one the game takes for the strip's block itself; the corner strip's block has no item of its own.
+     * Registers the strip's block, the corner strip's and the junction's, the block entity each keeps, and the strip's
+     * items, which lay a strip or a corner strip, and lists the items in the creative menu in the table's order. The
+     * undyed item is registered last, so it is the one the game takes for the strip's block itself; the corner strip's
+     * block and the junction's have no item of their own.
      */
     public static void register(Platform platform) {
         block = platform.block("led_strip", LedStripBlock::new, Strips::properties);
         cornerBlock = platform.block("corner_led_strip", CornerStripBlock::new, Strips::properties);
-        blockEntityType = platform.blockEntity("led_strip", LedStripBlockEntity::new, List.of(block, cornerBlock));
+        junctionBlock = platform.block("led_strip_junction", JunctionStripBlock::new, Strips::properties);
+        blockEntityType = platform.blockEntity("led_strip", LedStripBlockEntity::new,
+            List.of(block, cornerBlock, junctionBlock));
         List<StripColour> dyedFirst = new ArrayList<>(StripColours.ALL.subList(1, StripColours.ALL.size()));
         dyedFirst.add(StripColours.WARM_WHITE);
         dyedFirst.forEach(colour -> ITEMS.put(colour, platform.item(colour.item(),
@@ -63,7 +67,12 @@ public final class Strips {
         return cornerBlock.get();
     }
 
-    /** The block entity type of strips of either kind. */
+    /** The junction block, a T or a cross flat on one face. */
+    public static JunctionStripBlock junctionBlock() {
+        return junctionBlock.get();
+    }
+
+    /** The block entity type of strips of every kind. */
     public static BlockEntityType<LedStripBlockEntity> blockEntityType() {
         return blockEntityType.get();
     }

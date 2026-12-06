@@ -64,7 +64,7 @@ final class FaceKind implements StripKind {
     }
 
     @Override
-    public Map<BlockPos, Strip> meet(StripWorld world, BlockPos pos, BlockState state, boolean alone) {
+    public Map<BlockPos, Laid> meet(StripWorld world, BlockPos pos, BlockState state, boolean alone) {
         return StripLaying.meet(world, pos, StripStates.path(state), alone);
     }
 }

@@ -1,11 +1,13 @@
 // The strip's resources: its blockstate and a model for each way it can lie (each path with each pair of end kinds), an
 // item for each of its colours, their textures, what it drops, its tags and its names; and the same for the corner
-// strip, tucked into an edge where two faces meet, which the strip's items lay and which has none of its own. Their
-// paths come from strip_paths.json and corner_paths.json, which Java writes and freezes (StripPath, CornerPath), so
-// nothing here works them out again; their bars are drawn by the rules StripShapes and CornerShapes make them solid by.
+// strip, tucked into an edge where two faces meet, which the strip's items lay and which has none of its own, and for
+// the junction, a T or a cross a strip becomes where a strip laid by hand meets its side, which has none either. Their
+// paths come from strip_paths.json, corner_paths.json and junction_shapes.json, which Java writes and freezes
+// (StripPath, CornerPath, JunctionShape), so nothing here works them out again; their bars are drawn by the rules
+// StripShapes and CornerShapes make them solid by.
 // Its colours come from strip_colours.json, which the mod reads too (StripColours).
 import { png } from "./encoding.mjs";
-import { cornerPaths, stripColours, stripPaths } from "../nodes.mjs";
+import { cornerPaths, junctionShapes, stripColours, stripPaths } from "../nodes.mjs";
 
 /** An end by the name strip_paths.json gives it ("down:north"): the face it lies on and the edge it leaves that by. */
 function endNamed(name) {
@@ -336,9 +338,25 @@ function itemTexture(hex) {
   });
 }
 
+/** Every junction shape, by its number: its arms' ends, three or four on one face. */
+const JUNCTION_SHAPES = junctionShapes().map((shape) => shape.split(" ").map(endNamed));
+
+/** The junction's blockstate: one model for each shape, which every state of it shares, as the strip's. */
+function junctionBlockstate(modId) {
+  const variants = JUNCTION_SHAPES.map((ends, number) => [
+    `shape=${number}`, { model: `${modId}:block/led_strip_junction/${number}` },
+  ]);
+  return { variants: Object.fromEntries(variants) };
+}
+
+/** The model of a junction of a shape: a strip's bar out from its face's middle to each of its arms' edges. */
+function junctionModel(modId, ends, lighting) {
+  return modelOf(modId, ends.map(({ face, edge }) => element(box(span, face, edge), [face], lit(lighting))));
+}
+
 /**
- * One strip back when a strip or a corner strip breaks, unless an explosion destroys it; the block gives it the strip's
- * colour.
+ * One strip back when a strip, a corner strip or a junction breaks, unless an explosion destroys it; the block gives it
+ * the strip's colour.
  */
 function lootTable({ modId, format }) {
   const entries = [{ type: "minecraft:item", name: `${modId}:led_strip` }];
@@ -359,7 +377,21 @@ export function stripResources(out) {
   out.json("main", `data/${modId}/${format.blockTags}/holds_strips.json`, { values: [] });
   out.lang({ [`block.${modId}.led_strip`]: "LED Strip" });
   cornerResources(out);
+  junctionResources(out);
   stripRecipes(out);
+}
+
+/**
+ * Writes the junction's resources for a data format: its blockstate and models, what it drops (a strip, as one strip
+ * became it), and its name, its own so a player looking at one (with Jade) sees what kind it is.
+ */
+function junctionResources(out) {
+  const { modId, format } = out;
+  out.json("main", `assets/${modId}/blockstates/led_strip_junction.json`, junctionBlockstate(modId));
+  JUNCTION_SHAPES.forEach((ends, number) => out.json("main",
+    `assets/${modId}/models/block/led_strip_junction/${number}.json`, junctionModel(modId, ends, barLighting(format))));
+  out.json("main", `data/${modId}/${format.lootTables}/blocks/led_strip_junction.json`, lootTable(out));
+  out.lang({ [`block.${modId}.led_strip_junction`]: "LED Strip Junction" });
 }
 
 /**

@@ -1,0 +1,18 @@
+{
+  "about": "Shears near a T's arm cut it off, the T a strip again along the run and the strip it joined cut there; shears on that cut end mend it, and the T takes its arm back.",
+  "steps": [
+    {"fill": [[0, 0, 0], [7, 0, 7]], "block": "minecraft:stone"},
+    {"lay": {"click": [5, 0, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40}},
+    {"lay": {"click": [4, 0, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40}},
+    {"lay": {"click": [3, 0, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40}},
+    {"lay": {"click": [2, 0, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40}},
+    {"lay": {"click": [1, 0, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40}},
+    {"lay": {"click": [3, 0, 4], "face": "up", "hit": [0.5, 1, 0.5], "yaw": 180, "pitch": 40}},
+    {"shear": {"at": [3, 1, 3], "hit": [0.5, 0.03, 0.97]}},
+    {"shear": {"at": [3, 1, 4], "hit": [0.5, 0.03, 0.03]}}
+  ],
+  "expect": [
+    {"at": [3, 1, 3], "junction": "down:south down:west down:east"},
+    {"at": [3, 1, 4], "path": "down:north down:south", "cuts": []}
+  ]
+}

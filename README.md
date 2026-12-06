@@ -36,9 +36,11 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   a **Wide LED Panel**. A **Light Reel** is four sticks round a copper ingot.
 
 - **Lay strips** on any face. A new strip joins the strips beside it, straight on, round a turn, round a block's
-  corner or up a wall, with a snap and a spark. Sneak to lay one without turning the strips beside it. Holding a strip,
-  a faint ghost shows how it would lie and which strips beside it would turn. Laid, a strip glows in its own colour and
-  casts a soft glow round it; a panel beside its run adds patterns, brightness and colour picking.
+  corner or up a wall, with a snap and a spark. Lay one against the side of a run and the strip there becomes a T; a
+  fourth makes a cross, and a panel's patterns run out along every branch. Sneak to lay one without turning or joining
+  the strips beside it. Holding a strip, a faint ghost shows how it would lie and which strips beside it would turn.
+  Laid, a strip glows in its own colour and casts a soft glow round it; a panel beside its run adds patterns,
+  brightness and colour picking.
 - **Lay a cove**: aim right at the line where a ceiling meets a wall (or a floor meets a wall, or two walls meet) and a
   **corner strip** tucks into that edge instead. Then click anywhere on the next block, or on the last corner strip's
   end, and the next one follows on; in a room's corner it turns round by itself, and it goes down into a corner

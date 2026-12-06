@@ -1,5 +1,7 @@
 package dev.glowline.strip;
 
+import dev.glowline.strip.rules.JunctionShape;
+import dev.glowline.strip.rules.JunctionStrip;
 import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripPath;
 import java.util.ArrayList;
@@ -12,9 +14,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A strip's outline, as it is drawn: a bar out from the middle of each face it lies on to each of its ends, as
- * tools/resources/strip.mjs draws it, for aiming at the strip and breaking it. Nothing bumps into it, as nothing
- * bumps into rails (its block has no collision). The bit past its block that fills a corner round the outside of a
- * block is left out, a pixel outside its block.
+ * tools/resources/strip.mjs draws it, for aiming at the strip and breaking it; a junction's likewise, to each arm.
+ * Nothing bumps into it, as nothing bumps into rails (its block has no collision). The bit past its block that fills a
+ * corner round the outside of a block is left out, a pixel outside its block.
  */
 final class StripShapes {
     /** How thick a bar is, out from the face it lies on, in pixels. */
@@ -33,7 +35,10 @@ final class StripShapes {
     private static final int CHEVRON_ROWS = 3;
     private static final double CHEVRON_RISE = 0.5;
     /** Each path's bars, by its number, worked out once. */
-    private static final List<VoxelShape> BARS = StripPath.ALL.stream().map(StripShapes::bars).toList();
+    private static final List<VoxelShape> BARS = StripPath.ALL.stream().map(path -> shapeOf(path.arms())).toList();
+    /** Each junction shape's bars, by its number, worked out once. */
+    private static final List<VoxelShape> JUNCTION_BARS = JunctionShape.ALL.stream()
+        .map(shape -> shapeOf(shape.arms())).toList();
 
     private StripShapes() {
     }
@@ -43,16 +48,30 @@ final class StripShapes {
         return BARS.get(state.getValue(StripStates.PATH));
     }
 
+    /** A junction's shape, its bars out to each of its arms. */
+    static VoxelShape junction(JunctionShape shape) {
+        return JUNCTION_BARS.get(shape.number());
+    }
+
     /** The bars of a strip as it would lie, as its outline has them, from its block's corner. */
     static List<StripLights.Bar> bars(Strip strip) {
-        return strip.path().arms().stream()
+        return barsOf(strip.path().arms());
+    }
+
+    /** The bars of a junction, one out to each of its arms, from its block's corner. */
+    static List<StripLights.Bar> bars(JunctionStrip junction) {
+        return barsOf(junction.shape().arms());
+    }
+
+    private static List<StripLights.Bar> barsOf(List<StripPath.Arm> arms) {
+        return arms.stream()
             .map(arm -> new StripLights.Bar(arm(arm.face(), arm.edge()).bounds(), List.of(arm.face()), arm.edge()))
             .toList();
     }
 
-    private static VoxelShape bars(StripPath path) {
+    private static VoxelShape shapeOf(List<StripPath.Arm> arms) {
         VoxelShape shape = Shapes.empty();
-        for (StripPath.Arm arm : path.arms()) {
+        for (StripPath.Arm arm : arms) {
             shape = Shapes.or(shape, arm(arm.face(), arm.edge()));
         }
         return shape;

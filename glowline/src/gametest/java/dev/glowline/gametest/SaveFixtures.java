@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.glowline.strip.CornerStates;
+import dev.glowline.strip.JunctionStates;
 import dev.glowline.strip.StripBlock;
 import dev.glowline.strip.StripBlockEntity;
 import dev.glowline.strip.StripColour;
@@ -15,6 +16,7 @@ import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
 import dev.glowline.strip.rules.CornerPath;
 import dev.glowline.strip.rules.EndKind;
+import dev.glowline.strip.rules.JunctionShape;
 import dev.glowline.strip.rules.Laid;
 import dev.glowline.strip.rules.StripPath;
 import java.io.IOException;
@@ -35,8 +37,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * The save fixtures (docs/plan.md 10): strips as a release saved them, which every later build must load as they were.
  * Each run records this build's strips (every path once, the colours, every kind of end, some under water), each in a
- * cell walled in stone, and over them its corner strips likewise, as a structure with what each strip is beside it,
- * into the node's build folder;
+ * cell walled in stone, and over them its corner strips likewise, and over those its junctions, every shape once, as a
+ * structure with what each strip is beside it, into the node's build folder;
  * tools/fixtures.mjs freezes a release's into src/test/resources/fixtures/&lt;version&gt;/&lt;node&gt;/. And each run
  * loads every frozen fixture that a Minecraft version no newer than its own saved, through the game's own upgrade of
  * old data, and checks that each strip is as it was saved.
@@ -51,16 +53,20 @@ final class SaveFixtures {
     /** How many strips a row of cells holds, and how far apart cells are, in blocks: a wall of stone between. */
     private static final int ROW = 12;
     private static final int CELL = 2;
-    /** How high the cells of strips lie, and over them, on a floor of their roof, those of corner strips. */
+    /**
+     * How high the cells of strips lie, over them, on a floor of their roof, those of corner strips, and over those the
+     * junctions'.
+     */
     private static final int STRIPS_STOREY = 1;
     private static final int CORNERS_STOREY = 3;
+    private static final int JUNCTIONS_STOREY = 5;
     /** Every how many strips one lies under water. */
     private static final int UNDER_WATER = 5;
     /**
-     * The fixture's size, in blocks: every strip path's cell, walled, floored and roofed in stone, and over them every
-     * corner strip path's.
+     * The fixture's size, in blocks: every strip path's cell, walled, floored and roofed in stone, over them every
+     * corner strip path's, and over those every junction shape's.
      */
-    private static final BlockPos SIZE = new BlockPos(ROW * CELL + 1, CORNERS_STOREY + 2, ROW * CELL + 1);
+    private static final BlockPos SIZE = new BlockPos(ROW * CELL + 1, JUNCTIONS_STOREY + 2, ROW * CELL + 1);
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -128,7 +134,8 @@ final class SaveFixtures {
 
     /**
      * Every strip the fixture lays: a strip of every path in its cell, its ends of every kind in turn and its water
-     * going round them all; and over them a corner strip of every corner path likewise.
+     * going round them all; over them a corner strip of every corner path likewise; and over those a junction of every
+     * shape.
      */
     private static List<Laying> layings() {
         List<Laying> layings = new ArrayList<>();
@@ -146,6 +153,11 @@ final class SaveFixtures {
                 .setValue(CornerStates.FIRST_END, cornerKinds[number % cornerKinds.length])
                 .setValue(CornerStates.SECOND_END, cornerKinds[number / cornerKinds.length % cornerKinds.length])
                 .setValue(StripStates.WATERLOGGED, number % UNDER_WATER == 0), colourOf(number)));
+        }
+        for (int number = 0; number < JunctionShape.ALL.size(); number++) {
+            layings.add(new Laying(cellOf(number, JUNCTIONS_STOREY), Strips.junctionBlock().defaultBlockState()
+                .setValue(JunctionStates.SHAPE, number).setValue(StripStates.WATERLOGGED, number % UNDER_WATER == 0),
+                colourOf(number)));
         }
         return layings;
     }
@@ -180,8 +192,8 @@ final class SaveFixtures {
     }
 
     /**
-     * A strip of either kind in a block of the site as strips.json records it, its path by its ends, which tell a
-     * corner strip's from a strip's; or what lies there instead.
+     * A strip of any kind in a block of the site as strips.json records it, its path by its ends, which tell a corner
+     * strip's from a strip's, and a junction's by its three or four; or what lies there instead.
      */
     private static JsonObject describe(GameTestHelper helper, BlockPos at) {
         JsonObject strip = new JsonObject();
@@ -192,7 +204,7 @@ final class SaveFixtures {
             return strip;
         }
         Laid laid = block.laid(state);
-        strip.addProperty("path", laid.ends().get(0) + " " + laid.ends().get(1));
+        strip.addProperty("path", String.join(" ", laid.ends().stream().map(Object::toString).toList()));
         strip.addProperty("first_end", laid.at(laid.ends().get(0)).getSerializedName());
         strip.addProperty("second_end", laid.at(laid.ends().get(1)).getSerializedName());
         strip.addProperty("waterlogged", state.getValue(StripStates.WATERLOGGED));

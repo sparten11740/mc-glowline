@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import dev.glowline.strip.rules.CornerPath;
 import dev.glowline.strip.rules.EndKind;
 import dev.glowline.strip.rules.HandLaying;
+import dev.glowline.strip.rules.JunctionShape;
 import dev.glowline.strip.rules.Laid;
 import dev.glowline.strip.rules.StripPath;
 import java.io.IOException;
@@ -14,6 +15,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -30,8 +32,8 @@ import net.minecraft.core.Direction;
  * strips, each lay as a player does it: the block clicked, its face, the point clicked on it and where the player
  * looks, so nothing is left to aiming, which also tucks a corner strip into an edge where it lands near one; and shears
  * used on strips. Its expectations name a block and the path of the strip lying there, by its ends, or of the corner
- * strip, and where it fills a corner and where it is cut. Positions count from the corner of the empty site a GameTest
- * stands in.
+ * strip, or a junction's arms, and where it fills a corner and where it is cut. Positions count from the corner of the
+ * empty site a GameTest stands in.
  *
  * @param name the file's name, without .json
  */
@@ -169,12 +171,14 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
     }
 
     /**
-     * Each kind of strip an expectation names, by its key: "path" for a strip on a face ("down:north down:south"), and
-     * "corner" for a corner strip ("up-north:west up-north:east").
+     * Each kind of strip an expectation names, by its key: "path" for a strip on a face ("down:north down:south"),
+     * "corner" for a corner strip ("up-north:west up-north:east"), and "junction" for a junction, by its arms' ends
+     * ("down:north down:south down:west").
      */
     private static final Map<String, Naming> NAMINGS = Map.of(
         "path", new Naming(StripPath.End::parse, Scenario::stripPath),
-        "corner", new Naming(CornerPath.End::parse, Scenario::cornerPath));
+        "corner", new Naming(CornerPath.End::parse, Scenario::cornerPath),
+        "junction", new Naming(StripPath.End::parse, Scenario::junctionArms));
 
     /** Every scenario in the folder the builds name, by name. */
     public static List<Scenario> all() {
@@ -255,6 +259,16 @@ public record Scenario(String name, String about, List<Step> steps, List<Expecta
             throw new IllegalArgumentException("No path has the ends " + ends);
         }
         return path.ends();
+    }
+
+    /** A junction's arms by their ends, in any order, as "down:north down:south down:west": its ends. */
+    private static List<StripPath.End> junctionArms(String ends) {
+        List<StripPath.End> arms = Arrays.stream(ends.split(" ")).map(StripPath.End::parse).toList();
+        JunctionShape shape = JunctionShape.with(Set.copyOf(arms));
+        if (shape == null) {
+            throw new IllegalArgumentException("No junction has the arms " + ends);
+        }
+        return shape.ends();
     }
 
     /** A corner strip's path by its two ends, either way round, as "up-north:west up-north:east": its ends. */

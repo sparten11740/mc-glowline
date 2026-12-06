@@ -136,7 +136,7 @@ public final class StripLights {
      * StripLaying#lay}), as a light reel asks before it lays one; nothing where nothing holds one there.
      */
     @Nullable
-    public static Map<BlockPos, Strip> laying(Level level, BlockPos pos, Direction face, Direction facing, float pitch,
+    public static Map<BlockPos, Laid> laying(Level level, BlockPos pos, Direction face, Direction facing, float pitch,
         boolean alone) {
         return StripLaying.lay(new LevelStrips(level), pos, face, facing, pitch, alone);
     }

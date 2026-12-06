@@ -22,8 +22,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { basename, dirname, join, resolve } from "node:path";
 import { answers, GameGone, launcher, must, mustAll, REPLY_SECONDS, send, USE_DELAY } from "./blockpilot.mjs";
 import {
-  checkedIn, CORNER, cornerPaths, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties, nodes, ROOT, STRIP,
-  stripPaths, treeProperties,
+  checkedIn, CORNER, cornerPaths, JUNCTION, junctionShapes, LOADED_ON, LOADER_NAMES, loaderOf, nodeDir, nodeProperties,
+  nodes, ROOT, STRIP, stripPaths, treeProperties,
 } from "./nodes.mjs";
 import { playScenario, readyPlayer, scenarios, stripIn } from "./scenarios.mjs";
 
@@ -1510,6 +1510,44 @@ function checkHaloSpread(node) {
   }
 }
 
+// How far east and north of the player the junction check's run lies, in blocks, on a site of its own; the number of
+// the T on the floor with its gap to the north, as junction_shapes.json numbers it; and how high over the T the camera
+// looks straight down, in blocks, to see the run's far end two blocks off.
+const JUNCTION_EAST = 250;
+const JUNCTION_NORTH = 200;
+const TEE_GAP_NORTH = junctionShapes().indexOf("down:south down:west down:east");
+const JUNCTION_CAMERA_HEIGHT = 4;
+
+// A junction is drawn with an arm out to each strip it joins and none at its bare side, and a panel lights a run
+// through it, out along its branch (docs/plan.md 3, 4.1): a run on white concrete along x, its middle strip a T with
+// its gap to the north, two strips running south from it, and a red panel at the run's west end, looked straight down
+// on. The T's south arm, the branch's far strip and the run's far end are each drawn red, and at the T's bare north
+// side the floor shows through, far greener than the arm.
+function checkJunction(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [cx, cz] = [x + JUNCTION_EAST, z - JUNCTION_NORTH];
+  const tee = cx + 2;
+  must(node, `server tp @p ${tee + 0.5} ${y} ${cz + 6.5} 180 0; wait 60t; `
+    + `server fill ${cx - 2} ${y - 1} ${cz - 2} ${cx + 6} ${y - 1} ${cz + 4} minecraft:white_concrete; `
+    + `server fill ${cx} ${y} ${cz} ${cx + 4} ${y} ${cz} ${STRIP}[path=${WEST_TO_EAST}]; `
+    + `server setblock ${tee} ${y} ${cz} ${JUNCTION}[shape=${TEE_GAP_NORTH}]; `
+    + `server fill ${tee} ${y} ${cz + 1} ${tee} ${y} ${cz + 2} ${STRIP}[path=${SOUTH_TO_NORTH}]; `
+    + `server setblock ${cx - 1} ${y} ${cz} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}; wait 40t`);
+  try {
+    const bar = (east, south) => `@${east},${y + 0.05},${south} r=0.04`;
+    const pixels = must(node, `camera at ${tee + 0.5},${y + JUNCTION_CAMERA_HEIGHT},${cz + 1} look ${tee + 0.5},${y},`
+      + `${cz + 1}; wait 20t; pixels arm=${bar(tee + 0.5, cz + 0.8)} gap=${bar(tee + 0.5, cz + 0.2)} `
+      + `branch=${bar(tee + 0.5, cz + 2.5)} far=${bar(cx + 4.5, cz + 0.5)}`);
+    expect(shows(pixels.arm, "r") && shows(pixels.branch, "r") && shows(pixels.far, "r")
+      && pixels.gap.g >= pixels.arm.g + SEEN_IN_COLOUR,
+    "a T in a run is drawn with an arm out to each strip it joins, none at its bare side, and lit out along its branch",
+    `the T's arm drawn ${rgb(pixels.arm)}, its bare side ${rgb(pixels.gap)}, the branch's far strip `
+      + `${rgb(pixels.branch)}, the run's far end ${rgb(pixels.far)}`);
+  } finally {
+    send(node, "?camera reset");
+  }
+}
+
 // How far west and south of the player the far halo check's run lies, in blocks, clear of the other checks and well
 // within the 64 blocks round the player that runs nothing lights are walked in; how many strips it has; how far off
 // the check looks at it from, in blocks, past the 20 to 40 where a halo's lift off its floor stops being more than a
@@ -2704,6 +2742,10 @@ const CHECKS = {
   halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
   "loose-halo": {
     run: checkLooseHalo, smoke: false, about: "a run no panel lights casts a soft halo of its own colour all the same",
+  },
+  junction: {
+    run: checkJunction, smoke: false,
+    about: "a T in a run is drawn with its arms and lit with the run, out along its branch",
   },
   "halo-spread": {
     run: checkHaloSpread, smoke: false, without: "luminel",

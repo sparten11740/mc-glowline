@@ -1,0 +1,16 @@
+{
+  "about": "Laid sneaking against the middle of a run's side, a strip lies the way its layer looks and the run stays straight, no junction made.",
+  "steps": [
+    {"fill": [[0, 0, 0], [7, 0, 7]], "block": "minecraft:stone"},
+    {"lay": {"click": [5, 0, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40}},
+    {"lay": {"click": [4, 0, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40}},
+    {"lay": {"click": [3, 0, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40}},
+    {"lay": {"click": [2, 0, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40}},
+    {"lay": {"click": [1, 0, 3], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40}},
+    {"lay": {"click": [3, 0, 4], "face": "up", "hit": [0.5, 1, 0.5], "yaw": -90, "pitch": 40, "sneak": true}}
+  ],
+  "expect": [
+    {"at": [3, 1, 3], "path": "down:west down:east"},
+    {"at": [3, 1, 4], "path": "down:west down:east"}
+  ]
+}
