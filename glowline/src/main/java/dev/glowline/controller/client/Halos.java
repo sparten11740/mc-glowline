@@ -2,6 +2,7 @@ package dev.glowline.controller.client;
 
 import dev.glowline.client.VertexSink;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiPredicate;
@@ -16,8 +17,8 @@ import org.joml.Vector3f;
  * on that face, the run's colour showing faintly at the strip and fading across its block, and on where the face goes
  * on past it, so a run seems to light the floor or wall round it. A strip's halo on a face is laid out once for the
  * strip, round its middle, whichever ways its bars run, so a bend or a branch is covered once over and never twice, nor
- * the block inside a bend's corner, which two strips' halos reach ({@link #around}); a corner strip's beside each of
- * its bars, which lie along its block's edge ({@link #spread}).
+ * a block beside two strips or more of a run, as inside a bend's corner ({@link #around}); a corner strip's beside each
+ * of its bars, which lie along its block's edge ({@link #spread}).
  * Drawn into a version's way of writing vertices, the same on every version.
  */
 public final class Halos {
@@ -57,10 +58,11 @@ public final class Halos {
      * the block's edge away from any bar, so a bend's outer corner is lit as softly as its inner one and a branch adds
      * no quad over another; past each edge where the face goes on with nothing on it, a block further, fading to
      * nothing, or a block and a half where a bar runs out to that edge, the run ending there, so it ends as softly as
-     * its sides do, but only the half of the block beside toward the strip's own block where another strip of the run
-     * spreads onto that block too from a side, as the two strips either side of a bend do onto the block inside its
-     * corner, so that block is lit once, split along its diagonal from the corner they share; and past a corner of the
-     * block where the face goes on both ways and past the corner too. Each quad
+     * its sides do, but only the part of the block beside nearer the strip's own block where other strips of the run
+     * spread onto that block too, from its sides or from across it, as the two strips either side of a bend do onto the
+     * block inside its corner, or a run's strips round a block it turns about, so that block shows each spot once, as
+     * its nearest strip lights it; and past a corner of the block where the face goes on both ways and past the corner
+     * too. Each quad
      * winds round facing out of the face, so the side a player sees is its front: the game draws both sides of a quad
      * in the halo's layer on every version, but from 1.21.11 lights the back as facing the other way, at the ambient
      * share of an entity's light, 0.4. Each keeps its first corner at the strip's side of it and its third across from
@@ -74,7 +76,8 @@ public final class Halos {
      *                 behind that shows a whole face where the strip's face goes on, as a floor does
      * @param diagonal whether the face goes on so past a corner of the block too, given the two ways to it
      * @param shared   whether the block past an edge one way is lit too by another strip of the run past it toward a
-     *                 side, square to that way, lying on the same face with no bar running out to that block
+     *                 side, square to that way or that way itself, lying on the same face with no bar running out to
+     *                 that block
      */
     public static List<Quad> around(Vec3 origin, Direction face, Set<Direction> arms, Set<Direction> open,
         BiPredicate<Direction, Direction> diagonal, BiPredicate<Direction, Direction> shared) {
@@ -136,32 +139,61 @@ public final class Halos {
         }
 
         /**
-         * Past an edge of the face: its two halves, or where another strip of the run past the block there toward one
-         * side lights that block too, and the run does not end at this edge, the one triangle of it toward the strip's
-         * own block, the other strip lighting the rest; where strips lie past it toward both sides, its two halves.
+         * Past an edge of the face: its two halves, fading to nothing a reach further; or, where other strips of the
+         * run light the block there too, from its sides or from across it, and the run does not end at this edge, the
+         * part of that block nearer this strip's block than theirs (see {@link #nearest}).
          */
         List<Quad> past(Direction way, Set<Direction> arms, BiPredicate<Direction, Direction> shared) {
             List<Direction> sides = across(way);
-            List<Direction> sharing = sides.stream().filter(side -> shared.test(way, side)).toList();
-            if (sharing.size() == 1 && !arms.contains(way)) {
-                return List.of(sharedPast(way, sharing.get(0)));
+            boolean low = shared.test(way, sides.get(0));
+            boolean high = shared.test(way, sides.get(1));
+            boolean opposite = shared.test(way, way);
+            if (arms.contains(way) || !low && !high && !opposite) {
+                return sides.stream().map(side -> past(way, side, arms)).toList();
             }
-            return sides.stream().map(side -> past(way, side, arms)).toList();
+            return List.of(nearest(way, sides, low, high, opposite));
         }
 
         /**
-         * Past an edge of the face, where another strip of the run lights the block there too from a side: the
-         * triangle of that block between the corner the two strips share, the corner of the strip's block away from it
-         * and the block's corner across from the shared one, fading to nothing there, so the two triangles make the
-         * block whole once. A quad with its last corner twice over.
+         * Past an edge of the face, where other strips of the run light the block there too, the part of that block
+         * nearer this strip's block than theirs: across it only halfway where a strip lies across it, and along it
+         * toward a side only as far as across, where a strip lies there; each spot as strong as this strip's halo alone
+         * shows it, fading from the edge's share to nothing a block out, so the block shows every spot once, as its
+         * nearest strip lights it, and meets the blocks round it without a seam. Worked out along the edge, from its
+         * corner toward the first side to the other's, and across it, out from the edge; a quad, with its last corner
+         * twice over where three make it.
          */
-        Quad sharedPast(Direction way, Direction side) {
-            Point edgeMiddle = Point.MIDDLE.at(way, edge(way));
-            Point common = edgeMiddle.at(side, edge(side));
-            Point away = edgeMiddle.at(side.getOpposite(), edge(side.getOpposite()));
-            Point opposite = away.at(way, beyond(way, BEYOND));
-            return quad(new Point[] {common, opposite, away, away},
-                new float[] {AT_BLOCK_EDGE, 0, AT_BLOCK_EDGE, AT_BLOCK_EDGE});
+        Quad nearest(Direction way, List<Direction> sides, boolean low, boolean high, boolean opposite) {
+            double depth = opposite ? HALF : BEYOND;
+            List<double[]> spots = new ArrayList<>();
+            spots.add(new double[] {0, 0});
+            spots.add(new double[] {1, 0});
+            spots.add(new double[] {1, high ? 0 : depth});
+            if (low && high) {
+                spots.add(new double[] {HALF, HALF});
+            } else if (high) {
+                spots.add(new double[] {1 - depth, depth});
+            } else if (low) {
+                spots.add(new double[] {depth, depth});
+            }
+            spots.add(new double[] {0, low ? 0 : depth});
+            List<double[]> corners = new ArrayList<>();
+            spots.stream().filter(spot -> corners.isEmpty() || !Arrays.equals(spot, corners.get(corners.size() - 1))
+                && !Arrays.equals(spot, corners.get(0))).forEach(corners::add);
+            while (corners.size() < CORNERS) {
+                corners.add(corners.get(corners.size() - 1));
+            }
+            Point[] points = new Point[CORNERS];
+            float[] shares = new float[CORNERS];
+            double from = edge(sides.get(0));
+            double to = edge(sides.get(1));
+            for (int corner = 0; corner < CORNERS; corner++) {
+                double[] spot = corners.get(corner);
+                points[corner] = Point.MIDDLE.at(way, beyond(way, spot[1])).at(sides.get(0),
+                    from + (to - from) * spot[0]);
+                shares[corner] = (float) (AT_BLOCK_EDGE * (1 - spot[1] / BEYOND));
+            }
+            return quad(points, shares);
         }
 
         /** Past an edge of the face, the half of it toward one side, fading to nothing a reach further. */

@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiPredicate;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -19,9 +20,9 @@ import org.junit.jupiter.api.Test;
  * A strip's halo lies on the face its strip lies on: in each quarter of the face round its middle, whole at the middle
  * and along the bars bounding that quarter and fading to a share at the block's edge, so a straight strip, a bend and
  * a branch alike are covered once over; past each edge where the face goes on, a block further, fading out, and a block
- * and a half past a run's end, and the block inside a bend's corner lit once between the two strips beside it; past a
- * corner where the face goes on both ways and past it. A corner strip's halo lies beside its bars along its block's
- * edge.
+ * and a half past a run's end, and a block beside two strips or more of a run shown as its nearest strip lights it;
+ * past a corner where the face goes on both ways and past it. A corner strip's halo lies beside its bars along its
+ * block's edge.
  */
 class HalosTest {
     private static final float PIXEL = 1 / 16f;
@@ -111,31 +112,68 @@ class HalosTest {
     }
 
     /**
-     * A bend from south to east, its legs a strip running north to south below it and one running west to east beside
-     * it: the block inside its corner, south of the one and east of the other, both reach, is lit once over, each strip
-     * lighting the triangle of it toward its own block, at each spot as strongly as the stronger of the two strips'
-     * halos beside a straight stretch would be there, never the two together, so it shows no brighter than beside a
-     * straight stretch of the run and no seam where the triangles meet or where it meets the blocks round it.
+     * A block on the floor with strips of a run beside it on one side or more, each running along its side, as inside
+     * a bend's corner, either side of a block a run passes on both sides, or round a block a run turns about: the block
+     * shows each spot once, as strongly as the halo of the strip nearest it alone would there, fading from the share at
+     * that strip's side to nothing a block out, so it shows no brighter for two strips beside it, and no seam where
+     * their parts meet nor where it meets the blocks round it.
      */
     @Test
-    void theBlockInsideABendsCornerIsLitOnce() {
-        Set<Direction> eastOpen = EnumSet.of(Direction.EAST);
-        List<Halos.Quad> below = Halos.around(ORIGIN, Direction.DOWN, STRAIGHT, eastOpen, NO_CORNER,
-            (way, side) -> way == Direction.EAST && side == Direction.NORTH);
-        List<Halos.Quad> beside = Halos.around(new Vec3(1, 0, -1), Direction.DOWN,
-            EnumSet.of(Direction.WEST, Direction.EAST), EnumSet.of(Direction.SOUTH), NO_CORNER,
-            (way, side) -> way == Direction.SOUTH && side == Direction.WEST);
-        assertEquals(5, below.size());
-        assertEquals(5, beside.size());
-        List<Halos.Quad> inside = List.of(below.get(4), beside.get(4));
-        for (int u = 0; u < 10; u++) {
-            for (int v = 0; v < 10; v++) {
-                float across = (u + 0.25f) / 10;
-                float down = (v + 0.5f) / 10;
-                assertEquals(EDGE * (1 - Math.min(across, down)), litAt(inside, 1 + across, down), DELTA,
-                    "inside the corner at " + across + "," + down);
+    void aBlockBesideStripsOfARunShowsEachSpotAsItsNearestStripLightsIt() {
+        List<Set<Direction>> arrangements = List.of(EnumSet.of(Direction.WEST),
+            EnumSet.of(Direction.WEST, Direction.NORTH), EnumSet.of(Direction.WEST, Direction.EAST),
+            EnumSet.of(Direction.WEST, Direction.NORTH, Direction.EAST),
+            EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST));
+        arrangements.forEach(HalosTest::assertLitByNearest);
+    }
+
+    /**
+     * That the block at the origin, strips beside it on the sides given, shows each spot as its nearest strip does: at
+     * spots off every line a quad is split along, where a spot would count in both triangles.
+     */
+    private static void assertLitByNearest(Set<Direction> sides) {
+        List<Halos.Quad> lighting = lighting(sides);
+        for (int across = 0; across < 10; across++) {
+            for (int down = 0; down < 10; down++) {
+                float x = (across + 0.37f) / 10;
+                float z = (down + 0.71f) / 10;
+                assertEquals(EDGE * (1 - nearest(sides, x, z)), litAt(lighting, x, z), DELTA,
+                    "strips on " + sides + ", at " + x + "," + z);
             }
         }
+    }
+
+    /**
+     * The quads with which strips of a run lying on the floor beside the block at the origin, on the sides given and
+     * running along them, light it: each strip's halo past its edge toward the block, the others on those sides
+     * lighting it too.
+     */
+    private static List<Halos.Quad> lighting(Set<Direction> sides) {
+        List<Halos.Quad> lighting = new ArrayList<>();
+        for (Direction side : sides) {
+            Vec3 at = Vec3.atLowerCornerOf(BlockPos.ZERO.relative(side));
+            Set<Direction> along = EnumSet.of(side.getClockWise(), side.getCounterClockWise());
+            List<Halos.Quad> halo = Halos.around(at, Direction.DOWN, along, EnumSet.of(side.getOpposite()), NO_CORNER,
+                (way, other) -> sides.contains(other));
+            lighting.addAll(halo.subList(4, halo.size()));
+        }
+        return lighting;
+    }
+
+    /** How far a spot in the block at the origin lies from the nearest of its sides given, in blocks. */
+    private static float nearest(Set<Direction> sides, float x, float z) {
+        float nearest = Float.MAX_VALUE;
+        for (Direction side : sides) {
+            float away = switch (side) {
+                case WEST -> x;
+                case EAST -> 1 - x;
+                case NORTH -> z;
+                case SOUTH -> 1 - z;
+                default -> Float.MAX_VALUE;
+            };
+            nearest = Math.min(nearest, away);
+        }
+        return nearest;
     }
 
     /** Past a corner where the floor goes on both ways and past it, one more quad fades out from the corner. */

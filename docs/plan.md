@@ -323,10 +323,12 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   the middle and along the bars bounding it and 30% at the block's edge away from them, so a bend's outer corner is lit
   as softly as its inner one and a branch adds no quad over another; then a block further past each edge where the face
   goes on (the block beside showing no whole face to the strip, no wall, holding no strip, whose own halo covers it, and
-  the one behind it a whole face, no drop), fading to nothing, and a block and a half past a run's end, but where the
-  strips either side of a bend both reach the block inside its corner, each only the triangle of it toward its own
-  block, split from the corner they share, so that block is lit once and shows no brighter square; and past a corner of
-  the block where the face goes on both ways and past it (`Halos.around`, `HalosTest`, the play check `halo-spread`). A
+  the one behind it a whole face, no drop), fading to nothing, and a block and a half past a run's end, but where
+  strips of a run reach a block from two sides or more, each only the part of it nearer its own block, so the block
+  shows each spot once, as its nearest strip lights it, and no brighter square: inside a bend's corner, between two
+  strips across a block from each other, round a block a run turns about or between a T's and a cross's branches (a
+  dark wedge showed there, the strips' halves over each other, 7 Dec 2026); and past a corner of the block where the
+  face goes on both ways and past it (`Halos.around`, `HalosTest`, the play check `halo-spread`). A
   corner strip's lies beside its bars along its block's edge, spreading the same way across the face and onto the next
   block (`Halos.spread`). Where the face goes on is read as the run is walked, so a block placed or broken beside a run
   shows in its halo within a second. Four to sixteen quads a strip face where four were, all in Luminel's one frame of
