@@ -4,16 +4,13 @@
 // picture its colour (controller/client).
 import { stripColours } from "../nodes.mjs";
 import { png } from "./encoding.mjs";
-import { CASING } from "./strip.mjs";
+import { CASING, channels } from "./strip.mjs";
 
-// The dark glass of the panel's face, and the colours of the tiles its item shows, as its face does; its casing is the
-// strip's channel's dark plastic (CASING).
+// The dark glass of the panel's face, and the colours of the tiles its item shows, as its face does: strip colours, by
+// their names in the table, so the item follows it; its casing is the strip's channel's dark plastic (CASING).
 const GLASS = [0x09, 0x0a, 0x0d, 255];
-const ITEM_TILES = [
-  [0xff, 0x30, 0x40], [0xff, 0xd8, 0x40], [0x40, 0xd0, 0x60],
-  [0x30, 0xe0, 0xd0], [0x40, 0x70, 0xff], [0xff, 0x40, 0xd0],
-  [0xff, 0xe2, 0xb0], [0xe6, 0xf0, 0xff], [0x9a, 0xa0, 0xae],
-];
+const ITEM_TILES = ["red", "yellow", "green", "cyan", "blue", "magenta", "warm_white", "white", "gray"]
+  .map((name) => channels(stripColours().find((colour) => colour.name === name).rgb));
 const WHITE = [255, 255, 255, 255];
 
 // How thick the panel is, in pixels, out from what it hangs on (as PanelFace.THICKNESS).

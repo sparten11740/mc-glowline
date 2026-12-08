@@ -13,7 +13,7 @@
     {"name": "light_gray", "item": "light_gray_led_strip", "rgb": "CDD2DC", "label": "Light Gray LED Strip"},
     {"name": "cyan", "item": "cyan_led_strip", "rgb": "30E0D0", "label": "Cyan LED Strip"},
     {"name": "purple", "item": "purple_led_strip", "rgb": "A458FF", "label": "Purple LED Strip"},
-    {"name": "blue", "item": "blue_led_strip", "rgb": "4070FF", "label": "Blue LED Strip"},
+    {"name": "blue", "item": "blue_led_strip", "rgb": "2040FF", "label": "Blue LED Strip"},
     {"name": "brown", "item": "brown_led_strip", "rgb": "C07840", "label": "Amber LED Strip"},
     {"name": "green", "item": "green_led_strip", "rgb": "40D060", "label": "Green LED Strip"},
     {"name": "red", "item": "red_led_strip", "rgb": "FF3040", "label": "Red LED Strip"},

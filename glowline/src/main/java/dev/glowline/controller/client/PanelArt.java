@@ -48,7 +48,7 @@ public final class PanelArt {
     /** How long the pulse's dot takes to run along its line, in ticks. */
     private static final double PULSE_TICKS = 30;
     /** The colours striped across the run's own colours' swatch, as a hand-laid pattern might be. */
-    private static final int[] OWN_STRIPES = {0xFFFF3040, 0xFFF2F6FB, 0xFF4070FF, 0xFFFFD840};
+    private static final int[] OWN_STRIPES = {0xFFFF3040, 0xFFF2F6FB, 0xFF2040FF, 0xFFFFD840};
     /** The casing round the glass, in blocks on the face. */
     private static final double CASING_WIDTH = 0.025;
     /**

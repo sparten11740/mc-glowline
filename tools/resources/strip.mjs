@@ -322,12 +322,17 @@ function iconStrip(across, along, length, colour) {
   return [...colour, Math.round(GLOW_INNER * (1 - (out - ICON_CASING) / (ICON_GLOW - ICON_CASING)) + GLOW_OUTER)];
 }
 
+/** A colour's red, green and blue, from its six hex digits, as the strip colours' table gives it. */
+export function channels(hex) {
+  return [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
+}
+
 /**
  * An item's texture: the strip corner to corner, its chips lit in its colour (six hex digits), a soft glow of it round
  * the strip and a spark at its top right end, so a strip in an inventory looks lit.
  */
 function itemTexture(hex) {
-  const colour = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
+  const colour = channels(hex);
   const length = Math.hypot(ICON_TO[0] - ICON_FROM[0], ICON_TO[1] - ICON_FROM[1]);
   const [alongX, alongY] = [(ICON_TO[0] - ICON_FROM[0]) / length, (ICON_TO[1] - ICON_FROM[1]) / length];
   return png(16, 16, (x, y) => {
