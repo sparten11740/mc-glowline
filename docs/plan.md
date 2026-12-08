@@ -1,7 +1,7 @@
 # Glowline: plan
 
-Glowline is the useful LED strip: strips that lie on any face, join up like train track without any tool, and glow in
-colours and moving patterns, set by pictures on a controller or by redstone; and strips that do work in survival,
+Glowline is the useful LED strip: strips that lie on any face, join up any way they are laid, without any tool, and glow
+in colours and moving patterns, set by pictures on a controller or by redstone; and strips that do work in survival,
 showing a redstone level, a chest's fill or nearby monsters, and leading the way home through a cave. It grows out of
 Skyliners' hand-laid LED strips (`LedStripLineBlock`, `StripPath`) and its LED panel (`LedSetting`, `LedLights`).
 

@@ -7,7 +7,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 description='''
-LED strips that lie on any face, join up like train track and glow in warm white or any dye colour.
+LED strips that join up any way you lay them, in any dye color or warm white.
 '''
 
 # Forge from 47.1, so NeoForge 47.1, which reports itself as Forge 47.1, loads the jar too.

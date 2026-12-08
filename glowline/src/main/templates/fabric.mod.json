@@ -3,7 +3,7 @@
   "id": "${mod_id}",
   "version": "${mod_version}",
   "name": "${mod_name}",
-  "description": "LED strips that lie on any face, join up like train track and glow in warm white or any dye colour.",
+  "description": "LED strips that join up any way you lay them, in any dye color or warm white.",
   "license": "${mod_license}",
   "environment": "*",
   "entrypoints": {
