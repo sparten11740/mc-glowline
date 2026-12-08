@@ -85,12 +85,14 @@ repositories {
     mavenCentral()
 }
 
-// The mod's own properties, which every loader's metadata template takes beside its loader's own.
+// The mod's own properties, which every loader's metadata template takes beside its loader's own, and the Luminel
+// version Glowline is built against, which the templates accept (docs/plan.md decision 15).
 extra["modMetadata"] = mapOf(
     "mod_id" to modId,
     "mod_name" to parent!!.property("mod_name").toString(),
     "mod_version" to modVersion,
     "mod_license" to rootProject.property("mod_license").toString(),
+    "luminel_api_version" to parent!!.property("luminel_api_version").toString(),
 )
 
 tasks.named<Test>("test") {

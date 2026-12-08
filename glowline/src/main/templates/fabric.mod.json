@@ -24,9 +24,9 @@
     "modmenu": "*",
     "computercraft": "*",
     "team_reborn_energy": "*",
-    "luminel": ">=1.0.0-alpha.1 <2.0.0-"
+    "luminel": "${luminel_api_version}"
   },
   "breaks": {
-    "luminel": ["<1.0.0-alpha.1", ">=2.0.0-"]
+    "luminel": ["<${luminel_api_version}", ">${luminel_api_version}"]
   }
 }
