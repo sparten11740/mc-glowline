@@ -909,10 +909,10 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the very alpha Glowline compiles against, exactly (`luminel_api_version`, which the metadata templates take), as Jan
-    ruled on 8 Dec 2026 that any of Luminel's alphas may break its API: NeoForge's `[1.0.0-alpha.1]`; Fabric `suggests`
-    `1.0.0-alpha.1` and `breaks` it below and above it (either breaks), as Fabric enforces no `suggests`: breaking only
-    from `0.2.0-` until 17 Nov 2026, it loaded beside alpha.2 to alpha.5, whose frames take no quads, and every halo
-    vanished for the session. Each new alpha moves the pin and replays Glowline's Luminel play checks. From Luminel
+    ruled on 8 Dec 2026 that any of Luminel's alphas may break its API: NeoForge's `[1.0.0-alpha.2]`; Fabric `suggests`
+    `1.0.0-alpha.2` and `breaks` it below and above it (either breaks), as Fabric enforces no `suggests`: breaking only
+    from `0.2.0-` until 17 Nov 2026, it loaded beside 0.1.0-alpha.2 to alpha.5, whose frames take no quads, and every
+    halo vanished for the session. Each new alpha moves the pin and replays Glowline's Luminel play checks. From Luminel
     1.0.0 the range is the major again, from the version Glowline compiles against, as within a major Luminel's API only
     grows: NeoForge's below 2.0's first alpha (`2-alpha`), as Maven counts a version's alphas before it. During 0.x,
     whose minors might change the API, the range was the minor, `[0.2.0-alpha.1,0.3-alpha)` last, and for 1.0.0-alpha.1
@@ -986,7 +986,8 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     to 1.0.0-alpha.1 (Jan, 8 Dec 2026), the first alpha of Luminel's 1.0, whose API is 0.2's but for `keptGroup`,
     renamed `existingGroup`, and two lights' options left as they were (`Light.smooth`, `Light.standInShare`), none of
     which Glowline calls; its range the major from it at first, pinned to it the same day once Jan ruled that
-    any alpha may break the API. The first range, Jan's `[0.1,1)` started at an alpha, took
+    any alpha may break the API. And to 1.0.0-alpha.2 (Jan, 8 Dec 2026), which adds only `LightGroup.inSightFor`,
+    which Glowline does not call. The first range, Jan's `[0.1,1)` started at an alpha, took
     every 0.x; it was narrowed to the minor on 16 Nov 2026, as
     Luminel's guide now asks, and to the alpha Glowline is built against the same day, once Luminel's versions said its
     API. Each panel keeps one Luminel group, leased, its
