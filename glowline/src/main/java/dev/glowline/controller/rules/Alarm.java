@@ -6,8 +6,8 @@ package dev.glowline.controller.rules;
  * dropping lower; in its calm form, steady at full, the bell and the lamp's picture saying it alone.
  */
 public final class Alarm {
-    /** The alarm's colour, as red, green and blue: orange-red. */
-    public static final int COLOUR = 0xFF4422;
+    /** The alarm's color, as red, green and blue: orange-red. */
+    public static final int COLOR = 0xFF4422;
     /** How long a pulse takes, in ticks, and the least it dims to, as a share of full. */
     private static final double PULSE_TICKS = 30;
     private static final double LEAST = 0.45;
@@ -18,9 +18,9 @@ public final class Alarm {
     /** The alarm's light at so many ticks, as red, green and blue; steady in its calm form. */
     public static int light(double tick, boolean calm) {
         if (calm) {
-            return COLOUR;
+            return COLOR;
         }
         double wave = 0.5 + 0.5 * Math.cos(2 * Math.PI * tick / PULSE_TICKS);
-        return Mode.scaled(COLOUR, LEAST + (1 - LEAST) * wave);
+        return Mode.scaled(COLOR, LEAST + (1 - LEAST) * wave);
     }
 }

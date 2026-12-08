@@ -33,7 +33,7 @@ import snownee.jade.api.ui.IElementHelper;
 /**
  * What Jade's tooltip says of a strip or an LED Panel, worked out on the client from the blocks it already has, so a
  * server without Jade serves it as well: how many strips the run has (all a panel lights, for a panel, its linked runs
- * too), beside a strip; and where a panel lights them, the one the server told each strip of, the colour shown as a
+ * too), beside a strip; and where a panel lights them, the one the server told each strip of, the color shown as a
  * swatch with the mode's name, beside the panel; what redstone does to them, beside redstone dust; and the alarm, armed
  * or ringing, beside a bell. The run is walked again at most once a second, for the block looked at.
  */
@@ -58,14 +58,14 @@ public enum LightsTooltip implements IBlockComponentProvider {
         @Override
         Lit look(Level level, BlockPos pos) {
             PanelBlockEntity panel = PanelBlock.controllerAt(level, pos);
-            return panel == null ? new Lit(0, null, OWN_COLOURS)
-                : new Lit(panel.lit(level).size(), panel.getBlockPos(), OWN_COLOURS);
+            return panel == null ? new Lit(0, null, OWN_COLORS)
+                : new Lit(panel.lit(level).size(), panel.getBlockPos(), OWN_COLORS);
         }
     };
 
     /**
-     * What a look found: how many strips the run has, where the panel lighting them is or nothing, and the colour a
-     * strip looked at shows, as red, green and blue, or {@link #OWN_COLOURS} for a panel.
+     * What a look found: how many strips the run has, where the panel lighting them is or nothing, and the color a
+     * strip looked at shows, as red, green and blue, or {@link #OWN_COLORS} for a panel.
      */
     record Lit(int strips, @Nullable BlockPos panel, int shown) {
     }
@@ -79,9 +79,9 @@ public enum LightsTooltip implements IBlockComponentProvider {
 
     /** How long a look is kept, in ticks, before the run is walked again. */
     private static final long LOOK_TICKS = 20;
-    /** The colour drawn for a run in its own colours, where no one colour is shown: none, a run's colours then. */
-    private static final int OWN_COLOURS = -1;
-    /** The swatch a colour is shown by, a filled square, and those a run's own colours are: red, green and blue. */
+    /** The color drawn for a run in its own colors, where no one color is shown: none, a run's colors then. */
+    private static final int OWN_COLORS = -1;
+    /** The swatch a color is shown by, a filled square, and those a run's own colors are: red, green and blue. */
     private static final String SWATCH = "\u25A0";
     private static final int[] OWN_SWATCHES = {0xFF3030, 0x40E040, 0x4060FF};
 
@@ -108,8 +108,8 @@ public enum LightsTooltip implements IBlockComponentProvider {
             return;
         }
         LightSetting shown = panel.shown();
-        int colour = shown.colour() != null ? shown.colour().rgb() : lit.shown();
-        line(tooltip, "glowline:led_panel", Component.empty().append(swatch(colour)).append(" ")
+        int color = shown.color() != null ? shown.color().rgb() : lit.shown();
+        line(tooltip, "glowline:led_panel", Component.empty().append(swatch(color)).append(" ")
             .append(Component.translatable("glowline.mode." + shown.mode().name().toLowerCase(Locale.ROOT))));
         if (shown.redstone() != RedstoneSetting.OFF) {
             line(tooltip, "minecraft:redstone", Component.translatable("glowline.redstone."
@@ -123,7 +123,7 @@ public enum LightsTooltip implements IBlockComponentProvider {
 
     /** The alarm ringing, in its own orange-red. */
     private static Component ringing() {
-        return Component.translatable("glowline.jade.alarm_ringing").withStyle(style -> style.withColor(Alarm.COLOUR));
+        return Component.translatable("glowline.jade.alarm_ringing").withStyle(style -> style.withColor(Alarm.COLOR));
     }
 
     /** The look at a block, as kept where it is the same block looked at by the same tooltip less than a second ago. */
@@ -139,9 +139,9 @@ public enum LightsTooltip implements IBlockComponentProvider {
         return lit;
     }
 
-    /** A swatch of a colour, or of a run's own colours. */
+    /** A swatch of a color, or of a run's own colors. */
     private static MutableComponent swatch(int rgb) {
-        if (rgb != OWN_COLOURS) {
+        if (rgb != OWN_COLORS) {
             return Component.literal(SWATCH).withStyle(style -> style.withColor(rgb));
         }
         MutableComponent swatches = Component.empty();

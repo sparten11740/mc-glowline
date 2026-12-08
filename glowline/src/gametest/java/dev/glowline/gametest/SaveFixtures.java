@@ -10,8 +10,8 @@ import dev.glowline.strip.CornerStates;
 import dev.glowline.strip.JunctionStates;
 import dev.glowline.strip.StripBlock;
 import dev.glowline.strip.StripBlockEntity;
-import dev.glowline.strip.StripColour;
-import dev.glowline.strip.StripColours;
+import dev.glowline.strip.StripColor;
+import dev.glowline.strip.StripColors;
 import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
 import dev.glowline.strip.rules.CornerPath;
@@ -36,7 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The save fixtures (docs/plan.md 10): strips as a release saved them, which every later build must load as they were.
- * Each run records this build's strips (every path once, the colours, every kind of end, some under water), each in a
+ * Each run records this build's strips (every path once, the colors, every kind of end, some under water), each in a
  * cell walled in stone, and over them its corner strips likewise, and over those its junctions, every shape once, as a
  * structure with what each strip is beside it, into the node's build folder;
  * tools/fixtures.mjs freezes a release's into src/test/resources/fixtures/&lt;version&gt;/&lt;node&gt;/. And each run
@@ -57,16 +57,16 @@ final class SaveFixtures {
      * How high the cells of strips lie, over them, on a floor of their roof, those of corner strips, and over those the
      * junctions'.
      */
-    private static final int STRIPS_STOREY = 1;
-    private static final int CORNERS_STOREY = 3;
-    private static final int JUNCTIONS_STOREY = 5;
+    private static final int STRIPS_STORY = 1;
+    private static final int CORNERS_STORY = 3;
+    private static final int JUNCTIONS_STORY = 5;
     /** Every how many strips one lies under water. */
     private static final int UNDER_WATER = 5;
     /**
      * The fixture's size, in blocks: every strip path's cell, walled, floored and roofed in stone, over them every
      * corner strip path's, and over those every junction shape's.
      */
-    private static final BlockPos SIZE = new BlockPos(ROW * CELL + 1, JUNCTIONS_STOREY + 2, ROW * CELL + 1);
+    private static final BlockPos SIZE = new BlockPos(ROW * CELL + 1, JUNCTIONS_STORY + 2, ROW * CELL + 1);
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -128,8 +128,8 @@ final class SaveFixtures {
             : name + ": " + wrong.size() + " of " + saved.size() + " strips, the first " + wrong.get(0);
     }
 
-    /** A strip the fixture lays: the cell it lies in, how it lies, and the colour it is laid in. */
-    private record Laying(BlockPos cell, BlockState state, StripColour colour) {
+    /** A strip the fixture lays: the cell it lies in, how it lies, and the color it is laid in. */
+    private record Laying(BlockPos cell, BlockState state, StripColor color) {
     }
 
     /**
@@ -141,30 +141,30 @@ final class SaveFixtures {
         List<Laying> layings = new ArrayList<>();
         EndKind[] kinds = EndKind.values();
         for (int number = 0; number < StripPath.ALL.size(); number++) {
-            layings.add(new Laying(cellOf(number, STRIPS_STOREY), Strips.block().defaultBlockState()
+            layings.add(new Laying(cellOf(number, STRIPS_STORY), Strips.block().defaultBlockState()
                 .setValue(StripStates.PATH, number).setValue(StripStates.FIRST_END, kinds[number % kinds.length])
                 .setValue(StripStates.SECOND_END, kinds[number / kinds.length % kinds.length])
-                .setValue(StripStates.WATERLOGGED, number % UNDER_WATER == 0), colourOf(number)));
+                .setValue(StripStates.WATERLOGGED, number % UNDER_WATER == 0), colorOf(number)));
         }
         EndKind[] cornerKinds = {EndKind.PLAIN, EndKind.CUT};
         for (int number = 0; number < CornerPath.ALL.size(); number++) {
-            layings.add(new Laying(cellOf(number, CORNERS_STOREY), Strips.cornerBlock().defaultBlockState()
+            layings.add(new Laying(cellOf(number, CORNERS_STORY), Strips.cornerBlock().defaultBlockState()
                 .setValue(CornerStates.PATH, number)
                 .setValue(CornerStates.FIRST_END, cornerKinds[number % cornerKinds.length])
                 .setValue(CornerStates.SECOND_END, cornerKinds[number / cornerKinds.length % cornerKinds.length])
-                .setValue(StripStates.WATERLOGGED, number % UNDER_WATER == 0), colourOf(number)));
+                .setValue(StripStates.WATERLOGGED, number % UNDER_WATER == 0), colorOf(number)));
         }
         for (int number = 0; number < JunctionShape.ALL.size(); number++) {
-            layings.add(new Laying(cellOf(number, JUNCTIONS_STOREY), Strips.junctionBlock().defaultBlockState()
+            layings.add(new Laying(cellOf(number, JUNCTIONS_STORY), Strips.junctionBlock().defaultBlockState()
                 .setValue(JunctionStates.SHAPE, number).setValue(StripStates.WATERLOGGED, number % UNDER_WATER == 0),
-                colourOf(number)));
+                colorOf(number)));
         }
         return layings;
     }
 
-    /** The colour the strip of a path numbered so is laid in: each colour in turn. */
-    private static StripColour colourOf(int number) {
-        return StripColours.ALL.get(number % StripColours.ALL.size());
+    /** The color the strip of a path numbered so is laid in: each color in turn. */
+    private static StripColor colorOf(int number) {
+        return StripColors.ALL.get(number % StripColors.ALL.size());
     }
 
     /** Lays the fixture's strips, one in each cell, every cell walled in stone. */
@@ -174,14 +174,14 @@ final class SaveFixtures {
         for (Laying laying : layings()) {
             helper.setBlock(laying.cell(), laying.state());
             if (helper.getLevel().getBlockEntity(helper.absolutePos(laying.cell())) instanceof StripBlockEntity strip) {
-                strip.setColour(laying.colour());
+                strip.setColor(laying.color());
             }
         }
     }
 
-    /** The cell of the strip with a path, on a storey: row by row, a wall of stone between each. */
-    private static BlockPos cellOf(int number, int storey) {
-        return new BlockPos(1 + CELL * (number % ROW), storey, 1 + CELL * (number / ROW));
+    /** The cell of the strip with a path, on a story: row by row, a wall of stone between each. */
+    private static BlockPos cellOf(int number, int story) {
+        return new BlockPos(1 + CELL * (number % ROW), story, 1 + CELL * (number / ROW));
     }
 
     /** What each strip on the site is, as the fixture's strips.json records it. */
@@ -208,8 +208,9 @@ final class SaveFixtures {
         strip.addProperty("first_end", laid.at(laid.ends().get(0)).getSerializedName());
         strip.addProperty("second_end", laid.at(laid.ends().get(1)).getSerializedName());
         strip.addProperty("waterlogged", state.getValue(StripStates.WATERLOGGED));
+        // Under the key the fixtures were frozen with, the British spelling strips are saved in too.
         strip.addProperty("colour",
-            StripBlockEntity.colourOf(helper.getLevel().getBlockEntity(helper.absolutePos(at))).name());
+            StripBlockEntity.colorOf(helper.getLevel().getBlockEntity(helper.absolutePos(at))).name());
         return strip;
     }
 

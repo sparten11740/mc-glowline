@@ -16,6 +16,21 @@ const MOST_NESTED = 2;
 const STONECUTTER = "glowline/stonecutter.gradle.kts";
 const SETTINGS = "settings.gradle.kts";
 const FIXTURES = "tools/lint/fixtures/";
+/** The save fixtures, which record strips under the key saved worlds hold them by, in its British spelling. */
+const SAVE_FIXTURES = "glowline/src/test/resources/fixtures/";
+/** The files held to American spelling: every text file of code, docs and data but this one, which lists both. */
+const SPELLED = /\.(java|kts|mjs|md|json|toml|properties)$/;
+const SPELLING_RULE = "tools/lint.mjs";
+/** British spellings, Glowline's until 8 Dec 2026, as they start words and names or sit inside them. */
+const BRITISH = new RegExp(["colour", "behaviour", "neighbour", "favour", "armour", "centre", "grey", "licence",
+  "storey", "towards", "burnt", "normalis", "capitalis", "labelled", "panelled"].join("|"), "i");
+/**
+ * The British names Glowline keeps, as they are not its to change (docs/plan.md 11): Minecraft's and Create's own, the
+ * key a strip's and a panel's color is saved under, which saved worlds hold, and the British names the ComputerCraft
+ * functions answer to as well, which players' scripts may call.
+ */
+const KEPT_BRITISH = new RegExp(["BlockBehaviour", "updateNeighbourForOutputSignal", "create\\.api\\.behaviour",
+  "\\b(?:get|set)Colours?\\b", "[\"`]colour[\"`]", "path=colour", "[{,]colour:"].join("|"), "g");
 const NESTING = new Set(["if", "else", "for", "while", "do"]);
 const MODIFIERS = "(?:(?:public|protected|private|static|final|abstract|sealed|non-sealed)\\s+)*";
 const TYPE_DECLARATION = new RegExp(`^\\s*${MODIFIERS}(?:class|interface|enum|record|@interface)\\s+\\w`);
@@ -79,6 +94,14 @@ export function lintText(path, text, checkedIn) {
       }
       if (line.includes("\t")) {
         found(index + 1, "tabs", "a tab, where indents are spaces");
+      }
+    });
+  }
+  if (SPELLED.test(path) && !path.startsWith(SAVE_FIXTURES) && path !== SPELLING_RULE) {
+    lines.forEach((line, index) => {
+      const british = line.replace(KEPT_BRITISH, "").match(BRITISH);
+      if (british) {
+        found(index + 1, "spelling", `"${british[0]}", where Glowline spells it the American way`);
       }
     });
   }

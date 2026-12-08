@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 /**
  * The changes a controller is asked for from afar, as a computer asks them (docs/plan.md 8, decision 11), paced so no
  * program can flash its runs: each ask builds on the last, the latest winning, and what is asked is given at most once
- * a second, however often it is asked, so its colour never changes from red, nor its brightness cycles, faster than
+ * a second, however often it is asked, so its color never changes from red, nor its brightness cycles, faster than
  * plan 4.5 allows. Kept only while the game runs: an unloaded controller forgets at most a second's asking.
  *
  * @param <T> what a controller shows, as it is asked for whole

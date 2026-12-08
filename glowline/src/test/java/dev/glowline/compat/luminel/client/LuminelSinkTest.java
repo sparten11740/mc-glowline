@@ -53,13 +53,13 @@ class LuminelSinkTest {
     private static final float[] FROM_CAMERA = {2, -1, 3};
     /** The bar of a floor strip running north and south, in blocks from its block's corner. */
     private static final AABB BAR = new AABB(7 / 16.0, 0, 0, 9 / 16.0, 1 / 16.0, 1);
-    /** The halo's colour at the bar: red, faint. */
+    /** The halo's color at the bar: red, faint. */
     private static final int HALO = 0x66FF0000;
     /** How strongly a halo's quad shows at each corner: whole at the bar, clear at its soft edge. */
     private static final float[] FADING = {1, 1, 0, 0};
     /** The face beside a bar's block going on neither way, so its halo stays on the bar's own block. */
     private static final Halos.Open CLOSED = new Halos.Open(false, false);
-    /** The laying ghost's colour: warm white, as faint as the strip it shows. */
+    /** The laying ghost's color: warm white, as faint as the strip it shows. */
     private static final int GHOST = 0x99FFE0B0;
     /** A box of light filling the strip's block, where it lies in the world, in blocks, as the laying ghost is. */
     private static final AABB GHOST_BOX = new AABB(0, 0, 0, 1, 1, 1)
@@ -164,7 +164,7 @@ class LuminelSinkTest {
     }
 
     /**
-     * The halo asks for each piece's light where Luminel keeps the light cast along it, whatever its colours, glow and
+     * The halo asks for each piece's light where Luminel keeps the light cast along it, whatever its colors, glow and
      * reach; a piece lying further or facing otherwise lies apart.
      */
     @Test
@@ -197,7 +197,7 @@ class LuminelSinkTest {
             assertEquals(0, inWorld(quad, corner).distanceTo(new Vec3(read.x(), read.y(), read.z())), NEAR,
                 "corner " + corner + " in its place in the world");
         }
-        assertEquals(List.of(Corner.blended(HALO), Corner.blended(HALO), 0, 0), colours(corners),
+        assertEquals(List.of(Corner.blended(HALO), Corner.blended(HALO), 0, 0), colors(corners),
             "red and faint at the bar, clear at its soft edge");
     }
 
@@ -213,12 +213,12 @@ class LuminelSinkTest {
         TestHandOver.onFaces(Halo::new);
         OverLight.drawThrough(new LuminelSink());
         LitFrame frame = frame();
-        List<Integer> overlay = colours(TestLuminel.cornersAfterTranslucents(frame));
+        List<Integer> overlay = colors(TestLuminel.cornersAfterTranslucents(frame));
         assertFalse(overlay.isEmpty(), "the ghost's box written over the light");
-        assertTrue(overlay.stream().allMatch(colour -> colour == Corner.blended(GHOST)),
+        assertTrue(overlay.stream().allMatch(color -> color == Corner.blended(GHOST)),
             "into the overlay quads, alone there");
         assertEquals(List.of(Corner.blended(HALO), Corner.blended(HALO), 0, 0),
-            colours(TestLuminel.cornersBeforeTranslucents(frame)),
+            colors(TestLuminel.cornersBeforeTranslucents(frame)),
             "the halo's quad into the quads, alone there");
     }
 
@@ -383,8 +383,8 @@ class LuminelSinkTest {
         return corners.size() / CORNERS;
     }
 
-    /** The colour of each corner read back, in order, as Luminel lays it on the picture: times its alpha. */
-    private static List<Integer> colours(List<Corner> corners) {
+    /** The color of each corner read back, in order, as Luminel lays it on the picture: times its alpha. */
+    private static List<Integer> colors(List<Corner> corners) {
         return corners.stream().map(Corner::argb).toList();
     }
 

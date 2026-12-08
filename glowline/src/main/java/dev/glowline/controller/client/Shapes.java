@@ -5,7 +5,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Flat shapes drawn on a face, the same on every Minecraft version: rectangles, discs and lines, each in one colour, at
+ * Flat shapes drawn on a face, the same on every Minecraft version: rectangles, discs and lines, each in one color, at
  * full brightness, in the face's own units (across and up from its bottom left corner, and a hair out from it to layer
  * one shape over another), moved to where the face is drawn by a frame. What takes their corners, a version's way of
  * writing vertices, is a {@link VertexSink}.

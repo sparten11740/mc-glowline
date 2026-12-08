@@ -8,7 +8,7 @@ package dev.glowline.client;
  * some 0.004 blocks at 60 blocks on a 24-bit depth, so seen at a slant from further off a halo fought its face in
  * stripes. The pull is two such steps at a corner's distance, up to a 32nd of a block, reached at about 115 blocks:
  * past that, four steps no longer fit in a 16th, so no pull both wins a tie with a face and stays under a cover that
- * thin, and the 32nd favours the glow over a carpet seen square-on far off. These are the numbers Luminel pulls the
+ * thin, and the 32nd favors the glow over a carpet seen square-on far off. These are the numbers Luminel pulls the
  * quads it draws for Glowline by ({@code LitQuads} in its API), so a glow looks alike with Luminel and without it.
  */
 public final class DrawnNearer {

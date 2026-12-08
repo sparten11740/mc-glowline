@@ -25,9 +25,9 @@ public enum Glow implements StringRepresentable {
     }
 
     /**
-     * How bright a strip glowing so looks, as a share of its colour at full: dark still shows its colour faintly, as an
+     * How bright a strip glowing so looks, as a share of its color at full: dark still shows its color faintly, as an
      * LED switched off does; low and mid keep most of it, so a dim strip still looks lit beside what its light falls
-     * on, which the game's brightness setting may draw nearly as bright as at full. At half its colour, low looked a
+     * on, which the game's brightness setting may draw nearly as bright as at full. At half its color, low looked a
      * dark bar under the wall its own light lit (Jan, 23 Nov 2026).
      */
     public float looks() {

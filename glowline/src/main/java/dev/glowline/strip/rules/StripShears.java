@@ -9,7 +9,7 @@ import net.minecraft.core.Direction;
 /**
  * What shears do to a strip of any kind: used near one of its ends, they cut the joint there, the strip's end and
  * the end of the strip it joined each cut and capped, so two runs can meet end to end and stay apart (in different
- * colours, once a run keeps its own); used on a cut end, they mend the joint, both ends joining again. A junction's arm
+ * colors, once a run keeps its own); used on a cut end, they mend the joint, both ends joining again. A junction's arm
  * is cut off rather than capped (see {@link JunctionStrip}), and mended, the strip there takes it back, as laying
  * makes a junction (see {@link StripLaying}).
  */

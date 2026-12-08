@@ -19,7 +19,7 @@ class RunLightsTest {
     /** How many quads of halo each bar has, one either side of it, and how many numbers place a quad's corners. */
     private static final int QUADS_A_BAR = 2;
     private static final int QUAD_NUMBERS = 12;
-    /** Each halo's colour at the bar, red, and its opacity there, out of 255. */
+    /** Each halo's color at the bar, red, and its opacity there, out of 255. */
     private static final int HALO_RGB = 0xFF0000;
     private static final int HALO_ALPHA = 0x66;
     /** A frame of three bars in two pieces, the first over the first and last bars, the second over the middle one. */
@@ -48,7 +48,7 @@ class RunLightsTest {
 
     /**
      * While a piece's light fades in or out, the halo round its bars fades the other way, as clear as the light shows,
-     * in its own colour, and the halo of a piece whose light does not show at all stays whole.
+     * in its own color, and the halo of a piece whose light does not show at all stays whole.
      */
     @Test
     void aHaloFadesAsItsPiecesLightFades() {

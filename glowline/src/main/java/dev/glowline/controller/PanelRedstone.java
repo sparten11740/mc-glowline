@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
  * and on clients, which draw by what they are told: the signal as last told, at most four times a second, the latest
  * winning, so a fast clock never floods clients with changes; whether a toggle has the run lit; how many pulses have
  * come, so a client sends a pulse along the run for each new one; the four scenes saved on it, and the one shown, which
- * changes at most once a second, so a signal flipping between bands never switches the run from colour to colour, red
+ * changes at most once a second, so a signal flipping between bands never switches the run from color to color, red
  * among them, faster than plan 4.5 allows. What the run shows follows from these and the controller's setting
  * ({@link #shown}).
  */

@@ -73,7 +73,7 @@ public final class LitDrawing {
         light.draw(DrawnNearer.into((x, y, z, argb) -> vertex(consumer, x, y, z, argb)), pose, camera);
     }
 
-    /** A corner of a quad, in one colour, at full brightness. */
+    /** A corner of a quad, in one color, at full brightness. */
     private static void vertex(VertexConsumer consumer, float x, float y, float z, int argb) {
         consumer.addVertex(x, y, z).setColor(argb).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);

@@ -3,9 +3,9 @@ package dev.glowline.controller;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.PanelTiles;
 import dev.glowline.controller.rules.RedstoneSetting;
-import dev.glowline.strip.ColourWheel;
-import dev.glowline.strip.StripColour;
-import dev.glowline.strip.StripColours;
+import dev.glowline.strip.ColorWheel;
+import dev.glowline.strip.StripColor;
+import dev.glowline.strip.StripColors;
 import dev.glowline.strip.rules.Glow;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -25,10 +25,10 @@ import net.minecraft.world.level.Level;
 /**
  * Where a controller's controls lie on its face, as touch-panel tiles (see {@link PanelTiles}), so the server makes out
  * what a touch landed on and a client lights up the tile under the crosshair by the same tiles (docs/plan.md 4.3).
- * Every control is a picture or a colour, never a word alone: its words, its name and what it does, are said over the
+ * Every control is a picture or a color, never a word alone: its words, its name and what it does, are said over the
  * hotbar only while the crosshair rests on it, for those who read. The face shows one page at a time, picked by the
- * tabs along its bottom, each a picture: the paint drop's page holds a swatch for each of the strip's colours, round
- * the colour wheel and then the whites and greys, and one for the run's own colours; the sun's page holds four suns,
+ * tabs along its bottom, each a picture: the paint drop's page holds a swatch for each of the strip's colors, round
+ * the color wheel and then the whites and grays, and one for the run's own colors; the sun's page holds four suns,
  * from a dark ring struck through (dark) to blazing. A wide panel's halves share the pages between them (see
  * {@link PanelPart}), each with tabs only for its own. Positions are in blocks on the face, from its bottom left corner
  * as the viewer sees it.
@@ -50,14 +50,14 @@ public final class PanelControls {
             return shown;
         }
 
-        /** The runs' own colours, as a computer set them, once this control is touched: as they were. */
+        /** The runs' own colors, as a computer set them, once this control is touched: as they were. */
         default RunPixels pixelsAfter(RunPixels pixels) {
             return pixels;
         }
 
         /**
          * Whether redstone drives what it sets, so touching it does nothing but a locked click: the suns while a dimmer
-         * sets the brightness, every colour, sun and mode while scenes choose them.
+         * sets the brightness, every color, sun and mode while scenes choose them.
          */
         default boolean locked(LightSetting setting) {
             return false;
@@ -93,13 +93,13 @@ public final class PanelControls {
     }
 
     /**
-     * A swatch: its colour, or (nothing) the run's own colours, each strip lit in the colour it was laid in. It chimes,
+     * A swatch: its color, or (nothing) the run's own colors, each strip lit in the color it was laid in. It chimes,
      * higher the further along the swatches it is, two octaves from the first to the last.
      */
-    public record Swatch(@Nullable StripColour colour) implements Control {
+    public record Swatch(@Nullable StripColor color) implements Control {
         @Override
         public LightSetting changed(LightSetting setting) {
-            return setting.withColour(colour);
+            return setting.withColor(color);
         }
 
         @Override
@@ -107,7 +107,7 @@ public final class PanelControls {
             return setting.redstone() == RedstoneSetting.SCENES;
         }
 
-        /** A colour chosen replaces the colours a computer set, as the player at the panel always wins. */
+        /** A color chosen replaces the colors a computer set, as the player at the panel always wins. */
         @Override
         public RunPixels pixelsAfter(RunPixels pixels) {
             return RunPixels.NONE;
@@ -115,15 +115,15 @@ public final class PanelControls {
 
         @Override
         public Note note() {
-            double along = SWATCHES.indexOf(colour) / (double) (SWATCHES.size() - 1);
+            double along = SWATCHES.indexOf(color) / (double) (SWATCHES.size() - 1);
             int semitones = (int) Math.round(along * SWATCH_RANGE);
             return new Note(SoundEvents.NOTE_BLOCK_CHIME.value(), LOWEST_PITCH * (float) Math.pow(2, semitones / 12.0));
         }
 
         @Override
         public Component caption() {
-            return colour == null ? Component.translatable(CAPTION + "own_colours")
-                : Component.translatable(CAPTION + "colour", Component.translatable(COLOUR + colour.name()));
+            return color == null ? Component.translatable(CAPTION + "own_colors")
+                : Component.translatable(CAPTION + "color", Component.translatable(COLOR + color.name()));
         }
     }
 
@@ -222,7 +222,7 @@ public final class PanelControls {
     }
 
     /**
-     * A scene's tile, its number shown in bars: touching it saves the controller's colour, glow and mode now as that
+     * A scene's tile, its number shown in bars: touching it saves the controller's color, glow and mode now as that
      * scene, for scenes to pick by the signal; it chimes higher for each later scene.
      */
     public record SceneTile(int scene) implements Control {
@@ -280,7 +280,7 @@ public final class PanelControls {
 
     /** The pages a controller's face shows, one at a time, in the order of their tabs. */
     public enum Page {
-        COLOURS,
+        COLORS,
         LIGHT,
         REDSTONE
     }
@@ -300,10 +300,10 @@ public final class PanelControls {
     private static final float ALARM_PITCH = 1.5F;
     /**
      * Where the controls' words are in the lang files (tools/resources/panel.mjs writes them): each caption's, and each
-     * strip colour's name, by the name it is saved by.
+     * strip color's name, by the name it is saved by.
      */
     private static final String CAPTION = "glowline.caption.";
-    private static final String COLOUR = "glowline.colour.";
+    private static final String COLOR = "glowline.color.";
     /** How much higher each lit sun rings than the one below it, and how high the dark one powers down. */
     private static final float SUN_STEP = 0.35F;
     private static final float DARK_PITCH = 1.4F;
@@ -327,12 +327,12 @@ public final class PanelControls {
 
     /** How many swatches a row holds. */
     private static final int SWATCH_COLUMNS = 6;
-    /** The swatches' colours in the order their tiles show them, as players meet the strip's colours everywhere. */
-    public static final List<StripColour> SWATCHES = swatches();
+    /** The swatches' colors in the order their tiles show them, as players meet the strip's colors everywhere. */
+    public static final List<StripColor> SWATCHES = swatches();
 
-    /** The strip's colours round the wheel (see {@link ColourWheel}), and the run's own colours (null) last. */
-    private static List<StripColour> swatches() {
-        List<StripColour> all = new ArrayList<>(ColourWheel.inOrder());
+    /** The strip's colors round the wheel (see {@link ColorWheel}), and the run's own colors (null) last. */
+    private static List<StripColor> swatches() {
+        List<StripColor> all = new ArrayList<>(ColorWheel.inOrder());
         all.add(null);
         return Collections.unmodifiableList(all);
     }
@@ -343,7 +343,7 @@ public final class PanelControls {
 
     static {
         Map<Page, List<Section>> pages = new EnumMap<>(Page.class);
-        pages.put(Page.COLOURS, List.of(new Section(SWATCHES.stream().<Control>map(Swatch::new).toList(),
+        pages.put(Page.COLORS, List.of(new Section(SWATCHES.stream().<Control>map(Swatch::new).toList(),
             SWATCH_COLUMNS, PAGE)));
         List<Control> suns = Arrays.stream(Glow.values()).<Control>map(Sun::new).toList();
         List<Control> modes = Arrays.stream(Mode.values()).<Control>map(ModeTile::new).toList();
@@ -429,17 +429,17 @@ public final class PanelControls {
     }
 
     /**
-     * The colour a two-colour mode takes turns with: on the colour wheel, the one across from it, so the two stand
-     * apart and red never meets green, which red-green colour-blind players cannot tell apart; for the whites and
-     * greys, the other white; for the run's own colours, warm white.
+     * The color a two-color mode takes turns with: on the color wheel, the one across from it, so the two stand
+     * apart and red never meets green, which red-green color-blind players cannot tell apart; for the whites and
+     * grays, the other white; for the run's own colors, warm white.
      */
-    public static StripColour partner(@Nullable StripColour colour) {
-        List<StripColour> wheel = ColourWheel.inOrder().stream().filter(ColourWheel::onWheel).toList();
-        int at = wheel.indexOf(colour);
+    public static StripColor partner(@Nullable StripColor color) {
+        List<StripColor> wheel = ColorWheel.inOrder().stream().filter(ColorWheel::onWheel).toList();
+        int at = wheel.indexOf(color);
         if (at >= 0) {
             return wheel.get((at + wheel.size() / 2) % wheel.size());
         }
-        return colour == StripColours.WARM_WHITE ? StripColours.named("white") : StripColours.WARM_WHITE;
+        return color == StripColors.WARM_WHITE ? StripColors.named("white") : StripColors.WARM_WHITE;
     }
 
     /**

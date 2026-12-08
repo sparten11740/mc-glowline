@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
  * follows them too: a crisp snap where a strip laid joins another, a glint of sparks at each joint it makes, and a
  * glint on each strip it joins, which turned to meet it where it had to, so a player sees what laying it changed.
  * Shears cutting a joint snip, the cap they leave showing it; mending one snaps and glints as a joint laid does. A
- * strip laid where nothing can hold it gives a dull thunk and a puff of grey smoke, and is not laid.
+ * strip laid where nothing can hold it gives a dull thunk and a puff of gray smoke, and is not laid.
  */
 final class StripCues {
     /** How loud the snap is, and how high, against a lever's click. */
@@ -65,7 +65,7 @@ final class StripCues {
         }
     }
 
-    /** Cues a strip refused where nothing holds it on the face clicked: a dull thunk and a puff of grey smoke there. */
+    /** Cues a strip refused where nothing holds it on the face clicked: a dull thunk and a puff of gray smoke there. */
     static void refused(ServerLevel level, BlockPos pos, Direction face) {
         level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, THUNK_VOLUME, THUNK_PITCH);
         Vec3 at = middleOf(pos, face);

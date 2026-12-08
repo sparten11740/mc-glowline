@@ -1,6 +1,6 @@
 {
-  "about": "The strip's 17 colours, read by StripColours in the game and by tools/resources/strip.mjs: each one's name as a strip's block entity saves it (never renamed), which for a dyed colour is its dye's; its item; its light as red, green and blue; and its item's English name.",
-  "colours": [
+  "about": "The strip's 17 colors, read by StripColors in the game and by tools/resources/strip.mjs: each one's name as a strip's block entity saves it (never renamed), which for a dyed color is its dye's; its item; its light as red, green and blue; and its item's English name.",
+  "colors": [
     {"name": "warm_white", "item": "led_strip", "rgb": "FFE2B0", "label": "LED Strip"},
     {"name": "white", "item": "white_led_strip", "rgb": "E6F0FF", "label": "Cool White LED Strip"},
     {"name": "orange", "item": "orange_led_strip", "rgb": "FF8A20", "label": "Orange LED Strip"},

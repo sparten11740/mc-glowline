@@ -24,7 +24,7 @@ import org.joml.Matrix4f;
 
 /**
  * The runs nothing lights on a client (docs/plan.md 4.6): strips laid with no panel beside them glow full in their own
- * colours, so they cast the halo and the coloured light a controller's still run in its strips' own colours would,
+ * colors, so they cast the halo and the colored light a controller's still run in its strips' own colors would,
  * without one. Which strips nothing lights the strip feature tells as their block entities arrive, change and leave
  * ({@link StripLights#loose}); those near the player are walked into runs again in the first frame after that changes,
  * so a run a panel takes over has its light let go, and the panel casts to take it on, before that frame is drawn with

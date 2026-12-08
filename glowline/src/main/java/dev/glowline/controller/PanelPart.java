@@ -7,13 +7,13 @@ import net.minecraft.util.StringRepresentable;
  * Which part of a panel a block is (docs/plan.md 4.3, decision 14): a panel a block wide (single), or the left or the
  * right half of a wide panel two blocks wide, left and right as a viewer facing its face sees them. The left half is
  * the controller and draws both halves; the right half only takes touches, handing them to it. Each part shows its
- * own pages: a single panel every page, a tab for each; a wide panel's left half always the colours, with no tabs, and
+ * own pages: a single panel every page, a tab for each; a wide panel's left half always the colors, with no tabs, and
  * its right half the rest, a tab for each, so no tab is drawn twice side by side. A panel's block state keeps it by
  * these names, which saved worlds hold; a world saved before wide panels holds single ones.
  */
 public enum PanelPart implements StringRepresentable {
     SINGLE("single", List.of(PanelControls.Page.values())),
-    LEFT("left", List.of(PanelControls.Page.COLOURS)),
+    LEFT("left", List.of(PanelControls.Page.COLORS)),
     RIGHT("right", List.of(PanelControls.Page.LIGHT, PanelControls.Page.REDSTONE));
 
     private final String name;

@@ -13,8 +13,8 @@ import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.PanelTiles;
 import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.strip.StripBlockEntity;
-import dev.glowline.strip.StripColour;
-import dev.glowline.strip.StripColours;
+import dev.glowline.strip.StripColor;
+import dev.glowline.strip.StripColors;
 import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
 import dev.glowline.strip.rules.Glow;
@@ -44,8 +44,8 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * The controller in the game: a panel beside a run lights it in the colour and glow touched on its face; of two panels
- * touching one run, the first keeps it; and a panel gone hands its strips back to their own colours, glowing full, to
+ * The controller in the game: a panel beside a run lights it in the color and glow touched on its face; of two panels
+ * touching one run, the first keeps it; and a panel gone hands its strips back to their own colors, glowing full, to
  * the next panel. The GameTests play in a single tick, so each panel is ticked by hand.
  */
 final class ControllerGameTests {
@@ -115,7 +115,7 @@ final class ControllerGameTests {
     static void lightsItsRun(GameTestHelper helper) {
         layRun(helper);
         PanelBlockEntity panel = placePanel(helper, SOUTH_PANEL);
-        StripColour red = StripColours.named("red");
+        StripColor red = StripColors.named("red");
         touch(helper, SOUTH_PANEL, new PanelControls.Swatch(red));
         tick(helper, panel);
         expectRun(helper, red, Glow.FULL, "touched red");
@@ -131,25 +131,25 @@ final class ControllerGameTests {
 
     /**
      * Of two panels touching one run, the one that lit it first keeps it, the run's strips telling clients it is the
-     * first's, so the second draws nothing over it; gone, it hands the run back to its own colour, glowing full, and
+     * first's, so the second draws nothing over it; gone, it hands the run back to its own color, glowing full, and
      * the other panel lights it.
      */
     static void firstKeepsItsRun(GameTestHelper helper) {
         layRun(helper);
         PanelBlockEntity first = placePanel(helper, SOUTH_PANEL);
-        touch(helper, SOUTH_PANEL, new PanelControls.Swatch(StripColours.named("blue")));
+        touch(helper, SOUTH_PANEL, new PanelControls.Swatch(StripColors.named("blue")));
         tick(helper, first);
         PanelBlockEntity second = placePanel(helper, NORTH_PANEL);
-        StripColour green = StripColours.named("green");
+        StripColor green = StripColors.named("green");
         touch(helper, NORTH_PANEL, new PanelControls.Swatch(green));
         tick(helper, second);
-        expectRun(helper, StripColours.named("blue"), Glow.FULL, "a second panel touched the run");
+        expectRun(helper, StripColors.named("blue"), Glow.FULL, "a second panel touched the run");
         expectStatus(first, PanelStatus.LIT, "the first panel");
         expectStatus(second, PanelStatus.TAKEN, "a second panel on the same run");
         expectLit(helper, first, RUN, "the first panel");
         expectLit(helper, second, List.of(), "a second panel on the same run");
         helper.setBlock(SOUTH_PANEL, Blocks.AIR);
-        expectRun(helper, StripColours.WARM_WHITE, Glow.FULL, "its panel gone");
+        expectRun(helper, StripColors.WARM_WHITE, Glow.FULL, "its panel gone");
         tick(helper, second);
         expectRun(helper, green, Glow.FULL, "the first panel gone, the second ticked");
         expectLit(helper, second, RUN, "the first panel gone, the second");
@@ -171,7 +171,7 @@ final class ControllerGameTests {
     static void lightsAStripSetByACommand(GameTestHelper helper) {
         layRun(helper);
         PanelBlockEntity panel = placePanel(helper, SOUTH_PANEL);
-        StripColour red = StripColours.named("red");
+        StripColor red = StripColors.named("red");
         touch(helper, SOUTH_PANEL, new PanelControls.Swatch(red));
         tick(helper, panel);
         helper.setBlock(RUN_END_BEYOND, Strips.block().defaultBlockState());
@@ -181,7 +181,7 @@ final class ControllerGameTests {
 
     /**
      * Strips a panel placed before another takes from it, as a strip laid joins their runs, stay the earlier panel's:
-     * the later panel, walking its runs again without them, never hands them back to their own colour, not for a tick.
+     * the later panel, walking its runs again without them, never hands them back to their own color, not for a tick.
      */
     static void takenStripsStayTaken(GameTestHelper helper) {
         layRun(helper);
@@ -189,47 +189,47 @@ final class ControllerGameTests {
         Player player = GameTestKit.creativePlayer(helper);
         PanelBlockEntity earlier = placeFromItem(helper, player, NORTH_PANEL);
         PanelBlockEntity later = placePanel(helper, SOUTH_PANEL);
-        touch(helper, NORTH_PANEL, new PanelControls.Swatch(StripColours.named("red")));
-        touch(helper, SOUTH_PANEL, new PanelControls.Swatch(StripColours.named("blue")));
+        touch(helper, NORTH_PANEL, new PanelControls.Swatch(StripColors.named("red")));
+        touch(helper, SOUTH_PANEL, new PanelControls.Swatch(StripColors.named("blue")));
         tick(helper, earlier);
         tick(helper, later);
-        expectShown(helper, RUN.get(2), StripColours.named("blue"), "a later blue panel's own run");
+        expectShown(helper, RUN.get(2), StripColors.named("blue"), "a later blue panel's own run");
         BlockPos gap = helper.absolutePos(RUN.get(1).below());
         GameTestKit.itemUseOn(player, new ItemStack(Strips.block().asItem()), new BlockHitResult(
             Vec3.atCenterOf(gap).add(0, 0.5, 0), Direction.UP, gap, false));
         tick(helper, earlier);
         tick(helper, later);
-        expectRun(helper, StripColours.named("red"), Glow.FULL, "a strip laid joining an earlier red panel's run to a "
+        expectRun(helper, StripColors.named("red"), Glow.FULL, "a strip laid joining an earlier red panel's run to a "
             + "later blue panel's, both walked again");
     }
 
     /**
-     * A dye used on a strip no panel lights lays its whole run in that colour, and sneaking only that strip; used on a
-     * strip a panel lights, it sets the panel's colour instead, the strips keeping their own; and while redstone's
-     * scenes set the panel's colour, it changes neither.
+     * A dye used on a strip no panel lights lays its whole run in that color, and sneaking only that strip; used on a
+     * strip a panel lights, it sets the panel's color instead, the strips keeping their own; and while redstone's
+     * scenes set the panel's color, it changes neither.
      */
-    static void dyesColourRuns(GameTestHelper helper) {
+    static void dyesColorRuns(GameTestHelper helper) {
         layRun(helper);
         Player player = GameTestKit.creativePlayer(helper);
         dye(helper, player, RUN.get(1), Mc.item("minecraft:red_dye"), false);
-        expectOwn(helper, RUN, StripColours.named("red"), "a run dyed red");
+        expectOwn(helper, RUN, StripColors.named("red"), "a run dyed red");
         dye(helper, player, RUN.get(0), Mc.item("minecraft:blue_dye"), true);
-        expectOwn(helper, List.of(RUN.get(0)), StripColours.named("blue"), "a strip dyed blue, sneaking");
-        expectOwn(helper, RUN.subList(1, RUN.size()), StripColours.named("red"), "the strips beside it");
+        expectOwn(helper, List.of(RUN.get(0)), StripColors.named("blue"), "a strip dyed blue, sneaking");
+        expectOwn(helper, RUN.subList(1, RUN.size()), StripColors.named("red"), "the strips beside it");
         PanelBlockEntity panel = placePanel(helper, SOUTH_PANEL);
         tick(helper, panel);
         dye(helper, player, RUN.get(1), Mc.item("minecraft:lime_dye"), false);
-        if (panel.setting().colour() != StripColours.named("lime")) {
+        if (panel.setting().color() != StripColors.named("lime")) {
             throw new IllegalStateException("a strip a panel lights dyed lime, the panel shows " + panel.setting());
         }
-        expectOwn(helper, RUN.subList(1, RUN.size()), StripColours.named("red"), "strips a panel lights, dyed");
+        expectOwn(helper, RUN.subList(1, RUN.size()), StripColors.named("red"), "strips a panel lights, dyed");
         touch(helper, SOUTH_PANEL, new PanelControls.Tab(PanelControls.Page.REDSTONE));
         touch(helper, SOUTH_PANEL, new PanelControls.RedstoneTile(RedstoneSetting.SCENES));
         dye(helper, player, RUN.get(1), Mc.item("minecraft:orange_dye"), false);
-        if (panel.setting().colour() != StripColours.named("lime")) {
+        if (panel.setting().color() != StripColors.named("lime")) {
             throw new IllegalStateException("a panel in scenes dyed orange shows " + panel.setting());
         }
-        expectOwn(helper, RUN.subList(1, RUN.size()), StripColours.named("red"), "strips of a panel in scenes, dyed");
+        expectOwn(helper, RUN.subList(1, RUN.size()), StripColors.named("red"), "strips of a panel in scenes, dyed");
     }
 
     /**
@@ -240,8 +240,8 @@ final class ControllerGameTests {
         layRun(helper);
         PanelBlockEntity panel = placePanel(helper, SOUTH_PANEL);
         tick(helper, panel);
-        StripColour red = StripColours.named("red");
-        if (!panel.ask(new PanelControls.Swatch(red)) || panel.asked().colour() != red) {
+        StripColor red = StripColors.named("red");
+        if (!panel.ask(new PanelControls.Swatch(red)) || panel.asked().color() != red) {
             throw new IllegalStateException("a panel asked for red from afar is asked " + panel.asked());
         }
         tick(helper, panel);
@@ -254,40 +254,40 @@ final class ControllerGameTests {
     }
 
     /**
-     * A run's own colours asked from afar, as a computer asks them, show strip by strip from the panel out, the strip
-     * beside it first, those past them in the colours they were laid in; the own colours touched on the face replace
+     * A run's own colors asked from afar, as a computer asks them, show strip by strip from the panel out, the strip
+     * beside it first, those past them in the colors they were laid in; the own colors touched on the face replace
      * them.
      */
-    static void pixelsColourTheRun(GameTestHelper helper) {
+    static void pixelsColorTheRun(GameTestHelper helper) {
         layRun(helper);
         PanelBlockEntity panel = placePanel(helper, SOUTH_PANEL);
         tick(helper, panel);
-        StripColour red = StripColours.named("red");
-        StripColour blue = StripColours.named("blue");
+        StripColor red = StripColors.named("red");
+        StripColor blue = StripColors.named("blue");
         panel.askPixels(RunPixels.of(List.of(red, blue)));
         tick(helper, panel);
         expectShown(helper, RUN.get(2), red, "pixels red then blue, the strip beside the panel");
         expectShown(helper, RUN.get(1), blue, "pixels red then blue, the next strip");
-        expectShown(helper, RUN.get(0), StripColours.WARM_WHITE, "pixels red then blue, the strip past them");
+        expectShown(helper, RUN.get(0), StripColors.WARM_WHITE, "pixels red then blue, the strip past them");
         touch(helper, SOUTH_PANEL, new PanelControls.Swatch(null));
         tick(helper, panel);
-        expectShown(helper, RUN.get(2), StripColours.WARM_WHITE, "the own colours touched after pixels");
+        expectShown(helper, RUN.get(2), StripColors.WARM_WHITE, "the own colors touched after pixels");
     }
 
     /**
-     * A run linked to a panel from afar, as its item links one sneaking, lights in the panel's colour though it touches
+     * A run linked to a panel from afar, as its item links one sneaking, lights in the panel's color though it touches
      * none of its sides; linked again by another of its strips, it is handed back; a strip too far off is refused.
      */
     static void linksARunFromAfar(GameTestHelper helper) {
         layRun(helper);
         PanelBlockEntity panel = placePanel(helper, ALONE);
-        touch(helper, ALONE, new PanelControls.Swatch(StripColours.named("red")));
+        touch(helper, ALONE, new PanelControls.Swatch(StripColors.named("red")));
         expectLinked(panel.link(helper.absolutePos(RUN.get(1))), PanelBlockEntity.Linked.LINKED, "a run linked");
         tick(helper, panel);
-        expectRun(helper, StripColours.named("red"), Glow.FULL, "a run linked to a red panel from afar");
+        expectRun(helper, StripColors.named("red"), Glow.FULL, "a run linked to a red panel from afar");
         expectLinked(panel.link(helper.absolutePos(RUN.get(0))), PanelBlockEntity.Linked.UNLINKED, "linked again");
         tick(helper, panel);
-        expectRun(helper, StripColours.WARM_WHITE, Glow.FULL, "a linked run handed back");
+        expectRun(helper, StripColors.WARM_WHITE, Glow.FULL, "a linked run handed back");
         expectLinked(panel.link(helper.absolutePos(new BlockPos(40, 1, 0))), PanelBlockEntity.Linked.TOO_FAR,
             "a strip 40 blocks off");
     }
@@ -330,7 +330,7 @@ final class ControllerGameTests {
     static void itemCopiesAPanel(GameTestHelper helper) {
         layRun(helper);
         PanelBlockEntity panel = placePanel(helper, SOUTH_PANEL);
-        touch(helper, SOUTH_PANEL, new PanelControls.Swatch(StripColours.named("lime")));
+        touch(helper, SOUTH_PANEL, new PanelControls.Swatch(StripColors.named("lime")));
         Player player = GameTestKit.creativePlayer(helper);
         ItemStack item = new ItemStack(Controllers.block().asItem());
         player.setShiftKeyDown(true);
@@ -344,7 +344,7 @@ final class ControllerGameTests {
         GameTestKit.itemUseOn(player, item, new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP,
             floor, false));
         if (!(helper.getLevel().getBlockEntity(floor.above()) instanceof PanelBlockEntity copy)
-            || copy.setting().colour() != StripColours.named("lime")) {
+            || copy.setting().color() != StripColors.named("lime")) {
             throw new IllegalStateException("a panel placed from a copy of a lime one shows "
                 + helper.getLevel().getBlockEntity(floor.above()));
         }
@@ -352,7 +352,7 @@ final class ControllerGameTests {
 
     /**
      * A wide panel placed from its item stands as two halves; the run beside its right half is its own, as clients
-     * find it too, lit in the colour touched on its left half, in the mode touched on its right half; its right half's
+     * find it too, lit in the color touched on its left half, in the mode touched on its right half; its right half's
      * tabs turn that half's page alone; redstone beside its right half is heard; a panel's item used sneaking on its
      * right half copies it; and its right half gone, its left half goes too, handing the run back.
      */
@@ -360,15 +360,15 @@ final class ControllerGameTests {
         layRun(helper);
         Player player = GameTestKit.creativePlayer(helper);
         PanelBlockEntity panel = placeWide(helper, player, WIDE_LEFT, WIDE_RIGHT);
-        StripColour red = StripColours.named("red");
+        StripColor red = StripColors.named("red");
         touch(helper, WIDE_LEFT, new PanelControls.Swatch(red));
         tick(helper, panel);
-        expectRun(helper, red, Glow.FULL, "a wide panel's colours touched red");
+        expectRun(helper, red, Glow.FULL, "a wide panel's colors touched red");
         expectLit(helper, panel, RUN, "a wide panel beside the run by its right half");
         touch(helper, WIDE_RIGHT, new PanelControls.ModeTile(Mode.CHASE));
         touch(helper, WIDE_RIGHT, new PanelControls.Tab(PanelControls.Page.REDSTONE));
         if (panel.setting().mode() != Mode.CHASE || panel.secondPage() != PanelControls.Page.REDSTONE
-            || panel.page() != PanelControls.Page.COLOURS) {
+            || panel.page() != PanelControls.Page.COLORS) {
             throw new IllegalStateException("touched the chase and the redstone tab on a wide panel's right half, it"
                 + " is " + panel.setting().mode() + " showing " + panel.page() + " and " + panel.secondPage());
         }
@@ -391,7 +391,7 @@ final class ControllerGameTests {
         if (!helper.getBlockState(WIDE_LEFT).isAir()) {
             throw new IllegalStateException("a wide panel's right half broken, its left half stays");
         }
-        expectRun(helper, StripColours.WARM_WHITE, Glow.FULL, "a wide panel broken");
+        expectRun(helper, StripColors.WARM_WHITE, Glow.FULL, "a wide panel broken");
     }
 
     /**
@@ -401,7 +401,7 @@ final class ControllerGameTests {
         layRun(helper);
         Player player = GameTestKit.creativePlayer(helper);
         PanelBlockEntity panel = placeWide(helper, player, LONE_LEFT, LONE_RIGHT);
-        StripColour red = StripColours.named("red");
+        StripColor red = StripColors.named("red");
         touch(helper, LONE_LEFT, new PanelControls.Swatch(red));
         tick(helper, panel);
         BlockPos floor = helper.absolutePos(BESIDE_LONE_RIGHT.below());
@@ -493,7 +493,7 @@ final class ControllerGameTests {
 
     /**
      * Fails unless a panel hangs at a block so, a wide one with its right half at the block given (or a single one, at
-     * none), and unless a touch on its colours, and on a wide one's right half its modes, sets it so.
+     * none), and unless a touch on its colors, and on a wide one's right half its modes, sets it so.
      */
     private static void expectHung(GameTestHelper helper, BlockPos at, AttachFace face, @Nullable BlockPos right) {
         BlockState state = helper.getBlockState(at);
@@ -504,14 +504,14 @@ final class ControllerGameTests {
                 + state);
         }
         PanelBlockEntity panel = (PanelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(at));
-        StripColour lime = StripColours.named("lime");
+        StripColor lime = StripColors.named("lime");
         touch(helper, at, new PanelControls.Swatch(lime));
         if (right != null) {
             expectPart(helper, right, PanelPart.RIGHT);
             touch(helper, right, new PanelControls.ModeTile(Mode.SPARKLE));
         }
         Mode mode = right == null ? Mode.STILL : Mode.SPARKLE;
-        if (panel.setting().colour() != lime || panel.setting().mode() != mode) {
+        if (panel.setting().color() != lime || panel.setting().mode() != mode) {
             throw new IllegalStateException("a panel hung on a " + face + " at " + at.toShortString()
                 + ", touched lime" + (right == null ? "" : " and sparkle") + ", is " + panel.setting());
         }
@@ -671,10 +671,10 @@ final class ControllerGameTests {
         }
     }
 
-    /** Fails unless the strip at a block shows a colour, saying when. */
-    private static void expectShown(GameTestHelper helper, BlockPos at, StripColour colour, String when) {
-        StripColour shown = StripBlockEntity.shownOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
-        if (shown != colour) {
+    /** Fails unless the strip at a block shows a color, saying when. */
+    private static void expectShown(GameTestHelper helper, BlockPos at, StripColor color, String when) {
+        StripColor shown = StripBlockEntity.shownOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
+        if (shown != color) {
             throw new IllegalStateException(when + ", the strip at " + at.toShortString() + " shows " + shown.name());
         }
     }
@@ -688,11 +688,11 @@ final class ControllerGameTests {
         player.setShiftKeyDown(false);
     }
 
-    /** Fails unless each strip at the blocks given was laid in a colour, saying when. */
-    private static void expectOwn(GameTestHelper helper, List<BlockPos> strips, StripColour colour, String when) {
+    /** Fails unless each strip at the blocks given was laid in a color, saying when. */
+    private static void expectOwn(GameTestHelper helper, List<BlockPos> strips, StripColor color, String when) {
         for (BlockPos at : strips) {
-            StripColour own = StripBlockEntity.colourOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
-            if (own != colour) {
+            StripColor own = StripBlockEntity.colorOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
+            if (own != color) {
                 throw new IllegalStateException(when + ", the strip at " + at.toShortString() + " is " + own.name());
             }
         }
@@ -758,20 +758,20 @@ final class ControllerGameTests {
         }
     }
 
-    /** Fails unless every strip of the run shows a colour and glows so, saying when. */
-    static void expectRun(GameTestHelper helper, StripColour colour, Glow glow, String when) {
-        expectStrips(helper, RUN, colour, glow, when);
+    /** Fails unless every strip of the run shows a color and glows so, saying when. */
+    static void expectRun(GameTestHelper helper, StripColor color, Glow glow, String when) {
+        expectStrips(helper, RUN, color, glow, when);
     }
 
-    /** Fails unless every strip of either kind at the blocks given shows a colour and glows so, saying when. */
-    static void expectStrips(GameTestHelper helper, List<BlockPos> strips, StripColour colour, Glow glow,
+    /** Fails unless every strip of either kind at the blocks given shows a color and glows so, saying when. */
+    static void expectStrips(GameTestHelper helper, List<BlockPos> strips, StripColor color, Glow glow,
         String when) {
         for (BlockPos at : strips) {
-            StripColour shown = StripBlockEntity.shownOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
+            StripColor shown = StripBlockEntity.shownOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
             Glow glowing = helper.getBlockState(at).getValue(StripStates.GLOW);
-            if (shown != colour || glowing != glow) {
+            if (shown != color || glowing != glow) {
                 throw new IllegalStateException(when + ", the strip at " + at.toShortString() + " shows "
-                    + shown.name() + " glowing " + glowing + ", not " + colour.name() + " glowing " + glow);
+                    + shown.name() + " glowing " + glowing + ", not " + color.name() + " glowing " + glow);
             }
         }
     }

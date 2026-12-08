@@ -14,7 +14,7 @@ import org.joml.Vector3f;
 
 /**
  * The soft halo a lit strip casts on the face it lies on (docs/plan.md 4.6, decision 12, Jan, 6 Dec 2026): flat quads
- * on that face, the run's colour showing faintly at the strip and fading across its block, and on where the face goes
+ * on that face, the run's color showing faintly at the strip and fading across its block, and on where the face goes
  * on past it, so a run seems to light the floor or wall round it. A strip's halo on a face is laid out once for the
  * strip, round its middle, whichever ways its bars run, so a bend or a branch is covered once over and never twice, nor
  * a block beside two strips or more of a run, as inside a bend's corner ({@link #around}); a corner strip's beside each
@@ -378,7 +378,7 @@ public final class Halos {
         return quad;
     }
 
-    /** Draws a halo's quad, in blocks from the pose's origin: each corner in a colour as strong as its share of it. */
+    /** Draws a halo's quad, in blocks from the pose's origin: each corner in a color as strong as its share of it. */
     public static void draw(VertexSink sink, Matrix4f pose, float[] quad, int argb, float[] shares) {
         Vector3f at = new Vector3f();
         int alpha = argb >>> 24;

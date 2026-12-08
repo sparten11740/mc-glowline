@@ -6,7 +6,7 @@ import dev.glowline.strip.rules.Glow;
 import org.junit.jupiter.api.Test;
 
 /**
- * How far a run's coloured light reaches by its player's setting (docs/plan.md 4.6): set as far as it goes, 12 blocks,
+ * How far a run's colored light reaches by its player's setting (docs/plan.md 4.6): set as far as it goes, 12 blocks,
  * as far as its strips' own light at every glow; set shorter for a full glow, a dimmer glow shorter in proportion.
  */
 class LightReachTest {

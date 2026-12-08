@@ -5,8 +5,8 @@ import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.strip.CornerStates;
 import dev.glowline.strip.StripBlockEntity;
-import dev.glowline.strip.StripColour;
-import dev.glowline.strip.StripColours;
+import dev.glowline.strip.StripColor;
+import dev.glowline.strip.StripColors;
 import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
 import dev.glowline.strip.rules.CornerPath;
@@ -76,7 +76,7 @@ final class CornerGameTests {
      */
     static void laidByAClickNearAnEdge(GameTestHelper helper) {
         buildRoom(helper);
-        Item red = Strips.item(StripColours.named("red"));
+        Item red = Strips.item(StripColors.named("red"));
         BlockPos laid = RUN.get(0);
         layFromCeiling(helper, laid, NEAR_THE_WALL, red);
         BlockState corner = helper.getBlockState(laid);
@@ -106,7 +106,7 @@ final class CornerGameTests {
             .setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.CEILING)
             .setValue(FaceAttachedHorizontalDirectionalBlock.FACING, Direction.NORTH));
         PanelBlockEntity panel = (PanelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(PANEL));
-        StripColour red = StripColours.named("red");
+        StripColor red = StripColors.named("red");
         ControllerGameTests.touch(helper, PANEL, new PanelControls.Swatch(red));
         ControllerGameTests.tick(helper, panel);
         ControllerGameTests.expectStrips(helper, RUN, red, Glow.FULL, "touched red, a run of corner strips");
@@ -122,14 +122,14 @@ final class CornerGameTests {
 
     /**
      * A corner strip stays while either face meeting at its edge holds it: its wall gone, the ceiling holds it; the
-     * ceiling gone too, it goes and gives back one strip of its colour.
+     * ceiling gone too, it goes and gives back one strip of its color.
      */
     static void goesWhenUnheld(GameTestHelper helper) {
         buildRoom(helper);
         BlockPos at = RUN.get(0);
         helper.setBlock(at, straightAlongTheWall());
         if (helper.getLevel().getBlockEntity(helper.absolutePos(at)) instanceof StripBlockEntity strip) {
-            strip.setColour(StripColours.named("red"));
+            strip.setColor(StripColors.named("red"));
         }
         helper.setBlock(at.north(), Blocks.AIR);
         if (!helper.getBlockState(at).is(Strips.cornerBlock())) {
@@ -140,11 +140,11 @@ final class CornerGameTests {
         if (!helper.getBlockState(at).isAir()) {
             throw new IllegalStateException("a corner strip held by neither face left " + helper.getBlockState(at));
         }
-        helper.assertItemEntityCountIs(Strips.item(StripColours.named("red")), at, 2, 1);
+        helper.assertItemEntityCountIs(Strips.item(StripColors.named("red")), at, 2, 1);
     }
 
     /**
-     * Broken, the corner strip in the middle of a run goes alone, giving back one strip of its colour: the corner
+     * Broken, the corner strip in the middle of a run goes alone, giving back one strip of its color: the corner
      * strips either side of it stay as they lay.
      */
     static void brokenAlone(GameTestHelper helper) {
@@ -152,14 +152,14 @@ final class CornerGameTests {
         RUN.forEach(at -> helper.setBlock(at, straightAlongTheWall()));
         BlockPos middle = RUN.get(1);
         if (helper.getLevel().getBlockEntity(helper.absolutePos(middle)) instanceof StripBlockEntity strip) {
-            strip.setColour(StripColours.named("red"));
+            strip.setColor(StripColors.named("red"));
         }
         helper.getLevel().destroyBlock(helper.absolutePos(middle), true);
         List<BlockState> either = List.of(helper.getBlockState(RUN.get(0)), helper.getBlockState(RUN.get(2)));
         if (!either.stream().allMatch(state -> state.equals(straightAlongTheWall()))) {
             throw new IllegalStateException("a corner strip broken in a run left beside it " + either);
         }
-        helper.assertItemEntityCountIs(Strips.item(StripColours.named("red")), middle, 1, 1);
+        helper.assertItemEntityCountIs(Strips.item(StripColors.named("red")), middle, 1, 1);
     }
 
     /**

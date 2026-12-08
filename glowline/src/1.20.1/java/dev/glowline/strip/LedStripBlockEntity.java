@@ -5,7 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A strip's block entity, saving its colour, and sending clients the colour it shows, in Minecraft 1.20.1's terms
+ * A strip's block entity, saving its color, and sending clients the color it shows, in Minecraft 1.20.1's terms
  * (see {@link StripBlockEntity}).
  */
 public final class LedStripBlockEntity extends StripBlockEntity {
@@ -18,13 +18,13 @@ public final class LedStripBlockEntity extends StripBlockEntity {
         super.load(tag);
         loadIndicator(tag.getBoolean(INDICATOR));
         loadChevron(tag.getString(CHEVRON));
-        loadColours(tag.getString(COLOUR), tag.getString(SHOWN), tag.getString(LIT_BY));
+        loadColors(tag.getString(COLOR), tag.getString(SHOWN), tag.getString(LIT_BY));
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putString(COLOUR, colour().name());
+        tag.putString(COLOR, color().name());
         tag.putBoolean(INDICATOR, indicator());
         if (!chevronName().isEmpty()) {
             tag.putString(CHEVRON, chevronName());

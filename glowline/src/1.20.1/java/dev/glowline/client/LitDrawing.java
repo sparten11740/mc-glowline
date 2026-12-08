@@ -48,7 +48,7 @@ public final class LitDrawing {
         buffers.endBatch(layer);
     }
 
-    /** A corner of a quad, in one colour, at full brightness. */
+    /** A corner of a quad, in one color, at full brightness. */
     private static void vertex(VertexConsumer consumer, float x, float y, float z, int argb) {
         consumer.vertex(x, y, z).color(argb >> 16 & 0xFF, argb >> 8 & 0xFF, argb & 0xFF, argb >>> 24).uv(0, 0)
             .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(0, 1, 0).endVertex();

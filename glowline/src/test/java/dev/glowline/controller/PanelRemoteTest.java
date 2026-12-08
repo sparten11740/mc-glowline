@@ -3,14 +3,14 @@ package dev.glowline.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.glowline.strip.StripColours;
+import dev.glowline.strip.StripColors;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /** Changes asked of a controller from afar: the latest wins, given at most once a second, and a touch drops them. */
 class PanelRemoteTest {
-    private static final LightSetting RED = LightSetting.PLACED.withColour(StripColours.named("red"));
-    private static final LightSetting BLUE = LightSetting.PLACED.withColour(StripColours.named("blue"));
+    private static final LightSetting RED = LightSetting.PLACED.withColor(StripColors.named("red"));
+    private static final LightSetting BLUE = LightSetting.PLACED.withColor(StripColors.named("blue"));
 
     /** What is asked is what the getters see at once, though it is given only when due. */
     @Test
@@ -23,7 +23,7 @@ class PanelRemoteTest {
 
     /**
      * The first change is given at once; asked every tick after, changes come once a second, each the latest asked, so
-     * a program flipping between red and blue every tick changes the run's colour once a second.
+     * a program flipping between red and blue every tick changes the run's color once a second.
      */
     @Test
     void changesComeAtMostOnceASecondTheLatestWinning() {

@@ -28,7 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * An LED strip as a block, as it is on every Minecraft version: a thin glowing bar laid and joined as train track is,
- * its colour in its block entity. Everything it does is in {@link StripBehaviour}, and what differs with how it lies in
+ * its color in its block entity. Everything it does is in {@link StripBehavior}, and what differs with how it lies in
  * its kind ({@link StripKind}): on a face, as the LED strip does, unless its block is the corner strip's
  * ({@link CornerStripBlock}), tucked into an edge. Each version's {@link LedStripBlock} adds only the overrides whose
  * signatures differ between versions. Overrides that are protected from 1.21 are public here, as 1.20.1 has them.
@@ -79,13 +79,13 @@ public abstract class StripBlock extends Block implements SimpleWaterloggedBlock
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return StripBehaviour.placement(context);
+        return StripBehavior.placement(context);
     }
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer,
         ItemStack stack) {
-        StripBehaviour.placed(level, pos, state, placer, stack);
+        StripBehavior.placed(level, pos, state, placer, stack);
     }
 
     /**
@@ -103,12 +103,12 @@ public abstract class StripBlock extends Block implements SimpleWaterloggedBlock
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return StripBehaviour.survives(level, pos, state);
+        return StripBehavior.survives(level, pos, state);
     }
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return StripBehaviour.fluid(state);
+        return StripBehavior.fluid(state);
     }
 
     @Override
@@ -116,10 +116,10 @@ public abstract class StripBlock extends Block implements SimpleWaterloggedBlock
         return new LedStripBlockEntity(pos, state);
     }
 
-    /** It drops a strip of its own colour. */
+    /** It drops a strip of its own color. */
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        return StripBehaviour.drops(super.getDrops(state, params), params);
+        return StripBehavior.drops(super.getDrops(state, params), params);
     }
 
     @Override

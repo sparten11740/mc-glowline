@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Glowline with Create (6.0 and on): a strip of either kind is attached to each face it lies against, so a contraption
  * that moves the block under it carries the strip along with it, as it does a torch on a wall, rather than leaving it
- * behind to drop. Its colour goes along in its block entity, as every block entity's data does on a contraption. That a
+ * behind to drop. Its color goes along in its block entity, as every block entity's data does on a contraption. That a
  * strip is placed after what holds it, where a contraption sets its blocks down again, comes from the
  * {@code #create:brittle} tag the generator writes, with no code. A contraption that turned a strip or a panel sets it
  * down turned with it: round a wheel's level axis as much as round a turntable's upright one, the only axis Create's

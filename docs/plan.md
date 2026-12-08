@@ -1,7 +1,7 @@
 # Glowline: plan
 
 Glowline is the useful LED strip: strips that lie on any face, join up any way they are laid, without any tool, and glow
-in colours and moving patterns, set by pictures on a controller or by redstone; and strips that do work in survival,
+in colors and moving patterns, set by pictures on a controller or by redstone; and strips that do work in survival,
 showing a redstone level, a chest's fill or nearby monsters, and leading the way home through a cave. It grows out of
 Skyliners' hand-laid LED strips (`LedStripLineBlock`, `StripPath`) and its LED panel (`LedSetting`, `LedLights`).
 
@@ -15,18 +15,18 @@ Goals:
 
 - Strips that are a joy to build with: on floors, walls and ceilings, joining straight on, round turns, round the
   outside of a block and into inside corners, the strip already down turning to meet a new one.
-- A controller worked by pictures, colours and sounds alone, for children who cannot read.
+- A controller worked by pictures, colors and sounds alone, for children who cannot read.
 - Useful in survival: crafted cheaply without the Nether, showing redstone, levels and danger, lighting the way home.
 - Works with the mods people build with: Create, CC:Tweaked, Jade, Sodium and Iris.
 - On the versions people play: Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3.
 - Safe to look at: nothing flashes faster than photosensitive guidance allows, and a calm setting takes the motion out.
 - Cheap: no world scans every tick, nothing remeshed or relit while a pattern runs, no packets per tick.
 
-Non-goals: light shows to rival RGBCraft's (moving heads, show consoles), per-block real coloured light in the first
+Non-goals: light shows to rival RGBCraft's (moving heads, show consoles), per-block real colored light in the first
 releases (see 4.6), and Quilt-specific builds (Quilt runs the Fabric jar).
 
 Others in the niche, from their listings (13 Nov 2026): Ledz (NeoForge only, 1.21.1 and 26.x, edge strips, gradients
-and a colour wash, a few hundred downloads), RGBCraft (NeoForge and Forge, alpha, cables, 18 effects, light shows),
+and a color wash, a few hundred downloads), RGBCraft (NeoForge and Forge, alpha, cables, 18 effects, light shows),
 Smart LEDs (Forge 1.19.2). None ships on Fabric; only RGBCraft on 1.20.1. Glowline sets itself apart by its
 tool-free joining, its survival uses, its picture-only controller, and Fabric and 1.20.1.
 
@@ -123,18 +123,18 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   against before round a corner onto another, so at a room's corner under its ceiling or along its floor a run along one
   wall turns onto the other, rather than the two meeting on the ceiling or the floor (Jan, 23 Nov 2026). A joint forming
   plays a snap and a brief glint, and each strip it joins glints too, so a player sees what turned. A translucent ghost
-  shows how it will lie and which neighbours will turn (M2): the strip in the colour held, the strips it turns in faint
+  shows how it will lie and which neighbors will turn (M2): the strip in the color held, the strips it turns in faint
   white, worked out on the client by the rule laying keeps and drawn after the level's translucent blocks, through each
   loader's own hook, or over a light renderer's light while one draws over it (`OverLight`, section 4.6), so it keeps
-  its own colour. What of it lies in water is drawn before translucent blocks instead, as the halos are, so the water
+  its own color. What of it lies in water is drawn before translucent blocks instead, as the halos are, so the water
   over it shows it through: drawn after them, it lay behind the water's surface, which hid it as a block would (Jan,
   23 Nov 2026).
 - Sneaking while laying gives a strip that joins and turns nothing. Shears on a strip's end cut that joint, saved in its
   block state (so structures, contraptions and schematics turn it with the strip) and drawn as an end cap, so two runs
-  can meet end to end in different colours; shears on a cut end mend it, with a snap.
-- Held by any face with a sturdy centre (glass, slabs, copycats and framed blocks included), and by
+  can meet end to end in different colors; shears on a cut end mend it, with a snap.
+- Held by any face with a sturdy center (glass, slabs, copycats and framed blocks included), and by
   `#glowline:holds_strips` for pack makers. Refused, or where its space is taken: no item used, a dull thunk and a
-  puff of grey smoke.
+  puff of gray smoke.
 - Goes when what holds it goes, and gives one strip back; registered with Create as attached to each face it lies on
   (`compat/create/CreateCompat`, Create 6 on its three nodes) and tagged `#create:brittle`, so a contraption carries it
   with its block and sets it down after it, turned as the contraption turned it round any axis (Create's own turning
@@ -143,12 +143,12 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   blocked.
 - A glow in its block state: dark, low, mid or full, giving light 0, 5, 9 or 12 (full keeps mobs from spawning along
   a path, even in the Nether); laid, a strip glows full. The controller picks it for its run, in M2 (Jan, 14 Nov 2026;
-  decision 9). Its face shows a share of its colour by its glow (`Glow.looks`): dark 0.16, faintly, as an LED switched
+  decision 9). Its face shows a share of its color by its glow (`Glow.looks`): dark 0.16, faintly, as an LED switched
   off does; low 0.75 and mid 0.875, most of it, so a dim strip still looks lit beside the wall it lights, which the
-  game's brightness setting may draw nearly as bright as at full. At half its colour, low looked a dark bar under the
+  game's brightness setting may draw nearly as bright as at full. At half its color, low looked a dark bar under the
   wall its own light lit (Jan, 23 Nov 2026).
-- 17 items, one per colour: undyed warm white and the 16 dyes (white dye cool white, black dye UV violet). One item per
-  colour keeps recipes and item models plain JSON on every version, with no item data.
+- 17 items, one per color: undyed warm white and the 16 dyes (white dye cool white, black dye UV violet). One item per
+  color keeps recipes and item models plain JSON on every version, with no item data.
 - **The corner strip** (asked for by Jan, 16 Nov 2026; decision 17): a second kind of strip, tucked into the edge where
   two faces of its block meet (a ceiling and a wall, a floor and a wall, two walls), for coves, where a strip on a face
   lies half a block from the corner at best. No item of its own (named "Corner LED Strip" in lang): a strip's item
@@ -173,7 +173,7 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   each other, as track does by the strip's own rules (`CornerLaying`), with a snap and a glint; ends plain or cut,
   never round, by shears as on strips; waterlogged and glowing as a strip, by the same properties: 1,152 states,
   pinned by a GameTest. Held while either face at each edge it lies along holds it, popping off with its strip
-  otherwise; broken, it goes alone, its neighbours staying. A square bar 2 px each way tucked into the edge, its two
+  otherwise; broken, it goes alone, its neighbors staying. A square bar 2 px each way tucked into the edge, its two
   faces against the block's lit as a strip's; no diagonal diffuser, as a panel's moving light covers each bar with a
   box of its own, which would show round one. Everything else is a strip's: the block entity, drops, dyes, redstone
   indicators, Create and structures turning it, its tags, Jade, and being lit by panels in runs of its own kind,
@@ -200,7 +200,7 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   strip's, as for the corner strip: the block entity, drops (one strip), dyes, indicators, Create and structures
   turning it, its tags, Jade, its halo, laid out round its middle as any strip's (4.6), and the light it casts.
 
-## 4. Colour, the controller and modes (milestone M2)
+## 4. Color, the controller and modes (milestone M2)
 
 ### 4.1 Runs and who owns them
 
@@ -209,24 +209,24 @@ own tags. Rerunning the generator leaves `git status` clean; CI checks that.
   unloaded chunks. Walking happens lazily, at most once a tick, after a strip in it is placed or removed by
   any means (`onPlace` and removal, which commands, explosions, pistons, Create and WorldEdit all reach).
 - A per-level index from strip to controller lets a change find its run without scanning every controller.
-- A run has one controller: the first placed. A second controller touching it blinks its lamp grey, buzzes and controls
+- A run has one controller: the first placed. A second controller touching it blinks its lamp gray, buzzes and controls
   nothing. When a new strip joins two runs, the controller placed first takes both. A broken controller hands its runs
-  back to their strips' own dyes. Strips past the bound keep their own dye, and the boundary strip blinks grey while a
+  back to their strips' own dyes. Strips past the bound keep their own dye, and the boundary strip blinks gray while a
   player looks at the controller.
 - Sneak-using a controller's item on strips links up to 8 runs within 32 blocks to it, so it can be hidden and drive a
   whole facade. Sneak-using a controller with another controller item copies its settings (decision 13).
 
-### 4.2 Colour
+### 4.2 Color
 
 - Each strip's block entity holds its dye and one effective tint, written by the server: its dye, or its controller's
-  colour at the mode's base level. A controller's change sets the tint along its run; the colour provider reads only
+  color at the mode's base level. A controller's change sets the tint along its run; the color provider reads only
   the block entity of the position it is handed, null-safe, so it works the same in vanilla, Sodium, Embeddium, Create
   contraptions, Sable ships, Ponder and schematics. A strip whose tint changes on the client marks only its own section
   dirty, without forcing an immediate rebuild.
 - A dye used on an uncontrolled strip dyes its whole run (sneak: just that strip). A dye used on a controlled strip sets
-  the controller's colour, and a wave of the new colour flows out along the run from the strip clicked.
-- The controller's colours are the same 17 as the dyes, in rainbow order (red to pink, then brown, then the neutrals),
-  each with a familiar item as its picture (a poppy, a carrot, a sunflower, slime, lapis, amethyst), plus "own colours":
+  the controller's color, and a wave of the new color flows out along the run from the strip clicked.
+- The controller's colors are the same 17 as the dyes, in rainbow order (red to pink, then brown, then the neutrals),
+  each with a familiar item as its picture (a poppy, a carrot, a sunflower, slime, lapis, amethyst), plus "own colors":
   the run keeps its hand-dyed pattern (a candy cane, a flag) and the controller only dims, switches and animates it.
 
 ### 4.3 The controller: Skyliners' LED panel
@@ -240,8 +240,8 @@ in the world, with no screen opening, every control a picture.
   hair larger; what is picked now has a white border inside its edge; a tile that can do nothing now is dimmed; the
   game's block outline is left off, the tile looked at lighting up in its place. Server and client work out the tile
   from the same layout, so what lights up is what a touch does.
-- Its face has pages, chosen by three tabs along its bottom, each a picture: a paint drop (colours: the 17 swatches and
-  "own colours", six by three), a sun (brightness and pattern: four suns from a dark ring struck through to blazing,
+- Its face has pages, chosen by three tabs along its bottom, each a picture: a paint drop (colors: the 17 swatches and
+  "own colors", six by three), a sun (brightness and pattern: four suns from a dark ring struck through to blazing,
   giving light levels 0, 5, 9 and 12, capped by the server config, and a little strip for each mode doing what it
   does), and redstone dust (the redstone settings of section 5 and the alarm).
 - Each kind of tile has its own sound: swatches chime pitched by their place in the rainbow, suns rise in pitch, modes
@@ -254,7 +254,7 @@ in the world, with no screen opening, every control a picture.
   and redstone's pages, with a tab for each and the lamp, so no tab shows twice (decision 14).
 - A wave flows along each run the controller drives when it is placed and after every change, with a rising chime.
 - The panel's lamp, a corner of its face, says why a run is dark, by picture and sound: an unlit redstone torch (Switch
-  with no signal), a strip with a gap (touching no run), a grey blink (another controller owns it), a slower red blink
+  with no signal), a strip with a gap (touching no run), a gray blink (another controller owns it), a slower red blink
   (it cannot pay for its light, where the server has panels take energy, section 8).
 - The setting lives in the controller's block entity and reaches clients through its update packet.
 - A contraption that turns a panel round turns its face with it, and sets it down so: on a wall, by quarter turns from
@@ -264,19 +264,19 @@ in the world, with no screen opening, every control a picture.
   poured on it, it is waterlogged, each half of a wide panel by its own block, and its water stays when it goes; water
   flowing beside a dry panel goes round it, as it did before. Before, hanging one took its block's water away.
 - Built so far (14 Nov 2026): the panel a block square on a wall, floor or ceiling; the paint drop's page (the
-  swatches round the colour wheel, then brown, the whites and greys, and own colours, ordered from the colour table)
+  swatches round the color wheel, then brown, the whites and grays, and own colors, ordered from the color table)
   and the sun's page (four suns setting the glow, the dark one with two eyes in its ring); its tiles lit under the
   crosshair and set ones bordered; runs walked and kept by the first panel placed, as 4.1 says, but not yet linked,
-  copied or bounded per strip; a strip shows the panel's colour from its block entity, not saved. The nine modes,
+  copied or bounded per strip; a strip shows the panel's color from its block entity, not saved. The nine modes,
   each a pure function (`controller/rules/Mode`) held to 4.5's limits by a unit test sampling every mode in every
-  colour, with a tile each under the suns, a little strip doing what its mode does; a moving mode is drawn by the
-  panel's renderer as an opaque box a hair over each bar, in the mode's colour at full brightness (my call, 14 Nov
-  2026: exact colours on any strip, the mesh never changed, where light added over a dimmed mesh could not show a
-  pure colour over the dim base; whether shader packs draw it glowing is for M5). The wave, brightening toward white
+  color, with a tile each under the suns, a little strip doing what its mode does; a moving mode is drawn by the
+  panel's renderer as an opaque box a hair over each bar, in the mode's color at full brightness (my call, 14 Nov
+  2026: exact colors on any strip, the mesh never changed, where light added over a dimmed mesh could not show a
+  pure color over the dim base; whether shader packs draw it glowing is for M5). The wave, brightening toward white
   as it passes each strip over at least 4 ticks, on placing (with a beacon's rising chime) and on every change (with
-  the control's own note); the lamp at the bottom row's end (a dot in the run's colour, a strip with a gap, a slow grey
+  the control's own note); the lamp at the bottom row's end (a dot in the run's color, a strip with a gap, a slow gray
   blink), a touch on a dark panel answered by a low note as well; a swatch, sun or mode looked at for half a second
-  previewed on the run for that player. Dyes on strips as 4.2 says, the panel taking the colour of a dye used on a
+  previewed on the run for that player. Dyes on strips as 4.2 says, the panel taking the color of a dye used on a
   strip it lights (its wave flowing from the panel, not from the strip dyed). Calm lights: a client setting in
   config/glowline-client.json (auto, on, off), the server's calmWorld in config/glowline.json sent with each panel; each
   mode's calm form never swings one way and back within a second, which the unit test checks too. Fullbright strips
@@ -285,29 +285,29 @@ in the world, with no screen opening, every control a picture.
 
 ### 4.4 Modes
 
-Still, Breathe, Chase (soft-tailed comets), Rainbow (colours flowing along the run), Sparkle (twinkles), Club (pulses
-to a beat), Flicker (a candle), Fill and Alternate (two colours). Chase and Gauge count from the strip the controller
+Still, Breathe, Chase (soft-tailed comets), Rainbow (colors flowing along the run), Sparkle (twinkles), Club (pulses
+to a beat), Flicker (a candle), Fill and Alternate (two colors). Chase and Gauge count from the strip the controller
 touches, both ways when it touches mid-run or a ring, and out along every branch at a junction at once, each strip by
 its fewest joints from the controller, so a chase splits at a T (Jan, 6 Dec 2026). Each run's phase is offset by its controller's position, so
 parallel runs never form moving stripes.
 
 ### 4.5 Flashing limits and calm lights
 
-At 20 ticks a second, for every mode, colour and cause (controller, redstone or a computer), but a strip that is its
+At 20 ticks a second, for every mode, color and cause (controller, redstone or a computer), but a strip that is its
 own redstone indicator (section 5), which follows its signal as a redstone lamp does (decision 18):
 
 - A brightness cycle takes at least 10 ticks (at most two a second); a change to or from a saturated red at most once a
   second; every rise and fall at least 3 ticks, never a one-tick switch; a whole-run change fades over at least 3 ticks.
 - Club, Sparkle, Chase and the alarm never drop below 35% of their peak. Club at most 120 beats a minute, changing
-  colour every two beats. Sparkle: each strip twinkles at most once in 40 ticks, at most one in eight at once, offset by
+  color every two beats. Sparkle: each strip twinkles at most once in 40 ticks, at most one in eight at once, offset by
   position. Rainbow and Breathe take at least 60 ticks a cycle. The alarm pulses smoothly over 30 ticks between 45% and
   100%, in orange-red, which red-weak eyes see better.
 - These hold across the whole screen: every run keeps time with one clock, so all Club runs in view pulse together.
 - **Calm lights**, a client setting (Auto, On, Off; Auto follows vanilla's "Hide Lightning Flashes"): Breathe at least
-  120 ticks, Chase one slow comet, Rainbow a slow drift of the whole run, Sparkle still glints, Club a slow colour
+  120 ticks, Chase one slow comet, Rainbow a slow drift of the whole run, Sparkle still glints, Club a slow color
   cross-fade, the alarm steady with its sound and picture, panel tiles still. A server setting, "calm world", forces it
   for everyone, so a parent sets it once.
-- A unit test samples every mode in every colour each tick and between ticks for 1,200 ticks, counts flashes (and red
+- A unit test samples every mode in every color each tick and between ticks for 1,200 ticks, counts flashes (and red
   flashes) in every 20-tick window by relative luminance, and fails above the limits; the calm forms count none.
 
 ### 4.6 How it is drawn
@@ -318,11 +318,11 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   `emissiveRendering`, which makes the wall under a dim strip fullbright at night. The bars are unshaded too, as bright
   whichever way they face: `shade: false`, and from 26.3, which ignores that and shades every face, the face whose
   shade they take, `shade_direction_override: up`, shaded least (both written from 1.21.4; the play check `corner`).
-- Animated modes mesh the run dimmed (single-colour modes at their colour's 30%, multi-colour ones a neutral dim white)
+- Animated modes mesh the run dimmed (single-color modes at their color's 30%, multi-color ones a neutral dim white)
   and the controller's block entity renderer adds the moving light on top, in vanilla's eyes render type (which Iris and
   Oculus draw glowing). Its quads are built from `StripPath.arms()` and the corner pieces, clipped so arms meeting at a
   block's middle or a corner never overlap (additive overlap shows as a bright dot), built once per walk, with only
-  colours set each frame. The client walks the run itself on the renderer's own level, which on a contraption is
+  colors set each frame. The client walks the run itself on the renderer's own level, which on a contraption is
   Create's virtual world, again whenever the controller's run stamp changes. On the client's own level it keeps the
   strips whose server named this controller as lighting them; in such a copy of the world, whose blocks keep their
   places in the contraption while each strip names its controller by its place in the world, every strip its runs
@@ -335,9 +335,9 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
 - Timing goes by a smoothed client clock of Glowline's own (the server corrects the client's game time about once a
   second, and a mode drawn from it would snap back), never the level's time, which on a contraption is the virtual one.
 - Each version range's tree writes the vertices (`vertex().endVertex()` on 1.20.1, `addVertex` on 1.21.1, render
-  states and the submit collector on 26.x); the quads and colours come from shared code.
-- A soft halo: a faint wash of the run's colour on the face each strip lies on (both faces at a corner strip's edge),
-  in a translucent layer of its own, for most of the look of coloured light at almost no cost and on a Mac (decision
+  states and the submit collector on 26.x); the quads and colors come from shared code.
+- A soft halo: a faint wash of the run's color on the face each strip lies on (both faces at a corner strip's edge),
+  in a translucent layer of its own, for most of the look of colored light at almost no cost and on a Mac (decision
   12). It spreads wide and fades out softly (Jan, 6 Dec 2026, from stills; it reached three pixels beside each bar
   before): laid out once for each face a strip lies on, in the four quarters of the face round its middle, each whole at
   the middle and along the bars bounding it and 30% at the block's edge away from them, so a bend's outer corner is lit
@@ -359,8 +359,8 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   Glowline hands Luminel's `drawAfterLights`, the halos into its frame's `quads()`, `OverLight.Batches.onFaces`, which
   Luminel draws ahead of translucent terrain, so water and stained glass in front of a halo show it through, as they
   show the face it lies on), each faded then by how
-  strongly that light showed in the frame. Luminel reads each surface's colour off the picture as it stands when its
-  pass runs, so a halo drawn before it was taken for the floor's own colour and lit as well; and Luminel knows how
+  strongly that light showed in the frame. Luminel reads each surface's color off the picture as it stands when its
+  pass runs, so a halo drawn before it was taken for the floor's own color and lit as well; and Luminel knows how
   strongly it draws a light only once it has chosen the frame's lights, so a halo faded as the panel was drawn lagged a
   frame behind a light coming back past Luminel's cap, which at a low frame rate is most of its fade. Either way, as the
   light faded in and the halo out, the floor at a strip's edge read 104 red with the halo alone, 175 with the light
@@ -425,20 +425,20 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   version (115.8,31.1,61.1 on 26.3-neoforge, 116.5,31.7,62.4 on 1.21.11-neoforge, 126.6,34.3,61.7 on 1.21.1-fabric,
   17 Nov 2026).
 - The panel's face is written over a light renderer's light as well, near the camera (`FaceDrawing`). Luminel reads
-  each surface's colour off the picture and takes a face no brighter than the game's light could make it for a lit
+  each surface's color off the picture and takes a face no brighter than the game's light could make it for a lit
   one: it has no mark of what the game drew at full brightness. Drawn within the frame's pass alone, the face's tiles
   were relit by the light of the runs round them, so beside a red run at midnight the green swatch read
-  62,109,82 against 63,205,94 without Luminel, cream 251,132,150 against 251,222,173, light grey 201,115,188
-  against 202,207,217, grey and brown purple and dark red, and orange, yellow, cyan, red, magenta and pink lost 11 to
-  53 green; only the six with a full green or blue (lime, light blue, blue, purple, violet, white) kept their colours,
+  62,109,82 against 63,205,94 without Luminel, cream 251,132,150 against 251,222,173, light gray 201,115,188
+  against 202,207,217, gray and brown purple and dark red, and orange, yellow, cyan, red, magenta and pink lost 11 to
+  53 green; only the six with a full green or blue (lime, light blue, blue, purple, violet, white) kept their colors,
   11 of 17 changed (the scratch panel bursts, 1.21.11-neoforge and 26.3-fabric, Luminel d71987d2 and d1b6293b, 1 Dec
-  2026; Luminel's still-drift fix steadied them, not their colour; on 1.21.1-fabric the light grey, cream and green
+  2026; Luminel's still-drift fix steadied them, not their color; on 1.21.1-fabric the light gray, cream and green
   swatches kept theirs, 2 Dec 2026). The renderer still draws the face within the frame's pass, as it always has, and
   hands it over as well, with the frame it draws it in, which places it from the camera; `OverLight.copyOnFaces` writes
   it into `OverLight.Batches.onFaces` while Luminel draws over its light and nowhere else, exactly on the face beneath.
   Luminel draws those quads back to front by their middles, which put the face's layers in any order: written 0.005
   blocks out, over the face's own depth, the glass hid the swatches whose middles lay farther off than its own: seen
-  from the panel's south side, the top two rows of the colours page (26.3-fabric and 1.21.11-neoforge, 2 Dec 2026).
+  from the panel's south side, the top two rows of the colors page (26.3-fabric and 1.21.11-neoforge, 2 Dec 2026).
   Lying exactly on the face, each layer's copy shows only where that layer is the face's topmost, as Luminel draws a
   quad against the depth the face's renderer wrote, two steps of a 24-bit depth nearer than it lies; with a step more
   for the depth's rounding, that stays under the 0.001 blocks between layers to 16.7 blocks. Faces whose middles lie
@@ -447,12 +447,12 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   Luminel's 8,192 a frame, nine faces on the redstone page (424 quads each), or the frame has no room. Handed over after
   the halos, they give up the room first, and a face left out is the face beneath, tinted, never gone nor drawn in part.
   The moving light the renderer adds over a run's strips is still drawn within the frame's pass alone: a run lies in its
-  own light, which relights it in its own colour.
+  own light, which relights it in its own color.
 - A run no panel lights glows all the same (Jan, 19 Nov 2026, overturning decision 12's "a strip no panel lights casts
-  none"): laid, a strip glows full in its own colour, and its run casts the halo and, with Luminel, the coloured light a
-  panel's still run in its strips' own colours would (`RunLights.still`), so nothing in it moves and the flashing limits
+  none"): laid, a strip glows full in its own color, and its run casts the halo and, with Luminel, the colored light a
+  panel's still run in its strips' own colors would (`RunLights.still`), so nothing in it moves and the flashing limits
   hold. A client keeps the strips nothing lights (`strip/LooseStrips`, offered as `StripLights.loose`) as their block
-  entities arrive, change colour, are taken over by a panel or handed back, and leave, a strip that is its own redstone
+  entities arrive, change color, are taken over by a panel or handed back, and leave, a strip that is its own redstone
   indicator left out, as it follows its signal alone. `controller/client/LooseRuns` walks those within 64 blocks of the
   player into runs again in the first frame after they change, so a run a panel takes over is dark in the light
   renderer before a frame shows it lit by both, and once a second besides, so a strip turned to join one (which tells
@@ -464,7 +464,7 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   `loose-long`, found by the Luminel session reading the code, 20 Nov 2026). Each hands its light to the sink once a
   tick and as it is walked, owned by the run itself, and its halos join the
   panels' in the frame (`HaloDrawing`), placed from the camera, nearest first among them all; a run broken, taken over
-  by a panel or left past 64 blocks has its light taken away. Four red strips with no panel, at midnight on grey
+  by a panel or left past 64 blocks has its light taken away. Four red strips with no panel, at midnight on gray
   concrete, drew the floor beside them as past the run's end, 48.7,46.7,48.7; now 102.7,47.0,52.8 beside them and
   41.9,39.9,43.0 past the end, a panel's red run reading 101.9,46.3,52.8, and a blue panel put beside them turns the
   halo blue, broken leaving it red again (the play test `loose-halo`, 26.3-neoforge; held too on 1.20.1-forge, as faint
@@ -484,7 +484,7 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   0.1.0-alpha.25), every owner's group sharing keys, so a light an owner lets go (`LuminelSink.gone`: a panel broken or
   leaving the level, a run broken, taken over or left behind) waits under its place, fading out, for what casts over the
   same strips next, which takes it on as it was, laid out from its own corner and either way round: Luminel keeps a
-  piece handed over the other way round as it lay, its colours with it. A panel taking over a run casts in the frame the
+  piece handed over the other way round as it lay, its colors with it. A panel taking over a run casts in the frame the
   run is let go in (`LooseRuns.takersOf`), as Luminel's guide asks a key be dropped and set in the same place: cast at
   its own tick, a frame or more later, it found the light faded that far, the floor beside the run dipping 2.6 to 3.4 of
   red for a tick (1.21.1-fabric and 1.21.11-neoforge, 30 Nov 2026). Until Glowline 0.1.0-alpha.6 a group given up was
@@ -513,7 +513,7 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   was laid and were lit as the floor beneath: a warm white ghost two blocks from a red run read 186.1,94.1,124.1 where
   it read 206.4,182.7,143.5 with the run dark, and a chevron on a dark strip 44,19,25 where it read 41,36,28; over the
   light, 201.6,178.7,140.8 and 201.2,178.9,140.8, and 41,36,28 both (26.3-neoforge with Luminel 0.1.0-alpha.6, the play
-  test `ghost-colour`, 17 Nov 2026). Before 26.3 Luminel lays its light before translucent terrain, and up to
+  test `ghost-color`, 17 Nov 2026). Before 26.3 Luminel lays its light before translucent terrain, and up to
   0.1.0-alpha.6 that was all it lit, so drawn after translucent blocks the ghost and the chevrons were never lit there.
   Since 0.1.0-alpha.7 it lights the translucent surfaces that write depth as well (water, stained glass, ice), in a
   second pass after translucent terrain, so drawn after those blocks a ghost held over one would lie in the picture that
@@ -526,7 +526,7 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   `ghost-glass` sees it, 139.4,131.7,131.5 on 1.21.11-neoforge and 139.4,131.8,133.3 on 26.3-neoforge. So since alpha.8
   the ghost and the chevrons go into Luminel's overlay (`LitFrame.overlayQuads`, `OverLight.Batches.overlay`), drawn
   once translucent blocks are, against their depth, as they are drawn without Luminel: in front of the stained glass and
-  water behind them in their own colour, the ghost on the glass reading 213.8,192.1,155.6 on 1.21.11-neoforge,
+  water behind them in their own color, the ghost on the glass reading 213.8,192.1,155.6 on 1.21.11-neoforge,
   213.8,192.1,155.8 on 26.3-neoforge and 214.2,192.7,154.7 on 1.21.1-fabric (210.3,186.9,146.8 on the concrete there),
   and hidden behind glass nearer than them, as behind any block. Where Luminel lays its light only once translucent
   blocks are drawn, on 26.3 should Luminel's mixin there not apply, and over a shader pack's finished picture, it draws
@@ -562,21 +562,21 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   and 92.1,60.9,113.4 against 63.5,85.0,139.1 on 1.21.1-fabric without (Luminel 0.1.0-alpha.17's release candidate,
   the play test `ghost-underwater`, 23 Nov 2026). Before 26.3 water hides a halo drawn within the frame's pass, yet the
   ghost, drawn more strongly than a halo, shows through it there all the same.
-- Real coloured light (light spreading in colour) comes through one sink on the client, `GlowLights` (decisions 12 and
+- Real colored light (light spreading in color) comes through one sink on the client, `GlowLights` (decisions 12 and
   15): each client tick of a panel, whether or not it is drawn, the sink is handed the light its runs give, and each
   frame the panel is drawn, the halo is drawn round each piece of it as strongly as the sink did not show its
   light, so the halo fades out as the light fades in, and back. That light is the straight pieces of the runs, worked
   out once a walk (`RunStretches`: each straight stretch of bars on one face, or in one corner for corner strips, cut
   into pieces of at most four strips where the runs are lit strip by strip, no more than 32 a panel), each in its
   light at that tick running from its light at one end to its light at the other: its end bar's at a stretch's end,
-  and at a join the two bars' either side of it together, so pieces meet in one light and a rainbow or two colours
-  side by side light the wall beside them without steps where the pieces meet (Luminel's `SegmentLight.colours`, from
+  and at a join the two bars' either side of it together, so pieces meet in one light and a rainbow or two colors
+  side by side light the wall beside them without steps where the pieces meet (Luminel's `SegmentLight.colors`, from
   0.1.0-alpha.12; pieces joined past 32 keep their bars' average at either end); facing out of its face, or out of
   its corner, half out of each face there.
   A piece of corner strips is cast from a quarter block out of their corner that way (`RunStretches.OUT_OF_CORNER`),
   still within their blocks (decision 17). Cast from the middle of their bars, a sixteenth of a block out of each face,
   its light lit the wall and the ceiling beside a cove brightest against the bars and reached the rest at a grazing
-  angle, colouring it weakly: by day, with Luminel, the stone a block under a red cove and a block out from it read 78
+  angle, coloring it weakly: by day, with Luminel, the stone a block under a red cove and a block out from it read 78
   and 81 redder (red over green), saturated (chroma over the brightest channel) 0.49 and 0.58; cast a quarter block out,
   115 to 120 and 122 to 124 redder, saturated 0.53 to 0.58 and 0.62 to 0.65 by the hour (the play test `corner`,
   26.3-fabric and 1.21.11-neoforge, Luminel 0.1.0-alpha.4, 16 Nov 2026), and a cyan cove's alike. In a dark white room,
@@ -607,11 +607,11 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
 ## 5. Redstone (milestone M3)
 
 Built (14 Nov 2026): the redstone page and its eight settings with their pictures, the four scenes (touching a scene's
-tile saves the panel's colour, glow and mode as it), the redstone-wire overlay and locked click on driven tiles, the
+tile saves the panel's color, glow and mode as it), the redstone-wire overlay and locked click on driven tiles, the
 comparator (the gauge's signal, else the brightness), the cost rules (the signal heard each tick, clients told at most
 four times a second, the light following at once after a quiet spell and then at most every two seconds, 64 strips a
 tick); the play test `redstone`
-pulls a lever. Per-strip indicators, which a controller colours but leaves the glow of, with the play test
+pulls a lever. Per-strip indicators, which a controller colors but leaves the glow of, with the play test
 `indicator`. The alarm (M4), a tile beside the scenes, with the play test `alarm`. The play test `clock` (15 Nov
 2026), on a run of 256 strips.
 
@@ -623,7 +623,7 @@ The controller's redstone page, each setting a picture:
 - **Dimmer** (a torch beside a growing sun): signal 0 to 15 sets the visible brightness in 16 steps. Its strips are
   painted no dimmer while lit than the panel's low glow looks, nor at no signal than a dark strip, so a weak signal
   still looks lit; the light round them and cast follows the signal all the way down (Jan, 23 Nov 2026).
-- **Scenes** (four numbered bars): four saved scenes of colour, mode and brightness, picked by signal bands 1 to 4, 5 to
+- **Scenes** (four numbered bars): four saved scenes of color, mode and brightness, picked by signal bands 1 to 4, 5 to
   8, 9 to 12 and 13 to 15, so a traffic-light indicator takes one controller.
 - **Gauge** (a bar filling up): the signal lights that share of the run from the controller out, the unlit share dim
   rather than dark; optionally green to amber to red as it fills.
@@ -666,14 +666,14 @@ most four times a second, and the tick time measured.
   ground gets a strip on its floor, running the way they went on, so each joins the one before by the strip's own
   laying rules, up and down steps too (the scenarios `up-a-step` and `down-a-step`); a step across a corner lays one
   beside both as well, and a jump or a fall leaves a gap. The strips come from the player's inventory, the off hand's
-  first, dyed ones in their colour (Jan's choice, 15 Nov 2026), and never run out in creative. Walking back along the
+  first, dyed ones in their color (Jan's choice, 15 Nov 2026), and never run out in creative. Walking back along the
   trail picks the strips up again, the newest first, into the inventory. Each is laid through the strip item's own
   placing and picked up through the player's own breaking, as their bare hand breaks a block, so no tool they hold
   wears or brings its enchantments, and whatever refuses a player's strips refuses the reel's:
   NeoForge's and Forge's place and break events, Fabric API's break events, and anything hooking vanilla's block item,
   besides spawn protection and adventure mode. A reel's whirr as each strip goes down, pitched up as one comes up, and
   a dispenser's dry click, at most once a second, for an empty spool. Every eighth strip carries a chevron pointing
-  back along the trail to where it began, a little arrowhead over its bar glowing in the strip's colour (the play
+  back along the trail to where it began, a little arrowhead over its bar glowing in the strip's color (the play
   test `chevron`). A strip keeps which end its chevron points to in its block entity (`chevron`, saved only where it
   has one), not its block state: the strip's states are already as many as memory allows on 1.20.1 and 1.21.1
   without FerriteCore, and a property pointing either way would triple them. So the client draws the chevrons each
@@ -683,11 +683,11 @@ most four times a second, and the tick time measured.
 
 ## 7. Children, discovery and feedback
 
-Every cue is a picture, a colour or a sound; words only add to them, for those who read: a panel's tile the crosshair
+Every cue is a picture, a color or a sound; words only add to them, for those who read: a panel's tile the crosshair
 rests on is named over the hotbar with what touching it does (`PanelCaptions`, each control's `caption`), and Jade's
 tooltip names a panel's mode and redstone setting. A child learns by doing: the ghost shows where a strip goes, joints
-snap, a refused strip thunks, the controller's wave shows what it drives, and a dark run's lamp says why. Colour pairs that red-green colour-blind players confuse are never used for
-Club's partner colours or the gauge's ends.
+snap, a refused strip thunks, the controller's wave shows what it drives, and a dark run's lamp says why. Color pairs that red-green color-blind players confuse are never used for
+Club's partner colors or the gauge's ends.
 
 ## 8. Other mods
 
@@ -700,14 +700,14 @@ Luminel's, whose API is 0.x (decision 15).
 
 | Integration | What | Where it exists | Milestone |
 |---|---|---|---|
-| Tags (no code) | `#create:wrench_pickup`, for strips and panels (`#create:safe_nbt`, so the schematicannon keeps colours and settings, and `#create:brittle`, so contraptions set strips down after their blocks, came in M1); convention dye tags, so modded dyes work (`forge:dyes/*` and `c:*_dyes` beside vanilla's dye on 1.20.1, whose one recipe both loaders read; `c:dyes/*` beside it on 1.21.1; `c:dyes/*` alone from 1.21.2, whose lists name only items) | all nodes | M5, done |
-| Jade | Looking at a strip or a panel: how many strips its run has, beside a strip; the colour as a swatch and the mode's name, beside the panel; the redstone setting, beside redstone dust; the alarm, beside a bell (decision 10) | all twelve nodes | M5, done |
+| Tags (no code) | `#create:wrench_pickup`, for strips and panels (`#create:safe_nbt`, so the schematicannon keeps colors and settings, and `#create:brittle`, so contraptions set strips down after their blocks, came in M1); convention dye tags, so modded dyes work (`forge:dyes/*` and `c:*_dyes` beside vanilla's dye on 1.20.1, whose one recipe both loaders read; `c:dyes/*` beside it on 1.21.1; `c:dyes/*` alone from 1.21.2, whose lists name only items) | all nodes | M5, done |
+| Jade | Looking at a strip or a panel: how many strips its run has, beside a strip; the color as a swatch and the mode's name, beside the panel; the redstone setting, beside redstone dust; the alarm, beside a bell (decision 10) | all twelve nodes | M5, done |
 | Sodium, Embeddium, Iris, Oculus | Tested, not compiled against: every Fabric node with Sodium and Iris, NeoForge with Sodium (Embeddium and Oculus on 1.20.1 Forge), with Complementary, BSL and one more pack | all | from M1; checked 14 Nov 2026 (docs/checks.md) |
-| CC:Tweaked | One `GenericPeripheral` from common code: colour, mode, brightness, scenes, and a bulk `setPixels` for the run; a program's changes show at most once a second and keep the flash limits (decision 11) | all twelve nodes (alpha and beta builds on some) | M6, done |
+| CC:Tweaked | One `GenericPeripheral` from common code: color, mode, brightness, scenes, and a bulk `setPixels` for the run; a program's changes show at most once a second and keep the flash limits (decision 11) | all twelve nodes (alpha and beta builds on some) | M6, done |
 | Create | Display Link target: Create's progress-bar sources send a bar of `█` and `▒` as long as the run, which lights that share; most gauges need no code at all (Threshold Switch, the analog Redstone Link, the Smart Observer feed Dimmer and Gauge) | 1.20.1 Forge and Fabric, 1.21.1 NeoForge; nothing official on 26.x | M6, done |
-| Create contraptions | Strips carried keep their colour, and a panel carried with its runs keeps them moving in its mode (15 Nov 2026, the play test `aboard`): Create draws a carried block entity's renderer in a copy of the world where blocks keep their places in the contraption, while each strip names its controller by its place in the world, so there the panel's renderer lights every strip its runs reach | as Create | done |
+| Create contraptions | Strips carried keep their color, and a panel carried with its runs keeps them moving in its mode (15 Nov 2026, the play test `aboard`): Create draws a carried block entity's renderer in a copy of the world where blocks keep their places in the contraption, while each strip names its controller by its place in the world, so there the panel's renderer lights every strip its runs reach | as Create | done |
 | Energy | A server switch, `power` in config/glowline.json, off by default (Jan's call, 15 Nov 2026): turned on (`true`), panels take energy where an energy mod is installed to give it, found once as the game starts and logged with why, and stay free where none is: on NeoForge and Forge one of `powerMods` (Mekanism Generators, not Mekanism alone, which makes none, Thermal Expansion, Powah, Immersive Engineering, Create Crafts & Additions, Industrial Foregoing, Ender IO, Extreme Reactors, RFTools Power, Solar Flux, Actually Additions, by the ids their jars declare, checked 15 Nov 2026), as Forge Energy itself is always there; on Fabric Team Reborn Energy, its energy API. A panel taking energy keeps a store of a minute of a full 256-strip run (saved as `energy`; none saved means empty) and pays once a second `powerPerStrip` (default 4, so a full run costs 1,024 a second, about 51 a tick, under one early generator's output) for each strip it lights while its run's glow is not dark. Unable to pay, it is unpowered: its runs go dark as the dark sun makes them, their light following as redstone's does (at most every two seconds), its lamp blinks slow red and a touch gets the low note; it lights again only with two seconds' cost in store, and while its run is dark, its lever off or its sun dark, it counts as powered only while it holds that much, paying nothing, so neither a trickle nor a lever ever has its run light for a moment only to go dark. The store is filled through Forge Energy (`ForgeCapabilities.ENERGY` attached on Forge 1.20.1, `Capabilities.EnergyStorage.BLOCK` on NeoForge 1.21.1, the transfer API's `Capabilities.Energy.BLOCK` from NeoForge 1.21.11) or Team Reborn Energy's `EnergyStorage.SIDED` on Fabric, offered through `Platform` and answering nothing where power is off. Redstone is never power; with power off nothing about a panel changes. The play test `power` sees it in game with an energy mod brought (`--mods`): Create Crafts & Additions' creative energy block on 1.21.1 NeoForge and Tech Reborn's creative solar panel on 1.21.1 Fabric light a panel that stood dark, its lamp blinking red | all, by loader | done (asked for, 15 Nov 2026; decision 16) |
-| Luminel | Real coloured light cast by a panel's runs and by runs no panel lights, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from the local Maven repository, so CI's jars leave it out | 1.21.1, 1.21.11 and 26.x, Fabric and NeoForge (Luminel draws on each) | done |
+| Luminel | Real colored light cast by a panel's runs and by runs no panel lights, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from the local Maven repository, so CI's jars leave it out | 1.21.1, 1.21.11 and 26.x, Fabric and NeoForge (Luminel draws on each) | done |
 | Mod Menu | Its Config button for Glowline opens the player's own settings (`GlowlineSettingsScreen`, the light reach's slider), as NeoForge's and Forge's mod list do with no other mod (Jan, 23 Nov 2026); found by Mod Menu through Glowline's `modmenu` entry point (`compat/modmenu/client/ModMenuPlugin`), compiled against it, never run in development | every Fabric node | M6 |
 | Sable | One play test: a run aboard a ship, moved off, its chase drawn in place | 1.21.1 NeoForge | M6, done |
 
@@ -781,13 +781,13 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 - Versions: one `mod_version` for every node; 0.N.0 per milestone, 1.0.0 at M4, `-alpha.N` per build handed out; jars
   `glowline-<version>+<minecraft>-<loader>.jar`.
 - Saves: block and item ids frozen from the first upload; enums saved by name with a fallback; block entity keys
-  stable; the path table frozen. Each release records a structure per node (every path, colour, mode and controller
+  stable; the path table frozen. Each release records a structure per node (every path, color, mode and controller
   setting); a GameTest (`SaveFixtures`) loads it on the same node and on every newer Minecraft version's, through
   vanilla's data upgrade. Every GameTest run records its node's; `node tools/fixtures.mjs` freezes a version's into
   `glowline/src/test/resources/fixtures/<version>/<node>/`, the first at 0.1.0-alpha.0 (14 Nov 2026). Downgrading a
   world is not supported.
 - Network: no custom packets (section 2.3); a protocol version would come with the first one.
-- Licence: Apache-2.0 OR MIT.
+- License: Apache-2.0 OR MIT.
 
 ## 11. Docs and conventions
 
@@ -796,19 +796,26 @@ conventions a machine can check are checked: by the build, by `tools/lint.mjs`, 
 (each commit linted as it is staged and its message held to atomic Conventional Commits, each push gated by the local
 checks, `tools/gate.mjs`), which any build turns on. Each commit is reviewed with the review-changes skill too.
 
+Glowline is written in American English, in what players read and in its code, comments and docs alike (Jan, 8 Dec 2026;
+British until then), and the lint holds it to that (`spelling`). British spellings stay only in names that are not
+Glowline's to change: Minecraft's and Create's own (`BlockBehaviour`, `updateNeighbourForOutputSignal`, Create's
+`create.api.behaviour` package), the key a strip's and a panel's color is saved under (`colour`, which saved worlds
+hold, and the save fixtures that record it), and the British names the ComputerCraft functions answer to as well
+(`getColour`, `setColour`, `getColours`), which players' scripts may call.
+
 ## 12. Milestones
 
 | Milestone | Contents | Done when |
 |---|---|---|
 | M0 Scaffold | Twelve nodes building an empty mod; platform layer; generator by data format; CI tiers; GameTest skeleton (`glowline:loads`) per node; production boots incl. NeoForge 47.1.106; release workflow tried as a GitHub prerelease only | all of that green; Blockpilot smoke on ten nodes |
-| M1 Strip | Strip, joining, snap and glints, sneak and shears, waterlogging, 17 colours, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on twelve nodes and play tests on ten (all twelve since Blockpilot 1.3.0); first save fixture |
-| M2 Colour and controller | Runs and ownership, tint, the LED panel ported from Skyliners with its tiles and sounds, light levels, modes, flash limits and calm lights, renderer, the laying ghost, the halo (worked out by the panel's renderer where no real light is cast and drawn over any that is, decision 12), emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
+| M1 Strip | Strip, joining, snap and glints, sneak and shears, waterlogging, 17 colors, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on twelve nodes and play tests on ten (all twelve since Blockpilot 1.3.0); first save fixture |
+| M2 Color and controller | Runs and ownership, tint, the LED panel ported from Skyliners with its tiles and sounds, light levels, modes, flash limits and calm lights, renderer, the laying ghost, the halo (worked out by the panel's renderer where no real light is cast and drawn over any that is, decision 12), emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
 | M3 Redstone | The settings of section 5, comparator output, per-strip indicators, cost rules | GameTests per setting on twelve nodes; clock-on-a-long-run perf test |
 | M4 Survival | Recipes, alarm; **1.0.0** | GameTests; play tests of the panel's tiles and sounds |
 | M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
 | M6 Mod interop | CC:Tweaked, Create Display Link, Sable play test | GameTests with each mod present |
 | M7 Forge after 1.20.1 | ForgeGradle 7 nodes, no integrations there | when players ask |
-| Later | Coloured light on contraptions and ships (the light reel, animation aboard Create and power came early, sections 6 and 8, decision 16) | each its own milestone |
+| Later | Colored light on contraptions and ships (the light reel, animation aboard Create and power came early, sections 6 and 8, decision 16) | each its own milestone |
 
 Every milestone: docs updated, version bumped, save fixture recorded, released on both sites from M2. M0 stands but
 for its nightly tier, not set up yet; its trial prerelease was made and, at Jan's word, deleted again.
@@ -821,7 +828,7 @@ Jan's answers (13 Nov 2026):
 2. 1.21.11 joins, on Fabric and NeoForge: twelve nodes.
 3. The Blockpilot session adds 1.20.1 to Blockpilot, Fabric first and then Forge.
 4. Releases go to CurseForge only for now; Modrinth later.
-5. Real coloured light plugs in later through `GlowLightSink` (section 4.6); Glowline starts without it.
+5. Real colored light plugs in later through `GlowLightSink` (section 4.6); Glowline starts without it.
 
 Jan's answers (14 Nov 2026): strips have no collision, as rails have none; the strip looks like Skyliners' LED strip.
 
@@ -831,13 +838,13 @@ to confirm or overturn:
 6. Cut ends live in the block state, one plain/round/cut property per end in place of the two corner booleans: drawn
    by the block's own model wherever block models are drawn, turned with structures and contraptions, which never turn
    block entity data; 2,592 states with waterlogging.
-7. Colour lives in the block entity, as section 4.2 has it: as a state it would be 19,584 states (about 210 MB of state
+7. Color lives in the block entity, as section 4.2 has it: as a state it would be 19,584 states (about 210 MB of state
    tables on 1.20.1 and 1.21.1 without FerriteCore). Its dye is saved by name with a fallback through one shared
-   reader; the update tag, middle click, the coloured drop and `#create:safe_nbt` come with it in M1.
+   reader; the update tag, middle click, the colored drop and `#create:safe_nbt` come with it in M1.
 8. The drawn ghost moves from M1 to M2, built on the renderer's quads: the world-render hooks it needs change on nearly
    every node, and M2 builds them anyway. M1 shows the snap and glints instead.
 
-Jan's answers (14 Nov 2026, morning): the controller picks colours and the light level; the 17 coloured items stay
+Jan's answers (14 Nov 2026, morning): the controller picks colors and the light level; the 17 colored items stay
 beside it; the ghost stays in M2; no release until everything on the list is done. Then he asked for every milestone
 to be built without stopping for him, decisions going to a panel of agents.
 
@@ -859,21 +866,21 @@ Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
     at most once a second, and the panel lighting it is one beside any of its strips: where two panels touch one run,
     the tooltip may name the one that does not light it. Each line has a picture beside it, an item's, as Jade draws
     them on every version, so the mode's own picture from the panel's face gives way to the panel's item beside a
-    swatch of the colour and the mode's name.
+    swatch of the color and the mode's name.
 
 A panel of three agents (players, architecture, risk), 14 Nov 2026, for Jan to confirm or overturn:
 
 11. CC:Tweaked: one peripheral, type `led_panel`, a thin adapter over what the controller offers any cause (a touch,
     a dye, a computer). Anything a touch on the face can do, a method can do, with names as strings (or CC's own
-    `colours` numbers, which are the dyes), scenes counted 1 to 4, and an error naming the valid names for a wrong
+    `colors` numbers, which are the dyes), scenes counted 1 to 4, and an error naming the valid names for a wrong
     one; a setter for what redstone drives now returns false, as the face's locked click. A computer's changes are
     paced per panel, the latest winning, and come at most once a second, so no program can flash a run, nor change
-    its colour from red faster than plan 4.5 allows; getters say what was last asked. They play no chime and send no
-    wave. `setPixels` is in, as the run's own colours: a palette colour for each strip by its joints from the panel,
+    its color from red faster than plan 4.5 allows; getters say what was last asked. They play no chime and send no
+    wave. `setPixels` is in, as the run's own colors: a palette color for each strip by its joints from the panel,
     saved with the panel, which the modes move as they do a hand-dyed run; a touch on a swatch clears them, the
     player at the panel always winning. Left for later: events sent to computers, and a picture on the lamp while a
-    computer drives it. The panel also found that scenes could switch the run's colour four times a second (now once
-    a second) and that a dye changed the colour of a panel in scenes (now refused).
+    computer drives it. The panel also found that scenes could switch the run's color four times a second (now once
+    a second) and that a dye changed the color of a panel in scenes (now refused).
 
 Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
 
@@ -881,13 +888,13 @@ Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
     own, and not baked into the strip's model nor drawn by a renderer of the strip's: either of those would move every
     strip into the translucent layer, with its sorting and its own look under each shader pack, on twelve nodes, or
     draw every strip each frame. So a strip no panel lights casts none: the halo comes with a panel, as the modes do.
-    `GlowLights` waits for real coloured light, its first sink, rather than being built now for the halo alone. Since
+    `GlowLights` waits for real colored light, its first sink, rather than being built now for the halo alone. Since
     16 Nov 2026 the renderer works the halo out and hands it over, and it is drawn once the frame's real light is, at
     the moment the light renderer names (section 4.6), not with the panel, which put it in the picture that light is
     laid over. Overturned by Jan on 19 Nov 2026: a run no panel lights casts its halo and light too, drawn by the
     controller's client half for the strips nothing lights (`LooseRuns`, section 4.6), the strip's model untouched.
 13. Linking and copying share one gesture: sneak-using a placed panel with a panel's item takes that panel's
-    settings (its setting, its runs' own colours and its scenes) onto the item, which glints, and has the item
+    settings (its setting, its runs' own colors and its scenes) onto the item, which glints, and has the item
     remember the panel. Placed, the item makes a panel with those settings; sneak-used on a strip, it links that
     strip's run to the panel it remembers, or hands it back if linked, within 32 blocks and up to 8 runs, a refusal
     thunking with a puff of smoke. Settings are not pasted onto a panel already placed: placing is the copy. A linked
@@ -904,7 +911,7 @@ Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
     drops, as a door's halves. Jade reads either half; computers and Display Links find the panel by its left half
     only, as their lookups go by block entity.
 
-Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what was chosen within them:
+Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what was chosen within them:
 
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
@@ -924,8 +931,8 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     (`LightEngine.hasLights`), for what its renderer now does that Glowline's light needs: a light standing in leaves
     every face of its own block alone (Luminel's 0c8e081), a light standing in for the blocks a segment reaches stands
     in for none past its end, and a dim room keeps its textures at every brightness setting, a surface Luminel cannot
-    read taken for mid grey, never white; to 0.1.0-alpha.6 on 17 Nov 2026, whose frame, handed to what is drawn over
-    its light, takes flat coloured quads (`LitFrame.quads`, at most 8,192 a frame, every mod's together, past which
+    read taken for mid gray, never white; to 0.1.0-alpha.6 on 17 Nov 2026, whose frame, handed to what is drawn over
+    its light, takes flat colored quads (`LitFrame.quads`, at most 8,192 a frame, every mod's together, past which
     the farthest panels' halos are left out, section 4.6) and draws them
     itself once every mod has added its own, against the level's depth and in the game's fog, so the halos need no
     drawing of Glowline's own there; which says from the start of a frame whether it will call that moment
@@ -939,7 +946,7 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     the frame's pass rather than nowhere by Luminel's own word (section 4.6), the old way in (`LuminelApi.afterLights`)
     deprecated for removal; whose light falls on translucent surfaces on 1.21.1 to 26.2 as well, as it already did on
     26.3 (water, stained glass, ice and translucent entity layers that write depth), in a second pass after translucent
-    terrain at 0.4 of its strength; and which adds up the lights falling on a surface and eases each colour channel off
+    terrain at 0.4 of its strength; and which adds up the lights falling on a surface and eases each color channel off
     above 0.75; and to 0.1.0-alpha.8 the same day, whose frame takes a second batch of quads (`LitFrame.overlayQuads`),
     drawn as the first is, blended, against the level's depth without writing it and in the game's fog, but once
     translucent blocks are: after translucent terrain on 1.21.1 to 26.2 with Fast or Fancy graphics and on 26.3, at the
@@ -947,7 +954,7 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     Fabulous graphics before 26.3, once the level is drawn, against the depth of its translucent blocks; and right after
     the first batch where the game gives no such moment (26.3 should that mixin not apply, or a shader pack's frame).
     Glowline writes the laying ghost and the chevrons into this second batch, so held on stained glass or water they
-    show in front of it in their own colour, as without Luminel, where in the first batch they showed behind it, tinted;
+    show in front of it in their own color, as without Luminel, where in the first batch they showed behind it, tinted;
     the halos, which lie on faces, stay in the first, so water in front of them shows them through (section 4.6, the
     play test `ghost-glass`). Both batches come out of the one 8,192 quads a frame (`LitQuads.size` counts them
     together), so what is added first still keeps its quads past the cap, and each is drawn back to front; the first
@@ -962,16 +969,16 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     drawings the tests before it handed over. And to 0.1.0-alpha.10 the same day, whose API is alpha.9's and whose test
     kit reads a frame's quads back as corners in the world (`TestLuminel.corners`, `overlayCorners`), which those tests
     read in place of decoding Luminel's bytes themselves; and the first version sure to hold the fixes of alpha.9's last
-    jars: the game's particles beside a light standing in take its colour, where they came out grey as the game's light
+    jars: the game's particles beside a light standing in take its color, where they came out gray as the game's light
     of the blocks it stands in for filled them (Glowline's puff of smoke beside a lit run), and items in frames, dropped
     or on display take it on 1.21.1 and 1.21.11 as on 26.x. Luminel 0.1.0-alpha.11 (20 Nov 2026), within the range,
     draws every light at 0.6 and fading fast (falloff 16), the look Jan chose from nine in a room with three runs, red,
     cyan and orange, on its floor, where alpha.10's light, fading little and three times the game light's brightness,
-    drew every wall cream; and recolours the game light a light stands in for by whose blocks give it there. Glowline
+    drew every wall cream; and recolors the game light a light stands in for by whose blocks give it there. Glowline
     needed no change for it but its checks: the play test `luminel-walls`, the room's west wall red and east orange
     (90,55,53 and 90,73,46, where alpha.10 drew 229,206,179 and 229,219,168), and a lower bar for a cove's light on the
     wall and ceiling beside it (`corner`). And to 0.1.0-alpha.12 the same day, whose API Glowline asked for: a
-    segment's colour running from one end to the other (`SegmentLight.colours`), each piece of a run handed its light
+    segment's color running from one end to the other (`SegmentLight.colors`), each piece of a run handed its light
     at either end, so a piece of two red strips and two blue lights the wall beside its red end red and beside its blue
     end blue (127,62,106 against 72,81,161, where one light of the piece's average drew 101,71,134 beside both; the play
     test `luminel-gradient`); standing in by level (`standingInFor`), which sets the reach Glowline worked out itself,
@@ -982,9 +989,10 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     2026), whose lights kept by where they lie (`LightKey`, `LightGroup.setByPlace`) carry a run's light across a change
     of hands (see 4.6), in place of Glowline's own keys. And to 0.2.0-alpha.1 (Jan, 6 Dec 2026), Luminel's API in
     American spelling, released as a new minor so a Glowline built for 0.1 refuses it at start instead of failing as a
-    run first lights: of its renames Glowline calls only `SegmentLight.colors`; Glowline's own names stay British. And
-    to 1.0.0-alpha.1 (Jan, 8 Dec 2026), the first alpha of Luminel's 1.0, whose API is 0.2's but for `keptGroup`,
-    renamed `existingGroup`, and two lights' options left as they were (`Light.smooth`, `Light.standInShare`), none of
+    run first lights: of its renames Glowline calls only `SegmentLight.colors`; Glowline's own names stayed British
+    then (section 11). And to 1.0.0-alpha.1 (Jan, 8 Dec 2026), the first alpha of Luminel's 1.0, whose API is 0.2's but
+    for `keptGroup`, renamed `existingGroup`, and two lights' options left as they were (`Light.smooth`,
+    `Light.standInShare`), none of
     which Glowline calls; its range the major from it at first, pinned to it the same day once Jan ruled that
     any alpha may break the API. And to 1.0.0-alpha.2 (Jan, 8 Dec 2026), which adds only `LightGroup.inSightFor`,
     which Glowline does not call; and to 1.0.0-alpha.3 the same day (Jan), which adds only the stand-in box
@@ -998,12 +1006,12 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     straight piece of its runs, facing out of the face its strips lie on. The lights were first given from the panel's
     renderer, as the modes move them frame by frame with the drawing clock and from a tick they would have stepped
     twenty times a second; but the game skips a renderer whose box is out of view, and the light falling on what was in
-    view went out with it. Since Luminel eases each light's colour and brightness from one tick to the next, frame by
+    view went out with it. Since Luminel eases each light's color and brightness from one tick to the next, frame by
     frame (16 Nov 2026), they are given from the client tick, as Luminel asks. Runs lit strip by strip are cut into
     pieces of at most four strips: those in a mode whose light differs strip to strip (`Mode.stripByStrip`: chase,
-    rainbow, sparkle, flicker, fill and alternate), in their own colours where those differ, or showing a gauge; so a
-    comet moves in the light as well, which Luminel's plan's "multi-colour modes" would leave out. At most 32 lights a
-    panel; beyond that, pieces lying near each other are joined in ever larger cells. Each piece's colour is the average
+    rainbow, sparkle, flicker, fill and alternate), in their own colors where those differ, or showing a gauge; so a
+    comet moves in the light as well, which Luminel's plan's "multi-color modes" would leave out. At most 32 lights a
+    panel; beyond that, pieces lying near each other are joined in ever larger cells. Each piece's color is the average
     of its bars' light at that tick, so the flashing limits and calm lights hold in the light it casts, given as a
     share of how bright its glow looks (`LuminelSink.ofItsGlow`), by whose brightness Luminel ranks it at its cap and
     gives back its strips' game light (Luminel's stand-in strength, 17 Nov 2026), so a mode's rise and fall and a
@@ -1014,7 +1022,7 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     by `default`, half as far as that light, Jan's word of 24 Nov 2026 after a test at 4K on Windows, where 16 runs drew
     66 frames a second at 12 and 83 at 6, and 256 single-block lights 31 and 64; the file keeps `default` until the
     player sets a number, so a later default reaches them too), kept in config/glowline-client.json (`LightReach`, Jan,
-    23 Nov 2026), so runs lying near each other mix their colours less on what lies between them: each piece still
+    23 Nov 2026), so runs lying near each other mix their colors less on what lies between them: each piece still
     stands in for its strips' game light at their glow's level, which keeps monsters away as far as ever, and past the
     shorter reach that light shows as the blocks' warm glow, as a plain lamp's would. Jan weighed a hue there (Luminel's
     `luminel:standinhue level`) on 24 Nov 2026: in the three runs' room, every wall within 6 blocks of a run, the two
@@ -1023,11 +1031,11 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     at reach 6 took 8.41 ms hued against 4.22 left white and 9.06 at reach 12, 256 lights 13.71 against 6.65 and 14.63
     (1.21.11, Luminel's dev window), so Jan kept the warm glow, and Luminel's hue stays on an unpushed branch. Answered
     by the client alone, the command works on any server and sends it nothing; at a shorter reach Luminel has fewer
-    pixels to light. Given as its colour drawn, with the glow's looks in it, a still red run glowing mid was dimmed
+    pixels to light. Given as its color drawn, with the glow's looks in it, a still red run glowing mid was dimmed
     twice: the floor a block off read 131 of red against 141 to 145 with Luminel held to none, its own face 160 against
     189; now 156, as Luminel lights any light of that level, and 189 (26.3 NeoForge, Luminel efddeaa). Each piece stands
     in for the game light its strips give off (`Light.standingIn`, 16 Nov 2026): that warm white light, which keeps
-    monsters away, washed the coloured light pale (a light-blue run's white floor a block off read 192,214,227), so
+    monsters away, washed the colored light pale (a light-blue run's white floor a block off read 192,214,227), so
     Luminel takes it out of the picture where the piece's own light is as strong and turns the rest to the piece's hue,
     the world's light untouched (106,161,215).
     Every piece stands in, as a run casts light only while it glows and Luminel passes over a block giving none; each
@@ -1041,7 +1049,7 @@ Jan's decisions on Luminel, his coloured-light library (14 Nov 2026), and what w
     ticks, with no dark gap and no pop; where Luminel draws nothing at all, every piece keeps its whole halo. The halo
     is drawn over Luminel's light, as quads Luminel draws once it has laid that light (`LitFrame.quads`, while Luminel
     says it calls Glowline's drawing, Luminel's `LitDrawing.called`), as Luminel's guide asks, and faded by `shown`
-    asked then (16 Nov 2026): drawn before it, as the panel's renderer drew it, it was taken for the colour of the floor
+    asked then (16 Nov 2026): drawn before it, as the panel's renderer drew it, it was taken for the color of the floor
     beneath and lit; and faded by `shown` asked as the panel was drawn, before Luminel chose the frame's lights, it
     lagged a frame behind a light coming back past the cap, which at a low frame rate is most of its fade; either way
     the floor at a strip's edge flashed brighter than either as they crossed (the play test `crossfade`; section 4.6). A
@@ -1088,7 +1096,7 @@ Jan's ask for corner strips (16 Nov 2026), "build it fully", and what was chosen
     LED Strip" in lang, its own name rather than the strip's, so Jade tells a player which kind they look at. Its bars
     carry both faces they lie against, so its halo washes both, and the light a sink casts for it faces out of the
     corner, half out of each (as Luminel asked, 16 Nov 2026), coming from a quarter block out of the corner that way
-    rather than from the middle of its bars, so the wall and the ceiling either side take its colour more fully
+    rather than from the middle of its bars, so the wall and the ceiling either side take its color more fully
     (section 4.6). There the light still lies within the strip's block, so Luminel still stands it in for the strip's
     own game light; and Luminel says that since its 0c8e081 a light standing in leaves every face of its own block
     alone, telling them by stepping each pixel a sixteenth of a block back into its surface, so the bar's faces turned

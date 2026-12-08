@@ -7,8 +7,8 @@ import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.PanelStatus;
 import dev.glowline.controller.PowerSwitch;
 import dev.glowline.controller.rules.RedstoneSetting;
-import dev.glowline.strip.StripColour;
-import dev.glowline.strip.StripColours;
+import dev.glowline.strip.StripColor;
+import dev.glowline.strip.StripColors;
 import dev.glowline.strip.rules.Glow;
 import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.Blocks;
 public final class PowerGameTests {
     /** A second of a panel's own ticks, once in which it pays for its light. */
     private static final int SECOND = 20;
-    /** The colour the run is lit in. */
-    private static final StripColour RED = StripColours.named("red");
+    /** The color the run is lit in. */
+    private static final StripColor RED = StripColors.named("red");
 
     private PowerGameTests() {
     }
@@ -69,9 +69,9 @@ public final class PowerGameTests {
         ControllerGameTests.expectStatus(panel, PanelStatus.UNPOWERED, "a panel with no energy");
         ControllerGameTests.expectRun(helper, RED, Glow.DARK, "a panel with no energy");
         ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL,
-            new PanelControls.Swatch(StripColours.named("blue")));
+            new PanelControls.Swatch(StripColors.named("blue")));
         ControllerGameTests.tick(helper, panel);
-        ControllerGameTests.expectRun(helper, StripColours.named("blue"), Glow.DARK,
+        ControllerGameTests.expectRun(helper, StripColors.named("blue"), Glow.DARK,
             "a panel with no energy touched blue");
     }
 
@@ -110,7 +110,7 @@ public final class PowerGameTests {
         tickASecond(helper, panel);
         ControllerGameTests.expectStatus(panel, PanelStatus.UNPOWERED, "a panel with no energy, its lever off");
         leverOn(helper, panel);
-        ControllerGameTests.expectRun(helper, StripColours.WARM_WHITE, Glow.DARK,
+        ControllerGameTests.expectRun(helper, StripColors.WARM_WHITE, Glow.DARK,
             "a panel with no energy, its lever turned on");
         Platform.EnergyStore store = panel.energy();
         if (store == null) {
@@ -122,7 +122,7 @@ public final class PowerGameTests {
         ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL,
             new PanelControls.RedstoneTile(RedstoneSetting.SWITCH));
         ControllerGameTests.tick(helper, panel);
-        ControllerGameTests.expectRun(helper, StripColours.WARM_WHITE, Glow.FULL,
+        ControllerGameTests.expectRun(helper, StripColors.WARM_WHITE, Glow.FULL,
             "a panel given energy, its lever on, touched");
     }
 

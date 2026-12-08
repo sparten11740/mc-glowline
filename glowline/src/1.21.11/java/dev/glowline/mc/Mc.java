@@ -59,10 +59,10 @@ public final class Mc {
     }
 
     /**
-     * The colour of dye an item is, by its name ("red"), or nothing for an item that is no dye: a dye's own colour up
-     * to 1.21.11, the colour its dye component gives from 26.1.
+     * The color of dye an item is, by its name ("red"), or nothing for an item that is no dye: a dye's own color up
+     * to 1.21.11, the color its dye component gives from 26.1.
      */
-    public static Optional<String> dyeColour(ItemStack stack) {
+    public static Optional<String> dyeColor(ItemStack stack) {
         //? if >=26.1 {
         /*return Optional.ofNullable(stack.get(net.minecraft.core.component.DataComponents.DYE))
             .map(net.minecraft.world.item.DyeColor::getSerializedName);

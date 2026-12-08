@@ -18,8 +18,8 @@ import net.minecraft.world.level.material.PushReaction;
 
 /**
  * The strip feature's blocks and items: the LED strip block, the corner strip block, the junction block, the block
- * entity keeping each's colour, and an item for each of their colours (see {@link StripColours}), laying a strip or a
- * corner strip, registered through the loader's platform and listed with the game's coloured blocks.
+ * entity keeping each's color, and an item for each of their colors (see {@link StripColors}), laying a strip or a
+ * corner strip, registered through the loader's platform and listed with the game's colored blocks.
  */
 public final class Strips {
     /** How long a strip takes to break by hand, as a block's strength. */
@@ -31,8 +31,8 @@ public final class Strips {
     private static Supplier<CornerStripBlock> cornerBlock;
     private static Supplier<JunctionStripBlock> junctionBlock;
     private static Supplier<BlockEntityType<LedStripBlockEntity>> blockEntityType;
-    /** The item a strip of each colour is laid from, by its colour. */
-    private static final Map<StripColour, Supplier<Item>> ITEMS = new LinkedHashMap<>();
+    /** The item a strip of each color is laid from, by its color. */
+    private static final Map<StripColor, Supplier<Item>> ITEMS = new LinkedHashMap<>();
 
     private Strips() {
     }
@@ -49,12 +49,12 @@ public final class Strips {
         junctionBlock = platform.block("led_strip_junction", JunctionStripBlock::new, Strips::properties);
         blockEntityType = platform.blockEntity("led_strip", LedStripBlockEntity::new,
             List.of(block, cornerBlock, junctionBlock));
-        List<StripColour> dyedFirst = new ArrayList<>(StripColours.ALL.subList(1, StripColours.ALL.size()));
-        dyedFirst.add(StripColours.WARM_WHITE);
-        dyedFirst.forEach(colour -> ITEMS.put(colour, platform.item(colour.item(),
+        List<StripColor> dyedFirst = new ArrayList<>(StripColors.ALL.subList(1, StripColors.ALL.size()));
+        dyedFirst.add(StripColors.WARM_WHITE);
+        dyedFirst.forEach(color -> ITEMS.put(color, platform.item(color.item(),
             properties -> new LedStripItem(block.get(), properties))));
-        ColourWheel.inOrder().forEach(colour -> platform.list(ITEMS.get(colour)));
-        platform.usedOnBlock(StripBehaviour::usedSneaking);
+        ColorWheel.inOrder().forEach(color -> platform.list(ITEMS.get(color)));
+        platform.usedOnBlock(StripBehavior::usedSneaking);
     }
 
     /** The LED strip block. */
@@ -79,23 +79,23 @@ public final class Strips {
 
     /** The item an undyed strip is laid from. */
     public static Item item() {
-        return item(StripColours.WARM_WHITE);
+        return item(StripColors.WARM_WHITE);
     }
 
-    /** The item a strip of a colour is laid from. */
-    public static Item item(StripColour colour) {
-        return ITEMS.get(colour).get();
+    /** The item a strip of a color is laid from. */
+    public static Item item(StripColor color) {
+        return ITEMS.get(color).get();
     }
 
-    /** Whether an item lays a strip, of whatever colour. */
+    /** Whether an item lays a strip, of whatever color. */
     public static boolean lays(Item item) {
         return ITEMS.values().stream().anyMatch(laid -> laid.get() == item);
     }
 
-    /** The colour of strip an item lays; warm white for any other item. */
-    public static StripColour colourOf(Item item) {
+    /** The color of strip an item lays; warm white for any other item. */
+    public static StripColor colorOf(Item item) {
         return ITEMS.entrySet().stream().filter(entry -> entry.getValue().get() == item).map(Map.Entry::getKey)
-            .findFirst().orElse(StripColours.WARM_WHITE);
+            .findFirst().orElse(StripColors.WARM_WHITE);
     }
 
     /**

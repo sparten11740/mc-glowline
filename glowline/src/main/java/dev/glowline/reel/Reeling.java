@@ -44,7 +44,7 @@ public final class Reeling {
     private static final float PICKING_UP_PITCH = 1.4F;
     /** The least time between two dry clicks of an empty spool, in ticks: a second. */
     private static final long DRY_CLICK_GAP = 20;
-    /** The slots of a player's inventory holding what they carry, the hotbar first: not their armour or off hand. */
+    /** The slots of a player's inventory holding what they carry, the hotbar first: not their armor or off hand. */
     private static final int CARRIED_SLOTS = 36;
     /** The most ticks a reel may go unticked and keep its trail: none missed, so a reel put away starts afresh. */
     private static final long MISSED_TICKS = 1;

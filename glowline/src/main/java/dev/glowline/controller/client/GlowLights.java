@@ -6,8 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
 /**
- * Where controllers' runs cast real coloured light (docs/plan.md 4.6, decision 12): one sink on a client, Glowline's
- * own casting none, until an integration whose mod draws coloured light takes its place where that mod is loaded. Each
+ * Where controllers' runs cast real colored light (docs/plan.md 4.6, decision 12): one sink on a client, Glowline's
+ * own casting none, until an integration whose mod draws colored light takes its place where that mod is loaded. Each
  * client tick of a panel, whether or not it is in view, the light its runs give is handed to the sink, so that light
  * goes on falling on what is in view though the panel and its runs are not; each frame a panel is drawn, the halo is
  * drawn round each piece as strongly as the sink did not show its light, asked once that light is drawn ({@link

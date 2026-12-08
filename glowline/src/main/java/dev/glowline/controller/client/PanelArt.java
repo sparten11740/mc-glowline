@@ -7,7 +7,7 @@ import dev.glowline.controller.PanelStatus;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.controller.rules.PanelTiles;
-import dev.glowline.strip.StripColour;
+import dev.glowline.strip.StripColor;
 import dev.glowline.strip.rules.Glow;
 import java.util.EnumMap;
 import java.util.List;
@@ -16,10 +16,10 @@ import java.util.Objects;
 
 /**
  * A controller's face as it is drawn, all pictures (ported from Skyliners' LED panel): dark glass in a black casing; on
- * the paint drop's page a swatch of each colour and, for the run's own colours, one striped in several; on the sun's
+ * the paint drop's page a swatch of each color and, for the run's own colors, one striped in several; on the sun's
  * page a sun for each glow, a dark ring struck through for dark, two eyes peering out of it, since in the dark monsters
- * come, and brighter with more rays up to full, in the colour the runs show; along the bottom the tabs, a paint drop
- * and a sun. The tile under the crosshair brightens and stands out a hair; what is set now, the colour, the glow and
+ * come, and brighter with more rays up to full, in the color the runs show; along the bottom the tabs, a paint drop
+ * and a sun. The tile under the crosshair brightens and stands out a hair; what is set now, the color, the glow and
  * the page shown, has a white border round the inside of its edge. Everything is in blocks on the face, at full
  * brightness.
  */
@@ -47,7 +47,7 @@ public final class PanelArt {
     private static final double WIRE_WIDTH = 0.06;
     /** How long the pulse's dot takes to run along its line, in ticks. */
     private static final double PULSE_TICKS = 30;
-    /** The colours striped across the run's own colours' swatch, as a hand-laid pattern might be. */
+    /** The colors striped across the run's own colors' swatch, as a hand-laid pattern might be. */
     private static final int[] OWN_STRIPES = {0xFFFF3040, 0xFFF2F6FB, 0xFF2040FF, 0xFFFFD840};
     /** The casing round the glass, in blocks on the face. */
     private static final double CASING_WIDTH = 0.025;
@@ -56,7 +56,7 @@ public final class PanelArt {
      * be drawn nearer than it lies and stay behind the layer over it ({@link FaceDrawing#FARTHEST}).
      */
     static final float LAYER = 0.001F;
-    /** The tile looked at: how far its colour is brightened toward white, as a share, and how far out it stands. */
+    /** The tile looked at: how far its color is brightened toward white, as a share, and how far out it stands. */
     private static final float LOOKED_LIGHTER = 0.25F;
     private static final double LOOKED_GROW = 0.006;
     /** The border of what is set now, and the dark line inside it, each as a share of the tile's shorter side. */
@@ -196,9 +196,9 @@ public final class PanelArt {
     }
 
     /**
-     * How the lamp shows each status: lighting a run, a dot in the colour the run shows, as bright, or an unlit
+     * How the lamp shows each status: lighting a run, a dot in the color the run shows, as bright, or an unlit
      * redstone torch while redstone keeps the run dark; touching no strip, a strip broken by a gap; another panel
-     * lighting it, a grey dot slowly blinking; unable to pay for its light, a red dot blinking more slowly still.
+     * lighting it, a gray dot slowly blinking; unable to pay for its light, a red dot blinking more slowly still.
      */
     private static Map<PanelStatus, Lamp> lamps() {
         Map<PanelStatus, Lamp> lamps = new EnumMap<>(PanelStatus.class);
@@ -218,7 +218,7 @@ public final class PanelArt {
             return;
         }
         shapes.disc(lamp.middleX(), lamp.middleY(), LAMP_SIZE * lamp.side(), ROUND, 3 * LAYER,
-            scaled(shownColour(view.shown()), view.shown().glow().looks()));
+            scaled(shownColor(view.shown()), view.shown().glow().looks()));
     }
 
     /** The lamp of a panel touching no strip: a strip broken by a gap. */
@@ -230,10 +230,10 @@ public final class PanelArt {
         shapes.rect(x + 0.12 * size, y - 0.08 * size, lamp.right(), y + 0.08 * size, 3 * LAYER, DARK_ICON);
     }
 
-    /** The lamp as a dot of a colour, dimmed as far as a blink has it, 0 dim to 1 bright. */
-    private static void blinkingLamp(Shapes shapes, PanelTiles.Tile lamp, int colour, double blink) {
+    /** The lamp as a dot of a color, dimmed as far as a blink has it, 0 dim to 1 bright. */
+    private static void blinkingLamp(Shapes shapes, PanelTiles.Tile lamp, int color, double blink) {
         shapes.disc(lamp.middleX(), lamp.middleY(), LAMP_SIZE * lamp.side(), ROUND, 3 * LAYER,
-            scaled(colour, (float) (LAMP_DIM + (1 - LAMP_DIM) * blink)));
+            scaled(color, (float) (LAMP_DIM + (1 - LAMP_DIM) * blink)));
     }
 
     /** Whether redstone keeps the runs dark though the panel is set to light them (plan 4.3). */
@@ -255,12 +255,12 @@ public final class PanelArt {
     }
 
 
-    /** A swatch: its colour, or the run's own colours striped. */
+    /** A swatch: its color, or the run's own colors striped. */
     private static void swatch(Shapes shapes, PanelTiles.Tile tile, PanelControls.Control control, Face face,
         Look look) {
-        StripColour colour = ((PanelControls.Swatch) control).colour();
-        if (colour != null) {
-            shapes.rect(tile.left(), tile.bottom(), tile.right(), tile.top(), 3 * LAYER, lit(0xFF000000 | colour.rgb(),
+        StripColor color = ((PanelControls.Swatch) control).color();
+        if (color != null) {
+            shapes.rect(tile.left(), tile.bottom(), tile.right(), tile.top(), 3 * LAYER, lit(0xFF000000 | color.rgb(),
                 look));
             return;
         }
@@ -287,32 +287,32 @@ public final class PanelArt {
             shapes.line(x - reach, y - reach, x + reach, y + reach, 7 * LAYER, STROKE * size, DARK_ICON);
             return;
         }
-        int colour = scaled(shownColour(face.setting()), glow.looks());
+        int color = scaled(shownColor(face.setting()), glow.looks());
         int rays = 4 * glow.ordinal();
         double out = RAY_FROM + RAY_STEP * (glow.ordinal() + 1);
         for (int ray = 0; ray < rays; ray++) {
             double angle = 2 * Math.PI * ray / rays;
             shapes.line(x + Math.sin(angle) * RAY_FROM * size, y + Math.cos(angle) * RAY_FROM * size,
-                x + Math.sin(angle) * out * size, y + Math.cos(angle) * out * size, 4 * LAYER, STROKE * size, colour);
+                x + Math.sin(angle) * out * size, y + Math.cos(angle) * out * size, 4 * LAYER, STROKE * size, color);
         }
-        shapes.disc(x, y, (RAY_FROM - RAY_STEP + 0.03 * glow.ordinal()) * size, ROUND, 5 * LAYER, colour);
+        shapes.disc(x, y, (RAY_FROM - RAY_STEP + 0.03 * glow.ordinal()) * size, ROUND, 5 * LAYER, color);
     }
 
     /**
-     * A mode's tile: a little strip of a few lights across its middle, doing now what the mode does, in the colour the
+     * A mode's tile: a little strip of a few lights across its middle, doing now what the mode does, in the color the
      * runs show and its partner.
      */
     private static void mode(Shapes shapes, PanelTiles.Tile tile, PanelControls.Control control, Face face,
         Look look) {
         Mode mode = ((PanelControls.ModeTile) control).mode();
         shapes.rect(tile.left(), tile.bottom(), tile.right(), tile.top(), 3 * LAYER, lit(TILE, look));
-        int colour = shownColour(face.setting());
-        int partner = 0xFF000000 | PanelControls.partner(face.setting().colour()).rgb();
+        int color = shownColor(face.setting());
+        int partner = 0xFF000000 | PanelControls.partner(face.setting().color()).rgb();
         double width = tile.width() * MODE_STRIP / MODE_LIGHTS;
         double left = tile.middleX() - tile.width() * MODE_STRIP / 2;
         double half = tile.height() * MODE_THICKNESS / 2;
         for (int light = 0; light < MODE_LIGHTS; light++) {
-            int rgb = mode.light(face.ticks(), light, MODE_LIGHTS - 1, colour & 0xFFFFFF, partner & 0xFFFFFF);
+            int rgb = mode.light(face.ticks(), light, MODE_LIGHTS - 1, color & 0xFFFFFF, partner & 0xFFFFFF);
             double from = left + light * width;
             shapes.rect(from + width * MODE_GAP, tile.middleY() - half, from + width * (1 - MODE_GAP),
                 tile.middleY() + half, 4 * LAYER, 0xFF000000 | rgb);
@@ -349,20 +349,20 @@ public final class PanelArt {
         shapes.rect(x - 0.18 * size, y - 0.3 * size, x + 0.18 * size, y - 0.18 * size, 5 * LAYER, ZOMBIE_DARK);
     }
 
-    /** A scene's tile: its number as so many bars, in the colour saved as that scene, dim where none is. */
+    /** A scene's tile: its number as so many bars, in the color saved as that scene, dim where none is. */
     private static void scene(Shapes shapes, PanelTiles.Tile tile, PanelControls.Control control, Face face,
         Look look) {
         int scene = ((PanelControls.SceneTile) control).scene();
         shapes.rect(tile.left(), tile.bottom(), tile.right(), tile.top(), 3 * LAYER, lit(TILE, look));
         LightSetting saved = face.scenes().get(scene);
-        int colour = saved == null ? DARK_ICON : shownColour(saved);
+        int color = saved == null ? DARK_ICON : shownColor(saved);
         double size = tile.side();
         double width = 0.12 * size;
         double left = tile.middleX() - (scene + 1) * width;
         for (int bar = 0; bar <= scene; bar++) {
             double from = left + 2 * bar * width + width / 2;
             shapes.rect(from, tile.middleY() - 0.3 * size, from + width, tile.middleY() + 0.3 * size, 4 * LAYER,
-                colour);
+                color);
         }
     }
 
@@ -435,29 +435,29 @@ public final class PanelArt {
         shapes.disc(x - 0.36 * size + along * 0.72 * size, y, 0.09 * size, ROUND, 5 * LAYER, WIRE);
     }
 
-    /** A tab: a paint drop for the colours' page, a sun for the glow's, in the colour the runs show. */
+    /** A tab: a paint drop for the colors' page, a sun for the glow's, in the color the runs show. */
     private static void tab(Shapes shapes, PanelTiles.Tile tile, PanelControls.Control control, Face face, Look look) {
         shapes.rect(tile.left(), tile.bottom(), tile.right(), tile.top(), 3 * LAYER, lit(TILE, look));
         double x = tile.middleX();
         double y = tile.middleY();
         double size = tile.side();
-        int colour = shownColour(face.setting());
+        int color = shownColor(face.setting());
         PanelControls.Page page = ((PanelControls.Tab) control).page();
         if (page == PanelControls.Page.REDSTONE) {
             struckFree(shapes, x, y, size);
             return;
         }
-        if (page == PanelControls.Page.COLOURS) {
-            shapes.disc(x, y - 0.08 * size, 0.24 * size, ROUND, 4 * LAYER, colour);
+        if (page == PanelControls.Page.COLORS) {
+            shapes.disc(x, y - 0.08 * size, 0.24 * size, ROUND, 4 * LAYER, color);
             shapes.triangle(x - 0.21 * size, y + 0.02 * size, x + 0.21 * size, y + 0.02 * size, x, y + 0.4 * size,
-                4 * LAYER, colour);
+                4 * LAYER, color);
             return;
         }
-        shapes.disc(x, y, 0.18 * size, ROUND, 4 * LAYER, colour);
+        shapes.disc(x, y, 0.18 * size, ROUND, 4 * LAYER, color);
         for (int ray = 0; ray < 8; ray++) {
             double angle = Math.PI * ray / 4;
             shapes.line(x + Math.sin(angle) * 0.26 * size, y + Math.cos(angle) * 0.26 * size,
-                x + Math.sin(angle) * 0.4 * size, y + Math.cos(angle) * 0.4 * size, 4 * LAYER, 0.06 * size, colour);
+                x + Math.sin(angle) * 0.4 * size, y + Math.cos(angle) * 0.4 * size, 4 * LAYER, 0.06 * size, color);
         }
     }
 
@@ -492,13 +492,13 @@ public final class PanelArt {
         shapes.rect(tile.right() - width, tile.bottom() + width, tile.right(), tile.top() - width, z, argb);
     }
 
-    /** The colour the runs show, as opaque red, green and blue: the setting's, or warm white for their own. */
-    private static int shownColour(LightSetting setting) {
-        return 0xFF000000 | Objects.requireNonNullElse(setting.colour(), dev.glowline.strip.StripColours.WARM_WHITE)
+    /** The color the runs show, as opaque red, green and blue: the setting's, or warm white for their own. */
+    private static int shownColor(LightSetting setting) {
+        return 0xFF000000 | Objects.requireNonNullElse(setting.color(), dev.glowline.strip.StripColors.WARM_WHITE)
             .rgb();
     }
 
-    /** A tile's colour as it stands: brightened toward white while looked at. */
+    /** A tile's color as it stands: brightened toward white while looked at. */
     private static int lit(int argb, Look look) {
         if (!look.looked()) {
             return argb;
@@ -509,7 +509,7 @@ public final class PanelArt {
         return 0xFF000000 | red << 16 | green << 8 | blue;
     }
 
-    /** A colour at a share of its brightness, opaque. */
+    /** A color at a share of its brightness, opaque. */
     private static int scaled(int argb, float share) {
         int red = Math.round((argb >> 16 & 0xFF) * share);
         int green = Math.round((argb >> 8 & 0xFF) * share);

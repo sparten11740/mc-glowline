@@ -28,7 +28,7 @@ import org.joml.Matrix4f;
  * Draws a controller's face (see {@link PanelArt}) and its moving mode over its runs (see {@link RunLights}), in the
  * terms of Minecraft 1.21.11 to 26.x: what it shows taken from its block entity each frame into a render state, then
  * drawn over the panel's casing as flat quads on a white texture at full brightness, their normal up, which the entity
- * shader lights fully, so tiles keep their colours on every face; and hands over the halos round its runs' bars, each
+ * shader lights fully, so tiles keep their colors on every face; and hands over the halos round its runs' bars, each
  * as strong as its real light does not show ({@link GlowLights}), to be drawn over that light ({@link HaloDrawing}),
  * and its face, to be drawn over a light renderer's light as well ({@link FaceDrawing}).
  */
@@ -117,7 +117,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         state.lights.lit().forEach(lit -> Boxes.draw(sink, pose, lit.box(), lit.argb()));
     }
 
-    /** A corner of a quad, in one colour, at full brightness. */
+    /** A corner of a quad, in one color, at full brightness. */
     private static void vertex(VertexConsumer consumer, float x, float y, float z, int argb) {
         consumer.addVertex(x, y, z).setColor(argb).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);

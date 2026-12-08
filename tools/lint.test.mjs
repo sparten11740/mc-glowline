@@ -50,6 +50,11 @@ test("an enum saved and loaded by its place, not places used otherwise nor writt
   assert.deepEqual(findings("SavedByPlace.java"), ["save-by-name@5", "save-by-name@6"]);
 });
 
+test("a British spelling in a comment and a name, not the British names Glowline keeps nor the save fixtures", () => {
+  assert.deepEqual(findings("British.java"), ["spelling@3", "spelling@7"]);
+  assert.deepEqual(findings("British.java", "glowline/src/test/resources/fixtures/0.1.0-alpha.6/strips.json"), []);
+});
+
 test("Stonecutter's active node switched away from the one the sources are checked in for, not left on it", () => {
   const stonecutter = "glowline/stonecutter.gradle.kts";
   assert.deepEqual(findings("stonecutter-switched.gradle.kts", stonecutter), ["active-node@1"]);

@@ -12,7 +12,7 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * The chevrons some strips carry (docs/plan.md 6): a little arrowhead over a strip's bar toward one end of it, glowing
- * in the strip's colour, which a light reel gives every eighth strip it lays, pointing back along its trail to where it
+ * in the strip's color, which a light reel gives every eighth strip it lays, pointing back along its trail to where it
  * began, so a player finds the way home. A strip keeps which end its chevron points to in its block entity, not its
  * block state, as a strip's states are already as many as memory allows on 1.20.1 and 1.21.1; so a client draws the
  * chevrons itself each frame, over the strips it knows to carry one, which their block entities tell it as they arrive

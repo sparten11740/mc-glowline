@@ -5,8 +5,8 @@ import com.google.gson.JsonParser;
 import dev.glowline.Glowline;
 import dev.glowline.mc.Mc;
 import dev.glowline.strip.StripBlock;
-import dev.glowline.strip.StripColour;
-import dev.glowline.strip.StripColours;
+import dev.glowline.strip.StripColor;
+import dev.glowline.strip.StripColors;
 import dev.glowline.strip.Strips;
 import java.io.IOException;
 import java.io.InputStream;
@@ -87,8 +87,8 @@ public final class GlowlineTests {
         tests.put("strip_refused_where_nothing_holds", StripGameTests::refusedWhereNothingHolds);
         tests.put("strip_goes_with_its_holder", StripGameTests::goesWithItsHolder);
         tests.put("strip_lies_under_water", StripGameTests::liesUnderWater);
-        tests.put("strip_keeps_its_colour", StripGameTests::keepsItsColour);
-        tests.put("strip_drops_its_colour", StripGameTests::dropsItsColour);
+        tests.put("strip_keeps_its_color", StripGameTests::keepsItsColor);
+        tests.put("strip_drops_its_color", StripGameTests::dropsItsColor);
         tests.put("strip_keeps_its_ends_when_turned", StripGameTests::keepsItsEndsWhenTurned);
         tests.put("strip_glows_as_its_state_says", StripGameTests::glowsAsItsStateSays);
         tests.put("strip_indicator_follows_its_holder", StripGameTests::indicatorFollowsItsHolder);
@@ -108,9 +108,9 @@ public final class GlowlineTests {
         tests.put("controller_says_when_it_touches_no_run", ControllerGameTests::saysWhenItTouchesNoRun);
         tests.put("controller_taken_strips_stay_taken", ControllerGameTests::takenStripsStayTaken);
         tests.put("controller_lights_a_strip_set_by_a_command", ControllerGameTests::lightsAStripSetByACommand);
-        tests.put("strip_dyes_colour_runs", ControllerGameTests::dyesColourRuns);
+        tests.put("strip_dyes_color_runs", ControllerGameTests::dyesColorRuns);
         tests.put("controller_takes_a_change_asked_from_afar", ControllerGameTests::takesAChangeAskedFromAfar);
-        tests.put("controller_pixels_colour_the_run", ControllerGameTests::pixelsColourTheRun);
+        tests.put("controller_pixels_color_the_run", ControllerGameTests::pixelsColorTheRun);
         tests.put("controller_links_a_run_from_afar", ControllerGameTests::linksARunFromAfar);
         tests.put("controller_link_refused_where_another_lights", ControllerGameTests::linkRefusedWhereAnotherLights);
         tests.put("controller_item_copies_a_panel", ControllerGameTests::itemCopiesAPanel);
@@ -219,7 +219,7 @@ public final class GlowlineTests {
 
     /**
      * Glowline loads on a server and its GameTests run there: its strip block, its corner strip block and its junction
-     * block are registered under their ids, and so is an item for every colour, under the name its table gives it.
+     * block are registered under their ids, and so is an item for every color, under the name its table gives it.
      */
     private static void loads(GameTestHelper helper) {
         if (Mc.block(Glowline.MOD_ID + ":led_strip") != Strips.block()) {
@@ -231,10 +231,10 @@ public final class GlowlineTests {
         if (Mc.block(Glowline.MOD_ID + ":led_strip_junction") != Strips.junctionBlock()) {
             throw new IllegalStateException("glowline:led_strip_junction names no junction block");
         }
-        List<String> unnamed = StripColours.ALL.stream()
-            .filter(colour -> !BuiltInRegistries.ITEM.getKey(Strips.item(colour)).toString()
-                .equals(Glowline.MOD_ID + ":" + colour.item()))
-            .map(StripColour::item).toList();
+        List<String> unnamed = StripColors.ALL.stream()
+            .filter(color -> !BuiltInRegistries.ITEM.getKey(Strips.item(color)).toString()
+                .equals(Glowline.MOD_ID + ":" + color.item()))
+            .map(StripColor::item).toList();
         if (!unnamed.isEmpty()) {
             throw new IllegalStateException("strip items not registered under their names: " + unnamed);
         }

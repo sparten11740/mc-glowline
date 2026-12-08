@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * The words for the tile the crosshair rests on of a controller's face, said over the hotbar for players who read
- * (docs/plan.md 7): its name and what touching it does. Each tile's picture, colour and sound already say it; the words
+ * (docs/plan.md 7): its name and what touching it does. Each tile's picture, color and sound already say it; the words
  * only add to them. Said as the crosshair comes to a tile, and again before the game lets them fade, so they stay while
  * it rests there; left to fade once it moves off.
  */

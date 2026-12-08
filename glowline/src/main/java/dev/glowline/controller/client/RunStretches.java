@@ -16,12 +16,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A controller's runs as straight pieces of light (docs/plan.md 4.6), for whatever casts real coloured light for them:
+ * A controller's runs as straight pieces of light (docs/plan.md 4.6), for whatever casts real colored light for them:
  * the bars of its strips joined end to end into straight stretches, each along one line, on one face or in one corner
  * where two meet; each stretch cut into pieces of at most so many strips, where the run's light differs strip to
  * strip, so a comet or a rainbow moves in the light it casts too; and where that makes more pieces than a panel may
  * cast, those lying near each other joined into one, in ever larger cells of the world, so the light stays where the
- * strips lie. Worked out once a walk, the same on every version; a frame only colours each piece, in the average of
+ * strips lie. Worked out once a walk, the same on every version; a frame only colors each piece, in the average of
  * its bars' light.
  */
 public final class RunStretches {
@@ -80,7 +80,7 @@ public final class RunStretches {
     /**
      * How far corner strips' light comes from out of their corner, in blocks, along the way it faces. From the middle
      * of their bars, a sixteenth of a block out of each face, it lit the wall and the ceiling either side brightest
-     * against the bars and reached them farther off at a grazing angle, colouring them weakly; from a quarter block
+     * against the bars and reached them farther off at a grazing angle, coloring them weakly; from a quarter block
      * out it lights them most half a block from the corner and more fully on from there (docs/plan.md 4.6), and still
      * lies within the strips' own blocks, so a light renderer still takes it for theirs.
      */
@@ -104,7 +104,7 @@ public final class RunStretches {
     }
 
     /** The light of some bars together: the average of their lights, each red, green and blue, found by place. */
-    public static int colour(int[] bars, int[] lights) {
+    public static int color(int[] bars, int[] lights) {
         long red = 0;
         long green = 0;
         long blue = 0;

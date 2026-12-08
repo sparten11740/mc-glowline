@@ -4,7 +4,7 @@ import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.mc.Mc;
-import dev.glowline.strip.StripColours;
+import dev.glowline.strip.StripColors;
 import dev.glowline.strip.rules.Glow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -32,39 +32,39 @@ final class RedstoneGameTests {
         PanelBlockEntity panel = ControllerGameTests.placePanel(helper, ControllerGameTests.SOUTH_PANEL);
         redstone(helper, RedstoneSetting.SWITCH);
         ControllerGameTests.tick(helper, panel);
-        ControllerGameTests.expectRun(helper, StripColours.WARM_WHITE, Glow.DARK, "a switch with no signal");
+        ControllerGameTests.expectRun(helper, StripColors.WARM_WHITE, Glow.DARK, "a switch with no signal");
         helper.setBlock(POWER, Blocks.REDSTONE_BLOCK);
         ControllerGameTests.tick(helper, panel);
-        ControllerGameTests.expectRun(helper, StripColours.WARM_WHITE, Glow.DARK,
+        ControllerGameTests.expectRun(helper, StripColors.WARM_WHITE, Glow.DARK,
             "a signal within two seconds of the switch's change");
         ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL,
             new PanelControls.RedstoneTile(RedstoneSetting.SWITCH));
         ControllerGameTests.tick(helper, panel);
-        ControllerGameTests.expectRun(helper, StripColours.WARM_WHITE, Glow.FULL, "the switch touched, powered");
+        ControllerGameTests.expectRun(helper, StripColors.WARM_WHITE, Glow.FULL, "the switch touched, powered");
     }
 
     /**
-     * Scenes show the panel's own colour without a signal, blue, and the colour saved as the scene a full signal picks,
+     * Scenes show the panel's own color without a signal, blue, and the color saved as the scene a full signal picks,
      * red.
      */
     static void scenesPickBySignal(GameTestHelper helper) {
         ControllerGameTests.layRun(helper);
         PanelBlockEntity panel = ControllerGameTests.placePanel(helper, ControllerGameTests.SOUTH_PANEL);
         ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL,
-            new PanelControls.Swatch(StripColours.named("red")));
+            new PanelControls.Swatch(StripColors.named("red")));
         ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL,
             new PanelControls.Tab(PanelControls.Page.REDSTONE));
         ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL, new PanelControls.SceneTile(3));
         ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL,
-            new PanelControls.Tab(PanelControls.Page.COLOURS));
+            new PanelControls.Tab(PanelControls.Page.COLORS));
         ControllerGameTests.touch(helper, ControllerGameTests.SOUTH_PANEL,
-            new PanelControls.Swatch(StripColours.named("blue")));
+            new PanelControls.Swatch(StripColors.named("blue")));
         redstone(helper, RedstoneSetting.SCENES);
         ControllerGameTests.tick(helper, panel);
-        ControllerGameTests.expectRun(helper, StripColours.named("blue"), Glow.FULL, "scenes with no signal");
+        ControllerGameTests.expectRun(helper, StripColors.named("blue"), Glow.FULL, "scenes with no signal");
         helper.setBlock(POWER, Blocks.REDSTONE_BLOCK);
         ControllerGameTests.tick(helper, panel);
-        ControllerGameTests.expectRun(helper, StripColours.named("red"), Glow.FULL, "a full signal picking scene 4");
+        ControllerGameTests.expectRun(helper, StripColors.named("red"), Glow.FULL, "a full signal picking scene 4");
     }
 
     /**

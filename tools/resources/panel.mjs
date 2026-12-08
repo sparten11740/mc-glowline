@@ -1,16 +1,16 @@
 // The controller's resources: the LED panel's blockstate and its models on a wall, a floor and a ceiling, the same for
 // a single panel and either half of a wide one, its items, a single panel's and a wide one's, their textures, what it
 // drops and its names; and the plain white texture its face is drawn over at run time, which tints every tile and
-// picture its colour (controller/client).
-import { stripColours } from "../nodes.mjs";
+// picture its color (controller/client).
+import { stripColors } from "../nodes.mjs";
 import { png } from "./encoding.mjs";
 import { CASING, channels } from "./strip.mjs";
 
-// The dark glass of the panel's face, and the colours of the tiles its item shows, as its face does: strip colours, by
+// The dark glass of the panel's face, and the colors of the tiles its item shows, as its face does: strip colors, by
 // their names in the table, so the item follows it; its casing is the strip's channel's dark plastic (CASING).
 const GLASS = [0x09, 0x0a, 0x0d, 255];
 const ITEM_TILES = ["red", "yellow", "green", "cyan", "blue", "magenta", "warm_white", "white", "gray"]
-  .map((name) => channels(stripColours().find((colour) => colour.name === name).rgb));
+  .map((name) => channels(stripColors().find((color) => color.name === name).rgb));
 const WHITE = [255, 255, 255, 255];
 
 // How thick the panel is, in pixels, out from what it hangs on (as PanelFace.THICKNESS).
@@ -35,7 +35,7 @@ function blockTexture() {
 
 /**
  * The wide panel's item texture: a panel twice as wide as tall seen from in front, its casing round dark glass and two
- * rows of coloured tiles, six across.
+ * rows of colored tiles, six across.
  */
 function wideItemTexture() {
   return png(16, 16, (x, y) => {
@@ -51,7 +51,7 @@ function wideItemTexture() {
   });
 }
 
-/** The item's texture: the panel seen from in front, its casing round dark glass and three rows of coloured tiles. */
+/** The item's texture: the panel seen from in front, its casing round dark glass and three rows of colored tiles. */
 function itemTexture() {
   return png(16, 16, (x, y) => {
     if (x === 0 || y === 0 || x === 15 || y === 15) {
@@ -112,24 +112,24 @@ const REDSTONE_NAMES = {
 // its name above and what it does, joined by "named", so a language may order them its own way.
 const CAPTIONS = {
   named: "%s: %s",
-  colour: "%s: the whole run in this colour",
-  own_colours: "Own colours: each strip in the colour it was laid in",
+  color: "%s: the whole run in this color",
+  own_colors: "Own colors: each strip in the color it was laid in",
   "glow.dark": "Off: the run goes dark",
   "glow.low": "Low: the run glows dimly",
   "glow.mid": "Medium: the run glows softly",
   "glow.full": "Full: the run glows brightly",
-  "page.colours": "Colours",
+  "page.colors": "Colors",
   "page.light": "Brightness and moving light",
   "page.redstone": "Redstone",
   "mode.still": "steady light",
   "mode.breathe": "the whole run brightens and dims slowly, as breathing",
   "mode.chase": "comets of light run along the strips",
-  "mode.rainbow": "the colours of the rainbow flow along the run",
+  "mode.rainbow": "the colors of the rainbow flow along the run",
   "mode.sparkle": "strips twinkle here and there",
-  "mode.club": "pulses to a beat, swapping with a second colour",
+  "mode.club": "pulses to a beat, swapping with a second color",
   "mode.flicker": "each strip flickers like a candle",
   "mode.fill": "the run fills with light from the panel out, then empties",
-  "mode.alternate": "every other strip in a second colour, the two swapping now and then",
+  "mode.alternate": "every other strip in a second color, the two swapping now and then",
   "redstone.off": "a redstone signal beside the panel changes nothing",
   "redstone.switch": "the run is lit while the panel is powered",
   "redstone.inverted": "the run is lit while the panel is not powered",
@@ -143,11 +143,11 @@ const CAPTIONS = {
 };
 
 /**
- * Each strip colour's name, by the name it is saved by, for the swatches' words: its strip's name without "LED Strip",
- * but warm white's, which is the plain LED Strip and so names no colour.
+ * Each strip color's name, by the name it is saved by, for the swatches' words: its strip's name without "LED Strip",
+ * but warm white's, which is the plain LED Strip and so names no color.
  */
-function colourNames() {
-  return Object.fromEntries(stripColours().map(({ name, label }) =>
+function colorNames() {
+  return Object.fromEntries(stripColors().map(({ name, label }) =>
     [name, name === "warm_white" ? "Warm White" : label.replace(/ LED Strip$/, "")]));
 }
 
@@ -172,7 +172,7 @@ export function panelResources(out) {
   out.lang(names(`${modId}.mode`, MODE_NAMES));
   out.lang(names(`${modId}.redstone`, REDSTONE_NAMES));
   out.lang(names(`${modId}.caption`, CAPTIONS));
-  out.lang(names(`${modId}.colour`, colourNames()));
+  out.lang(names(`${modId}.color`, colorNames()));
   // Made of redstone, a comparator, a pane of glass and a copper ingot (docs/plan.md 6).
   out.shapeless("led_panel", ["minecraft:redstone", "minecraft:comparator", "minecraft:glass_pane",
     "minecraft:copper_ingot"], `${modId}:led_panel`, 1);

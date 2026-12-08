@@ -29,7 +29,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Glowline with Luminel (docs/plan.md 4.6, decision 15): while Luminel draws, a panel's runs cast real coloured light
+ * Glowline with Luminel (docs/plan.md 4.6, decision 15): while Luminel draws, a panel's runs cast real colored light
  * on what is round them, in place of their halo. Each panel keeps a group of Luminel's lights, given whole each client
  * tick of the panel, whether or not it is in view, so its light goes on falling on what is in view though the panel and
  * its runs are not; that renews the group's lease, so its light goes soon after the panel stops ticking, and the group
@@ -38,10 +38,10 @@ import net.minecraft.world.phys.Vec3;
  * lies ({@link LightGroup#setByPlace}), every owner's group sharing keys, so a light let go, fading out, is taken on as
  * it is by what casts the same piece next, from whichever corner and either way round it is laid out: a run changing
  * hands keeps its lights as they were. Luminel eases each light's
- * colour and brightness from one tick to the next, frame by frame, so the modes move in it as smoothly as on the
+ * color and brightness from one tick to the next, frame by frame, so the modes move in it as smoothly as on the
  * strips. One segment light along each
  * straight piece of its runs ({@link RunLights.Shine}), facing out of its strips' face or corner, so a strip on a wall
- * lights the room and not the far side of the wall; in its piece's light this tick, its true colour, running from the
+ * lights the room and not the far side of the wall; in its piece's light this tick, its true color, running from the
  * light at its one end to that at its other, so a rainbow or a chase lights the wall beside it without steps where its
  * pieces meet, which fades over a few ticks whatever changes it, so the modes' flashing limits and calm lights hold in
  * the light cast as well; reaching
@@ -65,7 +65,7 @@ import net.minecraft.world.phys.Vec3;
  * Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips, and
  * on a Create contraption, whose world is not the player's, the panel keeps all its halo. A run nothing lights casts
  * its light the same way, its group owned by the run while it is near and given up once it is broken or far, its
- * strips' own colours standing in for their game light as a panel's do. Entered by
+ * strips' own colors standing in for their game light as a panel's do. Entered by
  * {@link dev.glowline.compat.Compat}'s client table where Luminel is loaded.
  */
 public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, Consumer<ClientPlatform> {

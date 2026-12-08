@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.glowline.controller.rules.RedstoneSetting;
-import dev.glowline.strip.StripColours;
+import dev.glowline.strip.StripColors;
 import dev.glowline.strip.rules.Glow;
 import java.util.HashMap;
 import java.util.Map;
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /** A controller's redstone side: what each setting shows by the signal heard, and how often clients are told. */
 class PanelRedstoneTest {
-    private static final LightSetting LIT = LightSetting.PLACED.withColour(StripColours.named("red"));
+    private static final LightSetting LIT = LightSetting.PLACED.withColor(StripColors.named("red"));
 
     /** A switch lights the run while powered, and its inverse while not. */
     @Test
@@ -54,39 +54,39 @@ class PanelRedstoneTest {
         assertEquals(Glow.DARK, redstone.shown(dimmed).glow());
     }
 
-    /** Scenes show the scene the signal picks, its colour, glow and mode, and the setting where none is saved. */
+    /** Scenes show the scene the signal picks, its color, glow and mode, and the setting where none is saved. */
     @Test
     void scenesShowTheScenePicked() {
         PanelRedstone redstone = new PanelRedstone();
         LightSetting scenes = LIT.withRedstone(RedstoneSetting.SCENES);
-        redstone.save(3, LightSetting.PLACED.withColour(StripColours.named("blue")).withGlow(Glow.LOW));
+        redstone.save(3, LightSetting.PLACED.withColor(StripColors.named("blue")).withGlow(Glow.LOW));
         redstone.hear(15, RedstoneSetting.SCENES, 0);
         LightSetting shown = redstone.shown(scenes);
-        assertEquals(StripColours.named("blue"), shown.colour());
+        assertEquals(StripColors.named("blue"), shown.color());
         assertEquals(Glow.LOW, shown.glow());
         assertEquals(RedstoneSetting.SCENES, shown.redstone());
         redstone.hear(1, RedstoneSetting.SCENES, 30);
-        assertEquals(LIT.colour(), redstone.shown(scenes).colour());
+        assertEquals(LIT.color(), redstone.shown(scenes).color());
     }
 
     /**
      * The scene shown changes at most once a second, however fast the signal flips between bands, so the run never
-     * switches from colour to colour faster than the flashing limits allow; the latest band is shown once a second has
+     * switches from color to color faster than the flashing limits allow; the latest band is shown once a second has
      * passed.
      */
     @Test
     void scenesChangeAtMostOnceASecond() {
         PanelRedstone redstone = new PanelRedstone();
         LightSetting scenes = LIT.withRedstone(RedstoneSetting.SCENES);
-        redstone.save(0, LightSetting.PLACED.withColour(StripColours.named("blue")));
-        redstone.save(3, LightSetting.PLACED.withColour(StripColours.named("red")));
+        redstone.save(0, LightSetting.PLACED.withColor(StripColors.named("blue")));
+        redstone.save(3, LightSetting.PLACED.withColor(StripColors.named("red")));
         redstone.hear(15, RedstoneSetting.SCENES, 0);
-        assertEquals(StripColours.named("red"), redstone.shown(scenes).colour(), "the first change comes at once");
+        assertEquals(StripColors.named("red"), redstone.shown(scenes).color(), "the first change comes at once");
         redstone.hear(1, RedstoneSetting.SCENES, 5);
         redstone.hear(1, RedstoneSetting.SCENES, 19);
-        assertEquals(StripColours.named("red"), redstone.shown(scenes).colour(), "a second change waits");
+        assertEquals(StripColors.named("red"), redstone.shown(scenes).color(), "a second change waits");
         assertTrue(redstone.hear(1, RedstoneSetting.SCENES, 20), "clients are told once it comes");
-        assertEquals(StripColours.named("blue"), redstone.shown(scenes).colour());
+        assertEquals(StripColors.named("blue"), redstone.shown(scenes).color());
     }
 
     /**
@@ -107,13 +107,13 @@ class PanelRedstoneTest {
     @Test
     void savesAndLoads() {
         PanelRedstone redstone = new PanelRedstone();
-        redstone.save(1, LightSetting.PLACED.withColour(StripColours.named("lime")));
+        redstone.save(1, LightSetting.PLACED.withColor(StripColors.named("lime")));
         redstone.hear(15, RedstoneSetting.TOGGLE, 0);
         Map<String, String> saved = new HashMap<>();
         redstone.saveTo(saved);
         PanelRedstone loaded = new PanelRedstone();
         loaded.loadFrom(key -> saved.getOrDefault(key, ""));
-        assertEquals(StripColours.named("lime"), loaded.scene(1).colour());
+        assertEquals(StripColors.named("lime"), loaded.scene(1).color());
         assertEquals(15, loaded.signal());
         assertEquals(Glow.DARK, loaded.shown(LIT.withRedstone(RedstoneSetting.TOGGLE)).glow());
     }

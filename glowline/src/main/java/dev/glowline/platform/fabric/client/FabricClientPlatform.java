@@ -25,7 +25,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 
 /**
  * Glowline's client platform on Fabric, which takes tints and renderers at once, as the client starts: tints as a block
- * colour up to 1.21.11, as a tint source from 26.1; renderers through Fabric API's registry.
+ * color up to 1.21.11, as a tint source from 26.1; renderers through Fabric API's registry.
  */
 final class FabricClientPlatform implements ClientPlatform {
     @Override

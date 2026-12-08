@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 
 /**
- * The colour a block's tinted faces are drawn in, as opaque red, green and blue (0xFFRRGGBB), from the level and
+ * The color a block's tinted faces are drawn in, as opaque red, green and blue (0xFFRRGGBB), from the level and
  * position the game draws it at; both are null where it is drawn on its own.
  */
 @FunctionalInterface

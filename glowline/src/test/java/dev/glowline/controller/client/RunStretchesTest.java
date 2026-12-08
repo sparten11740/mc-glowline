@@ -179,7 +179,7 @@ class RunStretchesTest {
     /** Bars' light together is the average of theirs: half red and half blue make purple. */
     @Test
     void barsLightIsTheirAverage() {
-        assertEquals(0x800080, RunStretches.colour(new int[] {0, 2}, new int[] {0xFF0000, 0x00FF00, 0x0000FF}));
+        assertEquals(0x800080, RunStretches.color(new int[] {0, 2}, new int[] {0xFF0000, 0x00FF00, 0x0000FF}));
     }
 
     /** A piece made in one light has its bars' light all together at either end. */

@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * A player's own Glowline settings on a screen of the game's own kind, opened from the mod list (docs/plan.md 4.6):
- * how far a run's coloured light reaches ({@link LightReach}), on a slider from 1 to 12 blocks as the render distance
+ * how far a run's colored light reaches ({@link LightReach}), on a slider from 1 to 12 blocks as the render distance
  * is set, each step kept as it is taken; and a button back to the screen it was opened from.
  */
 public final class GlowlineSettingsScreen extends Screen {
@@ -67,7 +67,7 @@ public final class GlowlineSettingsScreen extends Screen {
         Minecraft.getInstance().setScreen(parent);
     }
 
-    /** The slider of how far a strip glowing full has its coloured light reach, a step a block. */
+    /** The slider of how far a strip glowing full has its colored light reach, a step a block. */
     private static final class ReachSlider extends AbstractSliderButton {
         ReachSlider(int x, int y, int width) {
             super(x, y, width, ROW, Component.empty(), share(LightReach.atFull()));

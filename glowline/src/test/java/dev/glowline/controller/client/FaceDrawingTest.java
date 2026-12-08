@@ -64,9 +64,9 @@ class FaceDrawingTest {
     @Test
     void theCopyLiesExactlyOnTheFaceBeneath() {
         Capped beneath = new Capped(Integer.MAX_VALUE);
-        PanelArt.draw(new Shapes(beneath, new Matrix4f()), view(PanelControls.Page.COLOURS));
+        PanelArt.draw(new Shapes(beneath, new Matrix4f()), view(PanelControls.Page.COLORS));
         Capped copy = new Capped(Integer.MAX_VALUE);
-        face(0, PanelControls.Page.COLOURS).draw(copy);
+        face(0, PanelControls.Page.COLORS).draw(copy);
         assertEquals(beneath.corners.size(), copy.corners.size());
         for (int at = 0; at < copy.corners.size(); at++) {
             float[] under = beneath.corners.get(at);
@@ -87,9 +87,9 @@ class FaceDrawingTest {
 
     @Test
     void theNearestFaceIsWrittenFirstAndEachWholeOrNotAtAll() {
-        FaceDrawing.Face near = face(1, PanelControls.Page.COLOURS);
+        FaceDrawing.Face near = face(1, PanelControls.Page.COLORS);
         Capped sink = new Capped(near.quads() * 2 - 1);
-        new FaceDrawing.FrameFaces(List.of(face(10, PanelControls.Page.COLOURS), near)).draw(sink, new Matrix4f(),
+        new FaceDrawing.FrameFaces(List.of(face(10, PanelControls.Page.COLORS), near)).draw(sink, new Matrix4f(),
             Vec3.ZERO);
         assertEquals(near.quads(), sink.quads());
         assertTrue(sink.corners.stream().allMatch(corner -> corner[1] < 5),
@@ -99,7 +99,7 @@ class FaceDrawingTest {
     @Test
     void noFacePastTheFarthestIsWritten() {
         Capped sink = new Capped(Integer.MAX_VALUE);
-        new FaceDrawing.FrameFaces(List.of(face(FaceDrawing.FARTHEST + 1, PanelControls.Page.COLOURS)))
+        new FaceDrawing.FrameFaces(List.of(face(FaceDrawing.FARTHEST + 1, PanelControls.Page.COLORS)))
             .draw(sink, new Matrix4f(), Vec3.ZERO);
         assertEquals(0, sink.quads());
     }

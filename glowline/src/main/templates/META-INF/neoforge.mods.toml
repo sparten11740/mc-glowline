@@ -40,7 +40,7 @@ versionRange="[0,)"
 ordering="NONE"
 side="CLIENT"
 
-# Luminel, whose coloured light a panel's runs cast when it is there (docs/plan.md 4.6, decision 15): never required,
+# Luminel, whose colored light a panel's runs cast when it is there (docs/plan.md 4.6, decision 15): never required,
 # but only the very alpha Glowline is built against (luminel_api_version), as any of Luminel's alphas may break its API.
 [[dependencies.${mod_id}]]
 modId="luminel"

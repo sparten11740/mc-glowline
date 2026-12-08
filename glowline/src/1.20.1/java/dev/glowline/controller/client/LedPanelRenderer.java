@@ -21,7 +21,7 @@ import org.joml.Matrix4f;
 /**
  * Draws a controller's face (see {@link PanelArt}) and its moving mode over its runs (see {@link RunLights}), in
  * Minecraft 1.20.1's terms: each frame, over the panel's casing, as flat quads on a white texture at full brightness,
- * their normal up, which the entity shader lights fully, so tiles keep their colours on every face; and hands over the
+ * their normal up, which the entity shader lights fully, so tiles keep their colors on every face; and hands over the
  * halos round its runs' bars, each as strong as its real light does not show ({@link GlowLights}), to be drawn over
  * that light ({@link HaloDrawing}).
  */
@@ -68,7 +68,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         return PanelSight.inView(panel, camera);
     }
 
-    /** A corner of a quad, in one colour, at full brightness. */
+    /** A corner of a quad, in one color, at full brightness. */
     private static void vertex(VertexConsumer consumer, float x, float y, float z, int argb) {
         consumer.vertex(x, y, z).color(argb >> 16 & 0xFF, argb >> 8 & 0xFF, argb & 0xFF, argb >>> 24).uv(0, 0)
             .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(0, 1, 0).endVertex();

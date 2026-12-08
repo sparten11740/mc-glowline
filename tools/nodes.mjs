@@ -51,7 +51,7 @@ export function jarOf(node) {
   return join(ROOT, "build", "libs", `glowline-${treeProperties().mod_version}+${node}.jar`);
 }
 
-/** The undyed strip's id, its block's and its item's alike: every strip lies as this block, whatever its colour. */
+/** The undyed strip's id, its block's and its item's alike: every strip lies as this block, whatever its color. */
 export const STRIP = `${treeProperties().mod_id}:led_strip`;
 
 /** The corner strip's block's id: a strip's items lay it near an inside edge, and it drops the strip's. */
@@ -82,12 +82,12 @@ export function junctionShapes() {
 }
 
 /**
- * The strip's colours, as the mod reads them (StripColours): each one's name, item, light as six hex digits and its
+ * The strip's colors, as the mod reads them (StripColors): each one's name, item, light as six hex digits and its
  * item's English name, the undyed warm white first.
  */
-export function stripColours() {
-  return JSON.parse(readFileSync(join(TREE, "src", "main", "resources", "glowline", "strip_colours.json"), "utf8"))
-    .colours;
+export function stripColors() {
+  return JSON.parse(readFileSync(join(TREE, "src", "main", "resources", "glowline", "strip_colors.json"), "utf8"))
+    .colors;
 }
 
 /** A gradle.properties file as a map, comments left out. */

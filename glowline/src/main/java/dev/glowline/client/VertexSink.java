@@ -1,7 +1,7 @@
 package dev.glowline.client;
 
 /**
- * What takes the corners of quads, four at a time, each already where it is drawn, in one colour: a version's way of
+ * What takes the corners of quads, four at a time, each already where it is drawn, in one color: a version's way of
  * writing vertices, which each version's renderers make, so what they draw is laid out in code shared by every version;
  * or a batch of the quads a light renderer draws over its light ({@link OverLight.Batches}).
  */

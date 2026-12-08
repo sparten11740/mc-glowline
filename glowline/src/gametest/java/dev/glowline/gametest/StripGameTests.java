@@ -2,8 +2,8 @@ package dev.glowline.gametest;
 
 import dev.glowline.strip.StripBlock;
 import dev.glowline.strip.StripBlockEntity;
-import dev.glowline.strip.StripColour;
-import dev.glowline.strip.StripColours;
+import dev.glowline.strip.StripColor;
+import dev.glowline.strip.StripColors;
 import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
 import dev.glowline.strip.rules.EndKind;
@@ -81,7 +81,7 @@ final class StripGameTests {
 
     /**
      * Redstone dust used on a strip makes it its own indicator: dark while the block it lies on is unpowered, glowing
-     * full while powered and its neighbours hear of it (as a lever on that block tells them); dust used again makes it
+     * full while powered and its neighbors hear of it (as a lever on that block tells them); dust used again makes it
      * an ordinary strip, glowing full.
      */
     static void indicatorFollowsItsHolder(GameTestHelper helper) {
@@ -171,29 +171,29 @@ final class StripGameTests {
      * A strip laid from a red strip's item is red, and stays red when an undyed strip laid beside its end turns it to
      * join; the undyed one is warm white.
      */
-    static void keepsItsColour(GameTestHelper helper) {
+    static void keepsItsColor(GameTestHelper helper) {
         BlockPos floor = new BlockPos(1, 0, 1);
         BlockPos laid = floor.above();
         helper.setBlock(floor, Blocks.STONE);
         helper.setBlock(floor.east(), Blocks.STONE);
         Player player = GameTestKit.creativePlayer(helper);
         ScenarioGameTest.lay(helper, player, new Scenario.Lay(floor, Direction.UP, TOP, 180, 40, false),
-            Strips.item(StripColours.named("red")));
+            Strips.item(StripColors.named("red")));
         int laidPath = StripStates.path(helper.getBlockState(laid)).number();
         ScenarioGameTest.lay(helper, player, new Scenario.Lay(floor.east(), Direction.UP, TOP, 90, 40, false));
         if (StripStates.path(helper.getBlockState(laid)).number() == laidPath) {
             throw new IllegalStateException("a strip laid beside a lone strip's end did not turn it");
         }
-        String colours = colourAt(helper, laid).name() + ", " + colourAt(helper, laid.east()).name();
-        if (!colours.equals("red, warm_white")) {
+        String colors = colorAt(helper, laid).name() + ", " + colorAt(helper, laid.east()).name();
+        if (!colors.equals("red, warm_white")) {
             throw new IllegalStateException("a red strip turned by an undyed one laid beside it, and that one: "
-                + colours);
+                + colors);
         }
     }
 
     /** A red strip middle-clicked picks a red strip, and broken drops one. */
-    static void dropsItsColour(GameTestHelper helper) {
-        Item redStrip = Strips.item(StripColours.named("red"));
+    static void dropsItsColor(GameTestHelper helper) {
+        Item redStrip = Strips.item(StripColors.named("red"));
         BlockPos floor = new BlockPos(1, 0, 1);
         BlockPos laid = floor.above();
         helper.setBlock(floor, Blocks.STONE);
@@ -286,9 +286,9 @@ final class StripGameTests {
         return kept ? null : turning + ": " + strip;
     }
 
-    /** The colour of the strip in a block of the site, by its block entity. */
-    private static StripColour colourAt(GameTestHelper helper, BlockPos at) {
-        return StripBlockEntity.colourOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
+    /** The color of the strip in a block of the site, by its block entity. */
+    private static StripColor colorAt(GameTestHelper helper, BlockPos at) {
+        return StripBlockEntity.colorOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
     }
 
     /** A face with no sturdy middle holds no strip: laid against a fence's side, none is laid. */

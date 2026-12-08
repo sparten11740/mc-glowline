@@ -14,14 +14,14 @@ import org.joml.Vector3f;
 
 /**
  * Draws the faces of panels near the camera over the light a light renderer lays on the picture as well (docs/plan.md
- * 4.6, decision 15). Luminel reads each surface's colour off the picture, and takes a face no brighter than the game's
+ * 4.6, decision 15). Luminel reads each surface's color off the picture, and takes a face no brighter than the game's
  * light could make it for a lit one, so a face's tiles, drawn at full brightness within the frame's pass, were relit by
- * the light of the runs round them: beside a red run the green, cream, grey and brown swatches showed dark green, pink,
- * purple and dark red, and only those with a full green or blue kept their colours (1 Dec 2026). Each panel's renderer
+ * the light of the runs round them: beside a red run the green, cream, gray and brown swatches showed dark green, pink,
+ * purple and dark red, and only those with a full green or blue kept their colors (1 Dec 2026). Each panel's renderer
  * still draws its face within the frame's pass, as it always has, and hands it over as well, with the frame it draws
  * it in, which places it from the camera. While a light renderer draws over its light, the faces nearer than {@link
  * #FARTHEST} are written into the quads it draws there ({@link OverLight#copyOnFaces}), exactly on the faces beneath,
- * so they show in their own colours. Luminel draws those quads back to front by their middles, which puts a face's
+ * so they show in their own colors. Luminel draws those quads back to front by their middles, which puts a face's
  * layers in any order, a tile under the glass it lies on as often as over it; lying exactly on the face beneath, whose
  * depth its renderer wrote, each layer's copy shows only where that layer is the face's topmost, as Luminel draws its
  * quads against that depth, a hair nearer than they lie. The nearest face is written first, each whole or not at all,
@@ -43,7 +43,7 @@ public final class FaceDrawing {
     /**
      * The most quads every face together takes of those a light renderer draws over its light in a frame: half of
      * Luminel's 8,192, every mod's together; nine faces on the redstone page, their busiest at 424 quads each, eleven
-     * on the light page and twenty-two on the colours page.
+     * on the light page and twenty-two on the colors page.
      */
     static final int MOST_QUADS = 4096;
     /** How many corners a quad has. */

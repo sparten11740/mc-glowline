@@ -1,4 +1,4 @@
-// The light reel's resources (docs/plan.md 6): its item, drawn as a coil of lit strip in every colour round a copper
+// The light reel's resources (docs/plan.md 6): its item, drawn as a coil of lit strip in every color round a copper
 // hub with its end unrolling, which Glowline's creative tab shows as its icon; its recipe and its name.
 import { png } from "./encoding.mjs";
 import { CASING } from "./strip.mjs";
@@ -25,7 +25,7 @@ const TAIL_FROM = [17.5, 25];
 const TAIL_TO = [3, 29];
 // The strip's parts across it, as shares of its width out from its middle line: its lit chips and its casing; how far
 // apart its chips are along it, in pixels, and how much of that each fills; how far round the rainbow a pixel along it
-// goes, as one turn of colours in so many pixels; and how pale and how bright its colours are.
+// goes, as one turn of colors in so many pixels; and how pale and how bright its colors are.
 const CHIPS = 0.42;
 const STRIP_CASING = 0.85;
 const CHIP_EVERY = 2.4;
@@ -45,12 +45,12 @@ const GLOW_SATURATION = 0.7;
 // The spark on the coil's top left, as pixels and how opaque, and how white it is.
 const SPARK = [[9, 5, 255], [8, 5, 140], [10, 5, 140], [9, 4, 140], [9, 6, 140]];
 
-/** A colour (red, green, blue) so far toward another, as a share. */
+/** A color (red, green, blue) so far toward another, as a share. */
 function mix(from, to, share) {
   return from.map((value, at) => Math.round(value * (1 - share) + to[at] * share));
 }
 
-/** A colour of the rainbow, so far round it (0 to 1), so pale, at full brightness. */
+/** A color of the rainbow, so far round it (0 to 1), so pale, at full brightness. */
 function hue(round, saturation) {
   const sector = (round % 1) * 6;
   const fall = sector - Math.floor(sector);
@@ -74,7 +74,7 @@ function over(under, top) {
 
 /**
  * A point of lit strip so far across its middle line (negative toward its top left) and so far along it, both in
- * pixels, its chips in the rainbow's colour there: a chip, the gap between, the casing, or nothing.
+ * pixels, its chips in the rainbow's color there: a chip, the gap between, the casing, or nothing.
  */
 function strip(across, along) {
   const out = Math.abs(across) / STRIP_WIDE;
@@ -84,10 +84,10 @@ function strip(across, along) {
   if (out >= CHIPS) {
     return [...(across < 0 ? CASING_LIT : CASING.slice(0, 3)), 255];
   }
-  const colour = hue(along / RAINBOW_PIXELS, SATURATION);
+  const color = hue(along / RAINBOW_PIXELS, SATURATION);
   const chip = along % CHIP_EVERY < CHIP_EVERY * CHIP_SHARE;
-  const face = chip ? mix(colour, WHITE, across < -STRIP_WIDE * 0.12 ? CHIP_SHINE : CHIP_FACE)
-    : mix(colour, CASING, BETWEEN_CHIPS);
+  const face = chip ? mix(color, WHITE, across < -STRIP_WIDE * 0.12 ? CHIP_SHINE : CHIP_FACE)
+    : mix(color, CASING, BETWEEN_CHIPS);
   return [...face, 255];
 }
 
@@ -123,7 +123,7 @@ function tail(x, y) {
   return along > length ? CLEAR : strip(fromY * alongX - fromX * alongY, along);
 }
 
-/** The glow round the coil at a point so far from its middle and so far round it, in the rainbow's colour there. */
+/** The glow round the coil at a point so far from its middle and so far round it, in the rainbow's color there. */
 function glow(distance, angle) {
   const rim = COLLAR + TURNS * STRIP_WIDE + RIM / 2;
   const near = distance > rim - RIM / 2 ? Math.max(0, 1 - Math.abs(distance - rim) / GLOW_SPREAD) : 0;
@@ -153,7 +153,7 @@ function pixel(x, y) {
   return [...[0, 1, 2].map((at) => Math.round(sum[at] / sum[3])), Math.round(sum[3] / (POINTS * POINTS))];
 }
 
-/** The item's texture: the coil of lit strip in every colour, its end unrolling, with a white spark on its top left. */
+/** The item's texture: the coil of lit strip in every color, its end unrolling, with a white spark on its top left. */
 function itemTexture() {
   return png(SIZE, SIZE, (x, y) => {
     const spark = SPARK.find(([sparkX, sparkY]) => sparkX === x && sparkY === y);

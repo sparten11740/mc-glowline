@@ -11,7 +11,7 @@ import org.joml.Matrix4f;
 
 /**
  * What glows of itself drawn over the light a light renderer lays on the picture (docs/plan.md 4.6, decision 15):
- * Luminel lays its coloured light once the level, or a part of it, is drawn, taking what the picture shows then for
+ * Luminel lays its colored light once the level, or a part of it, is drawn, taking what the picture shows then for
  * the surfaces there and lighting it, so a glow drawn before it would be lit as the floor beneath it is. Each feature's
  * client half hands over what it draws, as lying on faces ({@link #onFaces}) or standing over the world ({@link
  * #overlay}), which is written into that batch of the quads the light renderer draws over its light once it has laid
@@ -37,7 +37,7 @@ public final class OverLight {
      * Renderer#drawingOverLight} says, with room for no more quads than the frame takes in both together: what lies on
      * the faces of blocks, as the halos do, drawn before translucent blocks, so water and stained glass in front of it
      * show it through, as they show the face beneath; and what stands over the world, as the laying ghost and the
-     * chevrons do, drawn once translucent blocks are, so it shows in its own colour in front of the water and stained
+     * chevrons do, drawn once translucent blocks are, so it shows in its own color in front of the water and stained
      * glass behind it, and stays hidden behind those in front of it, as behind any block. Where Luminel lays its light
      * last (26.3 without its mixin, a shader pack's picture), both go on after translucent blocks, by its word: the
      * overlay still shows in front of glass, and the halos stop showing through water.
@@ -59,7 +59,7 @@ public final class OverLight {
          * Whether it lays light on the picture of the frame being drawn and then calls the drawing it was handed for
          * that light ({@link #drawingOverLight}), asked as the frame is drawn, so what is handed over waits for that
          * moment: drawn within the frame's pass, it would be in the picture as the light is laid over it, taken for the
-         * colour of what lies beneath and lit too. An answer for the whole frame, and false once the renderer will not
+         * color of what lies beneath and lit too. An answer for the whole frame, and false once the renderer will not
          * call that drawing again, so what is handed over is drawn in one place a frame, but for the one frame the
          * drawing fails in: what was written over the light before the failure shows there, and within the frame's
          * pass as well where the pass asks after the renderer's call, while where it asks before, what was not written
@@ -156,7 +156,7 @@ public final class OverLight {
     /**
      * Hands over a copy of what a feature's renderer draws on the faces of blocks within the frame's pass anyway, as
      * the panel's face is, for a supplier to give each frame: written into {@link Batches#onFaces} as well while a
-     * light renderer draws over its light, so it shows there in its own colours over the light laid on the drawing
+     * light renderer draws over its light, so it shows there in its own colors over the light laid on the drawing
      * beneath, and nowhere else, as the renderer's own drawing shows where none does, as it always did.
      */
     public static void copyOnFaces(Supplier<? extends LitQuads> copy) {

@@ -57,8 +57,8 @@ public final class Mc {
         return properties;
     }
 
-    /** The colour of dye an item is, by its name ("red"), or nothing for an item that is no dye. */
-    public static Optional<String> dyeColour(ItemStack stack) {
+    /** The color of dye an item is, by its name ("red"), or nothing for an item that is no dye. */
+    public static Optional<String> dyeColor(ItemStack stack) {
         return stack.getItem() instanceof DyeItem dye ? Optional.of(dye.getDyeColor().getSerializedName())
             : Optional.empty();
     }

@@ -52,7 +52,7 @@ for (mod in integrations) {
     }
 }
 
-// Luminel, whose coloured light a panel's runs cast (docs/plan.md 4.6, decision 15), has one API jar for every node it
+// Luminel, whose colored light a panel's runs cast (docs/plan.md 4.6, decision 15), has one API jar for every node it
 // serves, dev.luminel:luminel-api, in no public repository yet: a node whose gradle.properties says `luminel=true`
 // compiles compat/luminel against it from the local Maven repository, where
 // `./gradlew :luminel-api:publishToMavenLocal` in Luminel's repository puts it. Without it there, as on CI, the

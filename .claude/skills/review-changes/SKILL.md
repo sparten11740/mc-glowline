@@ -90,13 +90,13 @@ surrounding code does not share.
   frozen path numbering), `@Nullable` results used unchecked.
 - **Sides:** game logic runs on the server (`level instanceof ServerLevel`); the client only draws. Shared and server
   code never loads a client class; the dedicated-server boots and the GameTest servers prove it.
-- **Every node:** shared code means twelve nodes. Behaviour a version tree implements agrees across its siblings
+- **Every node:** shared code means twelve nodes. Behavior a version tree implements agrees across its siblings
   (`src/1.20.1`, `src/1.21.1`, `src/1.21.11`); a fix in one tree is checked in the others.
 - **Removal reaches every way a block goes:** players, commands, explosions, pistons (`onRemove` up to 1.21.4,
   `affectNeighborsAfterRemoval` from 1.21.5), and what the plan names besides.
 - **Cost:** nothing scans the world every tick without a bound; runs are walked lazily and bounded (plan 4.1); a
   renderer does no work for what does not change.
-- **Players:** every cue also has a picture, a colour or a sound, never text alone (plan section 7).
+- **Players:** every cue also has a picture, a color or a sound, never text alone (plan section 7).
 
 ### Architecture and modularity
 - **Layers, dependencies pointing inward:** each feature's rules (`dev.glowline.<feature>.rules`) touch only
@@ -109,11 +109,11 @@ surrounding code does not share.
   their internals.
 - **Thin edges:** a version-tree or loader class that holds rules a sibling would need too is a finding: the rule
   belongs in shared code.
-- Tests sit with what they test: rules in unit tests and scenarios, game behaviour in GameTests, what only a client
+- Tests sit with what they test: rules in unit tests and scenarios, game behavior in GameTests, what only a client
   shows in play tests.
 
 ### Open/closed
-- Adding a colour, a mode, a redstone setting, a scenario, a node or an integration extends a table, a registry or a
+- Adding a color, a mode, a redstone setting, a scenario, a node or an integration extends a table, a registry or a
   file, and edits no chain of `if`/`switch` over kinds. Such a chain, or a growing set of boolean flag parameters, is a
   finding: suggest the table, enum with data, or interface that takes the new kind without touching the old.
 - Loader and version differences sit behind `Platform` or a version-tree class. `//? if` in shared code only adapts a
@@ -137,7 +137,7 @@ surrounding code does not share.
 
 ### Quality and hygiene
 - Every member whose purpose is not obvious has javadoc, as every type must (the lint checks types): plain English
-  with British spelling, saying what the thing is in the game and why. No comments narrating the next line.
+  with American spelling, saying what the thing is in the game and why. No comments narrating the next line.
 - A tunable number is a named constant with its meaning and unit.
 - No unused imports, fields, methods, keys or files; no debug output, commented-out code, TODOs without an owner, or
   stray files (logs, jars, worlds).
@@ -146,7 +146,7 @@ surrounding code does not share.
 
 Lead with a one-line verdict: ready to commit, or not and why. Then list findings ranked by severity:
 
-1. **Blocking**: wrong behaviour, crashes, data loss, a node that does not build, a side or save breakage.
+1. **Blocking**: wrong behavior, crashes, data loss, a node that does not build, a side or save breakage.
 2. **Should fix**: open/closed, architecture, duplication, consistency and quality problems that will cost later.
 3. **Nits**: hygiene and small polish.
 

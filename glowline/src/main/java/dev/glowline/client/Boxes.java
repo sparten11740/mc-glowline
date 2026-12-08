@@ -8,7 +8,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Boxes drawn in one colour at full brightness, the same on every Minecraft version: each of a box's six faces as a
+ * Boxes drawn in one color at full brightness, the same on every Minecraft version: each of a box's six faces as a
  * quad, its corners counterclockwise as seen from outside, moved to where they are drawn by a pose, into a version's
  * way of writing vertices (see {@link VertexSink}).
  */
@@ -17,7 +17,7 @@ public final class Boxes {
     private static final int FACE_NUMBERS = 12;
 
     /**
-     * A box of light to draw in the level: where it is, in blocks, and its colour, as alpha, red, green and blue, as
+     * A box of light to draw in the level: where it is, in blocks, and its color, as alpha, red, green and blue, as
      * the laying ghost and the chevrons are drawn (each version's {@code LitDrawing}, or over a light renderer's light,
      * {@link OverLight}).
      */
@@ -72,7 +72,7 @@ public final class Boxes {
         return new InLevel(boxes);
     }
 
-    /** Draws a box, in blocks from the pose's origin, in a colour: every face of it. */
+    /** Draws a box, in blocks from the pose's origin, in a color: every face of it. */
     public static void draw(VertexSink sink, Matrix4f pose, AABB box, int argb) {
         Vector3f at = new Vector3f();
         for (float[] face : faces(box)) {
@@ -84,7 +84,7 @@ public final class Boxes {
     }
 
     /**
-     * Draws the faces of a box turned to the camera, the box in blocks from the camera, in a colour: a face is turned
+     * Draws the faces of a box turned to the camera, the box in blocks from the camera, in a color: a face is turned
      * to the camera where the camera, at the origin, lies on its outer side. Where both sides of a quad are drawn
      * alike, as over a light renderer's light, a translucent box drawn whole shows its far faces through its near ones
      * as strongly as them, denser than the game draws it from 1.21.11, which dims a face turned away to the ambient
@@ -135,7 +135,7 @@ public final class Boxes {
         };
     }
 
-    /** Writes a face's four corners, where they are, in a colour. */
+    /** Writes a face's four corners, where they are, in a color. */
     private static void writeFace(VertexSink sink, float[] face, int argb) {
         for (int corner = 0; corner < FACE_NUMBERS; corner += 3) {
             sink.vertex(face[corner], face[corner + 1], face[corner + 2], argb);

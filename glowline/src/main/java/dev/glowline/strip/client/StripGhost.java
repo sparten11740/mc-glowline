@@ -25,12 +25,12 @@ import net.minecraft.world.phys.HitResult;
 
 /**
  * The laying ghost (docs/plan.md 3, decision 8): while a player holds a strip and looks where it could be laid, a faint
- * strip there in the colour held, lying as it would, a corner strip where the click would tuck one into an edge, and
+ * strip there in the color held, lying as it would, a corner strip where the click would tuck one into an edge, and
  * the strips it joins as they would turn to meet it, fainter, so a player sees what laying it will do before they do.
  * Worked out on the client by the rule laying keeps, sneaking too, and drawn after the level's translucent blocks each
  * frame by each version's {@link LitDrawing}, so held on stained glass, ice or water it shows in front of it in the
- * colour held; or, while a light renderer lays its light on the picture and draws over it, over that light, as what
- * stands over the world ({@link OverLight#overlay}), so it keeps the colour held beside a run that Luminel lights in
+ * color held; or, while a light renderer lays its light on the picture and draws over it, over that light, as what
+ * stands over the world ({@link OverLight#overlay}), so it keeps the color held beside a run that Luminel lights in
  * another, and shows in front of the glass, ice or water it is held on, as without Luminel, wherever Luminel lays its
  * light ({@link OverLight.Batches}). What of it lies in water is drawn as what lies on faces ({@link
  * OverLight#onFaces}), before translucent blocks, so the water over it shows it through as it shows the floor beneath:
@@ -40,7 +40,7 @@ public final class StripGhost {
     /** How strongly the strip laid shows, and the strips it turns, as alpha, 0 to 255. */
     private static final int LAID_ALPHA = 0x99;
     private static final int TURNED_ALPHA = 0x55;
-    /** The colour the strips it turns are shown in, as red, green and blue: white. */
+    /** The color the strips it turns are shown in, as red, green and blue: white. */
     private static final int TURNED = 0xFFFFFF;
     /** How far a ghost's box stands out from the strip it shows, in blocks, so it shows over a strip already there. */
     private static final double COVER = 0.003;
@@ -77,12 +77,12 @@ public final class StripGhost {
             return List.of();
         }
         BlockPos pos = laid.keySet().iterator().next();
-        int colour = LAID_ALPHA << 24 | Strips.colourOf(held.getItem()).rgb();
+        int color = LAID_ALPHA << 24 | Strips.colorOf(held.getItem()).rgb();
         List<Boxes.Lit> ghosts = new ArrayList<>();
         for (Map.Entry<BlockPos, BlockState> strip : laid.entrySet()) {
             BlockPos at = strip.getKey();
             if (inWater(game.level, at) == inWater) {
-                addBoxes(at, strip.getValue(), at.equals(pos) ? colour : TURNED_ALPHA << 24 | TURNED, ghosts);
+                addBoxes(at, strip.getValue(), at.equals(pos) ? color : TURNED_ALPHA << 24 | TURNED, ghosts);
             }
         }
         return ghosts;
@@ -94,7 +94,7 @@ public final class StripGhost {
     }
 
     /**
-     * Adds the boxes of a strip of either kind as it would lie in a block, by the state it would have, in a colour:
+     * Adds the boxes of a strip of either kind as it would lie in a block, by the state it would have, in a color:
      * each bar from its middle to its end only, so two bars, which overlap at their middle, show there no stronger than
      * elsewhere.
      */

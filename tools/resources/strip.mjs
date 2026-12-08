@@ -1,13 +1,13 @@
 // The strip's resources: its blockstate and a model for each way it can lie (each path with each pair of end kinds), an
-// item for each of its colours, their textures, what it drops, its tags and its names; and the same for the corner
+// item for each of its colors, their textures, what it drops, its tags and its names; and the same for the corner
 // strip, tucked into an edge where two faces meet, which the strip's items lay and which has none of its own, and for
 // the junction, a T or a cross a strip becomes where a strip laid by hand meets its side, which has none either. Their
 // paths come from strip_paths.json, corner_paths.json and junction_shapes.json, which Java writes and freezes
 // (StripPath, CornerPath, JunctionShape), so nothing here works them out again; their bars are drawn by the rules
 // StripShapes and CornerShapes make them solid by.
-// Its colours come from strip_colours.json, which the mod reads too (StripColours).
+// Its colors come from strip_colors.json, which the mod reads too (StripColors).
 import { png } from "./encoding.mjs";
-import { cornerPaths, junctionShapes, stripColours, stripPaths } from "../nodes.mjs";
+import { cornerPaths, junctionShapes, stripColors, stripPaths } from "../nodes.mjs";
 
 /** An end by the name strip_paths.json gives it ("down:north"): the face it lies on and the edge it leaves that by. */
 function endNamed(name) {
@@ -83,7 +83,7 @@ const CHANNEL_UV = [0, 0, 2, 1];
 
 /** How a bar's elements are lit in a format: unshaded, and glowing as the format lets them. */
 const barLighting = (format) => ({ ...format.unshaded, ...format.glow });
-/** How a bar looks: the diffuser's middle, tinted for the strip's colour, lit as barLighting says. */
+/** How a bar looks: the diffuser's middle, tinted for the strip's color, lit as barLighting says. */
 const lit = (lighting) => ({ uv: STRIP_UV, tinted: true, element: lighting });
 /** How a cap looks: the plain channel, untinted and unlit, shaded as any block is. */
 const CAPPED = { uv: CHANNEL_UV, tinted: false, element: {} };
@@ -243,7 +243,7 @@ const BETWEEN_LEDS = 0.94;
 
 /**
  * The block texture, Skyliners' LED strip's: a milky diffuser over a row of LEDs, white so that the strip's tint gives
- * it its colour, a little brighter over each LED, in a pale channel along its edges. Its models show the bright middle.
+ * it its color, a little brighter over each LED, in a pale channel along its edges. Its models show the bright middle.
  */
 function blockTexture() {
   return png(16, 16, (x, y) => {
@@ -285,7 +285,7 @@ const GLOW_OUTER = 30;
 const SPARK = [[14, 1, 255], [13, 1, 150], [15, 1, 150], [14, 0, 150], [14, 2, 150]];
 const SPARK_WHITE = 0.75;
 
-/** A colour (red, green, blue) so far toward another, as a share. */
+/** A color (red, green, blue) so far toward another, as a share. */
 function mix(from, to, share) {
   return from.map((value, at) => Math.round(value * (1 - share) + to[at] * share));
 }
@@ -303,43 +303,43 @@ function over(under, top) {
 
 /**
  * A pixel of the item's strip so far across its middle line (negative toward its top left) and so far along it from
- * its first end, both in pixels, in its colour: a chip or the gap between, the casing, the glow, or nothing.
+ * its first end, both in pixels, in its color: a chip or the gap between, the casing, the glow, or nothing.
  */
-function iconStrip(across, along, length, colour) {
+function iconStrip(across, along, length, color) {
   const out = Math.abs(across);
   if (along < -0.6 || along > length + 0.6 || out >= ICON_GLOW) {
     return CLEAR;
   }
   if (out < ICON_CHIPS) {
     const chip = ((along % CHIP_EVERY) + CHIP_EVERY) % CHIP_EVERY < CHIP_EVERY * CHIP_SHARE;
-    const face = chip ? mix(colour, WHITE, across < -0.2 ? CHIP_SHINE : CHIP_FACE)
-      : mix(colour, CASING, BETWEEN_CHIPS);
+    const face = chip ? mix(color, WHITE, across < -0.2 ? CHIP_SHINE : CHIP_FACE)
+      : mix(color, CASING, BETWEEN_CHIPS);
     return [...face, 255];
   }
   if (out < ICON_CASING) {
     return across < 0 ? CASING_LIT : CASING;
   }
-  return [...colour, Math.round(GLOW_INNER * (1 - (out - ICON_CASING) / (ICON_GLOW - ICON_CASING)) + GLOW_OUTER)];
+  return [...color, Math.round(GLOW_INNER * (1 - (out - ICON_CASING) / (ICON_GLOW - ICON_CASING)) + GLOW_OUTER)];
 }
 
-/** A colour's red, green and blue, from its six hex digits, as the strip colours' table gives it. */
+/** A color's red, green and blue, from its six hex digits, as the strip colors' table gives it. */
 export function channels(hex) {
   return [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
 }
 
 /**
- * An item's texture: the strip corner to corner, its chips lit in its colour (six hex digits), a soft glow of it round
+ * An item's texture: the strip corner to corner, its chips lit in its color (six hex digits), a soft glow of it round
  * the strip and a spark at its top right end, so a strip in an inventory looks lit.
  */
 function itemTexture(hex) {
-  const colour = channels(hex);
+  const color = channels(hex);
   const length = Math.hypot(ICON_TO[0] - ICON_FROM[0], ICON_TO[1] - ICON_FROM[1]);
   const [alongX, alongY] = [(ICON_TO[0] - ICON_FROM[0]) / length, (ICON_TO[1] - ICON_FROM[1]) / length];
   return png(16, 16, (x, y) => {
     const [fromX, fromY] = [x + 0.5 - ICON_FROM[0], y + 0.5 - ICON_FROM[1]];
-    const strip = iconStrip(fromY * alongX - fromX * alongY, fromX * alongX + fromY * alongY, length, colour);
+    const strip = iconStrip(fromY * alongX - fromX * alongY, fromX * alongX + fromY * alongY, length, color);
     const spark = SPARK.find(([sparkX, sparkY]) => sparkX === x && sparkY === y);
-    return spark ? over(strip, [...mix(colour, WHITE, SPARK_WHITE), spark[2]]) : strip;
+    return spark ? over(strip, [...mix(color, WHITE, SPARK_WHITE), spark[2]]) : strip;
   });
 }
 
@@ -361,7 +361,7 @@ function junctionModel(modId, ends, lighting) {
 
 /**
  * One strip back when a strip, a corner strip or a junction breaks, unless an explosion destroys it; the block gives it
- * the strip's colour.
+ * the strip's color.
  */
 function lootTable({ modId, format }) {
   const entries = [{ type: "minecraft:item", name: `${modId}:led_strip` }];
@@ -375,7 +375,7 @@ export function stripResources(out) {
   PATHS.forEach((ends, number) => KIND_PAIRS.forEach((kinds) => out.json("main",
     `assets/${modId}/models/block/led_strip/${number}_${kinds.join("_")}.json`,
     stripModel(modId, ends, kinds, barLighting(format)))));
-  stripColours().forEach((colour) => colourItem(out, colour));
+  stripColors().forEach((color) => colorItem(out, color));
   out.write("main", `assets/${modId}/textures/block/led_strip.png`, blockTexture());
   out.json("main", `data/${modId}/${format.lootTables}/blocks/led_strip.json`, lootTable(out));
   // Blocks that hold a strip on any face though none is sturdy: none of its own, for packs to add to.
@@ -424,22 +424,22 @@ const DYED_MADE = 8;
 const GLOW_SOURCES = ["minecraft:glow_lichen", "minecraft:glow_ink_sac", "minecraft:glowstone_dust"];
 
 /**
- * The strip's recipes: twelve strips from glass, copper, redstone and a glow source, and eight strips of a colour from
- * eight strips round its dye, for every colour with a dye; and the tags they name: what glows, and every strip.
+ * The strip's recipes: twelve strips from glass, copper, redstone and a glow source, and eight strips of a color from
+ * eight strips round its dye, for every color with a dye; and the tags they name: what glows, and every strip.
  */
 function stripRecipes(out) {
   const { modId, format } = out;
   out.json("main", `data/${modId}/${format.itemTags}/glow_sources.json`, { values: GLOW_SOURCES });
   out.json("main", `data/${modId}/${format.itemTags}/strips.json`,
-    { values: stripColours().map(({ item }) => `${modId}:${item}`) });
+    { values: stripColors().map(({ item }) => `${modId}:${item}`) });
   out.shaped("led_strip", STRIP_PATTERN, { ...STRIP_KEY, S: `#${modId}:glow_sources` }, `${modId}:led_strip`,
     STRIPS_MADE);
-  stripColours().filter(({ name }) => name !== "warm_white").forEach(({ name, item }) => out.shaped(`${item}_from_dye`,
+  stripColors().filter(({ name }) => name !== "warm_white").forEach(({ name, item }) => out.shaped(`${item}_from_dye`,
     ["SSS", "SDS", "SSS"], { S: `#${modId}:strips`, D: format.dye(name) }, `${modId}:${item}`, DYED_MADE));
 }
 
-/** Writes the item of one of the strip's colours: its model, its definition where the format has them, its texture. */
-function colourItem(out, { item, rgb, label }) {
+/** Writes the item of one of the strip's colors: its model, its definition where the format has them, its texture. */
+function colorItem(out, { item, rgb, label }) {
   out.item(item, itemTexture(rgb));
   out.lang({ [`item.${out.modId}.${item}`]: label });
 }

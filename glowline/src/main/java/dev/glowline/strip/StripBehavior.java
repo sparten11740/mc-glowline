@@ -45,13 +45,13 @@ import net.minecraft.world.phys.Vec3;
  * stays only while what it lies against holds it; and when it goes, the strips round it look again at the corners
  * they fill. Laid in water it lies under it, as a rail does.
  */
-final class StripBehaviour {
+final class StripBehavior {
     /** How loud the click of a strip made or unmade its own indicator is. */
     private static final float INDICATOR_VOLUME = 0.6F;
     /** Every kind of strip, by which a strip the rules lay finds its block. */
     private static final List<StripKind> KINDS = List.of(FaceKind.INSTANCE, CornerKind.INSTANCE, JunctionKind.INSTANCE);
 
-    private StripBehaviour() {
+    private StripBehavior() {
     }
 
     /**
@@ -163,13 +163,13 @@ final class StripBehaviour {
     }
 
     /**
-     * Laid, it takes the colour of the item it was laid from, on the client as well so it shows at once; the strips it
+     * Laid, it takes the color of the item it was laid from, on the client as well so it shows at once; the strips it
      * joins turn to meet it and fill the corners round to it, with a snap and a glint where it joins; laid sneaking,
      * none turns.
      */
     static void placed(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         if (level.getBlockEntity(pos) instanceof StripBlockEntity strip) {
-            strip.setColour(Strips.colourOf(stack.getItem()));
+            strip.setColor(Strips.colorOf(stack.getItem()));
         }
         if (level instanceof ServerLevel server && state.getBlock() instanceof StripBlock block) {
             boolean alone = placer != null && placer.isShiftKeyDown();
@@ -183,7 +183,7 @@ final class StripBehaviour {
 
     /**
      * Something used on a strip: shears cut the joint at the end nearest where they touched, or mend it where it was
-     * cut, with a snip or a snap; a dye colours it (see {@link #dyed}); redstone dust makes it its own indicator, or
+     * cut, with a snip or a snap; a dye colors it (see {@link #dyed}); redstone dust makes it its own indicator, or
      * not (see {@link #dusted}); anything else does nothing. Whether any was used, so the hand swings.
      */
     static boolean usedOn(Level level, BlockPos pos, BlockState state, Player player, ItemStack stack, Vec3 hit) {
@@ -191,9 +191,9 @@ final class StripBehaviour {
             dusted(level, pos, player, stack);
             return true;
         }
-        Optional<String> dye = Mc.dyeColour(stack);
+        Optional<String> dye = Mc.dyeColor(stack);
         if (dye.isPresent()) {
-            dyed(level, pos, player, stack, StripColours.named(dye.get()));
+            dyed(level, pos, player, stack, StripColors.named(dye.get()));
             return true;
         }
         if (!(stack.getItem() instanceof ShearsItem)) {
@@ -213,31 +213,31 @@ final class StripBehaviour {
     }
 
     /**
-     * An item used on a block while sneaking, which the game passes the block by for: a dye so used on a strip colours
+     * An item used on a block while sneaking, which the game passes the block by for: a dye so used on a strip colors
      * that strip alone (see {@link #dyed}). Whether it was, on a client too, so the hand swings and nothing more
      * happens.
      */
     static boolean usedSneaking(Level level, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack stack = player.getItemInHand(hand);
-        Optional<String> dye = Mc.dyeColour(stack);
+        Optional<String> dye = Mc.dyeColor(stack);
         if (!player.isSecondaryUseActive() || dye.isEmpty()
             || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof StripBlock)) {
             return false;
         }
-        dyed(level, hit.getBlockPos(), player, stack, StripColours.named(dye.get()));
+        dyed(level, hit.getBlockPos(), player, stack, StripColors.named(dye.get()));
         return true;
     }
 
     /**
-     * A dye used on a strip: what lights the strip takes its colour, as a controller does, or refuses it with a dull
-     * thunk and a puff of smoke, the dye kept, while redstone sets its colour; else the strip's whole run is laid in it
+     * A dye used on a strip: what lights the strip takes its color, as a controller does, or refuses it with a dull
+     * thunk and a puff of smoke, the dye kept, while redstone sets its color; else the strip's whole run is laid in it
      * from now on, or, sneaking, the strip alone, with the sound of dye; one dye used, but in creative.
      */
-    private static void dyed(Level level, BlockPos pos, Player player, ItemStack stack, StripColour colour) {
+    private static void dyed(Level level, BlockPos pos, Player player, ItemStack stack, StripColor color) {
         if (!(level instanceof ServerLevel server)) {
             return;
         }
-        StripLights.DyeTaken taken = StripLights.dyeTaken(server, pos, colour);
+        StripLights.DyeTaken taken = StripLights.dyeTaken(server, pos, color);
         if (taken == StripLights.DyeTaken.REFUSED) {
             StripCues.refused(server, pos, new LevelStrips(level).laidAt(pos).faces().get(0));
             return;
@@ -245,7 +245,7 @@ final class StripBehaviour {
         if (taken == StripLights.DyeTaken.LEFT) {
             Set<BlockPos> strips = player.isShiftKeyDown() ? Set.of(pos)
                 : StripLights.runOf(level, pos, GlowlineConfig.get().runLength()).strips();
-            strips.forEach(strip -> recolour(level, strip, colour));
+            strips.forEach(strip -> recolor(level, strip, color));
         }
         level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1, 1);
         if (!player.getAbilities().instabuild) {
@@ -273,7 +273,7 @@ final class StripBehaviour {
     }
 
     /** Something beside a strip changed: an indicator glows anew by its holder's power. */
-    static void neighbourChanged(Level level, BlockPos pos) {
+    static void neighborChanged(Level level, BlockPos pos) {
         if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof StripBlockEntity strip
             && strip.indicator()) {
             StripLights.setGlow(level, pos, Glow.forSignal(holderSignal(level, pos)));
@@ -286,10 +286,10 @@ final class StripBehaviour {
             .mapToInt(face -> level.getBestNeighborSignal(pos.relative(face))).max().orElse(0);
     }
 
-    /** Lays the strip in a block in a colour from now on, its own. */
-    private static void recolour(Level level, BlockPos strip, StripColour colour) {
+    /** Lays the strip in a block in a color from now on, its own. */
+    private static void recolor(Level level, BlockPos strip, StripColor color) {
         if (level.getBlockEntity(strip) instanceof StripBlockEntity entity) {
-            entity.setColour(colour);
+            entity.setColor(color);
         }
     }
 
@@ -298,19 +298,19 @@ final class StripBehaviour {
         return state.getBlock() instanceof StripBlock block && block.laid(state).survives(new LevelStrips(level), pos);
     }
 
-    /** What picking a strip gives, as middle-clicking it does: the item of its colour. */
+    /** What picking a strip gives, as middle-clicking it does: the item of its color. */
     static ItemStack picked(BlockGetter level, BlockPos pos) {
-        return new ItemStack(Strips.item(StripBlockEntity.colourOf(level.getBlockEntity(pos))));
+        return new ItemStack(Strips.item(StripBlockEntity.colorOf(level.getBlockEntity(pos))));
     }
 
     /**
      * What a strip drops, as its loot table says (one strip, unless an explosion destroyed it), each strip dropped of
-     * its own colour.
+     * its own color.
      */
     static List<ItemStack> drops(List<ItemStack> dropped, LootParams.Builder params) {
-        StripColour colour = StripBlockEntity.colourOf(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY));
+        StripColor color = StripBlockEntity.colorOf(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY));
         return dropped.stream().map(stack -> Strips.lays(stack.getItem())
-            ? new ItemStack(Strips.item(colour), stack.getCount()) : stack).toList();
+            ? new ItemStack(Strips.item(color), stack.getCount()) : stack).toList();
     }
 
     /** The water a strip lies under, or none. */
@@ -344,7 +344,7 @@ final class StripBehaviour {
     }
 
     /**
-     * Sets a strip to lie as given, where it has changed; set in a block of another kind, it keeps its colour and all
+     * Sets a strip to lie as given, where it has changed; set in a block of another kind, it keeps its color and all
      * else its block entity held, which the game's new block would otherwise start afresh.
      */
     private static void set(Level level, BlockPos at, Laid strip) {

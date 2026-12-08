@@ -19,7 +19,7 @@ import org.joml.Vector3f;
  * written together as the corners of quads ({@link Halos}), each as strongly as a light renderer did not show its
  * piece's light in that frame. While a light renderer lays its light on the picture (Luminel's, decision 15), they are
  * written into the quads it draws over that light once it has laid it ({@link OverLight}).
- * Drawn with the panel, a halo was in the picture as the light was laid over it, which took the halo for the colour of
+ * Drawn with the panel, a halo was in the picture as the light was laid over it, which took the halo for the color of
  * the floor beneath and lit it too; and faded by how strongly the light was to show, asked before the frame's light
  * was chosen, it lagged a frame behind the light coming back past Luminel's cap. Either way, the floor at a strip's
  * edge flared brighter than the halo or the light alone as the two crossed. Where none lays any, they are drawn within

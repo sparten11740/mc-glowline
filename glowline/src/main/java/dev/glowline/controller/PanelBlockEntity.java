@@ -3,7 +3,7 @@ package dev.glowline.controller;
 import dev.glowline.Platform;
 import dev.glowline.config.GlowlineConfig;
 import dev.glowline.controller.rules.RedstoneSetting;
-import dev.glowline.strip.StripColour;
+import dev.glowline.strip.StripColor;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.Glow;
 import java.util.ArrayDeque;
@@ -47,13 +47,13 @@ import net.minecraft.world.phys.AABB;
  * answers at once but a fast clock never relights the area each tick; a touch on its face changes it at once. Where its
  * server has controllers take energy ({@link PowerSwitch}), it pays for its strips' light once a second, and its runs
  * go dark while it cannot ({@link PanelPower}), that change of light following as redstone's do. Gone, it
- * hands its strips back to their own colours, glowing full. Each version's {@link LedPanelBlockEntity} only saves and
+ * hands its strips back to their own colors, glowing full. Each version's {@link LedPanelBlockEntity} only saves and
  * loads it in that version's terms, every part a string under its key ({@link #saved}). Clients are sent it with the
  * chunk and whenever it changes, and draw anew.
  */
 public abstract class PanelBlockEntity extends BlockEntity {
-    /** The keys its parts are saved under; saved worlds hold them. */
-    private static final String COLOUR = "colour";
+    /** The keys its parts are saved under, its color's in its first, British spelling; saved worlds hold them. */
+    private static final String COLOR = "colour";
     private static final String GLOW = "glow";
     private static final String MODE = "mode";
     private static final String REDSTONE = "redstone";
@@ -70,8 +70,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private static final String DISPLAYED = "displayed";
     private static final String GAUGE_BY_DISPLAY = "gauge_by_display";
     private static final String LINKS = "links";
-    /** What a copy of it takes (decision 13): its setting, its runs' own colours and its scenes, by their keys. */
-    private static final List<String> COPIED = List.of(COLOUR, GLOW, MODE, REDSTONE, ALARM, PIXELS,
+    /** What a copy of it takes (decision 13): its setting, its runs' own colors and its scenes, by their keys. */
+    private static final List<String> COPIED = List.of(COLOR, GLOW, MODE, REDSTONE, ALARM, PIXELS,
         PanelRedstone.SCENE + 0, PanelRedstone.SCENE + 1, PanelRedstone.SCENE + 2, PanelRedstone.SCENE + 3);
     /** How a link is saved: a strip's x, y and z between commas, one link from the next between semicolons. */
     private static final String LINK_PARTS = ",";
@@ -111,10 +111,10 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private static final List<Consumer<PanelBlockEntity>> LEAVING_CLIENT = new CopyOnWriteArrayList<>();
 
     private LightSetting setting = LightSetting.PLACED;
-    /** Its runs' own colours as a computer set them, shown where its setting shows the runs' own. */
+    /** Its runs' own colors as a computer set them, shown where its setting shows the runs' own. */
     private RunPixels pixels = RunPixels.NONE;
-    private PanelControls.Page page = PanelControls.Page.COLOURS;
-    /** The page a wide panel's right half shows: its suns at first, so its colours and its suns are both at hand. */
+    private PanelControls.Page page = PanelControls.Page.COLORS;
+    /** The page a wide panel's right half shows: its suns at first, so its colors and its suns are both at hand. */
     private PanelControls.Page secondPage = PanelControls.Page.LIGHT;
     /** When it was placed, by the game's time: of two touching a run, the first placed lights it. */
     private long placed = Long.MAX_VALUE;
@@ -136,11 +136,11 @@ public abstract class PanelBlockEntity extends BlockEntity {
     /** A strip of each run linked to it from afar, which it lights as it lights those beside it (decision 13). */
     private final List<BlockPos> links = new ArrayList<>();
     /**
-     * On the server: the colour and glow its strips were last given, the glow redstone asks for and since when, and
+     * On the server: the color and glow its strips were last given, the glow redstone asks for and since when, and
      * whether a touch or a change asked from afar wants its light at once.
      */
     @Nullable
-    private StripColour shownColour;
+    private StripColor shownColor;
     private Glow litGlow = Glow.FULL;
     /** When the light its runs give off last changed, by the game's time; long ago at first. */
     private long glowChangedAt = Long.MIN_VALUE / 2;
@@ -167,7 +167,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
     private AABB drawn;
     private long drawnAt;
 
-    /** What a controller shows, as asked of it whole: its setting, and its runs' own colours as a computer set them. */
+    /** What a controller shows, as asked of it whole: its setting, and its runs' own colors as a computer set them. */
     private record Asked(LightSetting setting, RunPixels pixels) {
     }
 
@@ -179,7 +179,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
         return setting;
     }
 
-    /** The page its own face shows: a wide panel's left half always the colours, whatever page it was given. */
+    /** The page its own face shows: a wide panel's left half always the colors, whatever page it was given. */
     public PanelControls.Page page() {
         return getBlockState().getValue(PanelBlock.PART).shown(page);
     }
@@ -384,12 +384,12 @@ public abstract class PanelBlockEntity extends BlockEntity {
         return remote.asked(shows()).setting();
     }
 
-    /** The runs' own colours it was last asked to show, as {@link #asked()}. */
+    /** The runs' own colors it was last asked to show, as {@link #asked()}. */
     public RunPixels askedPixels() {
         return remote.asked(shows()).pixels();
     }
 
-    /** Its runs' own colours as a computer set them, as clients were told. */
+    /** Its runs' own colors as a computer set them, as clients were told. */
     public RunPixels pixels() {
         return pixels;
     }
@@ -414,8 +414,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
     }
 
     /**
-     * Asks it from afar for its runs' own colours, shown in place of the colours the strips were laid in, its setting
-     * turned to the runs' own colours too, so they show; paced and refused as {@link #ask} is.
+     * Asks it from afar for its runs' own colors, shown in place of the colors the strips were laid in, its setting
+     * turned to the runs' own colors too, so they show; paced and refused as {@link #ask} is.
      */
     public boolean askPixels(RunPixels wanted) {
         Asked last = remote.asked(shows());
@@ -495,7 +495,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
             .contains(strip);
     }
 
-    /** What a copy of it takes, as an item keeps it (decision 13): its setting, its runs' own colours, its scenes. */
+    /** What a copy of it takes, as an item keeps it (decision 13): its setting, its runs' own colors, its scenes. */
     public Map<String, String> copied() {
         Map<String, String> saved = saved();
         Map<String, String> copied = new LinkedHashMap<>();
@@ -581,7 +581,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
     }
 
     /**
-     * Follows what its runs show: a new colour at once (redstone's changes come four times a second at most), a new
+     * Follows what its runs show: a new color at once (redstone's changes come four times a second at most), a new
      * glow at once after a quiet spell or a touch, else once two seconds have passed since the last, the latest asked
      * winning; either has the runs walked again and lit anew.
      */
@@ -593,8 +593,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
             litGlow = asked;
             glowChangedAt = time;
         }
-        if (glowDue || !Objects.equals(shown.colour(), shownColour)) {
-            shownColour = shown.colour();
+        if (glowDue || !Objects.equals(shown.color(), shownColor)) {
+            shownColor = shown.color();
             walk = true;
         }
         lightAtOnce = false;
@@ -652,7 +652,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
             && Math.abs(at.getY() - strip.getY()) <= ALARM_UP_DOWN;
     }
 
-    /** Gone from the world: hands its strips back to their own colours, and tells controllers left to look again. */
+    /** Gone from the world: hands its strips back to their own colors, and tells controllers left to look again. */
     void gone(Level level) {
         Set<BlockPos> strips = PanelRuns.of(level).forget(worldPosition);
         strips.forEach(strip -> handBack(level, strip));
@@ -696,7 +696,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
 
     /**
      * Finds the strips it lights: the runs of the strips beside it, each as long as the server allows, less those a
-     * controller placed before it lights, each by its fewest joints from it, as clients count them; shows its colour on
+     * controller placed before it lights, each by its fewest joints from it, as clients count them; shows its color on
      * each, or a computer's for its place, queues each to glow, and hands back those it lit before and lights no
      * longer.
      */
@@ -721,8 +721,8 @@ public abstract class PanelBlockEntity extends BlockEntity {
             walkAllAgain(level);
         }
         unglowed.clear();
-        mine.forEach((strip, step) -> StripLights.show(level, strip, shownColour != null ? shownColour
-            : pixels.colour(step), worldPosition));
+        mine.forEach((strip, step) -> StripLights.show(level, strip, shownColor != null ? shownColor
+            : pixels.color(step), worldPosition));
         unglowed.addAll(mine.keySet());
     }
 
@@ -768,7 +768,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
             .forEach(PanelBlockEntity::walkAgain);
     }
 
-    /** Hands a strip back to its own colour, glowing full, as one no controller lights does. */
+    /** Hands a strip back to its own color, glowing full, as one no controller lights does. */
     private static void handBack(Level level, BlockPos strip) {
         StripLights.show(level, strip, null, null);
         StripLights.glow(level, strip, Glow.FULL);
@@ -785,7 +785,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
     /** Every part of it as it is saved and sent, each a string under its key, which saved worlds hold. */
     protected Map<String, String> saved() {
         Map<String, String> saved = new LinkedHashMap<>();
-        saved.put(COLOUR, setting.colourName());
+        saved.put(COLOR, setting.colorName());
         saved.put(GLOW, setting.glow().getSerializedName());
         saved.put(MODE, setting.modeName());
         saved.put(REDSTONE, setting.redstoneName());
@@ -813,7 +813,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
      * understood falls back to as it is when placed.
      */
     protected void load(Function<String, String> saved) {
-        setting = LightSetting.read(saved.apply(COLOUR), saved.apply(GLOW), saved.apply(MODE), saved.apply(REDSTONE),
+        setting = LightSetting.read(saved.apply(COLOR), saved.apply(GLOW), saved.apply(MODE), saved.apply(REDSTONE),
             Boolean.parseBoolean(saved.apply(ALARM)));
         alarmed = Boolean.parseBoolean(saved.apply(ALARMED));
         touches = count(saved.apply(TOUCHES));
@@ -823,7 +823,7 @@ public abstract class PanelBlockEntity extends BlockEntity {
         links.clear();
         Arrays.stream(saved.apply(LINKS).split(LINK_LIST)).map(PanelBlockEntity::link).filter(Objects::nonNull)
             .limit(MOST_LINKS).forEach(links::add);
-        page = page(saved.apply(PAGE), PanelControls.Page.COLOURS);
+        page = page(saved.apply(PAGE), PanelControls.Page.COLORS);
         secondPage = page(saved.apply(SECOND_PAGE), PanelControls.Page.LIGHT);
         placed = placedTime(saved.apply(PLACED));
         status = PanelStatus.named(saved.apply(STATUS));

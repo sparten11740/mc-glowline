@@ -21,15 +21,15 @@ class BoxesTest {
     /** How many corners a quad has, and how many faces a box. */
     private static final int CORNERS = 4;
     private static final int FACES = 6;
-    /** The colours of a box near the camera and one farther off. */
+    /** The colors of a box near the camera and one farther off. */
     private static final int NEAR = 0x99FF0000;
     private static final int FAR = 0x990000FF;
 
-    /** A sink taking quads up to a number of them, keeping each corner and each quad's colour. */
+    /** A sink taking quads up to a number of them, keeping each corner and each quad's color. */
     private static final class Capped implements VertexSink {
         private final int most;
         private final List<Vector3f> corners = new ArrayList<>();
-        private final List<Integer> colours = new ArrayList<>();
+        private final List<Integer> colors = new ArrayList<>();
 
         Capped(int most) {
             this.most = most;
@@ -38,14 +38,14 @@ class BoxesTest {
         @Override
         public void vertex(float x, float y, float z, int argb) {
             if (corners.size() % CORNERS == 0) {
-                colours.add(argb);
+                colors.add(argb);
             }
             corners.add(new Vector3f(x, y, z));
         }
 
         @Override
         public boolean room(int more) {
-            return colours.size() + more <= most;
+            return colors.size() + more <= most;
         }
 
         /** Whether every quad's front, as its corners wind counterclockwise, faces the camera at the origin. */
@@ -93,14 +93,14 @@ class BoxesTest {
             new Boxes.Lit(new AABB(102, 60, -200, 103, 61, -199), NEAR)));
         Capped whole = new Capped(Integer.MAX_VALUE);
         boxes.drawOverLight(whole, camera);
-        assertEquals(List.of(NEAR, NEAR, FAR, FAR), whole.colours, "each its top and its west side, nearest first");
+        assertEquals(List.of(NEAR, NEAR, FAR, FAR), whole.colors, "each its top and its west side, nearest first");
         assertTrue(whole.allFaceTheCamera(), "each face turned to the camera");
         Capped roomForOneAndAHalf = new Capped(3);
         boxes.drawOverLight(roomForOneAndAHalf, camera);
-        assertEquals(List.of(NEAR, NEAR), roomForOneAndAHalf.colours, "the far box left out, with room for one face");
+        assertEquals(List.of(NEAR, NEAR), roomForOneAndAHalf.colors, "the far box left out, with room for one face");
         Capped roomForHalf = new Capped(1);
         boxes.drawOverLight(roomForHalf, camera);
-        assertEquals(List.of(), roomForHalf.colours, "not even the near box, with room for one of its two faces");
+        assertEquals(List.of(), roomForHalf.colors, "not even the near box, with room for one of its two faces");
     }
 
     /** That a box from the camera shows so many faces over the light, each facing the camera. */

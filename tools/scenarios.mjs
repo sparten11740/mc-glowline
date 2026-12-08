@@ -165,7 +165,7 @@ class Site {
     }
     const sides = sidesOf(nearestEnd(strip.path.split(" "), hit));
     const faces = sides.slice(0, -1).map((face) => FACES[face]).reduce(add);
-    const look = normalised(add(faces, scaled(FACES[sides[sides.length - 1]], SHEARS_LEAN)));
+    const look = normalized(add(faces, scaled(FACES[sides[sides.length - 1]], SHEARS_LEAN)));
     const eye = this.spotFor(add(at, hit), look, at);
     must(this.node, `${this.standAt(eye, look)}; select ${SHEARS_SLOT}; use ${this.world(at)} at ${hit.join(",")}; `
       + `wait ${USE_DELAY}`);
@@ -284,6 +284,6 @@ function scaled(a, by) {
   return a.map((value) => value * by);
 }
 
-function normalised(a) {
+function normalized(a) {
   return scaled(a, 1 / Math.hypot(...a));
 }

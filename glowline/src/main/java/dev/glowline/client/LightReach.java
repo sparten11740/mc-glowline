@@ -5,9 +5,9 @@ import dev.glowline.strip.rules.Glow;
 import net.minecraft.network.chat.Component;
 
 /**
- * How far the coloured light a light renderer casts from a run reaches, a player's own setting (docs/plan.md 4.6, Jan,
+ * How far the colored light a light renderer casts from a run reaches, a player's own setting (docs/plan.md 4.6, Jan,
  * 23 Nov 2026): so many blocks from a strip glowing full, from 1 to 12, a dimmer glow reaching shorter in proportion;
- * by default 6, half as far as the strips' own light, so the colours of runs lying near each other mix less on what
+ * by default 6, half as far as the strips' own light, so the colors of runs lying near each other mix less on what
  * lies between them and the light renderer has fewer pixels to light (Jan, 24 Nov 2026, after a 4K test on Windows: 16
  * runs 66 to 83 frames a second, 256 lights 31 to 64). The strips' own light, which keeps monsters away, reaches as far
  * as ever. In config/glowline-client.json as {@code lightReach} ({@link ClientSettings}): {@code default} until the
@@ -33,12 +33,12 @@ public final class LightReach {
     private LightReach() {
     }
 
-    /** How far a glow's coloured light reaches, in blocks, by this player's setting. */
+    /** How far a glow's colored light reaches, in blocks, by this player's setting. */
     public static float of(Glow glow) {
         return of(glow, atFull());
     }
 
-    /** How far a glow's coloured light reaches, in blocks, set to reach so far glowing full: shorter, dimmer. */
+    /** How far a glow's colored light reaches, in blocks, set to reach so far glowing full: shorter, dimmer. */
     static float of(Glow glow, int atFull) {
         return glow.light() * atFull / (float) FARTHEST;
     }

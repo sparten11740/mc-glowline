@@ -8,7 +8,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * A strip's block entity, saving its colour, and sending clients the colour it shows, in the terms of Minecraft
+ * A strip's block entity, saving its color, and sending clients the color it shows, in the terms of Minecraft
  * 1.21.11 to 26.x (see {@link StripBlockEntity}).
  */
 public final class LedStripBlockEntity extends StripBlockEntity {
@@ -21,13 +21,13 @@ public final class LedStripBlockEntity extends StripBlockEntity {
         super.loadAdditional(input);
         loadIndicator(input.getBooleanOr(INDICATOR, false));
         loadChevron(input.getStringOr(CHEVRON, ""));
-        loadColours(input.getStringOr(COLOUR, ""), input.getStringOr(SHOWN, ""), input.getStringOr(LIT_BY, ""));
+        loadColors(input.getStringOr(COLOR, ""), input.getStringOr(SHOWN, ""), input.getStringOr(LIT_BY, ""));
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putString(COLOUR, colour().name());
+        output.putString(COLOR, color().name());
         output.putBoolean(INDICATOR, indicator());
         if (!chevronName().isEmpty()) {
             output.putString(CHEVRON, chevronName());

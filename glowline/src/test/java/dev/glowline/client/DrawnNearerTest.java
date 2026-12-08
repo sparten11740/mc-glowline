@@ -20,12 +20,12 @@ class DrawnNearerTest {
     /** A sink keeping every corner written into it. */
     private static final class Kept implements VertexSink {
         private final List<Vector3f> corners = new ArrayList<>();
-        private final List<Integer> colours = new ArrayList<>();
+        private final List<Integer> colors = new ArrayList<>();
 
         @Override
         public void vertex(float x, float y, float z, int argb) {
             corners.add(new Vector3f(x, y, z));
-            colours.add(argb);
+            colors.add(argb);
         }
 
         @Override
@@ -55,7 +55,7 @@ class DrawnNearerTest {
     }
 
     @Test
-    void aCornerStaysOnItsLineOfSightAndKeepsItsColour() {
+    void aCornerStaysOnItsLineOfSightAndKeepsItsColor() {
         Kept kept = new Kept();
         DrawnNearer.into(kept).vertex(30, -80, 40, 0x80FF2010);
         Vector3f corner = kept.corners.get(0);
@@ -65,7 +65,7 @@ class DrawnNearerTest {
         assertEquals(30 / before, corner.x / after, SAME);
         assertEquals(-80 / before, corner.y / after, SAME);
         assertEquals(40 / before, corner.z / after, SAME);
-        assertEquals(0x80FF2010, kept.colours.get(0));
+        assertEquals(0x80FF2010, kept.colors.get(0));
     }
 
     @Test

@@ -4,8 +4,8 @@ import dev.glowline.controller.PanelBlockEntity;
 import dev.glowline.controller.PanelControls;
 import dev.glowline.strip.JunctionStates;
 import dev.glowline.strip.StripBlockEntity;
-import dev.glowline.strip.StripColour;
-import dev.glowline.strip.StripColours;
+import dev.glowline.strip.StripColor;
+import dev.glowline.strip.StripColors;
 import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
 import dev.glowline.strip.rules.Glow;
@@ -70,14 +70,14 @@ final class JunctionGameTests {
      */
     static void madeByLayingBesideARun(GameTestHelper helper) {
         layRedRun(helper);
-        layBeside(helper, Strips.item(StripColours.named("blue")));
+        layBeside(helper, Strips.item(StripColors.named("blue")));
         BlockState middle = helper.getBlockState(MIDDLE);
         if (!middle.is(Strips.junctionBlock()) || !JunctionStates.shape(middle).equals(TEE)) {
             throw new IllegalStateException("a strip laid beside a run's middle left there " + middle);
         }
-        expectColour(helper, MIDDLE, "red", "the T a red strip became");
-        expectColour(helper, BESIDE, "blue", "the strip laid beside the run");
-        Item red = Strips.item(StripColours.named("red"));
+        expectColor(helper, MIDDLE, "red", "the T a red strip became");
+        expectColor(helper, BESIDE, "blue", "the strip laid beside the run");
+        Item red = Strips.item(StripColors.named("red"));
         if (GameTestKit.picked(helper, MIDDLE).getItem() != red) {
             throw new IllegalStateException("a red T picked gives " + GameTestKit.picked(helper, MIDDLE));
         }
@@ -88,7 +88,7 @@ final class JunctionGameTests {
     /** The strip laid beside the run broken, the T is a red strip again along the run. */
     static void aStripAgainWhenItsArmGoes(GameTestHelper helper) {
         layRedRun(helper);
-        layBeside(helper, Strips.item(StripColours.named("blue")));
+        layBeside(helper, Strips.item(StripColors.named("blue")));
         helper.getLevel().destroyBlock(helper.absolutePos(BESIDE), false);
         BlockState middle = helper.getBlockState(MIDDLE);
         StripPath along = StripPath.between(new StripPath.End(Direction.DOWN, Direction.WEST),
@@ -96,15 +96,15 @@ final class JunctionGameTests {
         if (!middle.is(Strips.block()) || !StripStates.path(middle).equals(along)) {
             throw new IllegalStateException("a T whose arm's strip was broken left " + middle);
         }
-        expectColour(helper, MIDDLE, "red", "the strip a T became again");
+        expectColor(helper, MIDDLE, "red", "the strip a T became again");
     }
 
     /** A panel at the run's west end lights the whole of it red, the T and the strip out from it too. */
     static void litByAPanel(GameTestHelper helper) {
         layRedRun(helper);
-        layBeside(helper, Strips.item(StripColours.named("blue")));
+        layBeside(helper, Strips.item(StripColors.named("blue")));
         PanelBlockEntity panel = ControllerGameTests.placePanel(helper, PANEL);
-        StripColour green = StripColours.named("green");
+        StripColor green = StripColors.named("green");
         ControllerGameTests.touch(helper, PANEL, new PanelControls.Swatch(green));
         ControllerGameTests.tick(helper, panel);
         List<BlockPos> lit = new ArrayList<>(RUN);
@@ -143,7 +143,7 @@ final class JunctionGameTests {
         for (BlockPos at : RUN) {
             helper.setBlock(at, Strips.block().defaultBlockState().setValue(StripStates.PATH, along.number()));
             if (helper.getLevel().getBlockEntity(helper.absolutePos(at)) instanceof StripBlockEntity strip) {
-                strip.setColour(StripColours.named("red"));
+                strip.setColor(StripColors.named("red"));
             }
         }
     }
@@ -154,11 +154,11 @@ final class JunctionGameTests {
             new Scenario.Lay(BESIDE.below(), Direction.UP, FLOOR_MIDDLE, FACING_NORTH, LOOKING_DOWN, false), item);
     }
 
-    /** Fails unless the strip at a block is of a colour, by its name, saying which strip. */
-    private static void expectColour(GameTestHelper helper, BlockPos at, String colour, String which) {
-        StripColour own = StripBlockEntity.colourOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
-        if (own != StripColours.named(colour)) {
-            throw new IllegalStateException(which + " is " + own.name() + ", not " + colour);
+    /** Fails unless the strip at a block is of a color, by its name, saying which strip. */
+    private static void expectColor(GameTestHelper helper, BlockPos at, String color, String which) {
+        StripColor own = StripBlockEntity.colorOf(helper.getLevel().getBlockEntity(helper.absolutePos(at)));
+        if (own != StripColors.named(color)) {
+            throw new IllegalStateException(which + " is " + own.name() + ", not " + color);
         }
     }
 }

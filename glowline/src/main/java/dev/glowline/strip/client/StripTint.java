@@ -3,7 +3,7 @@ package dev.glowline.strip.client;
 import dev.glowline.client.ClientPlatform;
 import dev.glowline.strip.StripBlock;
 import dev.glowline.strip.StripBlockEntity;
-import dev.glowline.strip.StripColours;
+import dev.glowline.strip.StripColors;
 import dev.glowline.strip.StripStates;
 import dev.glowline.strip.Strips;
 import java.util.function.Supplier;
@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The colour a strip of either kind is drawn in: the colour its block entity shows (its own, or what lights it), as
+ * The color a strip of either kind is drawn in: the color its block entity shows (its own, or what lights it), as
  * bright as its glow looks, read from the level the game hands over (which a renderer may make a copy of the world
  * rather than the client's own); warm white at full where it names no place, as for a strip drawn on its own. Each
  * loader's client platform hands it to the game as that version takes block tints.
@@ -42,10 +42,10 @@ public final class StripTint {
         platform.glowing(block);
     }
 
-    /** The colour, as opaque red, green and blue, of the strip in a block; warm white where nothing says otherwise. */
+    /** The color, as opaque red, green and blue, of the strip in a block; warm white where nothing says otherwise. */
     public static int at(@Nullable BlockGetter level, @Nullable BlockPos pos) {
         if (level == null || pos == null) {
-            return OPAQUE | StripColours.WARM_WHITE.rgb();
+            return OPAQUE | StripColors.WARM_WHITE.rgb();
         }
         int rgb = StripBlockEntity.shownOf(level.getBlockEntity(pos)).rgb();
         BlockState state = level.getBlockState(pos);
@@ -53,7 +53,7 @@ public final class StripTint {
         return OPAQUE | scaled(rgb, looks);
     }
 
-    /** A colour as red, green and blue at a share of its brightness. */
+    /** A color as red, green and blue at a share of its brightness. */
     private static int scaled(int rgb, float share) {
         int red = Math.round((rgb >> 16 & 0xFF) * share);
         int green = Math.round((rgb >> 8 & 0xFF) * share);

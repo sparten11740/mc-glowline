@@ -22,11 +22,11 @@ class HaloDrawingTest {
     private static final int QUAD_NUMBERS = 12;
     /** How many corners a quad has. */
     private static final int CORNERS = 4;
-    /** The halo colours of the near panel's run and the far one's, opaque at the bar. */
+    /** The halo colors of the near panel's run and the far one's, opaque at the bar. */
     private static final int NEAR = 0xFFFF0000;
     private static final int FAR = 0xFF0000FF;
 
-    /** A sink taking quads up to a number of them, keeping the colour of each quad's first corner. */
+    /** A sink taking quads up to a number of them, keeping the color of each quad's first corner. */
     private static final class Capped implements VertexSink {
         private final int most;
         private final List<Integer> quads = new ArrayList<>();
@@ -68,7 +68,7 @@ class HaloDrawingTest {
         return new HaloDrawing.FrameHalos(List.of(panel(10, FAR), panel(1, NEAR)), List.of());
     }
 
-    /** A panel a number of blocks east of the camera, whose run of one bar has a halo in a colour, none of it cast. */
+    /** A panel a number of blocks east of the camera, whose run of one bar has a halo in a color, none of it cast. */
     private static HaloDrawing.Drawn panel(float east, int argb) {
         List<RunLights.Halo> halos = new ArrayList<>();
         for (int quad = 0; quad < QUADS_A_BAR; quad++) {

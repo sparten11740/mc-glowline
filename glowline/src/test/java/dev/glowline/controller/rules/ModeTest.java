@@ -16,13 +16,13 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /**
- * The modes keep the flashing limits (docs/plan.md 4.5) in every colour: every strip of a short run and of a long one
+ * The modes keep the flashing limits (docs/plan.md 4.5) in every color: every strip of a short run and of a long one
  * is sampled twice a tick for a minute of play, and in every second no strip flashes more than twice, by relative
- * luminance as WCAG counts flashes, nor changes to or from a saturated red more than once; a single-colour moving mode
+ * luminance as WCAG counts flashes, nor changes to or from a saturated red more than once; a single-color moving mode
  * takes at least 3 ticks over every rise and fall and never drops below 35% of its peak. So does what changes the
  * light, as a client draws it through its fade ({@link LookFade}): a switch on a redstone clock, a dimmer's jumps,
  * power lost and back, and the alarm, each as often as a controller tells its clients, never switch a run in a tick nor
- * flash it too often, in its light nor in the colour its strips are painted.
+ * flash it too often, in its light nor in the color its strips are painted.
  */
 class ModeTest {
     /** How long each mode is watched, and how many samples a tick, and how many ticks a second. */
@@ -37,12 +37,12 @@ class ModeTest {
     /** A flash's swing, as relative luminance, and how dark its darker side must be to count (WCAG 2.3.1). */
     private static final double SWING = 0.1;
     private static final double DARK_ENOUGH = 0.8;
-    /** How much of a colour is red, as a share of all three, for it to count as a saturated red (WCAG). */
+    /** How much of a color is red, as a share of all three, for it to count as a saturated red (WCAG). */
     private static final double SATURATED_RED = 0.8;
-    /** A strip's red, as red, green and blue: a colour whose partner differs from it in every channel. */
+    /** A strip's red, as red, green and blue: a color whose partner differs from it in every channel. */
     private static final int RED = 0xB02E26;
-    /** The modes with one colour, whose brightness alone moves. */
-    private static final List<Mode> ONE_COLOUR = List.of(Mode.BREATHE, Mode.CHASE, Mode.SPARKLE, Mode.FLICKER,
+    /** The modes with one color, whose brightness alone moves. */
+    private static final List<Mode> ONE_COLOR = List.of(Mode.BREATHE, Mode.CHASE, Mode.SPARKLE, Mode.FLICKER,
         Mode.FILL);
     /** How often a controller tells its clients of a change redstone makes, in ticks: four times a second at most. */
     private static final int TOLD_TICKS = 5;
@@ -61,18 +61,18 @@ class ModeTest {
     void noModeFlashesTooOften() throws IOException {
         List<String> faults = new ArrayList<>();
         for (Mode mode : Mode.values()) {
-            for (int colour : colours()) {
-                faults.addAll(flashesAtEveryLength(mode, colour));
+            for (int color : colors()) {
+                faults.addAll(flashesAtEveryLength(mode, color));
             }
         }
         assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
     }
 
-    /** How a mode in a colour, with its partner, flashes too often on a run of each length tried. */
-    private static List<String> flashesAtEveryLength(Mode mode, int colour) {
+    /** How a mode in a color, with its partner, flashes too often on a run of each length tried. */
+    private static List<String> flashesAtEveryLength(Mode mode, int color) {
         List<String> faults = new ArrayList<>();
         for (int length : LENGTHS) {
-            faults.addAll(flashes(mode, colour, partnerOf(colour), length));
+            faults.addAll(flashes(mode, color, partnerOf(color), length));
         }
         return faults;
     }
@@ -82,81 +82,81 @@ class ModeTest {
     void alarmKeepsTheLimits() {
         List<Integer> turns = new ArrayList<>();
         List<Integer> reds = new ArrayList<>();
-        watch((tick, step, length, colour, partner) -> Alarm.light(tick, false), 0, 0, 0, 0, turns, reds);
+        watch((tick, step, length, color, partner) -> Alarm.light(tick, false), 0, 0, 0, 0, turns, reds);
         assertTrue(worstSecond(turns) <= 2 * FLASHES && worstSecond(reds) <= RED_CHANGES,
             "the alarm swings " + worstSecond(turns) + " times and changes red " + worstSecond(reds) + " in a second");
         for (int tick = 0; tick < TICKS; tick++) {
-            assertTrue(brightest(Alarm.light(tick, false)) >= 0.45 * brightest(Alarm.COLOUR) - 1, "dims too far");
-            assertTrue(Alarm.light(tick, true) == Alarm.COLOUR, "calm, the alarm stays steady");
+            assertTrue(brightest(Alarm.light(tick, false)) >= 0.45 * brightest(Alarm.COLOR) - 1, "dims too far");
+            assertTrue(Alarm.light(tick, true) == Alarm.COLOR, "calm, the alarm stays steady");
         }
     }
 
     /**
      * Whatever changes the light, a client draws every change of it fading over at least 3 ticks, never switching it in
-     * one, in every colour, as a still run shows it, which nothing else moves.
+     * one, in every color, as a still run shows it, which nothing else moves.
      */
     @Test
     void causesNeverSwitchInATick() throws IOException {
         List<String> faults = new ArrayList<>();
         for (Map.Entry<String, Cause> cause : CAUSES.entrySet()) {
-            for (int colour : colours()) {
-                faults.addAll(causeSwitches(cause.getKey(), cause.getValue(), colour));
+            for (int color : colors()) {
+                faults.addAll(causeSwitches(cause.getKey(), cause.getValue(), color));
             }
         }
         assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
     }
 
-    /** What switches in a tick as a cause changes a still run in a colour, in its light and in its paint. */
-    private static List<String> causeSwitches(String name, Cause cause, int colour) {
-        List<String> faults = new ArrayList<>(drawnSwitches(name + ", its light,", cause, colour, false));
-        faults.addAll(drawnSwitches(name + ", its paint,", cause, colour, true));
+    /** What switches in a tick as a cause changes a still run in a color, in its light and in its paint. */
+    private static List<String> causeSwitches(String name, Cause cause, int color) {
+        List<String> faults = new ArrayList<>(drawnSwitches(name + ", its light,", cause, color, false));
+        faults.addAll(drawnSwitches(name + ", its paint,", cause, color, true));
         return faults;
     }
 
-    /** What switches in a tick in a still run's light, or its paint, as a cause changes it in a colour. */
-    private static List<String> drawnSwitches(String name, Cause cause, int colour, boolean painted) {
-        int sudden = suddenest(new Drawn(cause, Mode.STILL, colour, painted), colour);
+    /** What switches in a tick in a still run's light, or its paint, as a cause changes it in a color. */
+    private static List<String> drawnSwitches(String name, Cause cause, int color, boolean painted) {
+        int sudden = suddenest(new Drawn(cause, Mode.STILL, color, painted), color);
         return sudden == 0 ? List.of() : List.of(String.format(
-            "%s in %06X: a channel changes %d past a third of its range in a tick", name, colour, sudden));
+            "%s in %06X: a channel changes %d past a third of its range in a tick", name, color, sudden));
     }
 
     /**
      * Whatever changes the light, a client draws no more than two flashes a second nor a change to or from red more
-     * than once, on any strip of a short run, in every mode and colour, its changes and the mode's own movement
+     * than once, on any strip of a short run, in every mode and color, its changes and the mode's own movement
      * together.
      */
     @Test
     void causesNeverFlashTooOften() throws IOException {
-        List<Integer> colours = colours();
+        List<Integer> colors = colors();
         List<String> faults = new ArrayList<>();
         for (Map.Entry<String, Cause> cause : CAUSES.entrySet()) {
             for (Mode mode : Mode.values()) {
-                colours.forEach(colour -> faults.addAll(causeFlashes(cause.getKey(), cause.getValue(), mode, colour)));
+                colors.forEach(color -> faults.addAll(causeFlashes(cause.getKey(), cause.getValue(), mode, color)));
             }
         }
         assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
     }
 
     /**
-     * What flashes too often as a cause changes a run in a mode and a colour, in its light and in the colour its strips
+     * What flashes too often as a cause changes a run in a mode and a color, in its light and in the color its strips
      * are painted, the first strip found in each.
      */
-    private static List<String> causeFlashes(String name, Cause cause, Mode mode, int colour) {
-        List<String> faults = new ArrayList<>(drawnFlashes(name + ", its light,", cause, mode, colour, false));
-        faults.addAll(drawnFlashes(name + ", its paint,", cause, mode, colour, true));
+    private static List<String> causeFlashes(String name, Cause cause, Mode mode, int color) {
+        List<String> faults = new ArrayList<>(drawnFlashes(name + ", its light,", cause, mode, color, false));
+        faults.addAll(drawnFlashes(name + ", its paint,", cause, mode, color, true));
         return faults;
     }
 
     /** What flashes too often in a run's light, or its paint, as a cause changes it, the first strip found. */
-    private static List<String> drawnFlashes(String name, Cause cause, Mode mode, int colour, boolean painted) {
+    private static List<String> drawnFlashes(String name, Cause cause, Mode mode, int color, boolean painted) {
         int length = LENGTHS[0];
         for (int step = 0; step <= length; step++) {
             List<Integer> turns = new ArrayList<>();
             List<Integer> reds = new ArrayList<>();
-            watch(new Drawn(cause, mode, colour, painted), colour, partnerOf(colour), length, step, turns, reds);
+            watch(new Drawn(cause, mode, color, painted), color, partnerOf(color), length, step, turns, reds);
             if (worstSecond(turns) > 2 * FLASHES || worstSecond(reds) > RED_CHANGES) {
                 return List.of(String.format("%s with %s in %06X, strip %d: %d swings, %d red changes a second", name,
-                    mode, colour, step, worstSecond(turns), worstSecond(reds)));
+                    mode, color, step, worstSecond(turns), worstSecond(reds)));
             }
         }
         return List.of();
@@ -166,11 +166,11 @@ class ModeTest {
      * How far past a third of its whole range, 0-255, any channel of what a client draws changes from one tick to the
      * next, sampled twice a tick for a minute: not at all where every rise and fall takes at least 3 ticks.
      */
-    private static int suddenest(Lights lights, int colour) {
+    private static int suddenest(Lights lights, int color) {
         int[] drawn = new int[TICKS * SAMPLES_PER_TICK + 1];
         for (int sample = 0; sample < drawn.length; sample++) {
-            drawn[sample] = lights.light(sample / (double) SAMPLES_PER_TICK, WATCHED, LENGTHS[0], colour,
-                partnerOf(colour));
+            drawn[sample] = lights.light(sample / (double) SAMPLES_PER_TICK, WATCHED, LENGTHS[0], color,
+                partnerOf(color));
         }
         int worst = 0;
         for (int shift = 0; shift <= 16; shift += 8) {
@@ -196,24 +196,24 @@ class ModeTest {
 
     /**
      * A cause changing the light a client draws: the look a controller has told it of at a moment, for a run in a mode
-     * and a colour.
+     * and a color.
      */
     @FunctionalInterface
     private interface Cause {
-        RunLook told(double tick, Mode mode, int colour);
+        RunLook told(double tick, Mode mode, int color);
     }
 
     /** The causes watched, by name. */
     private static Map<String, Cause> causes() {
         Map<String, Cause> causes = new LinkedHashMap<>();
-        causes.put("a switch on a clock", (tick, mode, colour) -> turn(tick, TOLD_TICKS) ? glowing(mode, colour,
-            Glow.FULL) : glowing(mode, colour, Glow.DARK));
-        causes.put("a dimmer's jumps", (tick, mode, colour) -> turn(tick, TOLD_TICKS) ? dimmed(mode, colour,
-            RedstoneSetting.STRONGEST) : dimmed(mode, colour, 0));
-        causes.put("power lost and back", (tick, mode, colour) -> turn(tick, SECOND) ? glowing(mode, colour,
-            Glow.FULL) : glowing(mode, colour, Glow.DARK));
-        causes.put("the alarm", (tick, mode, colour) -> turn(tick, SECOND) ? glowing(mode, colour, Glow.FULL)
-            : alarmed(mode, colour));
+        causes.put("a switch on a clock", (tick, mode, color) -> turn(tick, TOLD_TICKS) ? glowing(mode, color,
+            Glow.FULL) : glowing(mode, color, Glow.DARK));
+        causes.put("a dimmer's jumps", (tick, mode, color) -> turn(tick, TOLD_TICKS) ? dimmed(mode, color,
+            RedstoneSetting.STRONGEST) : dimmed(mode, color, 0));
+        causes.put("power lost and back", (tick, mode, color) -> turn(tick, SECOND) ? glowing(mode, color,
+            Glow.FULL) : glowing(mode, color, Glow.DARK));
+        causes.put("the alarm", (tick, mode, color) -> turn(tick, SECOND) ? glowing(mode, color, Glow.FULL)
+            : alarmed(mode, color));
         return causes;
     }
 
@@ -222,25 +222,25 @@ class ModeTest {
         return Math.floorMod((long) Math.floor(tick / ticks), 2) == 0;
     }
 
-    /** A run in a mode and a colour, glowing so: dark as a switch or a lack of power leaves it, or lit. */
-    private static RunLook glowing(Mode mode, int colour, Glow glow) {
-        return new RunLook(colour, mode, partnerOf(colour), glow, glow.looks(), RunLook.NO_GAUGE, false, false);
+    /** A run in a mode and a color, glowing so: dark as a switch or a lack of power leaves it, or lit. */
+    private static RunLook glowing(Mode mode, int color, Glow glow) {
+        return new RunLook(color, mode, partnerOf(color), glow, glow.looks(), RunLook.NO_GAUGE, false, false);
     }
 
-    /** A run in a mode and a colour, as bright as a dimmer's signal makes it. */
-    private static RunLook dimmed(Mode mode, int colour, int signal) {
-        return new RunLook(colour, mode, partnerOf(colour), Glow.forSignal(signal),
+    /** A run in a mode and a color, as bright as a dimmer's signal makes it. */
+    private static RunLook dimmed(Mode mode, int color, int signal) {
+        return new RunLook(color, mode, partnerOf(color), Glow.forSignal(signal),
             signal / (double) RedstoneSetting.STRONGEST, RunLook.NO_GAUGE, false, false);
     }
 
-    /** A run in a mode and a colour while its alarm sees a monster. */
-    private static RunLook alarmed(Mode mode, int colour) {
-        return new RunLook(colour, mode, partnerOf(colour), Glow.FULL, 1, RunLook.NO_GAUGE, false, true);
+    /** A run in a mode and a color while its alarm sees a monster. */
+    private static RunLook alarmed(Mode mode, int color) {
+        return new RunLook(color, mode, partnerOf(color), Glow.FULL, 1, RunLook.NO_GAUGE, false, true);
     }
 
     /**
-     * What a client draws of a strip as a cause changes what it is told of a run in a mode and a colour, through the
-     * fade it draws by, from the look it is told at first: its light, or the colour it is painted; asked for moments in
+     * What a client draws of a strip as a cause changes what it is told of a run in a mode and a color, through the
+     * fade it draws by, from the look it is told at first: its light, or the color it is painted; asked for moments in
      * order, as a client draws them.
      */
     private static final class Drawn implements Lights {
@@ -249,19 +249,19 @@ class ModeTest {
         private final boolean painted;
         private LookFade<RunLook> fade;
 
-        Drawn(Cause cause, Mode mode, int colour, boolean painted) {
+        Drawn(Cause cause, Mode mode, int color, boolean painted) {
             this.cause = cause;
             this.mode = mode;
             this.painted = painted;
-            this.fade = LookFade.showing(cause.told(0, mode, colour));
+            this.fade = LookFade.showing(cause.told(0, mode, color));
         }
 
         @Override
-        public int light(double tick, int step, int length, int colour, int partner) {
-            fade = fade.asked(cause.told(tick, mode, colour), tick);
+        public int light(double tick, int step, int length, int color, int partner) {
+            fade = fade.asked(cause.told(tick, mode, color), tick);
             double share = fade.share(tick);
-            return painted ? RunLook.paint(fade, share, tick, step, length, colour)
-                : RunLook.light(fade, share, tick, step, length, colour);
+            return painted ? RunLook.paint(fade, share, tick, step, length, color)
+                : RunLook.light(fade, share, tick, step, length, color);
         }
     }
 
@@ -270,34 +270,34 @@ class ModeTest {
     void calmFormsNeverFlash() throws IOException {
         List<String> faults = new ArrayList<>();
         for (Mode mode : Mode.values()) {
-            for (int colour : colours()) {
-                faults.addAll(calmFlashes(mode, colour, partnerOf(colour)));
+            for (int color : colors()) {
+                faults.addAll(calmFlashes(mode, color, partnerOf(color)));
             }
         }
         assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
     }
 
-    /** What flashes at all in a mode's calm form, in a colour, along a run. */
-    private static List<String> calmFlashes(Mode mode, int colour, int partner) {
+    /** What flashes at all in a mode's calm form, in a color, along a run. */
+    private static List<String> calmFlashes(Mode mode, int color, int partner) {
         int length = 32;
         for (int step = 0; step <= length; step++) {
             List<Integer> turns = new ArrayList<>();
             List<Integer> reds = new ArrayList<>();
-            watch(mode::calm, colour, partner, length, step, turns, reds);
+            watch(mode::calm, color, partner, length, step, turns, reds);
             if (worstSecond(turns) > 1 || worstSecond(reds) > 1) {
                 return List.of(String.format("calm %s in %06X with %06X, strip %d: %d swings, %d red changes a second",
-                    mode, colour, partner, step, worstSecond(turns), worstSecond(reds)));
+                    mode, color, partner, step, worstSecond(turns), worstSecond(reds)));
             }
         }
         return List.of();
     }
 
     @Test
-    void oneColourModesRiseSlowlyAndStayLit() throws IOException {
+    void oneColorModesRiseSlowlyAndStayLit() throws IOException {
         List<String> faults = new ArrayList<>();
-        for (Mode mode : ONE_COLOUR) {
-            for (int colour : colours()) {
-                faults.addAll(gentle(mode, colour, 32));
+        for (Mode mode : ONE_COLOR) {
+            for (int color : colors()) {
+                faults.addAll(gentle(mode, color, 32));
             }
         }
         assertTrue(faults.isEmpty(), String.join("\n", faults.subList(0, Math.min(20, faults.size()))));
@@ -305,7 +305,7 @@ class ModeTest {
 
     /**
      * A mode says it lights a run strip by strip exactly when it does: some moment of a minute's play finds two strips
-     * of a short run in different light, in a colour beside its partner, or none ever does.
+     * of a short run in different light, in a color beside its partner, or none ever does.
      */
     @Test
     void stripByStripModesAreThoseWhoseStripsDiffer() {
@@ -328,40 +328,40 @@ class ModeTest {
             .anyMatch(step -> mode.light(tick, step, length, RED, partnerOf(RED)) != first);
     }
 
-    /** What flashes too often in a mode, a colour and a run so long, each strip's worst second. */
-    private static List<String> flashes(Mode mode, int colour, int partner, int length) {
+    /** What flashes too often in a mode, a color and a run so long, each strip's worst second. */
+    private static List<String> flashes(Mode mode, int color, int partner, int length) {
         List<String> faults = new ArrayList<>();
         for (int step = 0; step <= length; step++) {
             List<Integer> turns = new ArrayList<>();
             List<Integer> reds = new ArrayList<>();
-            watch(mode::light, colour, partner, length, step, turns, reds);
+            watch(mode::light, color, partner, length, step, turns, reds);
             int worstFlash = worstSecond(turns);
             int worstRed = worstSecond(reds);
             if (worstFlash > 2 * FLASHES || worstRed > RED_CHANGES) {
                 faults.add(String.format("%s in %06X with %06X, strip %d of %d: %d swings, %d red changes a second",
-                    mode, colour, partner, step, length, worstFlash, worstRed));
+                    mode, color, partner, step, length, worstFlash, worstRed));
                 break;
             }
         }
         return faults;
     }
 
-    /** A mode's light, in one of its forms: a strip's colour at a moment, along a run, from its colours. */
+    /** A mode's light, in one of its forms: a strip's color at a moment, along a run, from its colors. */
     @FunctionalInterface
     private interface Lights {
-        int light(double tick, int step, int length, int colour, int partner);
+        int light(double tick, int step, int length, int color, int partner);
     }
 
     /**
      * Watches a strip, noting each sample at which its luminance swings one way after the other, and turns red or not.
      */
-    private static void watch(Lights lights, int colour, int partner, int length, int step, List<Integer> turns,
+    private static void watch(Lights lights, int color, int partner, int length, int step, List<Integer> turns,
         List<Integer> reds) {
-        double extreme = luminance(lights.light(0, step, length, colour, partner));
+        double extreme = luminance(lights.light(0, step, length, color, partner));
         int direction = 0;
-        boolean red = red(lights.light(0, step, length, colour, partner));
+        boolean red = red(lights.light(0, step, length, color, partner));
         for (int sample = 1; sample <= TICKS * SAMPLES_PER_TICK; sample++) {
-            int rgb = lights.light(sample / (double) SAMPLES_PER_TICK, step, length, colour, partner);
+            int rgb = lights.light(sample / (double) SAMPLES_PER_TICK, step, length, color, partner);
             double now = luminance(rgb);
             boolean swung = direction >= 0 && extreme - now >= SWING && Math.min(extreme, now) < DARK_ENOUGH
                 || direction <= 0 && now - extreme >= SWING && Math.min(extreme, now) < DARK_ENOUGH;
@@ -392,10 +392,10 @@ class ModeTest {
         return worst;
     }
 
-    /** What rises or falls in less than 3 ticks, or drops below the floor, in a one-colour mode. */
-    private static List<String> gentle(Mode mode, int colour, int length) {
+    /** What rises or falls in less than 3 ticks, or drops below the floor, in a one-color mode. */
+    private static List<String> gentle(Mode mode, int color, int length) {
         for (int strip = 0; strip <= length; strip++) {
-            String fault = harshOnStrip(mode, colour, strip, length);
+            String fault = harshOnStrip(mode, color, strip, length);
             if (fault != null) {
                 return List.of(fault);
             }
@@ -404,17 +404,17 @@ class ModeTest {
     }
 
     /**
-     * The first tick a one-colour mode rises or falls in less than 3 ticks, or drops below the floor, on one strip of
+     * The first tick a one-color mode rises or falls in less than 3 ticks, or drops below the floor, on one strip of
      * a run; null for none.
      */
-    private static String harshOnStrip(Mode mode, int colour, int strip, int length) {
-        double peak = brightest(colour);
+    private static String harshOnStrip(Mode mode, int color, int strip, int length) {
+        double peak = brightest(color);
         double step = peak * (1 - Mode.FLOOR) / 3 + 1;
-        double before = brightest(mode.light(0, strip, length, colour, colour));
+        double before = brightest(mode.light(0, strip, length, color, color));
         for (int tick = 1; tick <= TICKS; tick++) {
-            double now = brightest(mode.light(tick, strip, length, colour, colour));
+            double now = brightest(mode.light(tick, strip, length, color, color));
             if (Math.abs(now - before) > step || now < Mode.FLOOR * peak - 1) {
-                return String.format("%s in %06X, strip %d, tick %d: %.0f after %.0f of %.0f", mode, colour, strip,
+                return String.format("%s in %06X, strip %d, tick %d: %.0f after %.0f of %.0f", mode, color, strip,
                     tick, now, before, peak);
             }
             before = now;
@@ -422,18 +422,18 @@ class ModeTest {
         return null;
     }
 
-    /** The strip's colours, from the table the mod reads, as red, green and blue. */
-    private static List<Integer> colours() throws IOException {
-        List<Integer> colours = new ArrayList<>();
-        try (InputStream table = ModeTest.class.getResourceAsStream("/glowline/strip_colours.json")) {
+    /** The strip's colors, from the table the mod reads, as red, green and blue. */
+    private static List<Integer> colors() throws IOException {
+        List<Integer> colors = new ArrayList<>();
+        try (InputStream table = ModeTest.class.getResourceAsStream("/glowline/strip_colors.json")) {
             JsonParser.parseReader(new InputStreamReader(table, StandardCharsets.UTF_8)).getAsJsonObject()
-                .getAsJsonArray("colours").forEach(colour -> colours.add(Integer.parseInt(
-                    colour.getAsJsonObject().get("rgb").getAsString(), 16)));
+                .getAsJsonArray("colors").forEach(color -> colors.add(Integer.parseInt(
+                    color.getAsJsonObject().get("rgb").getAsString(), 16)));
         }
-        return colours;
+        return colors;
     }
 
-    /** A partner for a colour: its opposite on the colour wheel, the hardest pair for flashing. */
+    /** A partner for a color: its opposite on the color wheel, the hardest pair for flashing. */
     private static int partnerOf(int rgb) {
         return 0xFFFFFF ^ rgb;
     }
@@ -448,7 +448,7 @@ class ModeTest {
         return all > 0 && red / (double) all >= SATURATED_RED;
     }
 
-    /** A colour's relative luminance, from 0 (black) to 1 (white), as WCAG reckons it. */
+    /** A color's relative luminance, from 0 (black) to 1 (white), as WCAG reckons it. */
     private static double luminance(int rgb) {
         return 0.2126 * linear(rgb >> 16) + 0.7152 * linear(rgb >> 8) + 0.0722 * linear(rgb);
     }

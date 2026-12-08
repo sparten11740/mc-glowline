@@ -20,7 +20,7 @@ public interface ClientPlatform {
     /** Whether a mod is loaded beside Glowline, by its id, for the integrations only a client enters. */
     boolean isModLoaded(String modId);
 
-    /** Draws a block's tinted faces in the colour a tint gives, once the game takes block tints. */
+    /** Draws a block's tinted faces in the color a tint gives, once the game takes block tints. */
     void tint(Supplier<? extends Block> block, BlockTint tint);
 
     /**

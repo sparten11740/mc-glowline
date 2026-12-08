@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * {@code /glowline}, a player's own settings typed in game, answered by their client alone (docs/plan.md 4.6): {@code
- * /glowline reach} says how far the coloured light a light renderer casts from a run reaches ({@link LightReach}),
+ * /glowline reach} says how far the colored light a light renderer casts from a run reaches ({@link LightReach}),
  * {@code /glowline reach <blocks>} sets it for a strip glowing full, from 1 to 12, and {@code /glowline reach default}
  * puts it back to the default, 6. Each answers with the reach as it now is.
  */
@@ -36,19 +36,19 @@ public final class GlowlineCommand implements ClientCommand {
                 .executes(context -> reach(context, answer, IntegerArgumentType.getInteger(context, BLOCKS)))));
     }
 
-    /** Sets how far a strip glowing full has its coloured light reach, and says so. */
+    /** Sets how far a strip glowing full has its colored light reach, and says so. */
     private static <S> int reach(CommandContext<S> context, BiConsumer<S, Component> answer, int blocks) {
         LightReach.set(blocks);
         return reach(context, answer);
     }
 
-    /** Puts how far a strip glowing full has its coloured light reach back to the default, and says so. */
+    /** Puts how far a strip glowing full has its colored light reach back to the default, and says so. */
     private static <S> int reset(CommandContext<S> context, BiConsumer<S, Component> answer) {
         LightReach.reset();
         return reach(context, answer);
     }
 
-    /** Says how far a strip glowing full has its coloured light reach now. */
+    /** Says how far a strip glowing full has its colored light reach now. */
     private static <S> int reach(CommandContext<S> context, BiConsumer<S, Component> answer) {
         answer.accept(context.getSource(), LightReach.said(LightReach.atFull()));
         return 1;

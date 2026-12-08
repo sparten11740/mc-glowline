@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Glowline, LED strips that lie on any face, join up like train track and glow in colours and moving patterns (see
+ * Glowline, LED strips that lie on any face, join up like train track and glow in colors and moving patterns (see
  * docs/plan.md). The shared half of the mod: each loader's entry point (in {@code dev.glowline.platform}) starts it
  * once the game loads it, on the client and on a dedicated server alike, and each feature registers what it brings.
  */

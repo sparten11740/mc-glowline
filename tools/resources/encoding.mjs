@@ -101,7 +101,7 @@ function chunk(type, data) {
 /**
  * An image as a PNG of 8-bit red, green, blue and alpha.
  *
- * @param pixel the colour at a pixel, as [red, green, blue, alpha] from 0 to 255, counted from the top left
+ * @param pixel the color at a pixel, as [red, green, blue, alpha] from 0 to 255, counted from the top left
  */
 export function png(width, height, pixel) {
   const header = Buffer.alloc(13);

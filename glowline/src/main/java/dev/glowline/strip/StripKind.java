@@ -16,7 +16,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * an edge where two faces meet, as the corner strip does ({@link CornerKind}). Each kind's block is a
  * {@link StripBlock} handing what differs to its kind: what its block state keeps, how a strip of it lies, its outline
  * and bars, and how it joins once laid; which kind a click lays is the rules' ({@link HandLaying}). Everything else a
- * strip does, its colour, its glow, its drops, is the same for both ({@link StripBehaviour}), as are its rules wherever
+ * strip does, its color, its glow, its drops, is the same for both ({@link StripBehavior}), as are its rules wherever
  * they read {@link Laid}.
  */
 interface StripKind {

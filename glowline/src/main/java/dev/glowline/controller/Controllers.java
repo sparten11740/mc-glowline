@@ -1,7 +1,7 @@
 package dev.glowline.controller;
 
 import dev.glowline.Platform;
-import dev.glowline.strip.StripColour;
+import dev.glowline.strip.StripColor;
 import dev.glowline.strip.StripLights;
 import java.util.HashSet;
 import java.util.List;
@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 /**
  * The controller feature (docs/plan.md 4): the LED panel, its block entity and its item, registered through the
  * loader's platform and listed beside the strips; its watch on the strips, so a change to strips has the controllers
- * whose runs it may touch walk them again, and a dye used on a strip a controller lights sets its colour; and its
+ * whose runs it may touch walk them again, and a dye used on a strip a controller lights sets its color; and its
  * energy store, offered to the loader's energy API for where panels take energy (docs/plan.md 8, Energy).
  */
 public final class Controllers {
@@ -49,15 +49,15 @@ public final class Controllers {
     }
 
     /**
-     * A dye used on a strip a controller lights sets that controller's colour, as its swatch would, or is refused where
-     * its swatch is locked, as redstone's scenes set the colour.
+     * A dye used on a strip a controller lights sets that controller's color, as its swatch would, or is refused where
+     * its swatch is locked, as redstone's scenes set the color.
      */
-    private static StripLights.DyeTaken dyed(ServerLevel level, BlockPos strip, StripColour colour) {
+    private static StripLights.DyeTaken dyed(ServerLevel level, BlockPos strip, StripColor color) {
         BlockPos owner = PanelRuns.of(level).ownerOf(strip);
         if (owner == null || !(level.getBlockEntity(owner) instanceof PanelBlockEntity panel)) {
             return StripLights.DyeTaken.LEFT;
         }
-        PanelControls.Control swatch = new PanelControls.Swatch(colour);
+        PanelControls.Control swatch = new PanelControls.Swatch(color);
         if (swatch.locked(panel.setting())) {
             return StripLights.DyeTaken.REFUSED;
         }

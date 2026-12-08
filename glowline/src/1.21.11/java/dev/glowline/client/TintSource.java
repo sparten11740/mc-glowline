@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /^*
- * A block's tint as 26.x takes block tints, a tint source for each tint index: the colour a {@link BlockTint} gives
+ * A block's tint as 26.x takes block tints, a tint source for each tint index: the color a {@link BlockTint} gives
  * where the game says where the block is drawn, and on its own where it does not. Both loaders' client halves hand
  * their tints to the game in it.
  ^/

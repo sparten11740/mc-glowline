@@ -26,8 +26,8 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * What the strip offers whatever lights it, such as a controller, without that reaching into how strips lie: the runs
- * strips make, never walked into chunks not loaded; the colour a strip shows and how brightly it glows, each set apart
- * from the colour it was laid in; and word whenever strips change (laid, gone, cut or mended), for whatever watches
+ * strips make, never walked into chunks not loaded; the color a strip shows and how brightly it glows, each set apart
+ * from the color it was laid in; and word whenever strips change (laid, gone, cut or mended), for whatever watches
  * them, so the strip knows nothing of what lights it.
  */
 public final class StripLights {
@@ -37,16 +37,16 @@ public final class StripLights {
     }
 
     /**
-     * Something that may light a strip a dye is used on, and take the dye's colour itself, or refuse it while something
-     * else sets its colour; what it did.
+     * Something that may light a strip a dye is used on, and take the dye's color itself, or refuse it while something
+     * else sets its color; what it did.
      */
     public interface Dyer {
-        DyeTaken dyed(ServerLevel level, BlockPos strip, StripColour colour);
+        DyeTaken dyed(ServerLevel level, BlockPos strip, StripColor color);
     }
 
     /** What something lighting a strip did with a dye used on it. */
     public enum DyeTaken {
-        /** It took the dye's colour itself, so the strip keeps its own. */
+        /** It took the dye's color itself, so the strip keeps its own. */
         TAKEN,
         /** It refused the dye for now: neither it nor the strip changes, and the dye is not used up. */
         REFUSED,
@@ -58,7 +58,7 @@ public final class StripLights {
     private static final List<Watcher> WATCHERS = new CopyOnWriteArrayList<>();
     private static final List<Dyer> DYERS = new CopyOnWriteArrayList<>();
     /**
-     * How a glow is set: told to clients, and with the shape of the blocks round it known to stay, so no neighbour
+     * How a glow is set: told to clients, and with the shape of the blocks round it known to stay, so no neighbor
      * hears of it, no observer clicks and nothing walks a run again for it.
      */
     private static final int GLOW_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -71,14 +71,14 @@ public final class StripLights {
         WATCHERS.add(watcher);
     }
 
-    /** Has a dyer, from now on, take the colour of every dye used on a strip it lights. */
+    /** Has a dyer, from now on, take the color of every dye used on a strip it lights. */
     public static void takeDyes(Dyer dyer) {
         DYERS.add(dyer);
     }
 
-    /** What something lighting the strip in a block did with a dye's colour used on it; left to the strip by none. */
-    static DyeTaken dyeTaken(ServerLevel level, BlockPos strip, StripColour colour) {
-        return DYERS.stream().map(dyer -> dyer.dyed(level, strip, colour)).filter(taken -> taken != DyeTaken.LEFT)
+    /** What something lighting the strip in a block did with a dye's color used on it; left to the strip by none. */
+    static DyeTaken dyeTaken(ServerLevel level, BlockPos strip, StripColor color) {
+        return DYERS.stream().map(dyer -> dyer.dyed(level, strip, color)).filter(taken -> taken != DyeTaken.LEFT)
             .findFirst().orElse(DyeTaken.LEFT);
     }
 
@@ -158,8 +158,8 @@ public final class StripLights {
      */
     @Nullable
     public static Map<BlockPos, BlockState> laying(BlockPlaceContext clicked) {
-        BlockPlaceContext placing = StripBehaviour.placing(clicked);
-        return placing.canPlace() ? StripBehaviour.laying(placing) : null;
+        BlockPlaceContext placing = StripBehavior.placing(clicked);
+        return placing.canPlace() ? StripBehavior.laying(placing) : null;
     }
 
     /**
@@ -176,9 +176,9 @@ public final class StripLights {
             .ifPresent(strip::setChevron);
     }
 
-    /** The colour the strip in a block was laid in; warm white where none lies. */
-    public static StripColour ownColour(BlockGetter level, BlockPos pos) {
-        return StripBlockEntity.colourOf(level.getBlockEntity(pos));
+    /** The color the strip in a block was laid in; warm white where none lies. */
+    public static StripColor ownColor(BlockGetter level, BlockPos pos) {
+        return StripBlockEntity.colorOf(level.getBlockEntity(pos));
     }
 
     /** The run of the strip in a block, walked both ways to at most so many strips, never into a chunk not loaded. */
@@ -187,20 +187,20 @@ public final class StripLights {
     }
 
     /**
-     * Has the strip in a block show a colour in place of the one it was laid in, lit so by the block at a position,
+     * Has the strip in a block show a color in place of the one it was laid in, lit so by the block at a position,
      * such as a controller, or (nothing, nothing) its own again: sent to clients, which draw it anew and know it as
      * that block's, but not saved, since whatever set it sets it again once it loads.
      */
-    public static void show(Level level, BlockPos pos, @Nullable StripColour colour, @Nullable BlockPos by) {
+    public static void show(Level level, BlockPos pos, @Nullable StripColor color, @Nullable BlockPos by) {
         if (level.getBlockEntity(pos) instanceof StripBlockEntity strip) {
-            strip.show(colour, by);
+            strip.show(color, by);
         }
     }
 
     /**
      * On a client, the strips nothing lights in a level, as their block entities have told it: laid with nothing
-     * beside them that lights them in a colour or look of its own, and not their own indicators, so they glow full in
-     * their own colours (see {@link LooseStrips}). A copy.
+     * beside them that lights them in a color or look of its own, and not their own indicators, so they glow full in
+     * their own colors (see {@link LooseStrips}). A copy.
      */
     public static Set<BlockPos> loose(Level level) {
         return LooseStrips.in(level);

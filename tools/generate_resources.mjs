@@ -27,8 +27,8 @@ const MOD_ID = treeProperties().mod_id;
 // 26.3, which drops that without a word and shades every face, the face whose shade it takes instead: up, shaded
 // least), how a recipe names an ingredient, an item or a tag (#), and its result, how a loot table
 // says when a pool or entry applies (see lootWhen), and a dye of a
-// colour as an ingredient, other mods' dyes in the convention tags taken too: Forge's and Fabric's own tags beside
-// vanilla's dye on 1.20.1, whose one format both read; the common c:dyes/<colour> from 1.21 on every loader, alone
+// color as an ingredient, other mods' dyes in the convention tags taken too: Forge's and Fabric's own tags beside
+// vanilla's dye on 1.20.1, whose one format both read; the common c:dyes/<color> from 1.21 on every loader, alone
 // from 1.21.2, when a list may name only items (both loaders put vanilla's dye in it).
 const FORMATS = {
   // 1.20.1: plural folders.
@@ -37,14 +37,14 @@ const FORMATS = {
     itemDefinitions: false, glow: { forge_data: { block_light: 15, sky_light: 15 } }, unshaded: { shade: false },
     recipes: "recipes", itemTags: "tags/items", ingredient: ingredientObject,
     result: (id, count) => ({ item: id, count }), when: listedWhen,
-    dye: (colour) => [`minecraft:${colour}_dye`, `#forge:dyes/${colour}`, `#c:${colour}_dyes`],
+    dye: (color) => [`minecraft:${color}_dye`, `#forge:dyes/${color}`, `#c:${color}_dyes`],
   },
   // 1.21.1: singular folders.
   "1.21.1": {
     dataVersion: 3955, structures: "structure", lootTables: "loot_table", blockTags: "tags/block",
     itemDefinitions: false, glow: { neoforge_data: { block_light: 15, sky_light: 15 } }, unshaded: { shade: false },
     recipes: "recipe", itemTags: "tags/item", ingredient: ingredientObject, result: (id, count) => ({ id, count }),
-    when: listedWhen, dye: (colour) => [`minecraft:${colour}_dye`, `#c:dyes/${colour}`],
+    when: listedWhen, dye: (color) => [`minecraft:${color}_dye`, `#c:dyes/${color}`],
   },
   // 1.21.4 and later (1.21.11 and 26.x): item model definitions in assets/<id>/items; loot conditions and unshaded
   // elements in both the old spelling and 26.3's.
@@ -52,7 +52,7 @@ const FORMATS = {
     dataVersion: 4189, structures: "structure", lootTables: "loot_table", blockTags: "tags/block",
     itemDefinitions: true, glow: { light_emission: 15 }, unshaded: { shade: false, shade_direction_override: "up" },
     recipes: "recipe", itemTags: "tags/item", ingredient: (ref) => ref, result: (id, count) => ({ id, count }),
-    when: bothWhens, dye: (colour) => `#c:dyes/${colour}`,
+    when: bothWhens, dye: (color) => `#c:dyes/${color}`,
   },
 };
 

@@ -13,7 +13,7 @@ tasks.named(sources.compileJavaTaskName) {
 }
 // Switching the active node writes its sources back to src/, but a tree isn't on every node: switching to 1.21.11
 // and back to 1.21.1 would leave src/1.21.11/ as 1.21.11 had it. Every build reads the conditions as checked in.
-// The task's name capitalises the tree's.
+// The task's name capitalizes the tree's.
 tasks.matching { it.name == "stonecutterMerge${tree.replaceFirstChar(Char::uppercase)}" }.configureEach {
     enabled = false
 }

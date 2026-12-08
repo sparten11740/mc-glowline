@@ -10,7 +10,7 @@ import dev.glowline.controller.rules.LookFade;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.controller.rules.RedstoneSetting;
 import dev.glowline.controller.rules.RunLook;
-import dev.glowline.strip.StripColour;
+import dev.glowline.strip.StripColor;
 import dev.glowline.strip.StripLights;
 import dev.glowline.strip.rules.Glow;
 import java.util.ArrayList;
@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The light a controller draws over its runs each frame (docs/plan.md 4.3 to 4.6), over every bar of every strip a box
- * a hair larger, in the colour the run shows that strip now, as bright as the controller's glow looks, covering the
+ * a hair larger, in the color the run shows that strip now, as bright as the controller's glow looks, covering the
  * strip's own mesh, which therefore never changes: while its mode moves; while a wave of light runs out along its runs
  * from the panel, as it is placed and after every change, so a player sees what it drives; and while the player's
  * crosshair has rested a moment on a swatch, a sun or a mode, previewing it on the run for that player alone, until a
@@ -45,24 +45,24 @@ import net.minecraft.world.phys.Vec3;
  * tell it what lights them changed, so a panel placed beside strips nothing lit takes their halo and light over in the
  * frame they are told it lights them, with no gap; each strip is known by how far along its run from the controller it
  * lies, as modes and waves count. Each frame also carries the light the runs cast, from straight pieces of them worked
- * out once a walk ({@link RunStretches}), for a sink of real coloured light ({@link GlowLights}), fading as the bars
+ * out once a walk ({@link RunStretches}), for a sink of real colored light ({@link GlowLights}), fading as the bars
  * do. What it watches of each controller is kept while the controller is.
  */
 public final class RunLights {
-    /** A bar lit, as a box in blocks from the controller's corner, and its colour now, opaque. */
+    /** A bar lit, as a box in blocks from the controller's corner, and its color now, opaque. */
     public record Lit(AABB box, int argb) {
     }
 
     /**
      * A bar of a run: the box it is lit by from the controller's corner, how far along the run its strip lies, its own
-     * colour, the quads of its halo ({@link Halos}), and the bar as it lies, for the pieces its light comes from.
+     * color, the quads of its halo ({@link Halos}), and the bar as it lies, for the pieces its light comes from.
      */
     private record Bar(AABB box, int step, int own, List<Halos.Quad> halo, RunStretches.Bar laid) {
     }
 
     /**
      * What a frame draws of a controller's runs: the bars lit over its strips, and the halo round each bar; and for a
-     * sink of real coloured light, how brightly the runs glow (the brighter look's glow while one fades into another),
+     * sink of real colored light, how brightly the runs glow (the brighter look's glow while one fades into another),
      * the straight pieces of them their light comes from, and each bar's light now, as red, green and blue, by its
      * place among the bars walked.
      */
@@ -76,7 +76,7 @@ public final class RunLights {
          */
         public List<Shine> shines() {
             return pieces.stream().map(piece -> new Shine(piece.from(), piece.to(), piece.facing(),
-                RunStretches.colour(piece.fromBars(), lights), RunStretches.colour(piece.toBars(), lights))).toList();
+                RunStretches.color(piece.fromBars(), lights), RunStretches.color(piece.toBars(), lights))).toList();
         }
 
         /**
@@ -106,11 +106,11 @@ public final class RunLights {
     }
 
     /**
-     * A quad of a bar's halo, as {@link Halos} lays it out from the controller's corner, its colour at the bar, the
-     * bar's place among the bars walked, and how strongly it shows at each corner, as shares of that colour.
+     * A quad of a bar's halo, as {@link Halos} lays it out from the controller's corner, its color at the bar, the
+     * bar's place among the bars walked, and how strongly it shows at each corner, as shares of that color.
      */
     public record Halo(float[] quad, int argb, int bar, float[] shares) {
-        /** The same quad as strong as a share of it, from 0 for none to 1 for whole, by its colour's opacity. */
+        /** The same quad as strong as a share of it, from 0 for none to 1 for whole, by its color's opacity. */
         Halo faded(float share) {
             if (share >= 1) {
                 return this;
@@ -135,12 +135,12 @@ public final class RunLights {
             return withWave(RunLook.light(fade, share, time, bar.step(), length, bar.own()), bar);
         }
 
-        /** A bar's colour as it is painted over its strip now, a passing wave mixed in. */
+        /** A bar's color as it is painted over its strip now, a passing wave mixed in. */
         int paint(Bar bar) {
             return withWave(RunLook.paint(fade, share, time, bar.step(), length, bar.own()), bar);
         }
 
-        /** A bar's colour with a passing wave mixed in, brightening it toward white. */
+        /** A bar's color with a passing wave mixed in, brightening it toward white. */
         private int withWave(int rgb, Bar bar) {
             return Mode.mixed(rgb, 0xFFFFFF, WAVE_WHITE * band(waved, bar.step(), length));
         }
@@ -148,19 +148,19 @@ public final class RunLights {
 
     /**
      * A controller's runs as last walked: its bars, the most joints any strip it lights lies from it, when, by the
-     * drawing clock, the runs' own colours a computer had set, whether it lit a run then and how many changes to what
+     * drawing clock, the runs' own colors a computer had set, whether it lit a run then and how many changes to what
      * lights strips its level had told then ({@link StripLights#litByChanges}); the straight pieces their light comes
-     * from, each stretch whole and cut short; and whether the strips' own colours differ.
+     * from, each stretch whole and cut short; and whether the strips' own colors differ.
      */
     private record Walked(List<Bar> bars, int length, double at, RunPixels pixels, PanelStatus status, int litByChange,
-        List<RunStretches.Piece> stretches, List<RunStretches.Piece> pieces, boolean ownColoursDiffer) {
+        List<RunStretches.Piece> stretches, List<RunStretches.Piece> pieces, boolean ownColorsDiffer) {
         /**
          * The pieces the runs' light comes from as a look fades into another, so far through: short where either lights
          * them strip by strip until the fade is done, so what moves along them moves in their light too; else whole.
          */
         List<RunStretches.Piece> castBy(LookFade<RunLook> fade, double share) {
-            boolean stripByStrip = fade.to().stripByStrip(ownColoursDiffer)
-                || share < 1 && fade.from().stripByStrip(ownColoursDiffer);
+            boolean stripByStrip = fade.to().stripByStrip(ownColorsDiffer)
+                || share < 1 && fade.from().stripByStrip(ownColorsDiffer);
             return stripByStrip ? pieces : stretches;
         }
     }
@@ -192,7 +192,7 @@ public final class RunLights {
     private static final long WAVE_FRESH = 20;
     /** How long the crosshair rests on a control before the run previews it, in ticks. */
     private static final double PREVIEW_TICKS = 10;
-    /** How strongly a halo shows a run's colour at the bar, at full brightness: 0 for none, 1 for opaque. */
+    /** How strongly a halo shows a run's color at the bar, at full brightness: 0 for none, 1 for opaque. */
     private static final double HALO_ALPHA = 0.4;
     /**
      * The most pieces of light a controller's runs cast, so one panel never takes more than its share of what a light
@@ -203,7 +203,7 @@ public final class RunLights {
     /**
      * The order a run's strips are taken in, by their packed positions: the same each walk, so its bars, and the pieces
      * its light is cast from, come in the same order, as a light renderer matches each light to the last by its place
-     * in the list and would ease one across into another's place and colour.
+     * in the list and would ease one across into another's place and color.
      */
     static final Comparator<BlockPos> BLOCK_ORDER = Comparator.comparingLong(BlockPos::asLong);
     /**
@@ -246,26 +246,26 @@ public final class RunLights {
     }
 
     /**
-     * What a run nothing lights draws, as a controller's still run in its strips' own colours would at a glow: no bars
+     * What a run nothing lights draws, as a controller's still run in its strips' own colors would at a glow: no bars
      * lit over its strips, whose own meshes show it; the halo round each bar, and the light it casts from straight
-     * pieces of it, strip by strip where its strips' colours differ. Its strips are known by how far along the run each
+     * pieces of it, strip by strip where its strips' colors differ. Its strips are known by how far along the run each
      * lies; its bars, halos and pieces are laid out from a corner, as a controller's are from its own.
      */
     public static Frame still(Level level, BlockPos corner, Map<BlockPos, Integer> strips, Glow glow) {
         List<Bar> bars = barsOf(level, corner, RunPixels.NONE, strips);
         List<RunStretches.Bar> laid = bars.stream().map(Bar::laid).toList();
-        boolean ownColoursDiffer = bars.stream().map(Bar::own).distinct().count() > 1;
-        RunLook look = new RunLook(RunLook.OWN_COLOURS, Mode.STILL, PanelControls.partner(null).rgb(), glow,
+        boolean ownColorsDiffer = bars.stream().map(Bar::own).distinct().count() > 1;
+        RunLook look = new RunLook(RunLook.OWN_COLORS, Mode.STILL, PanelControls.partner(null).rgb(), glow,
             glow.looks(), RunLook.NO_GAUGE, CalmLights.on(), false);
         LookFade<RunLook> fade = LookFade.showing(look);
         int length = strips.values().stream().mapToInt(Integer::intValue).max().orElse(0);
         ToIntFunction<Bar> light = bar -> RunLook.light(fade, 1, 0, bar.step(), length, bar.own());
         return framed(bars, light, light, false, glow,
-            RunStretches.of(laid, ownColoursDiffer ? PIECE_STRIPS : Integer.MAX_VALUE, MOST_LIGHTS));
+            RunStretches.of(laid, ownColorsDiffer ? PIECE_STRIPS : Integer.MAX_VALUE, MOST_LIGHTS));
     }
 
     /**
-     * A frame of bars in their light now: each bar's light and its halo in it, and its box over its strip in the colour
+     * A frame of bars in their light now: each bar's light and its halo in it, and its box over its strip in the color
      * it is painted where it is drawn over, with how brightly the runs glow and the pieces their light comes from.
      */
     private static Frame framed(List<Bar> bars, ToIntFunction<Bar> light, ToIntFunction<Bar> paint, boolean drawnOver,
@@ -281,7 +281,7 @@ public final class RunLights {
                 lit.add(new Lit(bar.box(), 0xFF000000 | paint.applyAsInt(bar)));
             }
             for (Halos.Quad quad : bar.halo()) {
-                halos.add(new Halo(quad.corners(), haloColour(rgb), at, quad.shares()));
+                halos.add(new Halo(quad.corners(), haloColor(rgb), at, quad.shares()));
             }
         }
         return new Frame(lit, halos, glow, pieces, lights);
@@ -295,8 +295,8 @@ public final class RunLights {
         boolean dimmed = shown.redstone() == RedstoneSetting.DIMMER && panel.status() != PanelStatus.UNPOWERED;
         double looks = dimmed ? panel.signal() / (double) RedstoneSetting.STRONGEST : shown.glow().looks();
         double gauge = shown.redstone() == RedstoneSetting.GAUGE ? panel.gaugeShare() : RunLook.NO_GAUGE;
-        int colour = shown.colour() == null ? RunLook.OWN_COLOURS : shown.colour().rgb();
-        return new RunLook(colour, shown.mode(), PanelControls.partner(shown.colour()).rgb(), shown.glow(), looks,
+        int color = shown.color() == null ? RunLook.OWN_COLORS : shown.color().rgb();
+        return new RunLook(color, shown.mode(), PanelControls.partner(shown.color()).rgb(), shown.glow(), looks,
             gauge, CalmLights.on() || panel.calmWorld(), panel.alarmed());
     }
 
@@ -319,8 +319,8 @@ public final class RunLights {
         return PanelBlockEntity.glowFollowsTicks(walked.bars().size()) + REMESH_TICKS;
     }
 
-    /** A halo's colour at the bar: the bar's light, as clear as it is dim, so a dark run casts none. */
-    private static int haloColour(int rgb) {
+    /** A halo's color at the bar: the bar's light, as clear as it is dim, so a dark run casts none. */
+    private static int haloColor(int rgb) {
         int brightest = Math.max(rgb >> 16 & 0xFF, Math.max(rgb >> 8 & 0xFF, rgb & 0xFF));
         int alpha = (int) Math.round(HALO_ALPHA * brightest);
         return alpha << 24 | rgb;
@@ -400,10 +400,10 @@ public final class RunLights {
         int length = steps.values().stream().mapToInt(Integer::intValue).max().orElse(0);
         List<Bar> bars = barsOf(level, panel.getBlockPos(), panel.pixels(), steps);
         List<RunStretches.Bar> laid = bars.stream().map(Bar::laid).toList();
-        boolean ownColoursDiffer = bars.stream().map(Bar::own).distinct().count() > 1;
+        boolean ownColorsDiffer = bars.stream().map(Bar::own).distinct().count() > 1;
         return new Walked(List.copyOf(bars), length, ticks, panel.pixels(), panel.status(),
             StripLights.litByChanges(level), RunStretches.of(laid, Integer.MAX_VALUE, MOST_LIGHTS),
-            RunStretches.of(laid, PIECE_STRIPS, MOST_LIGHTS), ownColoursDiffer);
+            RunStretches.of(laid, PIECE_STRIPS, MOST_LIGHTS), ownColorsDiffer);
     }
 
     /** The bars of a run's strips, each by how far along the run it lies, in block order, laid out from a corner. */
@@ -416,14 +416,14 @@ public final class RunLights {
 
     /**
      * Adds a strip's bars, by its fewest joints from the controller however many of its sides the run is reached from,
-     * laid out from a corner, in its own colour: the one a computer set for its place along the run, else the one it
+     * laid out from a corner, in its own color: the one a computer set for its place along the run, else the one it
      * was laid in. A strip's halo on each face it lies on goes with its first bar on that face, laid out once round the
      * strip's middle ({@link Halos#around}); a corner strip's beside each of its bars ({@link Halos#spread}).
      */
     private static void addBars(Level level, BlockPos corner, RunPixels pixels, BlockPos strip, int step,
         Set<BlockPos> run, List<Bar> bars) {
-        StripColour pixel = pixels.colour(step);
-        int own = (pixel != null ? pixel : StripLights.ownColour(level, strip)).rgb();
+        StripColor pixel = pixels.color(step);
+        int own = (pixel != null ? pixel : StripLights.ownColor(level, strip)).rgb();
         BlockPos offset = strip.subtract(corner);
         List<StripLights.Bar> laid = StripLights.bars(level, strip);
         Map<Direction, Set<Direction>> arms = new EnumMap<>(Direction.class);

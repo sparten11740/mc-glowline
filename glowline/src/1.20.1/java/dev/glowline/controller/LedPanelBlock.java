@@ -47,13 +47,13 @@ public final class LedPanelBlock extends PanelBlock {
      * the water flows on.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighbour, LevelAccessor level,
-        BlockPos pos, BlockPos neighbourPos) {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level,
+        BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) {
             level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
-        return partnerGone(state, direction, neighbour) ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(state, direction, neighbour, level, pos, neighbourPos);
+        return partnerGone(state, direction, neighbor) ? Blocks.AIR.defaultBlockState()
+            : super.updateShape(state, direction, neighbor, level, pos, neighborPos);
     }
 
     /** About to be broken by a player: a wide panel's half broken in creative mode takes its other half unmade. */

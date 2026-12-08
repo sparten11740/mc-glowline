@@ -8,7 +8,7 @@ import dev.glowline.controller.PanelBlockEntity;
  * The controller feature's client half: its face drawn by its version's renderer ({@link LedPanelRenderer}), and near
  * the camera over the light a light renderer lays on the level as well ({@link FaceDrawing}), the halos round its runs
  * drawn over that light ({@link HaloDrawing}), the light of its runs cast each client tick of a panel and taken away
- * as the panel leaves the client's level ({@link GlowLights}), the runs nothing lights glowing in their own colours as
+ * as the panel leaves the client's level ({@link GlowLights}), the runs nothing lights glowing in their own colors as
  * a still run would ({@link LooseRuns}), and the words for the tile the crosshair rests on said over the hotbar
  * ({@link PanelCaptions}).
  */

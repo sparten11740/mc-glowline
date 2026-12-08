@@ -36,7 +36,7 @@ import net.minecraftforge.fml.ModList;
 
 /**
  * Glowline's client platform on NeoForge and Forge, made by the entry point only on a client. Renderers are handed to
- * the game as it registers them, and tints as it registers colour handlers: as a block colour up to 1.21.11, as a tint
+ * the game as it registers them, and tints as it registers color handlers: as a block color up to 1.21.11, as a tint
  * source from 26.1.
  */
 public final class ForgelikeClientPlatform implements ClientPlatform {
@@ -46,7 +46,7 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
     //?} else
     /*private static final IEventBus GAME_EVENTS = net.minecraftforge.common.MinecraftForge.EVENT_BUS;*/
 
-    /** Every tint asked for, with its block, to hand to the game as it registers colour handlers. */
+    /** Every tint asked for, with its block, to hand to the game as it registers color handlers. */
     private final List<Tinted> tints = new ArrayList<>();
     /** Every renderer asked for, each handing itself to the game as it registers renderers. */
     private final List<Consumer<EntityRenderersEvent.RegisterRenderers>> renderers = new ArrayList<>();

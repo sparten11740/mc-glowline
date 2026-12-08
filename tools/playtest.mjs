@@ -29,7 +29,7 @@ import { playScenario, readyPlayer, scenarios, stripIn } from "./scenarios.mjs";
 
 // The Blockpilot release the dev clients run, from its GitHub releases (see glowline/blockpilot.gradle.kts).
 const BLOCKPILOT_VERSION = "1.5.0";
-// The mod's id, for its coloured strips' items.
+// The mod's id, for its colored strips' items.
 const MOD_ID = treeProperties().mod_id;
 // The sound a strip makes when it joins another, a lever's click pitched up, and the sparks of the glint it shows.
 const SNAP = "minecraft:block.lever.click";
@@ -125,7 +125,7 @@ function freshWorld(node) {
   return pos;
 }
 
-// How far every check has a run's coloured light reach, in blocks, by the player's own setting (/glowline reach): as
+// How far every check has a run's colored light reach, in blocks, by the player's own setting (/glowline reach): as
 // far as the strips' own light, as every check of Luminel's light was measured, though a player has 6 by default
 // (docs/plan.md 4.6); the reach check alone sets it shorter.
 const CHECKS_REACH = 12;
@@ -133,7 +133,7 @@ const CHECKS_REACH = 12;
 /**
  * Puts the player back where every check starts, whatever the check before left: on the spot they joined the world on,
  * standing on the ground in creative mode, not flying, with nothing in their inventory, the camera their own, the HUD
- * hidden and a run's coloured light reaching as far as the checks measure it. Each check lays its blocks on a site of
+ * hidden and a run's colored light reaching as far as the checks measure it. Each check lays its blocks on a site of
  * its own measured from there. With the HUD hidden, what a check reads is never covered by the chat, where a command's
  * reply stays about ten seconds, nor by the crosshair or the hand; a check reading the HUD itself shows it.
  */
@@ -301,7 +301,7 @@ function checkMends(node) {
     `middle ${middle.first_end}, far ${far.second_end}, ${snaps} snaps, ${glints} sparks`);
 }
 
-// A strip laid against what cannot hold it, a fence's side, is not laid, and a dull thunk and a puff of grey smoke say
+// A strip laid against what cannot hold it, a fence's side, is not laid, and a dull thunk and a puff of gray smoke say
 // so: a player who cannot read hears and sees why nothing happened. Blockpilot may call the place failed, as nothing
 // was placed, so its reply is not taken for the check's.
 function checkRefused(node) {
@@ -317,17 +317,17 @@ function checkRefused(node) {
   const smoke = drawn(node, "smoke", since);
   const laid = stripAt(node, spot);
   expect(laid === "none" && thunks > 0 && smoke > 0,
-    "a strip laid against a fence's side is refused with a thunk and grey smoke",
+    "a strip laid against a fence's side is refused with a thunk and gray smoke",
     `laid ${laid}, ${thunks} thunks, smoke ${smoke > 0}`);
 }
 
-// How much more of its own colour than of either other a strip must show on screen to be seen in it, 0-255.
-const SEEN_IN_COLOUR = 60;
+// How much more of its own color than of either other a strip must show on screen to be seen in it, 0-255.
+const SEEN_IN_COLOR = 60;
 
-/** Whether a region of pixels measured shows a colour ("r", "g" or "b") clearly more than the other two. */
+/** Whether a region of pixels measured shows a color ("r", "g" or "b") clearly more than the other two. */
 function shows(region, channel) {
   const others = ["r", "g", "b"].filter((other) => other !== channel);
-  return others.every((other) => region[channel] > region[other] + SEEN_IN_COLOUR);
+  return others.every((other) => region[channel] > region[other] + SEEN_IN_COLOR);
 }
 
 /** A region of pixels measured, as its mean red, green and blue. */
@@ -335,29 +335,29 @@ function rgb(region) {
   return [region.r, region.g, region.b].join(",");
 }
 
-// A strip laid from a coloured strip's item keeps that colour, saved with it on the server, and the client draws it in
+// A strip laid from a colored strip's item keeps that color, saved with it on the server, and the client draws it in
 // it: a red one and a blue one laid on white concrete show red and blue.
-function checkColours(node) {
+function checkColors(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const [red, blue] = ["red", "blue"].map((colour) => `${MOD_ID}:${colour}_led_strip`);
+  const [red, blue] = ["red", "blue"].map((color) => `${MOD_ID}:${color}_led_strip`);
   const [column, row] = [x + 4, z - 16];
   must(node, `server fill ${column} ${y - 1} ${row} ${column + 2} ${y - 1} ${row} minecraft:white_concrete; `
     + `server give @p ${red} 1; server give @p ${blue} 1; wait 5t; `
     + `server tp @p ${column + 1.5} ${y} ${row + 2.5} 180 50; wait 5t; place ${red} ${column},${y},${row}; `
     + `wait ${USE_DELAY}; place ${blue} ${column + 2},${y},${row}; wait 10t`);
   const saved = [column, column + 2].map((at) => must(node, `nbt ${at},${y},${row} path=colour`).value);
-  const centre = (at) => `@${at + 0.5},${y + 0.05},${row + 0.5} r=0.04`;
+  const center = (at) => `@${at + 0.5},${y + 0.05},${row + 0.5} r=0.04`;
   const pixels = must(node, `camera at ${column + 1.5},${y + 1.5},${row + 1.5} look ${column + 1.5},${y},`
-    + `${row + 0.5}; wait 10t; pixels red=${centre(column)} blue=${centre(column + 2)}`);
+    + `${row + 0.5}; wait 10t; pixels red=${center(column)} blue=${center(column + 2)}`);
   must(node, "camera reset");
   const seen = shows(pixels.red, "r") && shows(pixels.blue, "b");
   expect(saved[0] === "red" && saved[1] === "blue" && seen,
-    "strips laid from red and blue strips keep their colours and are drawn in them",
+    "strips laid from red and blue strips keep their colors and are drawn in them",
     `saved ${saved.join(", ")}, drawn ${rgb(pixels.red)} and ${rgb(pixels.blue)}`);
 }
 
 // A red dye used on the middle strip of a run lays the whole run in red, as a player sees it; a blue one used sneaking
-// on its end strip colours that strip alone, though the game passes a block by when a player sneaks with an item.
+// on its end strip colors that strip alone, though the game passes a block by when a player sneaks with an item.
 function checkDyes(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, run] = [x + 8, [z - 3, z - 4, z - 5]];
@@ -377,7 +377,7 @@ function checkDyes(node) {
   const [blueEnd, stillRed] = [sneaked.find((reply) => reply.end).end, sneaked.find((reply) => reply.middle).middle];
   expect(shows(red.end, "r") && shows(blueEnd, "b") && shows(stillRed, "r"),
     "a red dye used on a run's middle strip lays the whole run in red, and a blue one used sneaking on its end strip "
-      + "colours that strip alone",
+      + "colors that strip alone",
     `the far end drawn ${rgb(red.end)}, then ${rgb(blueEnd)} sneaking blue, the middle ${rgb(stillRed)}`);
 }
 
@@ -458,7 +458,7 @@ function checkCaptions(node) {
   since = now(node);
   must(node, "wait 60t");
   const away = said(since);
-  expect(swatch.includes("Red: the whole run in this colour")
+  expect(swatch.includes("Red: the whole run in this color")
     && redstone.includes("Switch: the run is lit while the panel is powered") && away.length === 0,
   "a panel's tile looked at says what it is and does over the hotbar, and nothing once looked away",
   `the red swatch said ${JSON.stringify(swatch)}, the switch ${JSON.stringify(redstone)}, looking away `
@@ -478,8 +478,8 @@ const CHASE_FRAME_TICKS = 4;
 // which reaches 12 blocks, so the run's own light is all there is beside it.
 const CONTROLLER_WEST = 24;
 
-// A controller beside a run lights it in the colour touched on its face, as a player sees it; a swatch looked at a
-// moment, untouched, shows the run in its colour, to that player; its chase sends light
+// A controller beside a run lights it in the color touched on its face, as a player sees it; a swatch looked at a
+// moment, untouched, shows the run in its color, to that player; its chase sends light
 // running along the run, so a strip's brightness changes from one frame to the next; and its dark sun turns the run's
 // light off, so no block light is left beside the strips.
 function checkController(node) {
@@ -518,7 +518,7 @@ const LAMP_UNLIT = 110;
 
 // A panel set to switch darkens its run until a lever beside it is pulled, then lights it, its light coming back at
 // once, the lever pulled after a quiet spell; pulled back, the run goes dark again as promptly. Its lamp says so: an
-// unlit torch, dim, while redstone keeps the run dark; a bright dot in the run's colour while the run is lit.
+// unlit torch, dim, while redstone keeps the run dark; a bright dot in the run's color while the run is lit.
 function checkRedstone(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x - CONTROLLER_WEST, z - 14];
@@ -640,7 +640,7 @@ function checkAlarm(node) {
 
 // Where Jade's tooltip is looked for, as frame fractions from the top left (left, top, right, bottom): its lines at the
 // top of the screen, however long their words; how many cells across and down it is measured in, each about half as
-// wide and high as the swatch, so a few lie wholly in it; and how many more cells of a colour its swatch must make.
+// wide and high as the swatch, so a few lie wholly in it; and how many more cells of a color its swatch must make.
 const JADE_AREA = [0.38, 0, 0.62, 0.2];
 const JADE_CELLS = [40, 16];
 const JADE_SWATCH_CELLS = 2;
@@ -661,14 +661,14 @@ function jadeCell(cell) {
 }
 
 /** How many of Jade's tooltip's cells measured are clearly red, and how many clearly blue. */
-function jadeColours(pixels) {
+function jadeColors(pixels) {
   const cells = Object.entries(pixels).filter(([name]) => /^c\d+$/.test(name)).map(([, cell]) => cell);
   return { r: cells.filter((cell) => shows(cell, "r")).length, b: cells.filter((cell) => shows(cell, "b")).length };
 }
 
-// Looking at a strip of a run a panel lights, Jade's tooltip shows the panel's colour as a swatch beside its mode: more
+// Looking at a strip of a run a panel lights, Jade's tooltip shows the panel's color as a swatch beside its mode: more
 // of the tooltip's cells are clearly red while the panel is red than once it is blue, and more are clearly blue then.
-// Counted against each other, the rest of the tooltip, the panel's many-coloured picture and the blue name of the mod
+// Counted against each other, the rest of the tooltip, the panel's many-colored picture and the blue name of the mod
 // among it, counts alike both times. The player looks down at the run's far strip from close by, so the run and the
 // panel stay below the tooltip on screen and only the ground, never the blue sky, lies behind it. The tooltip is part
 // of the HUD, which this check alone shows.
@@ -678,19 +678,19 @@ function checkJade(node) {
   const { run, panel } = layLitRun(node, column, y, panelAt);
   const look = `server tp @p ${column + 0.5} ${y} ${panelAt + 2.1} 180 45; wait 5t; `
     + `face ${column},${y},${run[3]} at 0.5,0.03,0.5; wait 20t; pixels ${jadeGrid()}`;
-  const red = jadeColours(must(node, `option hud on; use ${panel} at ${RED_SWATCH}; wait 10t; ${look}`));
+  const red = jadeColors(must(node, `option hud on; use ${panel} at ${RED_SWATCH}; wait 10t; ${look}`));
   must(node, `server tp @p ${column + 1.5} ${y} ${panelAt + 2.5} 180 50; wait 5t; use ${panel} at ${BLUE_SWATCH}; `
     + "wait 10t");
-  const blue = jadeColours(must(node, look));
+  const blue = jadeColors(must(node, look));
   expect(red.r - blue.r >= JADE_SWATCH_CELLS && blue.b - red.b >= JADE_SWATCH_CELLS,
-    "Jade's tooltip on a strip a panel lights shows the panel's colour, red and then blue",
+    "Jade's tooltip on a strip a panel lights shows the panel's color, red and then blue",
     `panel red: ${red.r} red cells, ${red.b} blue; panel blue: ${blue.r} red, ${blue.b} blue`);
 }
 
 // How long a creative motor's piston takes to push a block two blocks and set it down, in ticks, with time to spare.
 const PISTON_TICKS = 160;
 
-// A strip on a block that a Create contraption moves goes along with it, its colour and all, and is set down on the
+// A strip on a block that a Create contraption moves goes along with it, its color and all, and is set down on the
 // block again where the contraption stops: a mechanical piston, turned by a creative motor, pushes a stone with a red
 // strip on it two blocks on.
 function checkCreate(node) {
@@ -704,10 +704,10 @@ function checkCreate(node) {
     + `server setblock ${piston} ${y} ${row} create:mechanical_piston[facing=east]; `
     + `server setblock ${piston} ${y + 1} ${row} create:creative_motor[facing=down]; wait ${PISTON_TICKS}t`);
   const [left, carried] = [stripAt(node, [stone, y + 1, row]), stripAt(node, [stone + 2, y + 1, row])];
-  const colour = carried === "none" ? "none" : must(node, `nbt ${stone + 2},${y + 1},${row} path=colour`).value;
-  expect(left === "none" && carried !== "none" && colour === "red",
-    "a strip on a block a Create piston pushes goes along with it and keeps its colour",
-    `left behind ${left}, carried ${carried} in ${colour}`);
+  const color = carried === "none" ? "none" : must(node, `nbt ${stone + 2},${y + 1},${row} path=colour`).value;
+  expect(left === "none" && carried !== "none" && color === "red",
+    "a strip on a block a Create piston pushes goes along with it and keeps its color",
+    `left behind ${left}, carried ${carried} in ${color}`);
 }
 
 // How far west and north of the player the run a piston carries lies, in blocks, clear of the other Create checks'
@@ -856,7 +856,7 @@ function checkWrench(node) {
     `blocks gone ${gone.join(", ")}; inventory ${rows.map((held) => held.item).join(", ")}`);
 }
 
-// How much nearer than a second, in ticks, two changes of a run's colour may come while a computer flips it every
+// How much nearer than a second, in ticks, two changes of a run's color may come while a computer flips it every
 // tick, for the frames' spacing; how many frames are watched, and how many ticks apart.
 const COMPUTER_PACE = 18;
 const COMPUTER_FRAMES = 50;
@@ -868,9 +868,9 @@ const BREATH_FRAMES = 12;
 
 // A computer beside a panel works it through CC:Tweaked as a player types Lua into it: the run turns blue when the
 // program asks; and a program asking every other tick for red or blue by turns every 7 ticks, which unpaced would
-// switch the run's colour three times a second, changes it, but never twice in a second, as the flashing limits ask.
+// switch the run's color three times a second, changes it, but never twice in a second, as the flashing limits ask.
 // Its turns fall out of step with the panel's once a second, so the run does change. Last, it sets the run's own
-// colours strip by strip, red beside the panel and lime next, and the run shows them, still and breathing.
+// colors strip by strip, red beside the panel and lime next, and the run shows them, still and breathing.
 function checkComputer(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, panelAt] = [x - CONTROLLER_WEST, z - 22];
@@ -880,13 +880,13 @@ function checkComputer(node) {
   const camera = `camera at ${column + 0.5},${y + 1.5},${run[1] + 1.5} look ${column + 0.5},${y},${run[1] + 0.5}`;
   must(node, `server setblock ${computer.replaceAll(",", " ")} computercraft:computer_normal[facing=south]; `
     + `wait 5t; use ${computer}; wait 20t; type lua; key enter; wait 5t; type p = peripheral.find("led_panel"); `
-    + `key enter; type p.setColour("blue"); key enter; wait 30t; key escape; ${camera}; wait 5t`);
+    + `key enter; type p.setColor("blue"); key enter; wait 30t; key escape; ${camera}; wait 5t`);
   const blue = must(node, `pixels blue=${strip}`).blue;
   must(node, `camera reset; use ${computer}; wait 10t; `
-    + "type for i = 1, 60 do p.setColour(math.floor(os.clock() / 0.35) % 2 == 0 and \"red\" or \"blue\") "
+    + "type for i = 1, 60 do p.setColor(math.floor(os.clock() / 0.35) % 2 == 0 and \"red\" or \"blue\") "
     + "sleep(0) end; key enter; "
     + `key escape; wait 2t; ${camera}; wait 3t`);
-  const colours = must(node, `sample pixels s=${strip} every ${COMPUTER_FRAME_TICKS}t x${COMPUTER_FRAMES}`).rows
+  const colors = must(node, `sample pixels s=${strip} every ${COMPUTER_FRAME_TICKS}t x${COMPUTER_FRAMES}`).rows
     .map((row) => (shows(row.s, "r") ? "r" : "b"));
   const near = (step) => `@${column + 0.5},${y + 0.05},${run[3 - step] + 0.5} r=0.04`;
   const pixels = must(node, `camera reset; wait ${COMPUTER_LOOP_END}t; use ${computer}; wait 10t; `
@@ -899,12 +899,12 @@ function checkComputer(node) {
     : most));
   const breathing = { first: brightest("first"), second: brightest("second") };
   must(node, "camera reset");
-  const changes = colours.flatMap((colour, frame) => (frame > 0 && colour !== colours[frame - 1] ? [frame] : []));
+  const changes = colors.flatMap((color, frame) => (frame > 0 && color !== colors[frame - 1] ? [frame] : []));
   const nearest = Math.min(...changes.slice(1).map((frame, i) => (frame - changes[i]) * COMPUTER_FRAME_TICKS));
   expect(shows(blue, "b") && changes.length > 0 && nearest >= COMPUTER_PACE && shows(pixels.first, "r")
     && shows(pixels.second, "g") && shows(breathing.first, "r") && shows(breathing.second, "g"),
-    "a computer turns a panel's run blue, changes its colour at most once a second, and colours it strip by strip",
-    `drawn ${rgb(blue)}; colours ${colours.join("")}, changes at least ${nearest} ticks apart; strips drawn `
+    "a computer turns a panel's run blue, changes its color at most once a second, and colors it strip by strip",
+    `drawn ${rgb(blue)}; colors ${colors.join("")}, changes at least ${nearest} ticks apart; strips drawn `
       + `${rgb(pixels.first)} and ${rgb(pixels.second)}, breathing ${rgb(breathing.first)} and `
       + `${rgb(breathing.second)}`);
 }
@@ -980,7 +980,7 @@ const LOW_DRAWN = 0.7;
 const GLOWS_APART = 2;
 
 // A strip is drawn at full brightness, however dark round it, and nearly so at a dim glow: warm white strips laid on
-// grey concrete at midnight, far from every other check's lights, one glowing full as laid, one mid and one low, the
+// gray concrete at midnight, far from every other check's lights, one glowing full as laid, one mid and one low, the
 // first drawn as bright as by day and the dim ones not much darker.
 function checkGlows(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
@@ -1011,7 +1011,7 @@ const WEAKEST_DUST = 15;
 const DIMMER_LIGHT_FALLS = 35;
 
 // A run a redstone dimmer lights is painted no dimmer than one glowing low, however weak the signal, while its light
-// follows the signal down (docs/plan.md 5, Jan, 23 Nov 2026): a red run of four on grey concrete at midnight, its
+// follows the signal down (docs/plan.md 5, Jan, 23 Nov 2026): a red run of four on gray concrete at midnight, its
 // panel set to dimmer and fed signal 1 through a line of dust from a block of redstone, then signal 15 from a block of
 // redstone beside it, its strip and the floor beside it read from above each time. Painted at the signal's share, as to
 // 0.1.0-alpha.4, the run at signal 1 was drawn nearly black.
@@ -1039,27 +1039,27 @@ function checkDimmer(node) {
       + `${rgb(weak.floor)} and ${rgb(strong.floor)}`);
 }
 
-// Where the settings check's slider of the coloured light's reach stands once clicked at its middle, in blocks: half
+// Where the settings check's slider of the colored light's reach stands once clicked at its middle, in blocks: half
 // way from 1 to 12, 6.5, rounded up.
 const SETTINGS_REACH = 7;
 // How much of the labels the settings check saw on its way it says when it fails, in characters.
 const SEEN_SHOWN = 600;
 
 // The widget of a screen, among the rows Blockpilot's screen lists, whose label matches, or nothing.
-function widgetLabelled(screen, pattern) {
+function widgetLabeled(screen, pattern) {
   return (screen.rows ?? []).find((widget) => pattern.test(widget.label ?? ""));
 }
 
 // A player's own settings open from the mod list (docs/plan.md 4.6, Jan, 23 Nov 2026): from the pause menu, Mods, then
 // Glowline (from 26.3 its row says "Mod Glowline with version ..."), then its Config button opens Glowline's settings,
-// whose slider of the coloured light's reach, clicked at its middle, stands at 7 blocks, says so and keeps it in
+// whose slider of the colored light's reach, clicked at its middle, stands at 7 blocks, says so and keeps it in
 // config/glowline-client.json; Done goes back to the mod list. The reach is put back to the default after.
 function checkSettings(node) {
   const seen = [];
   const press = (pattern) => {
     const screen = must(node, "screen");
     seen.push((screen.rows ?? []).map((row) => row.label));
-    const widget = widgetLabelled(screen, pattern);
+    const widget = widgetLabeled(screen, pattern);
     if (widget) {
       must(node, `click ${widget.key}; wait 20t`);
     }
@@ -1068,11 +1068,11 @@ function checkSettings(node) {
   try {
     must(node, "key press escape; wait 20t");
     const found = [/^Mods$/, /^(Mod )?Glowline\b/, /^Config$/].map(press);
-    const slider = widgetLabelled(must(node, "screen"), /^Coloured light reach/);
+    const slider = widgetLabeled(must(node, "screen"), /^Colored light reach/);
     if (slider) {
       must(node, `click ${slider.key}; wait 10t`);
     }
-    const moved = slider && widgetLabelled(must(node, "screen"), /^Coloured light reach/);
+    const moved = slider && widgetLabeled(must(node, "screen"), /^Colored light reach/);
     const file = join(nodeDir(node), "run", "config", "glowline-client.json");
     const kept = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
     const done = press(/^Done$/);
@@ -1308,8 +1308,8 @@ function checkReel(node) {
   const walk = Array.from({ length: REEL_WALK }, (_, step) => row + step);
   const strips = () => walk.map((at) => {
     const strip = stripIn(must(node, `block ${column},${y},${at}`));
-    const colour = strip && must(node, `nbt ${column},${y},${at} path=colour`).value;
-    return strip && `${strip.path}${strip.cuts.length ? " cut" : ""} ${colour}`;
+    const color = strip && must(node, `nbt ${column},${y},${at} path=colour`).value;
+    return strip && `${strip.path}${strip.cuts.length ? " cut" : ""} ${color}`;
   });
   const carried = () => (must(node, "inv").rows ?? []).filter((held) => held.item === red)
     .reduce((sum, held) => sum + (held.count ?? 1), 0);
@@ -1344,7 +1344,7 @@ const CHEVRON_WING_HEIGHT = 1.25 / 16;
 const CHEVRON_BRIGHTER = 40;
 
 // Every eighth strip a light reel lays carries a chevron pointing back along its trail (docs/plan.md 6): at midnight,
-// on grey concrete, a player walks south with a laying reel, and beside the eighth strip a wing of its chevron glows
+// on gray concrete, a player walks south with a laying reel, and beside the eighth strip a wing of its chevron glows
 // where the floor beside the seventh, which carries none, stays dark, as a player looking down sees.
 function checkChevron(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
@@ -1380,8 +1380,8 @@ const BESIDE_STRIP = [6 / 16, 10 / 16];
 // high enough to see them all, the farthest a block off.
 const HALO_CAMERA_HEIGHT = 3;
 
-// A run a panel lights casts a soft halo of its colour on the floor round it (docs/plan.md 4.6): a red run at midnight
-// on grey concrete, looked straight down on, and the floor a pixel either side of a strip, west and east alike, is
+// A run a panel lights casts a soft halo of its color on the floor round it (docs/plan.md 4.6): a red run at midnight
+// on gray concrete, looked straight down on, and the floor a pixel either side of a strip, west and east alike, is
 // drawn redder than the floor past the halo's reach.
 function checkHalo(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
@@ -1401,8 +1401,8 @@ function checkHalo(node) {
     `floor west of a strip drawn ${rgb(pixels.west)}, east ${rgb(pixels.east)}, past the halo ${rgb(pixels.far)}`);
 }
 
-// A run no panel lights glows in its own colour all the same, still and full (docs/plan.md 4.6): four red strips laid
-// with no panel beside them, at midnight on grey concrete, looked straight down on, and the floor a pixel either side
+// A run no panel lights glows in its own color all the same, still and full (docs/plan.md 4.6): four red strips laid
+// with no panel beside them, at midnight on gray concrete, looked straight down on, and the floor a pixel either side
 // of a strip, west and east alike, is drawn redder than the floor past the halo's reach, as round a run a panel
 // lights. A panel set to blue put beside it takes the run over, its halo blue and no longer red; broken as a
 // player breaks it (a plain setblock skips what a block does as it goes from 1.21.5), the run glows red once more.
@@ -1421,7 +1421,7 @@ function checkLooseHalo(node) {
   const look = `camera at ${column + 0.5},${y + HALO_CAMERA_HEIGHT},${between} look ${column + 0.5},${y},${between}; `
     + "wait 20t";
   const pixels = must(node, `${look}; pixels west=${west} east=${east} far=${floor(PAST_HALO, run[2] + 0.5)}`);
-  const panelled = must(node, `server setblock ${panel} ${MOD_ID}:led_panel[face=floor,facing=north]`
+  const paneled = must(node, `server setblock ${panel} ${MOD_ID}:led_panel[face=floor,facing=north]`
     + `{colour:"blue"}; wait 60t; pixels west=${west}`).west;
   const again = must(node, `server setblock ${panel} minecraft:air destroy; wait 60t; pixels west=${west}`).west;
   must(node, "camera reset; server time set 1000");
@@ -1429,9 +1429,9 @@ function checkLooseHalo(node) {
   const lit = (side) => redness(side) >= redness(pixels.far) + HALO_REDDER;
   expect(lit(pixels.west) && lit(pixels.east), "a red run no panel lights casts a red halo on the floor either side",
     `floor west of a strip drawn ${rgb(pixels.west)}, east ${rgb(pixels.east)}, past the halo ${rgb(pixels.far)}`);
-  expect(panelled.b > panelled.r && lit(again),
+  expect(paneled.b > paneled.r && lit(again),
     "a panel set to blue takes that run over, its halo blue and not red, and taken away leaves it red again",
-    `floor west of a strip drawn ${rgb(panelled)} with the panel, ${rgb(again)} once it is gone`);
+    `floor west of a strip drawn ${rgb(paneled)} with the panel, ${rgb(again)} once it is gone`);
 }
 
 // How far east and north of the player the halo spread check's runs lie, in blocks, on a site of their own; how much
@@ -1453,13 +1453,13 @@ const BEND_FAR = 1.5;
 
 // A run's halo spreads past its strip's block onto the floor beside it, where the floor goes on, and past the run's
 // end, fading out softly, round a bend's outer corner as well as its inner one, but never out over a drop (docs/plan.md
-// 4.6, Jan, 6 Dec 2026): three red runs a panel lights, at midnight on grey concrete, one in the open, one along a drop
+// 4.6, Jan, 6 Dec 2026): three red runs a panel lights, at midnight on gray concrete, one in the open, one along a drop
 // a block deep and one bending round from south to east, each looked straight down on. Beside the first, the floor a
 // quarter block past the strip's block, and half a block past the run's end, are drawn redder than the floor past the
 // halo's reach; beside the second, the drop's floor is drawn no redder than it is past it; and the floor in the third's
 // outer corner, across from both its bars, is drawn redder than past its halo, and the floor inside its corner, which
 // the halos of the strips either side of the bend both reach, no redder than beside a straight stretch of it, as it is
-// lit once and not twice. Luminel's light would colour all of them, so it plays without Luminel.
+// lit once and not twice. Luminel's light would color all of them, so it plays without Luminel.
 function checkHaloSpread(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [cx, cz] = [x + HALO_SPREAD_EAST, z - HALO_SPREAD_NORTH];
@@ -1539,7 +1539,7 @@ function checkJunction(node) {
       + `${cz + 1}; wait 20t; pixels arm=${bar(tee + 0.5, cz + 0.8)} gap=${bar(tee + 0.5, cz + 0.2)} `
       + `branch=${bar(tee + 0.5, cz + 2.5)} far=${bar(cx + 4.5, cz + 0.5)}`);
     expect(shows(pixels.arm, "r") && shows(pixels.branch, "r") && shows(pixels.far, "r")
-      && pixels.gap.g >= pixels.arm.g + SEEN_IN_COLOUR,
+      && pixels.gap.g >= pixels.arm.g + SEEN_IN_COLOR,
     "a T in a run is drawn with an arm out to each strip it joins, none at its bare side, and lit out along its branch",
     `the T's arm drawn ${rgb(pixels.arm)}, its bare side ${rgb(pixels.gap)}, the branch's far strip `
       + `${rgb(pixels.branch)}, the run's far end ${rgb(pixels.far)}`);
@@ -1567,7 +1567,7 @@ const FAR_HALO_PIXEL = 0.004;
 const FAR_HALO_SHOWN = 0.9;
 
 // A run's halo shows from far off, not in stripes where the depth can no longer tell it from its floor: a red run no
-// panel lights, at midnight on grey concrete, its halo first seen close by, as loose-halo sees it, then looked at from
+// panel lights, at midnight on gray concrete, its halo first seen close by, as loose-halo sees it, then looked at from
 // 100 blocks off and 60 degrees up through a narrow lens, and the floor a pixel either side of its strips' bars drawn
 // redder than the floor past its end, past the halo's reach, at nine in ten of the pixels read along them.
 function checkFarHalo(node) {
@@ -1675,7 +1675,7 @@ function cornerAt(node, [x, y, z]) {
 // the corner strips beside it, all four one run lying straight along the edge; a red LED panel on the ceiling at the
 // cove's end lights them red, as a player sees them in the corner, where they showed their own warm white before, as
 // bright from below as a strip's face turned up. With Luminel, the cove's red light, cast a little way out of its
-// corner (docs/plan.md 4.6, decision 17), colours the wall a block under it and the ceiling a block out from it, which
+// corner (docs/plan.md 4.6, decision 17), colors the wall a block under it and the ceiling a block out from it, which
 // a light cast from the corner itself reached at a grazing angle.
 function checkCorner(node, brought) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
@@ -1711,7 +1711,7 @@ function checkCorner(node, brought) {
   const redness = (region) => region.r - region.g;
   if (luminelDraws(node, brought)) {
     expect(redness(lit.wall) >= COVE_LIT_REDDER && redness(lit.ceiling) >= COVE_LIT_REDDER,
-      "with Luminel, a red cove's light colours the wall a block under it and the ceiling a block out from it",
+      "with Luminel, a red cove's light colors the wall a block under it and the ceiling a block out from it",
       `the wall drawn ${rgb(lit.wall)}, the ceiling ${rgb(lit.ceiling)}`);
   }
 }
@@ -1784,7 +1784,7 @@ function besideLightBlueRun(node, column, y, row) {
     + `wait 20t; pixels floor=@${column - 0.5},${y + ON_FLOOR},${middle} r=0.1`).floor;
 }
 
-// With Luminel installed, a run casts real coloured light on its surroundings, far beyond its halo (docs/plan.md 4.6,
+// With Luminel installed, a run casts real colored light on its surroundings, far beyond its halo (docs/plan.md 4.6,
 // decision 15): at midnight, under a stone ceiling, a run of strips lying on the ceiling, lit red by its panel, lights
 // the white concrete floor three blocks below it red, as a player sees it there, and lit white, white; and so it does
 // seen looking down at the floor beside the run, the run and its panel out of view overhead, where the light first went
@@ -1826,7 +1826,7 @@ function checkLuminel(node) {
     `floor a block beside the run drawn ${rgb(lightBlue)}`);
 }
 
-// With Luminel installed, a run no panel lights casts the light of its own colour far beyond its halo all the same
+// With Luminel installed, a run no panel lights casts the light of its own color far beyond its halo all the same
 // (docs/plan.md 4.6): at midnight, under a stone ceiling, a run of red strips lying on the ceiling with no panel lights
 // the white concrete floor three blocks below it red, as a player sees it there, and the same run laid in white, white.
 function checkLooseLuminel(node) {
@@ -1834,8 +1834,8 @@ function checkLooseLuminel(node) {
   const [column, row] = [x - LUMINEL_WEST, z + LOOSE_ROOM_SOUTH];
   const ceiling = y + CEILING_HEIGHT;
   const [west, east, north, south] = [column - 4, column + 4, row - 4, row + 7];
-  const lay = (colour) => [0, 1, 2, 3].map((along) => `server setblock ${column} ${ceiling - 1} ${row + along} `
-    + `${STRIP}[path=${CEILING_PATH}]{colour:"${colour}"}`).join("; ");
+  const lay = (color) => [0, 1, 2, 3].map((along) => `server setblock ${column} ${ceiling - 1} ${row + along} `
+    + `${STRIP}[path=${CEILING_PATH}]{colour:"${color}"}`).join("; ");
   must(node, `server fill ${west} ${y - 1} ${north} ${east} ${y - 1} ${south} minecraft:white_concrete; `
     + `server fill ${west} ${ceiling} ${north} ${east} ${ceiling} ${south} minecraft:stone; ${lay("red")}; `
     + `server tp @p ${column + 2.5} ${y} ${row + 5.5} 180 30; server time set 18000; wait 60t`);
@@ -1863,9 +1863,9 @@ function threeRunRoom(node, west, north, y) {
   must(node, `server fill ${west} ${y - 1} ${north} ${east} ${top} ${south} minecraft:white_concrete; `
     + `server fill ${west + 1} ${y} ${north + 1} ${east - 1} ${top - 1} ${south - 1} minecraft:air; `
     + `server fill ${west + 1} ${y - 1} ${north + 1} ${east - 1} ${y - 1} ${south - 1} minecraft:polished_andesite`);
-  for (const [colour, across] of [["red", 3], ["cyan", 5], ["orange", 7]]) {
+  for (const [color, across] of [["red", 3], ["cyan", 5], ["orange", 7]]) {
     must(node, `server fill ${west + across} ${y} ${north + 2} ${west + across} ${y} ${south - 2} `
-      + `${STRIP}[path=0]{colour:"${colour}"}`);
+      + `${STRIP}[path=0]{colour:"${color}"}`);
   }
   must(node, `server tp @p ${west + 5.5} ${y} ${south - 0.7} 180 0; server time set 18000; wait 80t; `
     + `camera at ${west + 5.5},${y + 2.2},${south - 0.6} look ${west + 5.5},${y + 1.5},${north + 1}; wait 40t`);
@@ -1873,9 +1873,9 @@ function threeRunRoom(node, west, north, y) {
   return `west=${wall(west + 1.01)} east=${wall(east - 0.01)}`;
 }
 
-// With Luminel installed, three runs with no panel colour the walls nearest them, as Jan expects (19 Nov 2026): in the
+// With Luminel installed, three runs with no panel color the walls nearest them, as Jan expects (19 Nov 2026): in the
 // three runs' room, the west wall red and the east wall orange, from the middle of the room, and neither wall washed
-// out towards white. Luminel's light to 0.1.0-alpha.10, fading little over its reach and three times the game light's
+// out toward white. Luminel's light to 0.1.0-alpha.10, fading little over its reach and three times the game light's
 // brightness, drew both walls cream: the west 229,206,179, the east 229,219,168; 0.1.0-alpha.11's, the look Jan chose,
 // 90,55,53 and 90,73,46 on 26.3-neoforge, 1.21.11-neoforge and 26.3-fabric alike.
 function checkLuminelWalls(node) {
@@ -1887,22 +1887,22 @@ function checkLuminelWalls(node) {
   expect(share(walls.west, "r") - share(walls.west, "g") >= WALL_REDDER
       && share(walls.east, "r") - share(walls.east, "b") >= WALL_ORANGER
       && Math.max(brightest(walls.west), brightest(walls.east)) <= WALL_UNWASHED,
-    "with Luminel, three runs no panel lights colour the walls nearest them: the west red, the east orange, not white",
+    "with Luminel, three runs no panel lights color the walls nearest them: the west red, the east orange, not white",
     `west wall drawn ${rgb(walls.west)}, east ${rgb(walls.east)}`);
 }
 
 // How far west of the player the walls check's room lies, in blocks, clear of every other Luminel check's room.
 const WALLS_ROOM_WEST = 100;
 // How far south of the player the reach check's room of three runs lies, in blocks, beyond the reach of the walls
-// check's runs; how far it sets a full glow's coloured light to reach, in blocks; and how much more of the west wall's
+// check's runs; how far it sets a full glow's colored light to reach, in blocks; and how much more of the west wall's
 // light must then be red than green, as a share of all its light, than at 12 blocks, the runs' own light's: about half
 // what was seen, 0.18 to 0.34 on 1.21.11-neoforge with Luminel's alpha.17 release candidate (23 Nov 2026).
 const REACH_ROOM_SOUTH = 40;
 const SHORT_REACH = 6;
 const REACH_REDDER = 0.08;
 
-// A player sets the coloured light to reach shorter with /glowline reach, so runs lying near each other mix their
-// colours less (docs/plan.md 4.6, Jan, 23 Nov 2026): in the three runs' room, the west wall beside the red run, with
+// A player sets the colored light to reach shorter with /glowline reach, so runs lying near each other mix their
+// colors less (docs/plan.md 4.6, Jan, 23 Nov 2026): in the three runs' room, the west wall beside the red run, with
 // the cyan and orange runs' light reaching it less, is redder at a reach of 6 blocks, a player's default, than at 12,
 // as far as the strips' own light. What the command answers in the chat is not read here: Blockpilot sees what the
 // client adds to the chat only since 1.4.2, and the settings check reads the same words on the slider. The reach is
@@ -1916,7 +1916,7 @@ function checkLightReach(node) {
     const short = at(SHORT_REACH);
     const redness = (region) => (region.r - region.g) / (region.r + region.g + region.b);
     expect(redness(short.west) >= redness(whole.west) + REACH_REDDER,
-      "/glowline reach 6 has the runs' coloured light reach shorter, so the wall beside the red run is redder",
+      "/glowline reach 6 has the runs' colored light reach shorter, so the wall beside the red run is redder",
       `the west wall drawn ${rgb(whole.west)} at ${CHECKS_REACH} blocks, ${rgb(short.west)} at ${SHORT_REACH}; the `
         + `east ${rgb(whole.east)} and ${rgb(short.east)}`);
   } finally {
@@ -1928,7 +1928,7 @@ function checkLightReach(node) {
 const WALL_REDDER = 0.1;
 // How much more of the east wall's light is red than blue, beside the orange run, as a share: today 0.10, chosen 0.21.
 const WALL_ORANGER = 0.16;
-// The brightest a channel of either wall may be drawn, out of 255, so its colour is not washed out towards white: today
+// The brightest a channel of either wall may be drawn, out of 255, so its color is not washed out toward white: today
 // 229, chosen 90, the game light alone 81.
 const WALL_UNWASHED = 200;
 
@@ -1975,16 +1975,16 @@ const LONG_RUN_REACH = 64;
 const LONG_RUN_TICKS = 40;
 const LONG_RUN_CHANGE = 8;
 
-// With Luminel installed, a piece of a run's light runs from its colour at one end to its colour at the other
+// With Luminel installed, a piece of a run's light runs from its color at one end to its color at the other
 // (docs/plan.md 4.6): at midnight, a run of two red strips and then two blue on the ground a block from a white wall,
 // with no panel, one piece of light, lights the wall beside its red end red and beside its blue end blue, where one
-// light of the piece's average colour drew the wall the same purple beside both ends.
+// light of the piece's average color drew the wall the same purple beside both ends.
 function checkLuminelGradient(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [west, row] = [Math.max(x, 0) + GRADIENT_EAST, z + GRADIENT_SOUTH];
   const east = west + 3;
-  const lay = (from, to, colour) => `server fill ${from} ${y} ${row + 1} ${to} ${y} ${row + 1} `
-    + `${STRIP}[path=${ACROSS_THE_TOP}]{colour:"${colour}"}`;
+  const lay = (from, to, color) => `server fill ${from} ${y} ${row + 1} ${to} ${y} ${row + 1} `
+    + `${STRIP}[path=${ACROSS_THE_TOP}]{colour:"${color}"}`;
   must(node, `server tp @p ${west + 1.5} ${y} ${row + 6.5} 180 0; wait 20t; `
     + `server fill ${west - 3} ${y - 1} ${row - 1} ${east + 3} ${y - 1} ${row + 5} minecraft:gray_concrete; `
     + `server fill ${west - 3} ${y} ${row} ${east + 3} ${y + 3} ${row} minecraft:white_concrete; `
@@ -2025,15 +2025,15 @@ const CAP_FILLER_REACH = 32;
 const CAP_FILLERS_UNDER = 3;
 const CAPPED_CAMERA_HEIGHT = 3;
 const CAPPED_BESIDE = 1.25;
-// How much redder, 0-255 of red over green, the grey floor beside the run must be drawn while Luminel draws the run's
-// light than once Luminel leaves it out: Luminel lights a grey surface in the surface's own colour, more weakly than
+// How much redder, 0-255 of red over green, the gray floor beside the run must be drawn while Luminel draws the run's
+// light than once Luminel leaves it out: Luminel lights a gray surface in the surface's own color, more weakly than
 // white, and past the halo's reach its red light reads 20.1 to 21.1 redder than none (1.21.11-neoforge, 26.3-fabric and
 // 1.21.1-fabric with Luminel 0.1.0-alpha.25, 6 Dec 2026; about 36 half a block out, 16 Nov 2026), where a light
 // Luminel went on drawing past its cap would leave it as red: half that.
 const CAPPED_LIT_REDDER = 10;
 
 // With Luminel installed, a run whose light Luminel leaves out keeps its halo (docs/plan.md 4.6, decision 15): a red
-// run on grey concrete at midnight, lit by Luminel, is then pushed past Luminel's cap by a grid of its test lights
+// run on gray concrete at midnight, lit by Luminel, is then pushed past Luminel's cap by a grid of its test lights
 // hung in the ground round the camera, every one ranking above the run's light though none lights anything in view;
 // the floor beside the run past its halo's reach, lit red while Luminel drew the run, goes dark, and the floor two
 // pixels east of a strip is drawn redder than it, the run's halo back, where it first showed neither light nor halo.
@@ -2072,7 +2072,7 @@ function checkCapped(node) {
 // how many client ticks it reads the floor beside a strip for, once a tick, as Luminel's light returns: past the three
 // ticks Luminel fades a light in over, and the frame the halo follows it by; and how much redder, 0-255 of red, that
 // floor may be drawn at any of those ticks than the redder of the halo alone and the light alone, for the readings' own
-// noise of a point or two. Drawn before Luminel's light, the halo was taken for the floor's own colour and lit, and
+// noise of a point or two. Drawn before Luminel's light, the halo was taken for the floor's own color and lit, and
 // faded as the panel was drawn, it lagged a frame behind the light; the edge read 104 with the halo alone, 174 to 176
 // with the light alone and 188 to 194 a tick as they crossed (1.21.11- and 26.3-neoforge; 143, 176 and 200 on
 // 1.21.1-fabric, whose spot falls nearer the strip); drawn over the light and faded then, never more than 2.4 above the
@@ -2100,7 +2100,7 @@ const CROSSFADE_UNDER = 2.5;
 const CROSSFADE_ACROSS = -0.25;
 
 // With Luminel installed, a run's halo and its light cross-fade without a flash or a dip (docs/plan.md 4.5, 4.6,
-// decision 15): a red run on grey concrete at midnight, pushed past Luminel's cap by its test lights hung in the
+// decision 15): a red run on gray concrete at midnight, pushed past Luminel's cap by its test lights hung in the
 // ground, as the capped check does, so it shows its halo alone; then the test lights are taken away and Luminel's light
 // returns, fading in as the halo fades out, and the floor a quarter block west of a strip's block, read every tick, is
 // never drawn much redder than with the halo alone or, once the light is back, with the light alone, nor much darker
@@ -2161,7 +2161,7 @@ const HANDOVER_DARK_NEAR = 2;
 const HANDOVER_BORDER_SOUTH = 104;
 const SECTION_BLOCKS = 16;
 
-// A run changing hands keeps its halo and its light (docs/plan.md 4.6): a red run no panel lights, at midnight on grey
+// A run changing hands keeps its halo and its light (docs/plan.md 4.6): a red run no panel lights, at midnight on gray
 // concrete, taken over by a red panel placed beside it, and the floor a pixel west of a strip, read every tick, never
 // much darker nor much redder than settled before and after; switched dark, the floor dark again soon, its light not
 // held; lit again and broken, the run loose again, and that floor never much redder. With Luminel, its light goes on
@@ -2242,7 +2242,7 @@ const HAZE_DARKER = 0.5;
 // With Luminel installed, a dim room keeps its textures under a run's light (docs/plan.md 4.6, decision 15): in a
 // closed stone room at midnight, at the Moody brightness, a red run on the floor at a low glow, giving off light of
 // level 5, lights the black concrete a block west of it and the white a block east, and the black is drawn far darker
-// than the white, where a light kept its own colour and strength on every surface of a dim room and drew both alike, a
+// than the white, where a light kept its own color and strength on every surface of a dim room and drew both alike, a
 // flat red fog. The brightness setting is put back after.
 function checkHaze(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
@@ -2272,28 +2272,28 @@ function checkHaze(node) {
   }
 }
 
-// How far south of the player the ghost colour check's run lies, in blocks, as far west as the Luminel check's room
+// How far south of the player the ghost color check's run lies, in blocks, as far west as the Luminel check's room
 // and beyond the haze check's room and its run's light; how far east of the run the ghost is shown, in blocks; and how
 // much redder, 0-255 of red over green, a warm white ghost may be drawn beside the run lit red than once it is dark,
-// for the ghost to keep its own colour. Drawn before Luminel laid its light on 26.3, the ghost was lit as the floor
+// for the ghost to keep its own color. Drawn before Luminel laid its light on 26.3, the ghost was lit as the floor
 // beneath: 23.7 red over green with the run dark, 92 with it lit red (206.4,182.7,143.5 and 186.1,94.1,124.1 on
 // 26.3-neoforge with Luminel 0.1.0-alpha.6, 17 Nov 2026); drawn over that light, 22.3 and 22.9 (201.2,178.9,140.8 and
 // 201.6,178.7,140.8). And how bright, 0-255 of green, the ghost must be drawn beside the dark run for it to be drawn
 // at all: about 179 where it is, the black concrete beneath about 20 where it is drawn nowhere, as where its drawing
 // over the light failed, which drew both readings alike.
-const GHOST_COLOUR_SOUTH = 72;
+const GHOST_COLOR_SOUTH = 72;
 const GHOST_ASIDE = 2;
 const GHOST_TINTED = 20;
 const GHOST_SHOWN = 100;
 
-// With Luminel installed, the laying ghost keeps its own colour beside a coloured run (docs/plan.md 4.6, decision 15):
+// With Luminel installed, the laying ghost keeps its own color beside a colored run (docs/plan.md 4.6, decision 15):
 // at midnight, on black concrete, a player holding a warm white strip looks at the floor two blocks east of a run that
 // its panel lights red, the HUD hidden, and the ghost there is drawn about as red as once the panel is taken away, the
 // run then glowing its strips' own warm white, for which Luminel draws no light; and it is drawn then, bright over the
 // black floor.
-function checkGhostColour(node) {
+function checkGhostColor(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const [column, row] = [x - LUMINEL_WEST, z + GHOST_COLOUR_SOUTH];
+  const [column, row] = [x - LUMINEL_WEST, z + GHOST_COLOR_SOUTH];
   const end = row + 3;
   const ghostAt = column + GHOST_ASIDE;
   const panel = `${column + 1} ${y} ${row}`;
@@ -2310,7 +2310,7 @@ function checkGhostColour(node) {
     expect(dark.g >= GHOST_SHOWN, "with Luminel, the laying ghost is drawn",
       `the floor where the ghost is shown drawn ${rgb(dark)} beside the run dark, the bare black floor about 20 green`);
     expect(redness(lit) <= redness(dark) + GHOST_TINTED,
-      "with Luminel, a warm white ghost beside a red run keeps its own colour, not lit red by the run's light",
+      "with Luminel, a warm white ghost beside a red run keeps its own color, not lit red by the run's light",
       `the ghost drawn ${rgb(lit)} beside the run lit red, ${rgb(dark)} beside it dark`);
   } finally {
     send(node, "?server time set 1000");
@@ -2318,9 +2318,9 @@ function checkGhostColour(node) {
 }
 
 // How far south of the player the ghost on glass check's floor lies, in blocks, as far west as the Luminel check's room
-// and beyond the ghost colour check's run and its light; and how much bluer, 0-255 of blue over red, a warm white ghost
+// and beyond the ghost color check's run and its light; and how much bluer, 0-255 of blue over red, a warm white ghost
 // held on light blue stained glass may be drawn than the same ghost held on black concrete beside it, for it to show
-// in front of the glass in its own colour: written into the quads Luminel draws ahead of translucent blocks, it showed
+// in front of the glass in its own color: written into the quads Luminel draws ahead of translucent blocks, it showed
 // behind the glass, tinted by it, 55.6 and 57.4 bluer (139.4,131.7,131.5 on 1.21.11-neoforge and 139.4,131.8,133.3 on
 // 26.3-neoforge, against 209.4,186.9,145.9 on the concrete, Luminel 0.1.0-alpha.8, 17 Nov 2026); written into the
 // overlay Luminel draws once those blocks are, 5.3, 5.5 and 4.0 (213.8,192.1,155.6 on 1.21.11-neoforge,
@@ -2328,7 +2328,7 @@ function checkGhostColour(node) {
 const GHOST_GLASS_SOUTH = 92;
 const GHOST_GLASS_BLUER = 30;
 // How much bluer, 0-255 of blue over red, the chevron of a strip glowing full on light blue stained glass may be drawn
-// than that of one on black concrete beside it, for it to show in front of the glass in the strip's own colour: in the
+// than that of one on black concrete beside it, for it to show in front of the glass in the strip's own color: in the
 // overlay Luminel draws once translucent blocks are, 0 (255,226,176 on both, 1.21.11-neoforge, Luminel 0.1.0-alpha.8,
 // 17 Nov 2026), and handed over on purpose as lying on faces, into the quads Luminel draws ahead of those blocks, 60
 // (188,182,169 on the glass); and how bright, 0-255 of green, the one on the concrete must be drawn for it to be drawn
@@ -2369,7 +2369,7 @@ function drawnOverLuminelsLight(node) {
 }
 
 // With Luminel installed, the laying ghost held on stained glass, and a chevron lying on it, show in front of it in
-// their own colours (docs/plan.md 4.6, decision 15): at midnight, on black concrete, a player holding a warm white
+// their own colors (docs/plan.md 4.6, decision 15): at midnight, on black concrete, a player holding a warm white
 // strip looks at the top of a block of light blue stained glass, then at the top of a block of black concrete beside
 // it, the HUD hidden, and the ghost on the glass is drawn about as warm as the one on the concrete, not behind the
 // glass, tinted blue by it; and it is drawn on the concrete, bright over the black. Then, holding nothing, a strip
@@ -2404,26 +2404,26 @@ function checkGhostGlass(node) {
     expect(onBlack.g >= GHOST_SHOWN, "with Luminel, the laying ghost is drawn",
       `the ghost held on black concrete drawn ${rgb(onBlack)}, the bare black floor about 3 green`);
     expect(blueness(onGlass) <= blueness(onBlack) + GHOST_GLASS_BLUER,
-      "with Luminel, a warm white ghost held on stained glass shows in front of it in its own colour, not behind it",
+      "with Luminel, a warm white ghost held on stained glass shows in front of it in its own color, not behind it",
       `the ghost drawn ${rgb(onGlass)} held on light blue stained glass, ${rgb(onBlack)} held on black concrete`);
     expect(chevronOnBlack.g >= CHEVRON_SHOWN, "with Luminel, a strip's chevron is drawn",
       `a wing of the chevron on black concrete drawn ${rgb(chevronOnBlack)}`);
     expect(blueness(chevronOnGlass) <= blueness(chevronOnBlack) + CHEVRON_GLASS_BLUER,
-      "with Luminel, a chevron on stained glass shows in front of it in its strip's own colour, not behind it",
+      "with Luminel, a chevron on stained glass shows in front of it in its strip's own color, not behind it",
       `a wing drawn ${rgb(chevronOnGlass)} on light blue stained glass, ${rgb(chevronOnBlack)} on black concrete`);
   } finally {
     send(node, "?camera reset; ?server time set 1000");
   }
 }
 
-// How far south of the player the panel colours check's floor lies, in blocks, as far west as the Luminel check's room
+// How far south of the player the panel colors check's floor lies, in blocks, as far west as the Luminel check's room
 // and beyond every other check's light; the swatches it reads on a panel lying on the floor facing north, each a tile's
-// middle as the block's own point, as PanelControls lays the paint drop's page out (light grey fourth along its third
+// middle as the block's own point, as PanelControls lays the paint drop's page out (light gray fourth along its third
 // row, cream second, green fifth along its first), with the name each reading goes by; and how far, 0-255 in any
 // channel, a swatch beside the red run the panel lights may be drawn from the same swatch once the run is broken, for
-// the face to keep its colours.
-const PANEL_COLOURS_SOUTH = 160;
-const PANEL_SWATCHES = [["grey", "light grey", 0.576, 0.668], ["cream", "cream", 0.274, 0.668],
+// the face to keep its colors.
+const PANEL_COLORS_SOUTH = 160;
+const PANEL_SWATCHES = [["gray", "light gray", 0.576, 0.668], ["cream", "cream", 0.274, 0.668],
   ["green", "green", 0.727, 0.172]];
 const SWATCH_KEPT = 12;
 // How bright, 0-255 of green, each of those swatches must be drawn with the run broken, for the check to read the
@@ -2433,13 +2433,13 @@ const SWATCHES_SEEN = 150;
 // FaceDrawing writes a face over Luminel's light, where Luminel's pull leaves the least depth between its layers.
 const PANEL_FAR = 14;
 
-// With Luminel installed, a panel's face keeps its colours beside the run it lights (docs/plan.md 4.6, decision 15):
-// at midnight, on black concrete, the light grey, cream and green swatches of a panel lighting a red run, seen from
+// With Luminel installed, a panel's face keeps its colors beside the run it lights (docs/plan.md 4.6, decision 15):
+// at midnight, on black concrete, the light gray, cream and green swatches of a panel lighting a red run, seen from
 // above and from 14 blocks up the same line with the HUD hidden and the player looking away, are drawn about as they
 // are once the run is broken, with no light round the panel.
-function checkPanelColours(node) {
+function checkPanelColors(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const [column, row] = [x - LUMINEL_WEST, z + PANEL_COLOURS_SOUTH];
+  const [column, row] = [x - LUMINEL_WEST, z + PANEL_COLORS_SOUTH];
   const panel = [column + 1, y, row];
   const look = `look ${column + 1.5},${y},${row + 0.5}`;
   const near = `camera at ${column + 1.5},${y + 1.2},${row + 1.1} ${look}`;
@@ -2450,13 +2450,13 @@ function checkPanelColours(node) {
       + `minecraft:black_concrete; server fill ${column} ${y} ${row} ${column} ${y} ${row + 3} ${STRIP}[path=0]; `
       + `server setblock ${panel.join(" ")} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}; `
       + `server tp @p ${column + 1.5} ${y} ${row + 6.5} 180 0; server time set 18000; wait 5t; ${near}; wait 40t`);
-    const lit = { near: swatchColours(node, panel) };
+    const lit = { near: swatchColors(node, panel) };
     must(node, `${far}; wait 20t`);
-    lit.far = swatchColours(node, panel);
+    lit.far = swatchColors(node, panel);
     must(node, `server fill ${column} ${y} ${row} ${column} ${y} ${row + 3} minecraft:air; wait 40t`);
-    const dark = { far: swatchColours(node, panel) };
+    const dark = { far: swatchColors(node, panel) };
     must(node, `${near}; wait 20t`);
-    dark.near = swatchColours(node, panel);
+    dark.near = swatchColors(node, panel);
     const off = (one, other) => Math.max(...["r", "g", "b"].map((channel) => Math.abs(one[channel] - other[channel])));
     const views = [["near", "from above"], ["far", `from ${PANEL_FAR} blocks`]];
     const told = views.map(([view, from]) => `${from}: ` + PANEL_SWATCHES.map(([key, name]) =>
@@ -2467,15 +2467,15 @@ function checkPanelColours(node) {
     expect(every((view, key) => dark[view][key].g >= SWATCHES_SEEN), "with Luminel, a panel's swatches are read",
       `with the run broken, ${seen}`);
     expect(every((view, key) => off(lit[view][key], dark[view][key]) <= SWATCH_KEPT),
-      "with Luminel, a panel's light grey, cream and green swatches beside the red run it lights keep their colours, "
+      "with Luminel, a panel's light gray, cream and green swatches beside the red run it lights keep their colors, "
         + "not relit by the run's light", `beside the run lit red, then with it broken, ${told}`);
   } finally {
     send(node, "?camera reset; ?server time set 1000");
   }
 }
 
-/** The colours a panel lying on the floor facing north shows at its swatches the check reads, by their names. */
-function swatchColours(node, [px, y, pz]) {
+/** The colors a panel lying on the floor facing north shows at its swatches the check reads, by their names. */
+function swatchColors(node, [px, y, pz]) {
   const replies = mustAll(node, PANEL_SWATCHES.map(([key, , across, down]) =>
     `pixels ${key}=@${px + across},${y + 0.07},${pz + down} r=0.02`).join("; "));
   return Object.fromEntries(PANEL_SWATCHES.map(([key]) => [key, replies.find((reply) => reply[key])[key]]));
@@ -2493,7 +2493,7 @@ const UNDERWATER_SOUTH = 44;
 const UNDERWATER_REDDER = 10;
 
 // On 26.3, where no light renderer draws, a run's halo shows through water as it always did (docs/plan.md 4.6): two
-// runs laid waterlogged in a pool on grey concrete at midnight, one lit red and one white, seen looking straight down,
+// runs laid waterlogged in a pool on gray concrete at midnight, one lit red and one white, seen looking straight down,
 // and the water over the floor a pixel east of a strip is drawn redder beside the red run than beside the white one,
 // though the light the strips give off is alike.
 function checkUnderwater(node) {
@@ -2501,9 +2501,9 @@ function checkUnderwater(node) {
   const [red, row] = [x - UNDERWATER_WEST, z + UNDERWATER_SOUTH];
   const white = red + 3;
   const end = row + 3;
-  const run = (column, colour) => `server fill ${column} ${y} ${row} ${column} ${y} ${end} `
+  const run = (column, color) => `server fill ${column} ${y} ${row} ${column} ${y} ${end} `
     + `${STRIP}[path=0,waterlogged=true]; `
-    + `server setblock ${column + 1} ${y} ${row} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"${colour}"}`;
+    + `server setblock ${column + 1} ${y} ${row} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"${color}"}`;
   must(node, `server fill ${red - 3} ${y - 1} ${row - 2} ${white + 4} ${y} ${end + 2} minecraft:gray_concrete; `
     + `server fill ${red - 2} ${y} ${row - 1} ${white + 3} ${y} ${end + 1} minecraft:water; `
     + `${run(red, "red")}; ${run(white, "white")}; server time set 18000; wait 40t`);
@@ -2546,7 +2546,7 @@ function checkLink(node) {
   const copied = must(node, `nbt ${copyAt} path=colour`).value;
   expect(shows(pixels.linked, "r") && copied === "red",
     "a panel's item links a run seven blocks off to a red panel, and a panel placed from it is red",
-    `the linked run drawn ${rgb(pixels.linked)}, the copy's colour ${copied}`);
+    `the linked run drawn ${rgb(pixels.linked)}, the copy's color ${copied}`);
 }
 
 // How long a run the far-off check lays, in strips: past the 64 blocks the game draws a block entity's renderer to by
@@ -2584,7 +2584,7 @@ function checkFarOff(node) {
 const WIDE_SOUTH = 18;
 
 // A wide panel placed from its item stands as two halves, west of a run, so only its right half touches the run; the
-// run is its own all the same: the red touched on its left half's colours draws it red, and the chase touched on its
+// run is its own all the same: the red touched on its left half's colors draws it red, and the chase touched on its
 // right half's modes sends light running along it, as a player sees; mined by its right half, both halves go.
 function checkWide(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
@@ -2642,7 +2642,7 @@ const GHOST_UNDERWATER_REDDER = 20;
 // The laying ghost shows under water too (docs/plan.md 3): a player on the rim of a pool a block deep, holding a red
 // strip and looking down through the water at its white concrete floor, the HUD hidden, sees a faint red strip where
 // theirs would lie, gone once they hold nothing. Drawn after the water, the ghost lay behind its surface, which hid it
-// as a block would. The crosshair, drawn inverted over the spot, would turn any colour there grey.
+// as a block would. The crosshair, drawn inverted over the spot, would turn any color there gray.
 function checkGhostUnderwater(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - 16, z + 40];
@@ -2709,14 +2709,14 @@ const CHECKS = {
   snaps: { run: checkSnaps, smoke: false, about: "a strip laid to join another snaps and glints; one on its own not" },
   shears: { run: checkShears, smoke: false, about: "shears near a joint cut both strips' ends there, with a snip" },
   mends: { run: checkMends, smoke: false, about: "shears on a cut joint mend it, with a snap and a glint" },
-  colours: { run: checkColours, smoke: false, about: "coloured strips keep their colours and are drawn in them" },
+  colors: { run: checkColors, smoke: false, about: "colored strips keep their colors and are drawn in them" },
   glows: { run: checkGlows, smoke: false,
     about: "a strip is drawn at full brightness at midnight, and nearly so glowing mid or low" },
   dimmer: { run: checkDimmer, smoke: false,
     about: "a run a weak redstone signal dims is painted as bright as a low glow, its light dimming further" },
   refused: { run: checkRefused, smoke: false, about: "a strip refused where nothing holds it thunks and puffs smoke" },
   scenarios: { run: checkScenarios, smoke: false, about: "every scenario plays in game as its file says, by a player" },
-  dyes: { run: checkDyes, smoke: false, about: "a dye used on a strip lays its whole run in that colour" },
+  dyes: { run: checkDyes, smoke: false, about: "a dye used on a strip lays its whole run in that color" },
   redstone: { run: checkRedstone, smoke: false, about: "a panel set to switch follows a lever beside it" },
   alarm: {
     run: checkAlarm, smoke: false, about: "a panel's armed alarm rings and turns its run orange-red near a monster",
@@ -2726,7 +2726,7 @@ const CHECKS = {
   },
   crafting: { run: checkCrafting, smoke: false, about: "strips, dyed strips and a panel are crafted from recipes" },
   controller: {
-    run: checkController, smoke: false, about: "a controller lights its run in the colour and glow touched",
+    run: checkController, smoke: false, about: "a controller lights its run in the color and glow touched",
   },
   clock: { run: checkClock, smoke: false, about: "a fast clock on a panel's long run costs next to nothing" },
   fades: {
@@ -2739,9 +2739,9 @@ const CHECKS = {
   perf: {
     run: checkPerf, smoke: false, about: "a moving mode on a long run costs the server nothing and remeshes nothing",
   },
-  halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its colour" },
+  halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its color" },
   "loose-halo": {
-    run: checkLooseHalo, smoke: false, about: "a run no panel lights casts a soft halo of its own colour all the same",
+    run: checkLooseHalo, smoke: false, about: "a run no panel lights casts a soft halo of its own color all the same",
   },
   junction: {
     run: checkJunction, smoke: false,
@@ -2767,7 +2767,7 @@ const CHECKS = {
   corner: {
     run: checkCorner, smoke: false,
     about: "clicks from the floor at a ceiling's edge, either face, lay a cove of corner strips, which a panel lights "
-      + "and, with Luminel, whose light colours the wall and ceiling beside it",
+      + "and, with Luminel, whose light colors the wall and ceiling beside it",
   },
   "corner-snap": {
     run: checkCornerSnap, smoke: false,
@@ -2798,11 +2798,11 @@ const CHECKS = {
     run: checkWrench, smoke: false, needs: "create", about: "Create's wrench picks up a strip and a panel, sneaking",
   },
   jade: {
-    run: checkJade, smoke: false, needs: "jade", about: "Jade's tooltip on a lit strip shows its panel's colour",
+    run: checkJade, smoke: false, needs: "jade", about: "Jade's tooltip on a lit strip shows its panel's color",
   },
   computer: {
     run: checkComputer, smoke: false, needs: "computercraft",
-    about: "a CC:Tweaked computer sets a panel's colour, at most once a second",
+    about: "a CC:Tweaked computer sets a panel's color, at most once a second",
   },
   sable: {
     run: checkSable, smoke: false, needs: "sable", about: "a chasing run aboard a moved Sable ship is drawn in place",
@@ -2827,7 +2827,7 @@ const CHECKS = {
   },
   "luminel-walls": {
     run: checkLuminelWalls, smoke: false, readsLuminel: true, needs: "luminel",
-    about: "with Luminel, three runs colour the walls nearest them, red and orange, not washed white",
+    about: "with Luminel, three runs color the walls nearest them, red and orange, not washed white",
   },
   "loose-luminel": {
     run: checkLooseLuminel, smoke: false, readsLuminel: true, needs: "luminel",
@@ -2859,23 +2859,23 @@ const CHECKS = {
   },
   reach: {
     run: checkLightReach, smoke: false, readsLuminel: true, needs: "luminel",
-    about: "with Luminel, /glowline reach 6 has three runs' coloured light reach shorter, mixing less on the walls",
+    about: "with Luminel, /glowline reach 6 has three runs' colored light reach shorter, mixing less on the walls",
   },
   haze: {
     run: checkHaze, smoke: false, readsLuminel: true, needs: "luminel",
     about: "with Luminel, a run at a low glow in a dark room at Moody brightness leaves the floor its texture",
   },
-  "ghost-colour": {
-    run: checkGhostColour, smoke: false, readsLuminel: true, needs: "luminel",
-    about: "with Luminel, the laying ghost beside a red run keeps its own colour, not lit red by the run's light",
+  "ghost-color": {
+    run: checkGhostColor, smoke: false, readsLuminel: true, needs: "luminel",
+    about: "with Luminel, the laying ghost beside a red run keeps its own color, not lit red by the run's light",
   },
   "ghost-glass": {
     run: checkGhostGlass, smoke: false, readsLuminel: true, needs: "luminel",
-    about: "with Luminel, the laying ghost and a chevron on stained glass show in front of it in their own colours",
+    about: "with Luminel, the laying ghost and a chevron on stained glass show in front of it in their own colors",
   },
-  "panel-colours": {
-    run: checkPanelColours, smoke: false, readsLuminel: true, needs: "luminel",
-    about: "with Luminel, a panel's swatches beside the red run it lights keep their colours, near and from 14 "
+  "panel-colors": {
+    run: checkPanelColors, smoke: false, readsLuminel: true, needs: "luminel",
+    about: "with Luminel, a panel's swatches beside the red run it lights keep their colors, near and from 14 "
       + "blocks, not relit by its light",
   },
 };

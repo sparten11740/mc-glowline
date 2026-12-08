@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Draws the chevrons strips carry ({@link StripChevrons}) each frame: over each strip carrying one within sight, a
- * little arrowhead toward the end it points to, in the colour the strip shows, as bright as it glows. Drawn after the
+ * little arrowhead toward the end it points to, in the color the strip shows, as bright as it glows. Drawn after the
  * level's translucent blocks, by each version's {@link LitDrawing}, or, while a light renderer lays its light on the
  * picture and draws over it, over that light, as what stands over the world ({@link OverLight#overlay}), so a run
  * Luminel lights beside them does not tint them, nor does stained glass or water behind them, wherever Luminel lays
@@ -52,20 +52,20 @@ public final class ChevronDrawing {
         return lit;
     }
 
-    /** Adds the boxes of a strip's chevron, where it carries one still, in its colour as bright as its glow looks. */
+    /** Adds the boxes of a strip's chevron, where it carries one still, in its color as bright as its glow looks. */
     private static void add(List<Boxes.Lit> lit, BlockPos strip, StripBlockEntity entity) {
         StripPath.End end = entity.chevron();
         if (end == null) {
             return;
         }
         float looks = entity.getBlockState().getValue(StripStates.GLOW).looks();
-        int rgb = entity.shownColour().rgb();
+        int rgb = entity.shownColor().rgb();
         int argb = 0xFF000000 | scaled(rgb >> 16, looks) << 16 | scaled(rgb >> 8, looks) << 8 | scaled(rgb, looks);
         StripChevrons.boxes(end).forEach(box -> lit.add(new Boxes.Lit(box.move(strip.getX(), strip.getY(),
             strip.getZ()), argb)));
     }
 
-    /** A colour's channel, 0 to 255 in its lowest byte, scaled by a brightness. */
+    /** A color's channel, 0 to 255 in its lowest byte, scaled by a brightness. */
     private static int scaled(int channel, float brightness) {
         return Math.round((channel & 0xFF) * brightness);
     }
