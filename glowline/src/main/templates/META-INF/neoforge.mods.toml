@@ -41,12 +41,12 @@ ordering="NONE"
 side="CLIENT"
 
 # Luminel, whose coloured light a panel's runs cast when it is there (docs/plan.md 4.6, decision 15): never required,
-# but only 0.2 from 0.2.0-alpha.1, the alpha Glowline is built against, as a 0.x minor may change the API: up to 0.3's
-# alphas, as Maven counts a version's alphas before it.
+# but only 1.x from 1.0.0-alpha.1, the very alpha Glowline is built against, as Luminel's API only grows within a
+# major and an alpha may add to it: up to 2.0's alphas, as Maven counts a version's alphas before it.
 [[dependencies.${mod_id}]]
 modId="luminel"
 type="optional"
-versionRange="[0.2.0-alpha.1,0.3-alpha)"
+versionRange="[1.0.0-alpha.1,2-alpha)"
 ordering="NONE"
 side="CLIENT"
 
