@@ -1522,7 +1522,9 @@ const JUNCTION_CAMERA_HEIGHT = 4;
 // through it, out along its branch (docs/plan.md 3, 4.1): a run on white concrete along x, its middle strip a T with
 // its gap to the north, two strips running south from it, and a red panel at the run's west end, looked straight down
 // on. The T's south arm, the branch's far strip and the run's far end are each drawn red, and at the T's bare north
-// side the floor shows through, far greener than the arm.
+// side the floor shows through, far greener than the arm. The branch goes down before the T: up to 1.21.4 the strip the
+// T replaces lays the strips round it again as it goes (onRemove), which would lay a T whose arm meets no strip back
+// as a plain strip, and /setblock would fail.
 function checkJunction(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [cx, cz] = [x + JUNCTION_EAST, z - JUNCTION_NORTH];
@@ -1530,8 +1532,8 @@ function checkJunction(node) {
   must(node, `server tp @p ${tee + 0.5} ${y} ${cz + 6.5} 180 0; wait 60t; `
     + `server fill ${cx - 2} ${y - 1} ${cz - 2} ${cx + 6} ${y - 1} ${cz + 4} minecraft:white_concrete; `
     + `server fill ${cx} ${y} ${cz} ${cx + 4} ${y} ${cz} ${STRIP}[path=${WEST_TO_EAST}]; `
-    + `server setblock ${tee} ${y} ${cz} ${JUNCTION}[shape=${TEE_GAP_NORTH}]; `
     + `server fill ${tee} ${y} ${cz + 1} ${tee} ${y} ${cz + 2} ${STRIP}[path=${SOUTH_TO_NORTH}]; `
+    + `server setblock ${tee} ${y} ${cz} ${JUNCTION}[shape=${TEE_GAP_NORTH}]; `
     + `server setblock ${cx - 1} ${y} ${cz} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}; wait 40t`);
   try {
     const bar = (east, south) => `@${east},${y + 0.05},${south} r=0.04`;
