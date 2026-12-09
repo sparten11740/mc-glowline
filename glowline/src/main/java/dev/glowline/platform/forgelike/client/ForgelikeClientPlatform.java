@@ -11,6 +11,7 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -51,7 +52,11 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
     /** Every renderer asked for, each handing itself to the game as it registers renderers. */
     private final List<Consumer<EntityRenderersEvent.RegisterRenderers>> renderers = new ArrayList<>();
 
+    /** The bus the game posts its loading events on, as it registers models among them. */
+    private final IEventBus modBus;
+
     public ForgelikeClientPlatform(IEventBus modBus) {
+        this.modBus = modBus;
         modBus.addListener(this::registerTints);
         modBus.addListener(this::registerRenderers);
     }
@@ -177,6 +182,13 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
     /** Nothing to ask: Forge's and NeoForge's own model data, which the generator writes, have the faces glow. */
     @Override
     public void glowing(Supplier<? extends Block> block) {
+    }
+
+    /** Before 1.21.4 by wrapping the item's model once baked ({@link InventoryIcons}); after, its definition says. */
+    @Override
+    public void inventoryIcon(Supplier<? extends Item> item) {
+        //? if <1.21.4
+        InventoryIcons.register(modBus, item);
     }
 
     /**

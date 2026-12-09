@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -140,6 +141,13 @@ final class FabricClientPlatform implements ClientPlatform {
     public void glowing(Supplier<? extends Block> block) {
         //? if <1.21.4
         TintGlow.register(block);
+    }
+
+    /** Before 1.21.4 by wrapping the item's model ({@link InventoryIcons}); after, its item definition says. */
+    @Override
+    public void inventoryIcon(Supplier<? extends Item> item) {
+        //? if <1.21.4
+        InventoryIcons.register(item);
     }
 
     @Override

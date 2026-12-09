@@ -27,6 +27,8 @@ public final class Controllers {
 
     private static Supplier<LedPanelBlock> block;
     private static Supplier<BlockEntityType<LedPanelBlockEntity>> blockEntityType;
+    /** The panel's items: a single panel's and a wide one's. */
+    private static List<Supplier<Item>> items;
 
     private Controllers() {
     }
@@ -44,6 +46,7 @@ public final class Controllers {
         platform.list(item);
         Supplier<Item> wide = platform.item("led_panel_wide", properties -> new WidePanelItem(block.get(), properties));
         platform.list(wide);
+        items = List.of(item, wide);
         StripLights.watch(Controllers::stripsChanged);
         StripLights.takeDyes(Controllers::dyed);
     }
@@ -73,6 +76,11 @@ public final class Controllers {
     /** The panel's block entity type. */
     public static BlockEntityType<LedPanelBlockEntity> blockEntityType() {
         return blockEntityType.get();
+    }
+
+    /** The panel's items, a single panel's and a wide one's, as each is registered. */
+    public static List<Supplier<Item>> items() {
+        return items;
     }
 
     /**

@@ -2704,6 +2704,52 @@ function scenarioCorner([x, y, z], number) {
 // whether it reads Luminel's light (so skips under a shader pack, which Luminel leaves the light to), the server
 // settings it needs in config/glowline.json, which the client it plays in starts with, and what it says held. A check
 // that does not play on a node says so, and why.
+// Where the icons check hangs its frame, in blocks east and north of the player: on a site of its own.
+const ICONS_EAST = 64;
+const ICONS_NORTH = 8;
+// The band of a panel's item the icons check reads: in the inventory, in GUI pixels from its slot's center (left, top,
+// right, bottom), its outer columns, which its icon leaves clear the whole way down and its plain picture fills black
+// to the edge (docs/plan.md 2.4); in the frame, the same band either side, in blocks from the frame block's west side,
+// the item filling the middle half of its frame and drawn turned in it, a little in front of the wall.
+const ICON_EDGE = [-8, -4, -6, 4];
+const FRAMED_EDGES = [0.27, 0.73];
+const FRAMED_DEPTH = 0.07;
+// How bright, 0-255, the band must be drawn where the icon leaves it clear, the slot's gray (139) showing through, and
+// how dark at most where the plain picture's black frame is drawn: halfway between the frame's plain panel (12 to 13 on
+// every node) and its icon, the frame's backing showing through it (56, 1.21.11-neoforge, 9 Dec 2026).
+const CLEAR_EDGE = 100;
+const BLACK_EDGE = 35;
+
+// Glowline's items show their inventory icons in the inventory and their plain pictures everywhere else (docs/plan.md
+// 2.4): a panel in the player's own inventory is drawn by its icon, clear at its edges, where the slot's gray shows
+// through, and the same panel in an item frame by its plain picture, black to its edges. The player's inventory is
+// opened in survival, so only that one slot, which the screen's list names with its center, holds an item.
+function checkIcons(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x + ICONS_EAST, z - ICONS_NORTH];
+  const panel = `${MOD_ID}:led_panel`;
+  const screen = must(node, `server item replace entity @p hotbar.0 with ${panel}; server gamemode survival @p; `
+    + "wait 10t; key press key.inventory; wait 20t; cursor 1,1; wait 5t; screen");
+  const [cx, cy] = (screen.rows ?? []).find((slot) => slot.item === panel)?.at ?? [0, 0];
+  const [width, height] = screen.size ?? [1, 1];
+  const [left, top, right, bottom] = ICON_EDGE;
+  const band = [(cx + left) / width, (cy + top) / height, (cx + right) / width, (cy + bottom) / height];
+  const inventory = must(node, `pixels edge=${band.map((at) => at.toFixed(4)).join(",")}`).edge;
+  must(node, "close; wait 5t; server gamemode creative @p; "
+    + `server fill ${column} ${y} ${row} ${column} ${y + 2} ${row} minecraft:white_concrete; `
+    + `server summon minecraft:item_frame ${column} ${y + 1} ${row + 1} {Facing:3b}; wait 5t; `
+    + `server item replace entity @e[type=minecraft:item_frame,x=${column + 0.5},y=${y + 1.5},z=${row + 1.5},`
+    + `distance=..1,limit=1] container.0 with ${panel}; wait 10t`);
+  const edge = (side) => `@${column + side},${y + 1.5},${row + 1 + FRAMED_DEPTH} r=0.004`;
+  const framed = must(node, `camera at ${column + 0.5},${y + 1.5},${row + 2.6} look ${column + 0.5},${y + 1.5},`
+    + `${row + 1}; wait 20t; pixels west=${edge(FRAMED_EDGES[0])} east=${edge(FRAMED_EDGES[1])}`);
+  must(node, "camera reset");
+  expect(inventory?.luma >= CLEAR_EDGE && framed.west?.luma <= BLACK_EDGE && framed.east?.luma <= BLACK_EDGE,
+    "a panel is drawn by its icon in the inventory and by its plain picture in an item frame",
+    `the band at its edge drawn ${inventory?.luma} bright in the inventory (its slot at ${cx},${cy} of `
+      + `${width}x${height}), ${framed.west?.luma} and ${framed.east?.luma} in the frame`);
+}
+
 const CHECKS = {
   loads: { run: checkLoads, smoke: true, about: "the game starts with Glowline loaded on the node's loader" },
   "in-world": { run: checkInWorld, smoke: true, about: "a fresh flat world is made and joined" },
@@ -2785,6 +2831,10 @@ const CHECKS = {
   },
   far: { run: checkFarOff, smoke: false, about: "a run's moving light shows far from its panel, out of its view" },
   wide: { run: checkWide, smoke: false, about: "a wide panel's halves share its pages and its run, and go together" },
+  icons: {
+    run: checkIcons, smoke: false,
+    about: "an item is drawn by its icon in the inventory and by its plain picture in an item frame",
+  },
   captions: {
     run: checkCaptions, smoke: false, about: "a panel's tile looked at says what it is and does over the hotbar",
   },

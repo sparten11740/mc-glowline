@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -29,6 +30,14 @@ public interface ClientPlatform {
      * themselves (Forge's and NeoForge's model data, vanilla's light emission from 1.21.4).
      */
     void glowing(Supplier<? extends Block> block);
+
+    /**
+     * Draws an item by its inventory icon (its model {@code item/<name>_icon}) in the inventory, the hotbar and the
+     * creative tab, and by its plain model in hand, dropped and in a frame, where the loader must be told: before
+     * 1.21.4, whose item models cannot say where they are drawn; from 1.21.4 the item definition the generator writes
+     * chooses so itself (docs/plan.md 2.4).
+     */
+    void inventoryIcon(Supplier<? extends Item> item);
 
     /**
      * Draws a block entity type's block entities by the renderer a provider makes, once the game takes renderers: from

@@ -2,6 +2,7 @@ package dev.glowline.client;
 
 import dev.glowline.compat.Compat;
 import dev.glowline.controller.client.PanelClient;
+import dev.glowline.reel.client.ReelClient;
 import dev.glowline.strip.client.ChevronDrawing;
 import dev.glowline.strip.client.StripGhost;
 import dev.glowline.strip.client.StripTint;
@@ -17,7 +18,7 @@ public final class GlowlineClient {
     /** Every feature's client half, each handing the game what it draws by through the loader's client platform. */
     private static final List<Consumer<ClientPlatform>> FEATURES = List.of(StripTint::register,
         StripGhost::register, ChevronDrawing::register, PanelClient::register, GlowlineCommand::register,
-        GlowlineSettingsScreen::register);
+        GlowlineSettingsScreen::register, ReelClient::register);
 
     private GlowlineClient() {
     }

@@ -11,6 +11,7 @@ import { dirname, join, relative } from "node:path";
 import { ROOT, TREE, treeProperties } from "./nodes.mjs";
 import { createResources } from "./resources/create.mjs";
 import { gameTestResources } from "./resources/gametest.mjs";
+import { icon as iconOf } from "./resources/icons.mjs";
 import { jadeResources } from "./resources/jade.mjs";
 import { modResources } from "./resources/mod.mjs";
 import { panelResources } from "./resources/panel.mjs";
@@ -184,17 +185,31 @@ function shapeless(format, ingredients, result, count) {
 }
 
 /**
- * A flat item in a format, drawn from its own texture: its model, its definition where the format has them, and its
- * texture's PNG.
+ * A flat item in a format, drawn by its inventory icon (resources/icons.mjs, docs/plan.md 2.4): everywhere;
+ * or, given the plain texture its feature draws it too, in the inventory, the hotbar and the creative tab, and by the
+ * plain texture in hand, dropped and in a frame. Its model, its icon's model where the two differ, their textures, and
+ * its definition where the format has them, choosing between the two by where the item is drawn; before 1.21.4 each
+ * loader's client half chooses (ClientPlatform.inventoryIcon).
  */
-function writeItem(formatName, name, texture) {
-  const format = FORMATS[formatName];
+function writeItem(formatName, name, plain) {
+  const icon = iconOf(name);
+  writeFlat(formatName, name, plain ?? icon);
+  if (plain) {
+    writeFlat(formatName, `${name}_icon`, icon);
+  }
+  if (FORMATS[formatName].itemDefinitions) {
+    const own = { type: "minecraft:model", model: `${MOD_ID}:item/${name}` };
+    const iconed = { type: "minecraft:model", model: `${MOD_ID}:item/${name}_icon` };
+    const chosen = { type: "minecraft:select", property: "minecraft:display_context",
+      cases: [{ when: "gui", model: iconed }], fallback: own };
+    write("main", formatName, `assets/${MOD_ID}/items/${name}.json`, `${pretty({ model: plain ? chosen : own })}\n`);
+  }
+}
+
+/** A flat model under item/ drawn from one texture of its name, and that texture's PNG. */
+function writeFlat(formatName, name, texture) {
   write("main", formatName, `assets/${MOD_ID}/models/item/${name}.json`,
     `${pretty({ parent: "minecraft:item/generated", textures: { layer0: `${MOD_ID}:item/${name}` } })}\n`);
-  if (format.itemDefinitions) {
-    write("main", formatName, `assets/${MOD_ID}/items/${name}.json`,
-      `${pretty({ model: { type: "minecraft:model", model: `${MOD_ID}:item/${name}` } })}\n`);
-  }
   write("main", formatName, `assets/${MOD_ID}/textures/item/${name}.png`, texture);
 }
 
@@ -212,7 +227,7 @@ function outputFor(formatName) {
     shapeless: (name, ingredients, result, count) => write("main", formatName,
       `data/${MOD_ID}/${FORMATS[formatName].recipes}/${name}.json`, `${pretty(shapeless(FORMATS[formatName],
         ingredients, result, count))}\n`),
-    item: (name, texture) => writeItem(formatName, name, texture),
+    item: (name, plain) => writeItem(formatName, name, plain),
     lang: (entries) => Object.assign(lang, entries),
     lines: lang,
   };

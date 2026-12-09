@@ -108,6 +108,17 @@ ingredients from 1.21.2, item model definitions in `assets/<id>/items/`). The st
 writes (`strip_paths.json`), so the generator never re-derives them. Recipes name vanilla items only, plus Glowline's
 own tags. Rerunning the generator leaves `git status` clean; CI checks that.
 
+Each item is drawn by its inventory icon (decision 20), drawn by hand as a 32 px PNG in `tools/resources/icons/`: a
+strip everywhere; a panel and the light reel in the inventory, the hotbar and the creative tab, and elsewhere, in hand,
+dropped and in a frame, by the plain texture their feature's generator draws. From 1.21.4 such an item's definition
+chooses by where it is drawn (`minecraft:display_context`). Before, the game cannot be told so in data, and each
+loader's client half wraps the item's baked model (`ClientPlatform.inventoryIcon`, asked for by the item's feature):
+NeoForge and Forge hand the game the icon as it asks the model how a screen draws it; Fabric draws the icon's quads in a
+screen through the Fabric Rendering API, so under Sodium without Indium the item is drawn plain there too. Every pixel
+of an icon is solid or clear, or the generator refuses it (`tools/resources/icons.mjs`): a strip's item is drawn in its
+block's cutout layer, where a pixel part see-through is drawn solid, so a soft glow round an icon would come out a hard
+band.
+
 ## 3. The strip (milestone M1)
 
 - One `led_strip` block, waterloggable as rails are (pools, aquariums, flooded caves). Its way through its block is one
@@ -1130,6 +1141,13 @@ Jan's ask for corner strips (16 Nov 2026), "build it fully", and what was chosen
     before does the same now, and forms a junction only where its strip used to lie loose. It is walked, lit and cut
     through the rules' `Laid` as the other two kinds are, its arms its ends, so a run's walk, its modes counting joints
     out from the controller, and the halo's quarters take three and four arms as they take two.
+20. Glowline's items are drawn by detailed icons (Jan, 9 Dec 2026: the flat icons "look a bit simple"; section 2.4),
+    in the style of the store's mod icons (Identity's renders): a strip as LED tape at 45°, dark tape with four big
+    chips of its color turned with it and a one-pixel edge in its color (gray's and amber's lightened to show on the
+    slot), which Jan picked over the tape running up a stone step, rising from the floor, bending flat or lying on a
+    tile; the panels and the light reel as Identity drew them first. A strip shows its icon everywhere, in hand, dropped
+    and in a frame too, which Jan liked better than the plain strip once seen held; the panels and the reel show theirs
+    in the inventory, the hotbar and the creative tab only, and their plain pictures elsewhere (Jan, 9 Dec 2026).
 
 ## 14. Risks
 
