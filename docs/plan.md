@@ -916,8 +916,8 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the very alpha Glowline compiles against, exactly (`luminel_api_version`, which the metadata templates take), as Jan
-    ruled on 8 Dec 2026 that any of Luminel's alphas may break its API: NeoForge's `[1.0.0-alpha.3]`; Fabric `suggests`
-    `1.0.0-alpha.3` and `breaks` it below and above it (either breaks), as Fabric enforces no `suggests`: breaking only
+    ruled on 8 Dec 2026 that any of Luminel's alphas may break its API: NeoForge's `[1.0.0-alpha.4]`; Fabric `suggests`
+    `1.0.0-alpha.4` and `breaks` it below and above it (either breaks), as Fabric enforces no `suggests`: breaking only
     from `0.2.0-` until 17 Nov 2026, it loaded beside 0.1.0-alpha.2 to alpha.5, whose frames take no quads, and every
     halo vanished for the session. Each new alpha moves the pin and replays Glowline's Luminel play checks. From Luminel
     1.0.0 the range is the major again, from the version Glowline compiles against, as within a major Luminel's API only
@@ -992,14 +992,15 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
     run first lights: of its renames Glowline calls only `SegmentLight.colors`; Glowline's own names stayed British
     then (section 11). And to 1.0.0-alpha.1 (Jan, 8 Dec 2026), the first alpha of Luminel's 1.0, whose API is 0.2's but
     for `keptGroup`, renamed `existingGroup`, and two lights' options left as they were (`Light.smooth`,
-    `Light.standInShare`), none of
-    which Glowline calls; its range the major from it at first, pinned to it the same day once Jan ruled that
-    any alpha may break the API. And to 1.0.0-alpha.2 (Jan, 8 Dec 2026), which adds only `LightGroup.inSightFor`,
-    which Glowline does not call; and to 1.0.0-alpha.3 the same day (Jan), which adds only the stand-in box
-    (`Light.standInBox`, `BlockBox`), which Glowline does not use. The first range, Jan's `[0.1,1)` started at an
-    alpha, took every 0.x; it was narrowed to the minor on 16 Nov 2026, as
-    Luminel's guide now asks, and to the alpha Glowline is built against the same day, once Luminel's versions said its
-    API. Each panel keeps one Luminel group, leased, its
+    `Light.standInShare`), none of which Glowline calls; its range the major from it at first, pinned to it the same day
+    once Jan ruled that any alpha may break the API. And to 1.0.0-alpha.2 (Jan, 8 Dec 2026), which adds only
+    `LightGroup.inSightFor`, which Glowline does not call; and to 1.0.0-alpha.3 the same day (Jan), which adds only the
+    stand-in box (`Light.standInBox`, `BlockBox`), which Glowline does not use. And to 1.0.0-alpha.4 (Jan, 9 Dec 2026),
+    which splits Luminel's group in two, `LightGroup` asked after by index and `KeyedLightGroup` by key (`keyedGroup`):
+    Glowline keeps its lights by where they lie, so its groups are keyed ones, still sharing keys (off by default), and
+    ask `shown` where they asked `shownFor`. The first range, Jan's `[0.1,1)` started at an alpha, took every 0.x; it
+    was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
+    the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its
     lights given whole each client tick of the panel (`set`, by where each lies with `setByPlace` from 0.1.0-alpha.25),
     whether or not it is drawn, which renews the lease, so its light goes
     soon after the panel stops ticking, and cleared once the panel leaves the client's level; one segment light per

@@ -11,7 +11,7 @@ import dev.glowline.controller.client.RunStretches;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.strip.rules.Glow;
 import dev.luminel.api.Light;
-import dev.luminel.api.LightGroup;
+import dev.luminel.api.KeyedLightGroup;
 import dev.luminel.api.LightKey;
 import dev.luminel.api.LitFrame;
 import dev.luminel.api.LitQuads;
@@ -35,9 +35,9 @@ import net.minecraft.world.phys.Vec3;
  * its runs are not; that renews the group's lease, so its light goes soon after the panel stops ticking, and the group
  * is cleared once the panel leaves the client's level; made for that level so Luminel clears it too as the client
  * leaves, only ever for the client's own level, so a contraption's world casts none. Each light is kept by where it
- * lies ({@link LightGroup#setByPlace}), every owner's group sharing keys, so a light let go, fading out, is taken on as
- * it is by what casts the same piece next, from whichever corner and either way round it is laid out: a run changing
- * hands keeps its lights as they were. Luminel eases each light's
+ * lies ({@link KeyedLightGroup#setByPlace}), every owner's group sharing keys, so a light let go, fading out, is taken
+ * on as it is by what casts the same piece next, from whichever corner and either way round it is laid out: a run
+ * changing hands keeps its lights as they were. Luminel eases each light's
  * color and brightness from one tick to the next, frame by frame, so the modes move in it as smoothly as on the
  * strips. One segment light along each
  * straight piece of its runs ({@link RunLights.Shine}), facing out of its strips' face or corner, so a strip on a wall
@@ -53,7 +53,7 @@ import net.minecraft.world.phys.Vec3;
  * so asking strip by strip would change nothing seen. Each piece reaches right to its strips' ends, as Luminel stands a
  * segment in for none of the blocks it only ends against, so a torch or a lamp just past a run's end keeps its own
  * light. A piece keeps its halo as strongly as Luminel did not draw its light in the frame drawn ({@link
- * LightGroup#shownFor}), or the light let go that its owner's next cast will take on, so the halo of a piece left out
+ * KeyedLightGroup#shown}), or the light let go that its owner's next cast will take on, so the halo of a piece left out
  * past Luminel's cap, or waiting for its shadow, fades back as its light fades out, and out as it fades in. Luminel is
  * also the light renderer what glows of itself is drawn over ({@link OverLight}), the halos among it: handed to Luminel
  * as quads it draws over its light once it has laid it on the picture, by the one drawing handed to {@link
@@ -119,7 +119,7 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
      */
     private Held heldFor(Object owner, Level level) {
         return held.computeIfAbsent(owner, newOwner -> new Held(
-            LuminelApi.owner(Glowline.MOD_ID).group(level).lease(LEASE_TICKS).shareKeys(true)));
+            LuminelApi.owner(Glowline.MOD_ID).keyedGroup(level).lease(LEASE_TICKS).shareKeys(true)));
     }
 
     /**
@@ -134,7 +134,7 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
         }
         Held lights = heldFor(owner, level);
         List<LightKey> keys = lights.keysFor(corner, frame.pieces());
-        return piece -> piece >= 0 && piece < keys.size() ? lights.group.shownFor(keys.get(piece)) : 0;
+        return piece -> piece >= 0 && piece < keys.size() ? lights.group.shown(keys.get(piece)) : 0;
     }
 
     /**
@@ -156,13 +156,13 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
      * each frame how strongly each piece's light shows.
      */
     private static final class Held {
-        final LightGroup group;
+        final KeyedLightGroup group;
         /** The pieces last keyed, as the frame holds them until its runs are walked again, and from which corner. */
         private List<RunStretches.Piece> keyedPieces = List.of();
         private BlockPos keyedFrom = BlockPos.ZERO;
         private List<LightKey> keys = List.of();
 
-        Held(LightGroup group) {
+        Held(KeyedLightGroup group) {
             this.group = group;
         }
 
