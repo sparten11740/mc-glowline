@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
  * its runs are not; that renews the group's lease, so its light goes soon after the panel stops ticking, and the group
  * is cleared once the panel leaves the client's level; made for that level so Luminel clears it too as the client
  * leaves, only ever for the client's own level, so a contraption's world casts none. Each light is kept by where it
- * lies ({@link KeyedLightGroup#setByPlace}), every owner's group sharing keys, so a light let go, fading out, is taken
+ * lies ({@link LightKey#byPlace}), every owner's group sharing keys, so a light let go, fading out, is taken
  * on as it is by what casts the same piece next, from whichever corner and either way round it is laid out: a run
  * changing hands keeps its lights as they were. Luminel eases each light's
  * color and brightness from one tick to the next, frame by frame, so the modes move in it as smoothly as on the
@@ -46,15 +46,16 @@ import net.minecraft.world.phys.Vec3;
  * pieces meet, which fades over a few ticks whatever changes it, so the modes' flashing limits and calm lights hold in
  * the light cast as well; reaching
  * as far as the run's glow lights blocks, the brighter look's while one fades into another; and standing in for the
- * game light its strips give off ({@link Light#standingIn}), so the floor beside a light-blue run reads blue rather
+ * game light its strips give off ({@link Light#standsInFor}), so the floor beside a light-blue run reads blue rather
  * than pale cyan under the strips' own warm white, though the world keeps their light for mob spawning. Every piece
  * stands in: a run casts light only while it glows, its strips then giving off game light, and Luminel reads each
  * block's light from the world and passes over one giving none (a dark run's, while a brighter sun is previewed on it),
  * so asking strip by strip would change nothing seen. Each piece reaches right to its strips' ends, as Luminel stands a
  * segment in for none of the blocks it only ends against, so a torch or a lamp just past a run's end keeps its own
  * light. A piece keeps its halo as strongly as Luminel did not draw its light in the frame drawn ({@link
- * KeyedLightGroup#shown}), or the light let go that its owner's next cast will take on, so the halo of a piece left out
- * past Luminel's cap, or waiting for its shadow, fades back as its light fades out, and out as it fades in. Luminel is
+ * KeyedLightGroup#visibility}), or the light let go that its owner's next cast will take on, so the halo of a piece
+ * left out past Luminel's cap, or waiting for its shadow, fades back as its light fades out, and out as it fades in.
+ * Luminel is
  * also the light renderer what glows of itself is drawn over ({@link OverLight}), the halos among it: handed to Luminel
  * as quads it draws over its light once it has laid it on the picture, by the one drawing handed to {@link
  * LuminelApi#drawAfterLights}, blended as they are in the frame's pass, what lies on faces ahead of translucent blocks
@@ -99,8 +100,8 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
         }
         Glow glow = frame.glow();
         float reach = LightReach.of(glow);
-        heldFor(owner, level).group.setByPlace(frame.shines().stream()
-            .map(shine -> light(corner, shine, glow, reach)).toList());
+        heldFor(owner, level).group.set(LightKey.byPlace(frame.shines().stream()
+            .map(shine -> light(corner, shine, glow, reach)).toList()));
     }
 
     /**
@@ -119,7 +120,7 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
      */
     private Held heldFor(Object owner, Level level) {
         return held.computeIfAbsent(owner, newOwner -> new Held(
-            LuminelApi.owner(Glowline.MOD_ID).keyedGroup(level).lease(LEASE_TICKS).shareKeys(true)));
+            LuminelApi.owner(Glowline.MOD_ID).<LightKey>newKeyedGroup(level).lease(LEASE_TICKS).shareKeys(true)));
     }
 
     /**
@@ -134,7 +135,7 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
         }
         Held lights = heldFor(owner, level);
         List<LightKey> keys = lights.keysFor(corner, frame.pieces());
-        return piece -> piece >= 0 && piece < keys.size() ? lights.group.shown(keys.get(piece)) : 0;
+        return piece -> piece >= 0 && piece < keys.size() ? lights.group.visibility(keys.get(piece)) : 0;
     }
 
     /**
@@ -156,13 +157,13 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
      * each frame how strongly each piece's light shows.
      */
     private static final class Held {
-        final KeyedLightGroup group;
+        final KeyedLightGroup<LightKey> group;
         /** The pieces last keyed, as the frame holds them until its runs are walked again, and from which corner. */
         private List<RunStretches.Piece> keyedPieces = List.of();
         private BlockPos keyedFrom = BlockPos.ZERO;
         private List<LightKey> keys = List.of();
 
-        Held(KeyedLightGroup group) {
+        Held(KeyedLightGroup<LightKey> group) {
             this.group = group;
         }
 
@@ -191,7 +192,7 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
     @Override
     public boolean drawsOverLight() {
         dev.luminel.api.LitDrawing handed = overLightHandle;
-        return handed != null && handed.called();
+        return handed != null && handed.calledThisFrame();
     }
 
     /**
@@ -264,7 +265,7 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
     static SegmentLight light(BlockPos origin, RunLights.Shine shine, Glow glow, float reach) {
         return lying(origin, shine.from(), shine.to(), shine.facing())
             .colors(ofItsGlow(shine.fromRgb(), glow), ofItsGlow(shine.toRgb(), glow))
-            .standingInFor(glow.light()).reach(reach);
+            .standsInFor(glow.light()).reach(reach);
     }
 
     /**

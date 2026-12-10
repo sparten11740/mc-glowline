@@ -15,13 +15,12 @@ import dev.glowline.controller.client.RunLights;
 import dev.glowline.controller.rules.Mode;
 import dev.glowline.strip.rules.Glow;
 import dev.luminel.api.LightKey;
-import dev.luminel.api.LightStatus;
 import dev.luminel.api.LitFrame;
 import dev.luminel.api.LitQuads;
-import dev.luminel.api.LuminelApi;
 import dev.luminel.api.SegmentLight;
 import dev.luminel.testkit.TestLuminel;
 import dev.luminel.testkit.TestLuminel.Corner;
+import dev.luminel.testkit.TestLuminel.Status;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -82,11 +81,11 @@ class LuminelSinkTest {
 
     /**
      * The kit put back as each test begins, calling none of the drawings over its light that tests before it handed
-     * over.
+     * over, and Luminel's own renderer laying its light, as the kit starts with none drawn.
      */
     @BeforeEach
     void start() {
-        luminel = TestLuminel.start();
+        luminel = TestLuminel.start().status(Status.ownRenderer());
     }
 
     /** What glows of itself put back as a client starts it, for the tests after it in the same JVM. */
@@ -122,12 +121,12 @@ class LuminelSinkTest {
         RunLights.Shine full = new RunLights.Shine(new Vec3(0.5, 0.03, 0), new Vec3(0.5, 0.03, 4), new Vec3(0, 1, 0),
             0xFF0000, 0x0000FF);
         SegmentLight along = SegmentLight.between(10.5, 64.03, 20, 10.5, 64.03, 24);
-        assertEquals(along.colors(0xFF0000, 0x0000FF).standingInFor(Glow.FULL.light()).facing(0, 1, 0),
+        assertEquals(along.colors(0xFF0000, 0x0000FF).standsInFor(Glow.FULL.light()).facing(0, 1, 0),
             LuminelSink.light(corner, full, Glow.FULL, Glow.FULL.light()), "red to blue, glowing full");
         int red = Mode.scaled(0xFF0000, Glow.MID.looks());
         int blue = Mode.scaled(0x0000FF, Glow.MID.looks());
         RunLights.Shine mid = new RunLights.Shine(full.from(), full.to(), full.facing(), red, blue);
-        assertEquals(along.colors(0xFF0000, 0x0000FF).standingInFor(Glow.MID.light()).facing(0, 1, 0),
+        assertEquals(along.colors(0xFF0000, 0x0000FF).standsInFor(Glow.MID.light()).facing(0, 1, 0),
             LuminelSink.light(corner, mid, Glow.MID, Glow.MID.light()), "red to blue, glowing mid");
     }
 
@@ -143,7 +142,7 @@ class LuminelSinkTest {
         assertEquals(7, shorter.reach(), "reaching 7 blocks");
         assertTrue(shorter.standsIn(), "standing in for its strips' light");
         assertEquals(SegmentLight.between(10.5, 64.03, 20, 10.5, 64.03, 24).colors(0xFF0000, 0xFF0000)
-            .standingInFor(Glow.FULL.light()).reach(7).facing(0, 1, 0), shorter, "as Luminel is asked for it");
+            .standsInFor(Glow.FULL.light()).reach(7).facing(0, 1, 0), shorter, "as Luminel is asked for it");
     }
 
     /**
@@ -232,7 +231,7 @@ class LuminelSinkTest {
         boolean[] room = new boolean[2];
         writing((batches, camera) -> fillAllButOne(batches.overlay(), batches.onFaces(), room));
         LitFrame frame = frame();
-        assertEquals(LitQuads.max() - 1, quadsIn(TestLuminel.cornersAfterTranslucents(frame)),
+        assertEquals(LitQuads.MAX_QUADS - 1, quadsIn(TestLuminel.cornersAfterTranslucents(frame)),
             "the frame filled but for one quad, in its overlay quads");
         assertEquals(0, quadsIn(TestLuminel.cornersBeforeTranslucents(frame)), "none in its quads");
         assertTrue(room[0], "with room for that one in the quads");
@@ -243,7 +242,7 @@ class LuminelSinkTest {
     void nothingIsDrawnOverTheLightWhereLuminelLaysNone() {
         LuminelSink sink = writing(NOTHING);
         assertTrue(sink.drawsOverLight(), "while Luminel's own renderer lays its light");
-        luminel.status(LightStatus.none());
+        luminel.status(Status.none());
         assertFalse(sink.drawsOverLight(), "where it lays none");
     }
 
@@ -302,10 +301,9 @@ class LuminelSinkTest {
             "and is written over Luminel's light in it, in its overlay");
         assertEquals(0, quadsIn(TestLuminel.cornersBeforeTranslucents(written)), "none of it in its quads");
 
-        LightStatus laying = LuminelApi.status();
-        luminel.status(LightStatus.none());
+        luminel.status(Status.none());
         assertFalse(inFrame.get().isEmpty(), "drawn within the frame's pass where Luminel lays no light");
-        luminel.status(laying);
+        luminel.status(Status.ownRenderer());
 
         breaking.set(true);
         frame();
@@ -406,7 +404,7 @@ class LuminelSinkTest {
      * notes whether a batch asked has room for one more and for two.
      */
     private static void fillAllButOne(VertexSink filled, VertexSink asked, boolean[] room) {
-        for (int quads = 0; filled.room(2) && quads < LitQuads.max(); quads++) {
+        for (int quads = 0; filled.room(2) && quads < LitQuads.MAX_QUADS; quads++) {
             writeQuad(filled);
         }
         room[0] = asked.room(1);

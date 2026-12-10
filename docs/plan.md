@@ -491,7 +491,7 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   floor beside it 103.7 red with the halo alone (111 with Luminel's light) falling to 48.7, with Luminel and without
   (the play test `handover`, 1.21.11-neoforge and 1.21.1-fabric). Now strips count each change to what lights them as
   their block entities tell it (`strip/StripOwners`, offered as `StripLights.litByChanges`), and a panel walks its runs
-  again the frame the count moves. And with Luminel each light is kept by where it lies (Luminel's `setByPlace`, from
+  again the frame the count moves. And with Luminel each light is kept by where it lies (Luminel's `LightKey`, from
   0.1.0-alpha.25), every owner's group sharing keys, so a light an owner lets go (`LuminelSink.gone`: a panel broken or
   leaving the level, a run broken, taken over or left behind) waits under its place, fading out, for what casts over the
   same strips next, which takes it on as it was, laid out from its own corner and either way round: Luminel keeps a
@@ -927,8 +927,8 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the very alpha Glowline compiles against, exactly (`luminel_api_version`, which the metadata templates take), as Jan
-    ruled on 8 Dec 2026 that any of Luminel's alphas may break its API: NeoForge's `[1.0.0-alpha.5]`; Fabric `suggests`
-    `1.0.0-alpha.5` and `breaks` it below and above it (either breaks), as Fabric enforces no `suggests`: breaking only
+    ruled on 8 Dec 2026 that any of Luminel's alphas may break its API: NeoForge's `[1.0.0-alpha.6]`; Fabric `suggests`
+    `1.0.0-alpha.6` and `breaks` it below and above it (either breaks), as Fabric enforces no `suggests`: breaking only
     from `0.2.0-` until 17 Nov 2026, it loaded beside 0.1.0-alpha.2 to alpha.5, whose frames take no quads, and every
     halo vanished for the session. Each new alpha moves the pin and replays Glowline's Luminel play checks. From Luminel
     1.0.0 the range is the major again, from the version Glowline compiles against, as within a major Luminel's API only
@@ -1010,12 +1010,16 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
     which splits Luminel's group in two, `LightGroup` asked after by index and `KeyedLightGroup` by key (`keyedGroup`):
     Glowline keeps its lights by where they lie, so its groups are keyed ones, still sharing keys (off by default), and
     ask `shown` where they asked `shownFor`. And to 1.0.0-alpha.5 (Jan, 9 Dec 2026), which adds only `Light.countsAs`,
-    which Glowline does not call, so Glowline loads beside Neon Art, which takes alpha.5. The first range, Jan's
+    which Glowline does not call, so Glowline loads beside Neon Art, which takes alpha.5. And to 1.0.0-alpha.6 (Jan,
+    9 Dec 2026), Luminel's API reworked after a review Glowline joined: its groups made by kind (`newKeyedGroup`), the
+    keyed one typed and set by place through `LightKey.byPlace`; `visibility` for `shown`, `standsInFor` for
+    `standingInFor`, which sets the reach too, so Glowline gives its own reach after it, and `calledThisFrame` for
+    `called`; Glowline's light and halos are as they were. The first range, Jan's
     `[0.1,1)` started at an alpha, took every 0.x; it
     was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
     the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its
-    lights given whole each client tick of the panel (`set`, by where each lies with `setByPlace` from 0.1.0-alpha.25),
-    whether or not it is drawn, which renews the lease, so its light goes
+    lights given whole each client tick of the panel (`set`, by where each lies from 0.1.0-alpha.25, through
+    `LightKey.byPlace`), whether or not it is drawn, which renews the lease, so its light goes
     soon after the panel stops ticking, and cleared once the panel leaves the client's level; one segment light per
     straight piece of its runs, facing out of the face its strips lie on. The lights were first given from the panel's
     renderer, as the modes move them frame by frame with the drawing clock and from a tick they would have stepped
@@ -1058,13 +1062,14 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
     counted a block a light touched; dropped once Glowline took Luminel from 0.1.0-alpha.5 (16 Nov 2026), it changed
     the floor just past a red run's end by at most 3.4 of 255, and the floor beside a torch there by at most 2.4.
     A piece keeps its halo as strongly as Luminel did not draw its light in
-    each frame (`shown`, 0 to 1 by the light's fade: 0 past its cap, or waiting for its shadow), so every strip shows
-    its light one way or the other, the halo cross-fading with the light as Luminel fades it in and out over three
+    each frame (`visibility`, 0 to 1 by the light's fade: 0 past its cap, or waiting for its shadow), so every strip
+    shows its light one way or the other, the halo cross-fading with the light as Luminel fades it in and out over three
     ticks, with no dark gap and no pop; where Luminel draws nothing at all, every piece keeps its whole halo. The halo
     is drawn over Luminel's light, as quads Luminel draws once it has laid that light (`LitFrame.quads`, while Luminel
-    says it calls Glowline's drawing, Luminel's `LitDrawing.called`), as Luminel's guide asks, and faded by `shown`
-    asked then (16 Nov 2026): drawn before it, as the panel's renderer drew it, it was taken for the color of the floor
-    beneath and lit; and faded by `shown` asked as the panel was drawn, before Luminel chose the frame's lights, it
+    says it calls Glowline's drawing, Luminel's `LitDrawing.calledThisFrame`), as Luminel's guide asks, and faded by
+    `visibility` asked then (16 Nov 2026): drawn before it, as the panel's renderer drew it, it was taken for the color
+    of the floor beneath and lit; and faded by `visibility` asked as the panel was drawn, before Luminel chose the
+    frame's lights, it
     lagged a frame behind a light coming back past the cap, which at a low frame rate is most of its fade; either way
     the floor at a strip's edge flashed brighter than either as they crossed (the play test `crossfade`; section 4.6). A
     dark run casts none and keeps its faint halo, as do runs on a Create contraption, whose world is not the player's.
