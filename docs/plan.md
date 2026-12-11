@@ -934,8 +934,8 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the very alpha Glowline compiles against, exactly (`luminel_api_version`, which the metadata templates take), as Jan
-    ruled on 8 Dec 2026 that any of Luminel's alphas may break its API: NeoForge's `[1.0.0-alpha.7]`; Fabric `suggests`
-    `1.0.0-alpha.7` and `breaks` it below and above it (either breaks), as Fabric enforces no `suggests`: breaking only
+    ruled on 8 Dec 2026 that any of Luminel's alphas may break its API: NeoForge's `[1.0.0-alpha.10]`; Fabric `suggests`
+    `1.0.0-alpha.10` and `breaks` it below and above it (either breaks), as Fabric enforces no `suggests`: breaking only
     from `0.2.0-` until 17 Nov 2026, it loaded beside 0.1.0-alpha.2 to alpha.5, whose frames take no quads, and every
     halo vanished for the session. Each new alpha moves the pin and replays Glowline's Luminel play checks. From Luminel
     1.0.0 the range is the major again, from the version Glowline compiles against, as within a major Luminel's API only
@@ -1023,8 +1023,11 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
     `standingInFor`, which sets the reach too, so Glowline gives its own reach after it, and `calledThisFrame` for
     `called`; Glowline's light and halos are as they were. And to 1.0.0-alpha.7 (Jan, 10 Dec 2026), which adds the
     full-bright mark (`LuminelApi.FULL_BRIGHT_ALPHA`, `LightOwner.marksFullBright`, `LightStatus.keepsFullBright`),
-    which Glowline asked for: the panel's face and the lit bars it shows on its runs are drawn marked (see 4.6). The
-    first range, Jan's
+    which Glowline asked for: the panel's face and the lit bars it shows on its runs are drawn marked (see 4.6). And
+    to 1.0.0-alpha.10 (Jan, 11 Dec 2026), past alpha.8, which adds textured quads (`LitQuads.textured`), which Glowline
+    does not draw, and refuses a quad mixing textures, or blended and additive corners, which Glowline's never do: each
+    of its quads goes whole into one batch, blended; alpha.9 and alpha.10 change nothing Glowline calls. The first
+    range, Jan's
     `[0.1,1)` started at an alpha, took every 0.x; it
     was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
     the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its
