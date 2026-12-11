@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 //?}
 
 /**
- * Draws light into the level ({@link LitQuads}), as the laying ghost, the chevrons and the halos round runs are, those
+ * Draws light into the level ({@link LitQuads}), as the laying ghost and the halos round runs are, those
  * where no light renderer draws them over its light, in the terms of Minecraft 1.21.11 to 26.x: as flat quads on a
  * white texture at full brightness through a translucent layer, wherever the client platform has them drawn: at once
  * on 1.21.11; from 26.1 submitted to the frame's collector, which has no other way to draw within the level.

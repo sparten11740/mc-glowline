@@ -12,7 +12,7 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 /**
- * Boxes of light, as the laying ghost and the chevrons are drawn (docs/plan.md 4.6, decision 15): within the frame
+ * Boxes of light, as the laying ghost is drawn (docs/plan.md 4.6, decision 15): within the frame
  * every face, as the game's layer takes them; over a light renderer's light, which draws both sides of a quad alike,
  * only the faces turned to the camera, so a translucent box shows no far face through its near ones, and the nearest
  * box first, each box whole while the sink has room for all its faces, else none.

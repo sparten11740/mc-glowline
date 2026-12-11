@@ -18,7 +18,7 @@ public final class Boxes {
 
     /**
      * A box of light to draw in the level: where it is, in blocks, and its color, as alpha, red, green and blue, as
-     * the laying ghost and the chevrons are drawn (each version's {@code LitDrawing}, or over a light renderer's light,
+     * the laying ghost is drawn (each version's {@code LitDrawing}, or over a light renderer's light,
      * {@link OverLight}).
      */
     public record Lit(AABB box, int argb) {

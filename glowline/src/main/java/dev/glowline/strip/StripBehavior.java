@@ -106,9 +106,8 @@ final class StripBehavior {
 
     /**
      * What a click with a strip's item, where it places a block, would change, by the rule laying keeps: of whichever
-     * kind the click lays (see {@link HandLaying}), or, laid on a floor for a player by something laying strips for
-     * them, a strip on that floor alone (see {@link FloorLaying}); the strip laid first, then each strip it joins, as
-     * the state each would have; nothing where none can be laid.
+     * kind the click lays (see {@link HandLaying}); the strip laid first, then each strip it joins, as the state each
+     * would have; nothing where none can be laid.
      */
     @Nullable
     static Map<BlockPos, BlockState> laying(BlockPlaceContext context) {
@@ -119,9 +118,7 @@ final class StripBehavior {
             point.z, context.getHorizontalDirection(), player == null ? 0 : player.getXRot(),
             player != null && player.isShiftKeyDown());
         LevelStrips strips = new LevelStrips(context.getLevel());
-        Map<BlockPos, ? extends Laid> laid = context instanceof FloorLaying
-            ? StripLaying.lay(strips, pos, click.face(), click.facing(), click.pitch(), click.alone())
-            : HandLaying.lay(strips, click);
+        Map<BlockPos, ? extends Laid> laid = HandLaying.lay(strips, click);
         if (laid == null) {
             return null;
         }

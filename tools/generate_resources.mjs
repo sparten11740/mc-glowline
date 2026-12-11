@@ -15,7 +15,6 @@ import { icon as iconOf } from "./resources/icons.mjs";
 import { jadeResources } from "./resources/jade.mjs";
 import { modResources } from "./resources/mod.mjs";
 import { panelResources } from "./resources/panel.mjs";
-import { reelResources } from "./resources/reel.mjs";
 import { stripResources } from "./resources/strip.mjs";
 
 const MOD_ID = treeProperties().mod_id;
@@ -99,7 +98,7 @@ function ingredientObject(ref) {
 
 // Every feature's resources, each written for every format.
 const FEATURES = [
-  modResources, gameTestResources, stripResources, panelResources, reelResources, createResources, jadeResources,
+  modResources, gameTestResources, stripResources, panelResources, createResources, jadeResources,
 ];
 
 // Where each kind of output goes, by format below it: the mod's own resources, and those only its GameTests read.

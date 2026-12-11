@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [" S ", "SCS", " S "],
-  "key": {"S": {"item": "minecraft:stick"}, "C": {"item": "minecraft:copper_ingot"}},
-  "result": {"id": "glowline:light_reel", "count": 1}
-}

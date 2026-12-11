@@ -1286,85 +1286,6 @@ function checkPerf(node) {
       + `drawn in ${drawing?.ms_per_frame ?? 0} ms a frame at ${during.client.fps.avg} fps`);
 }
 
-// How far east and north of the player the reel's walk lies, in blocks, beyond every other check's site; how many red
-// strips the player carries for it, and how far they walk with it, one block more than those strips lay.
-const REEL_EAST = 40;
-const REEL_NORTH = 30;
-const REEL_STRIPS = 4;
-const REEL_WALK = REEL_STRIPS + 1;
-// The whirr a reel makes laying a strip and picking one up, and the dry click of its empty spool.
-const WHIRR = "minecraft:entity.fishing_bobber.retrieve";
-const DRY_CLICK = "minecraft:block.dispenser.fail";
-
-// A light reel lays strips behind a player walking with it and picks them up as they walk back (docs/plan.md 6): in
-// survival, carrying four red strips, a player starts it, looking up into the air, and walks five blocks south, a red
-// strip going down behind each step, running along the walk and joined to the one before, until they have none left,
-// with a whirr for each and then a dry click; walking back, the strips come up again into their inventory, all but the
-// first, which nothing lies before.
-function checkReel(node) {
-  const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const [column, row] = [x + REEL_EAST, z - REEL_NORTH];
-  const red = `${MOD_ID}:red_led_strip`;
-  const walk = Array.from({ length: REEL_WALK }, (_, step) => row + step);
-  const strips = () => walk.map((at) => {
-    const strip = stripIn(must(node, `block ${column},${y},${at}`));
-    const color = strip && must(node, `nbt ${column},${y},${at} path=colour`).value;
-    return strip && `${strip.path}${strip.cuts.length ? " cut" : ""} ${color}`;
-  });
-  const carried = () => (must(node, "inv").rows ?? []).filter((held) => held.item === red)
-    .reduce((sum, held) => sum + (held.count ?? 1), 0);
-  must(node, `server gamemode survival @p; server give @p ${MOD_ID}:light_reel 1; `
-    + `server give @p ${red} ${REEL_STRIPS}; wait 5t; select 0; server tp @p ${column + 0.5} ${y} ${row + 0.5} 0 -60; `
-    + "wait 10t");
-  const started = now(node);
-  must(node, `use any; wait 5t; move forward ${REEL_WALK}; wait 10t`);
-  const [laid, carriedOut] = [strips(), carried()];
-  const [whirrs, dry] = [WHIRR, DRY_CLICK].map((sound) => played(node, sound, started).length);
-  must(node, `move back ${REEL_WALK}; wait 10t`);
-  const [left, carriedBack] = [strips(), carried()];
-  must(node, "use any; wait 5t");
-  const along = "down:north down:south red";
-  expect(laid.every((strip, step) => strip === (step < REEL_STRIPS ? along : undefined)) && carriedOut === 0
-    && whirrs >= REEL_STRIPS && dry > 0 && left.every((strip, step) => strip === (step === 0 ? along : undefined))
-    && carriedBack === REEL_STRIPS - 1,
-    "a light reel lays a red strip behind each step, joined, until none is left, and picks them up walking back",
-    `laid ${laid.map((strip) => strip ?? "none").join(", ")} with ${carriedOut} left, ${whirrs} whirrs, ${dry} dry `
-      + `clicks; walking back, ${left.map((strip) => strip ?? "none").join(", ")} with ${carriedBack} carried`);
-}
-
-// How far east and north of the player the chevron's walk lies, in blocks, beside the reel's; how far it walks, past
-// the eighth strip laid, which carries the chevron; where on a strip running north to south the widest row of a
-// chevron pointing north lies, across and along, in blocks from its block's corner, by one of its wings; and how much
-// brighter, 0-255, the wing must be drawn beside the eighth strip than the same spot beside the seventh.
-const CHEVRON_EAST = 44;
-const CHEVRON_WALK = 10;
-const CHEVRON_WING = [10.5 / 16, 5.5 / 16];
-// How high over the face its strip lies on a chevron's wing is read, in blocks: just under the top of its boxes.
-const CHEVRON_WING_HEIGHT = 1.25 / 16;
-const CHEVRON_BRIGHTER = 40;
-
-// Every eighth strip a light reel lays carries a chevron pointing back along its trail (docs/plan.md 6): at midnight,
-// on gray concrete, a player walks south with a laying reel, and beside the eighth strip a wing of its chevron glows
-// where the floor beside the seventh, which carries none, stays dark, as a player looking down sees.
-function checkChevron(node) {
-  const [x, y, z] = must(node, "status").pos.map(Math.floor);
-  const [column, row] = [x + CHEVRON_EAST, z - REEL_NORTH];
-  const [across, along] = CHEVRON_WING;
-  must(node, `server fill ${column - 2} ${y - 1} ${row - 1} ${column + 2} ${y - 1} ${row + CHEVRON_WALK + 1} `
-    + `minecraft:gray_concrete; server give @p ${MOD_ID}:light_reel 1; wait 5t; select 0; `
-    + `server tp @p ${column + 0.5} ${y} ${row + 0.5} 0 -60; wait 10t; use any; wait 5t; move forward ${CHEVRON_WALK}; `
-    + "wait 10t; use any; wait 5t; server time set 18000; wait 20t");
-  const wing = (strip) => `@${column + across},${y + CHEVRON_WING_HEIGHT},${row + strip + along} r=0.015`;
-  const eighth = 7;
-  const pixels = must(node, `camera at ${column + 0.5},${y + 1.5},${row + eighth - 0.5} look ${column + 0.5},${y},`
-    + `${row + eighth}; wait 20t; pixels marked=${wing(eighth)} plain=${wing(eighth - 1)}`);
-  must(node, "camera reset; server time set 1000");
-  const brightness = (region) => Math.max(region.r, region.g, region.b);
-  expect(brightness(pixels.marked) >= brightness(pixels.plain) + CHEVRON_BRIGHTER,
-    "the eighth strip a light reel lays carries a glowing chevron, and the seventh none",
-    `beside the eighth strip ${rgb(pixels.marked)}, beside the seventh ${rgb(pixels.plain)}`);
-}
-
 // How much redder, 0-255 of red over green, the floor just beside a red run's strip must be drawn than the floor past
 // its halo's reach, for its halo to show; and where that floor is read, in blocks from the strip's block's west side:
 // two and a half east, past the block beside it that the halo spreads across (docs/plan.md 4.6).
@@ -2329,14 +2250,6 @@ function checkGhostColor(node) {
 // 213.8,192.1,155.8 on 26.3-neoforge, and 214.2,192.7,154.7 against 210.3,186.9,146.8 on 1.21.1-fabric).
 const GHOST_GLASS_SOUTH = 92;
 const GHOST_GLASS_BLUER = 30;
-// How much bluer, 0-255 of blue over red, the chevron of a strip glowing full on light blue stained glass may be drawn
-// than that of one on black concrete beside it, for it to show in front of the glass in the strip's own color: in the
-// overlay Luminel draws once translucent blocks are, 0 (255,226,176 on both, 1.21.11-neoforge, Luminel 0.1.0-alpha.8,
-// 17 Nov 2026), and handed over on purpose as lying on faces, into the quads Luminel draws ahead of those blocks, 60
-// (188,182,169 on the glass); and how bright, 0-255 of green, the one on the concrete must be drawn for it to be drawn
-// at all.
-const CHEVRON_GLASS_BLUER = 30;
-const CHEVRON_SHOWN = 100;
 
 // What Luminel's status command answers first: the backend drawing the frame and whether it draws. Its own renderer,
 // depth, lays its light on the picture and then calls what mods draw over that light, where Veil, a shader pack or none
@@ -2354,7 +2267,7 @@ const LOG_KEPT = 5000;
  * Whether Luminel draws what Glowline hands it over its light, and what says so: its own renderer lays its light on the
  * picture, by its status command's answer, and no drawing over that light has failed this session, by the log, which
  * says too where it no longer reaches back to the session's start. Where it does not, what waits for Luminel's call is
- * drawn within the frame's pass, which shows the ghost and the chevrons in front of stained glass too.
+ * drawn within the frame's pass, which shows the ghost in front of stained glass too.
  */
 function drawnOverLuminelsLight(node) {
   const mark = must(node, "log mark").mark;
@@ -2370,15 +2283,13 @@ function drawnOverLuminelsLight(node) {
   };
 }
 
-// With Luminel installed, the laying ghost held on stained glass, and a chevron lying on it, show in front of it in
-// their own colors (docs/plan.md 4.6, decision 15): at midnight, on black concrete, a player holding a warm white
-// strip looks at the top of a block of light blue stained glass, then at the top of a block of black concrete beside
-// it, the HUD hidden, and the ghost on the glass is drawn about as warm as the one on the concrete, not behind the
-// glass, tinted blue by it; and it is drawn on the concrete, bright over the black. Then, holding nothing, a strip
-// glowing full lies on each block, carrying a chevron, and seen from above, the chevron on the glass is drawn about as
-// warm as the one on the concrete, and that one bright. All the while Luminel draws them over its light, as it says:
-// where it does not, they are drawn within the frame, in front of the glass too, so their readings alone would hold.
-// The camera is put back after.
+// With Luminel installed, the laying ghost held on stained glass shows in front of it in its own color (docs/plan.md
+// 4.6, decision 15): at midnight, on black concrete, a player holding a warm white strip looks at the top of a block of
+// light blue stained glass, then at the top of a block of black concrete beside it, the HUD hidden, and the ghost on
+// the glass is drawn about as warm as the one on the concrete, not behind the glass, tinted blue by it; and it is drawn
+// on the concrete, bright over the black. All the while Luminel draws it over its light, as it says: where it does
+// not, it is drawn within the frame, in front of the glass too, so its readings alone would hold. The time of day is
+// put back after.
 function checkGhostGlass(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [glass, row] = [x - LUMINEL_WEST, z + GHOST_GLASS_SOUTH];
@@ -2392,14 +2303,6 @@ function checkGhostGlass(node) {
       + `pixels spot=@${column + 0.5},${y + 1.04},${row + 0.5} r=0.03`;
     const onGlass = must(node, ghost(glass)).spot;
     const onBlack = must(node, ghost(black)).spot;
-    const marked = (column) => `server setblock ${column} ${y + 1} ${row} `
-      + `${STRIP}[path=0,glow=full]{chevron:"down:north"}`;
-    must(node, `select 8; ${marked(glass)}; ${marked(black)}; wait 20t`);
-    const [across, along] = CHEVRON_WING;
-    const chevron = (column) => `camera at ${column + 0.5},${y + 2.5},${row - 0.5} look ${column + 0.5},${y + 1},`
-      + `${row}; wait 30t; pixels wing=@${column + across},${y + 1 + CHEVRON_WING_HEIGHT},${row + along} r=0.015`;
-    const chevronOnGlass = must(node, chevron(glass)).wing;
-    const chevronOnBlack = must(node, chevron(black)).wing;
     const over = drawnOverLuminelsLight(node);
     const blueness = (region) => region.b - region.r;
     expect(over.drawn, "with Luminel, what glows of itself is drawn over Luminel's light in the scene", over.seen);
@@ -2408,13 +2311,8 @@ function checkGhostGlass(node) {
     expect(blueness(onGlass) <= blueness(onBlack) + GHOST_GLASS_BLUER,
       "with Luminel, a warm white ghost held on stained glass shows in front of it in its own color, not behind it",
       `the ghost drawn ${rgb(onGlass)} held on light blue stained glass, ${rgb(onBlack)} held on black concrete`);
-    expect(chevronOnBlack.g >= CHEVRON_SHOWN, "with Luminel, a strip's chevron is drawn",
-      `a wing of the chevron on black concrete drawn ${rgb(chevronOnBlack)}`);
-    expect(blueness(chevronOnGlass) <= blueness(chevronOnBlack) + CHEVRON_GLASS_BLUER,
-      "with Luminel, a chevron on stained glass shows in front of it in its strip's own color, not behind it",
-      `a wing drawn ${rgb(chevronOnGlass)} on light blue stained glass, ${rgb(chevronOnBlack)} on black concrete`);
   } finally {
-    send(node, "?camera reset; ?server time set 1000");
+    send(node, "?server time set 1000");
   }
 }
 
@@ -2845,12 +2743,6 @@ const CHECKS = {
   },
   link: { run: checkLink, smoke: false, about: "a panel's item links a run from afar and copies the panel" },
   ghost: { run: checkGhost, smoke: false, about: "a player holding a strip sees a ghost where it would lie" },
-  reel: {
-    run: checkReel, smoke: false, about: "a light reel lays strips behind a walk and picks them up walking back",
-  },
-  chevron: {
-    run: checkChevron, smoke: false, about: "every eighth strip a light reel lays carries a glowing chevron",
-  },
   far: { run: checkFarOff, smoke: false, about: "a run's moving light shows far from its panel, out of its view" },
   wide: { run: checkWide, smoke: false, about: "a wide panel's halves share its pages and its run, and go together" },
   icons: {
@@ -2945,7 +2837,7 @@ const CHECKS = {
   },
   "ghost-glass": {
     run: checkGhostGlass, smoke: false, readsLuminel: true, needs: "luminel",
-    about: "with Luminel, the laying ghost and a chevron on stained glass show in front of it in their own colors",
+    about: "with Luminel, the laying ghost on stained glass shows in front of it in its own color",
   },
   "panel-colors": {
     run: checkPanelColors, smoke: false, readsLuminel: true, needs: "luminel",

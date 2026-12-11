@@ -11,9 +11,8 @@ import net.minecraft.world.level.Level;
  * The strips nothing lights in a level a client has (docs/plan.md 4.6): strips laid with nothing beside them that
  * lights them in a color or a look of its own, glowing full in the color they were laid in, but not a strip that is
  * its own redstone indicator, which follows its signal alone. A client keeps them as their block entities arrive,
- * change and leave, as it does the strips carrying chevrons ({@link StripChevrons}), with the color each was laid in,
- * and counts each change, one joining or leaving them or changing color, so what draws their light walks them into
- * runs again only once they have changed.
+ * change and leave, with the color each was laid in, and counts each change, one joining or leaving them or changing
+ * color, so what draws their light walks them into runs again only once they have changed.
  */
 final class LooseStrips {
     /** The strips nothing lights in each level a client has, with their colors, as their block entities tell it. */

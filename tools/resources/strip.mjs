@@ -257,7 +257,7 @@ function blockTexture() {
   });
 }
 
-// The dark plastic of a strip's channel, as the reel's coil of strip and the panel's casing draw it.
+// The dark plastic of a strip's channel, as the panel's casing draws it.
 export const CASING = [0x15, 0x17, 0x1c, 255];
 
 /** A color's red, green and blue, from its six hex digits, as the strip colors' table gives it. */

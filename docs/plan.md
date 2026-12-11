@@ -109,7 +109,7 @@ writes (`strip_paths.json`), so the generator never re-derives them. Recipes nam
 own tags. Rerunning the generator leaves `git status` clean; CI checks that.
 
 Each item is drawn by its inventory icon (decision 20), drawn by hand as a 32 px PNG in `tools/resources/icons/`: a
-strip everywhere; a panel and the light reel in the inventory, the hotbar and the creative tab, and elsewhere, in hand,
+strip everywhere; a panel in the inventory, the hotbar and the creative tab, and elsewhere, in hand,
 dropped and in a frame, by the plain texture their feature's generator draws. From 1.21.4 such an item's definition
 chooses by where it is drawn (`minecraft:display_context`). Before, the game cannot be told so in data, and each
 loader's client half wraps the item's baked model (`ClientPlatform.inventoryIcon`, asked for by the item's feature):
@@ -189,8 +189,7 @@ band.
   box of its own, which would show round one. Everything else is a strip's: the block entity, drops, dyes, redstone
   indicators, Create and structures turning it, its tags, Jade, and being lit by panels in runs of its own kind,
   walked as one with strips' (`Laid`, `StripRuns`), its halo on both faces at its edge and the light Luminel casts
-  facing out of the corner between them, from a quarter block out of it (4.6). The light reel lays strips on the floor
-  only; corner strips carry no chevrons. Play tests `corner`, `corner-snap` and `corner-fades`; screenshots of a cove, a
+  facing out of the corner between them, from a quarter block out of it (4.6). Play tests `corner`, `corner-snap` and `corner-fades`; screenshots of a cove, a
   skirting and a room's corner turning down, lit red at midnight, were taken on 1.21.11 NeoForge (16 Nov 2026).
 - **Junctions** (asked for by Jan, 6 Dec 2026, with a third strip lying loose beside a run's bend; decision 19): a T, or
   a cross where four strips meet, flat on one face. A strip laid by hand whose end meets the side of a strip lying flat
@@ -391,11 +390,11 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   Past that cap the panels' halos written last went, in the order the game drew the panels, which changes as the camera
   turns, so they could flicker; now the nearest panel's halos are written first, and none once Luminel's frame has no
   room (`VertexSink.room`), so it is the farthest panels' halos that are left out, the same ones frame after frame.
-  What is written over the light goes in the order the features handed it over, the laying ghost's, the chevrons',
+  What is written over the light goes in the order the features handed it over, the laying ghost's,
   the halos and then the panels' faces, as `GlowlineClient` starts the features, whichever of Luminel's batches each
   goes into, as since 0.1.0-alpha.8 they share its 8,192 quads a frame (alpha.9's `LitQuads.room` counts both), so
   past the cap the faces are left out first, a face left out still drawn beneath, then the halos, all but the last
-  quad or two: a box of the ghost's or the chevrons' is left out whole where the
+  quad or two: a box of the ghost's is left out whole where the
   frame has no room for all its faces turned to the camera, at most three, and what comes after it may take the room it
   leaves.
   Each halo's corners are placed from the camera by the pose its panel's renderer drew the panel in, which from 1.21.1,
@@ -425,7 +424,7 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   without Luminel, the halos are drawn within the frame's pass
   (`ClientPlatform.worldDrawingInPass`: before translucent terrain, once the block entities are drawn, up to 1.21.11;
   with the frame's collector from 26.1, as the panel's own were), through each tree's `LitDrawing`, which draws the
-  laying ghost and the chevrons too, and look as they always did: on 26.3 water and stained glass show them through (the
+  laying ghost too, and look as they always did: on 26.3 water and stained glass show them through (the
   play test `underwater`); before 26.3, water hides a halo under it, and always did. With Luminel 0.1.0-alpha.7, a run
   on the floor of a pool three blocks deep, seen from above at midnight, lights the floor round it through the water
   before 26.3, and the water's surface over it too, its halo gone as its light shows: a pixel beside a red run's strip
@@ -525,37 +524,35 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   sees none drawn, as under Sodium, and the flash is gone: with these lights, in every play of both checks on both
   nodes, quiet, under eleven busy threads and with Sodium, the floor's first frame dark is drawn darker than lit, either
   side of the border alike, and every other step held as before (29 Nov 2026).
-- The laying ghost and the chevrons glow of themselves too, and are handed to `OverLight` the same way: written over
+- The laying ghost glows of itself too, and is handed to `OverLight` the same way: written over
   Luminel's light while it draws over it, else drawn after the level's translucent blocks as before. On 26.3 Luminel
-  lays its light only once the whole level is drawn, so drawn after translucent blocks they were in the picture as it
-  was laid and were lit as the floor beneath: a warm white ghost two blocks from a red run read 186.1,94.1,124.1 where
-  it read 206.4,182.7,143.5 with the run dark, and a chevron on a dark strip 44,19,25 where it read 41,36,28; over the
-  light, 201.6,178.7,140.8 and 201.2,178.9,140.8, and 41,36,28 both (26.3-neoforge with Luminel 0.1.0-alpha.6, the play
+  lays its light only once the whole level is drawn, so drawn after translucent blocks it was in the picture as it
+  was laid and was lit as the floor beneath: a warm white ghost two blocks from a red run read 186.1,94.1,124.1 where
+  it read 206.4,182.7,143.5 with the run dark; over the
+  light, 201.6,178.7,140.8 and 201.2,178.9,140.8 (26.3-neoforge with Luminel 0.1.0-alpha.6, the play
   test `ghost-color`, 17 Nov 2026). Before 26.3 Luminel lays its light before translucent terrain, and up to
-  0.1.0-alpha.6 that was all it lit, so drawn after translucent blocks the ghost and the chevrons were never lit there.
+  0.1.0-alpha.6 that was all it lit, so drawn after translucent blocks the ghost was never lit there.
   Since 0.1.0-alpha.7 it lights the translucent surfaces that write depth as well (water, stained glass, ice), in a
   second pass after translucent terrain, so drawn after those blocks a ghost held over one would lie in the picture that
   pass lights, as on 26.3. Written over the light it is not lit. Written into the quads Luminel draws ahead of
-  translucent terrain, writing no depth, a ghost or a chevron over stained glass, ice or water showed behind it, tinted
+  translucent terrain, writing no depth, a ghost over stained glass, ice or water showed behind it, tinted
   by it, where drawn after translucent blocks it showed in front: a warm white ghost held on light blue stained glass at
   midnight read 91.3,91.3,111.2 on 1.21.11-neoforge, against 209.4,186.9,145.9 held on black concrete, and
   211.6,190.3,155.9 on 26.3-neoforge, where those quads went in after translucent terrain until Luminel 0.1.0-alpha.8
   (Luminel 0.1.0-alpha.7, 17 Nov 2026); with alpha.8, which draws them ahead of it there too, seen as the play test
   `ghost-glass` sees it, 139.4,131.7,131.5 on 1.21.11-neoforge and 139.4,131.8,133.3 on 26.3-neoforge. So since alpha.8
-  the ghost and the chevrons go into Luminel's overlay (`LitFrame.overlayQuads`, `OverLight.Batches.overlay`), drawn
-  once translucent blocks are, against their depth, as they are drawn without Luminel: in front of the stained glass and
-  water behind them in their own color, the ghost on the glass reading 213.8,192.1,155.6 on 1.21.11-neoforge,
+  the ghost goes into Luminel's overlay (`LitFrame.overlayQuads`, `OverLight.Batches.overlay`), drawn once translucent
+  blocks are, against their depth, as it is drawn without Luminel: in front of the stained glass and water behind it in
+  its own color, the ghost on the glass reading 213.8,192.1,155.6 on 1.21.11-neoforge,
   213.8,192.1,155.8 on 26.3-neoforge and 214.2,192.7,154.7 on 1.21.1-fabric (210.3,186.9,146.8 on the concrete there),
-  and hidden behind glass nearer than them, as behind any block. Where Luminel lays its light only once translucent
+  and hidden behind glass nearer than it, as behind any block. Where Luminel lays its light only once translucent
   blocks are drawn, on 26.3 should Luminel's mixin there not apply, and over a shader pack's finished picture, it draws
-  both its `quads()` and its overlay after those blocks too, so there the ghost and the chevrons still show in front of
-  the stained glass and water behind them, while the halos, hidden behind the water and glass in front of them, stop
+  both its `quads()` and its overlay after those blocks too, so there the ghost still shows in front of
+  the stained glass and water behind it, while the halos, hidden behind the water and glass in front of them, stop
   showing through water (`OverLight.Batches`; by Luminel's word, in its guide, where its `LitFrame.overlayQuads` javadoc
   up to 0.1.0-alpha.8 has the overlay go ahead of translucent blocks there; not seen in play). The play test
-  `ghost-glass` reads a chevron lying on the glass as well, glowing full (255,226,176 on the glass as on the concrete;
-  handed over as lying on faces on purpose, 188,182,169 on the glass), and holds only while Luminel says it draws over
-  its light and no drawing there has failed, as drawn within the frame's pass instead the ghost and the chevrons look
-  the same. With Fabulous graphics on 1.21.11-neoforge, where Luminel draws the overlay once the level is drawn, against
+  `ghost-glass` holds only while Luminel says it draws over its light and no drawing there has failed, as drawn within
+  the frame's pass instead the ghost looks the same. With Fabulous graphics on 1.21.11-neoforge, where Luminel draws the overlay once the level is drawn, against
   the depth of its translucent blocks, the ghost on the glass read 213.8,192.0,155.3; seen through a wall of light blue
   stained glass panes nearer the camera it did not show, the floor there reading 10.5,16.0,38.5 as with nothing held,
   where from a camera beside the panes it read 162.1,144.7,114.3; and a red run's halo past Luminel's cap still showed
@@ -678,26 +675,11 @@ most four times a second, and the tick time measured.
   starts and at most every 5 seconds after, heard about 16 blocks off; the lamp shows a monster's face.
 - Strips show levels through Gauge, and redstone through per-strip indicators (section 5).
 
-- **The light reel** (built 15 Nov 2026, ahead of 1.0; the feature `reel/`, the play test `reel`): a reel that lays a
-  strip behind the player as they walk, crafted from four sticks round a copper ingot. Use starts and stops it, and
-  sneaking or the reel leaving their hands stops it too; it glints while it lays. Each block the player leaves on the
-  ground gets a strip on its floor, running the way they went on, so each joins the one before by the strip's own
-  laying rules, up and down steps too (the scenarios `up-a-step` and `down-a-step`); a step across a corner lays one
-  beside both as well, and a jump or a fall leaves a gap. The strips come from the player's inventory, the off hand's
-  first, dyed ones in their color (Jan's choice, 15 Nov 2026), and never run out in creative. Walking back along the
-  trail picks the strips up again, the newest first, into the inventory. Each is laid through the strip item's own
-  placing and picked up through the player's own breaking, as their bare hand breaks a block, so no tool they hold
-  wears or brings its enchantments, and whatever refuses a player's strips refuses the reel's:
-  NeoForge's and Forge's place and break events, Fabric API's break events, and anything hooking vanilla's block item,
-  besides spawn protection and adventure mode. A reel's whirr as each strip goes down, pitched up as one comes up, and
-  a dispenser's dry click, at most once a second, for an empty spool. Every eighth strip carries a chevron pointing
-  back along the trail to where it began, a little arrowhead over its bar glowing in the strip's color (the play
-  test `chevron`). A strip keeps which end its chevron points to in its block entity (`chevron`, saved only where it
-  has one), not its block state: the strip's states are already as many as memory allows on 1.20.1 and 1.21.1
-  without FerriteCore, and a property pointing either way would triple them. So the client draws the chevrons each
-  frame over the strips it knows carry one, as their block entities arrive and leave (`StripChevrons`,
-  `ChevronDrawing`), within 64 blocks of the player, by the same means as the laying ghost (`LitDrawing`, or over a
-  light renderer's light, `OverLight`): its cost is the chevrons in sight, never the strips.
+- **The light reel**, which laid a strip behind the player as they walked and picked the strips up again as they walked
+  back, every eighth carrying a chevron that pointed back along the trail (built 15 Nov 2026), was removed with its
+  chevrons (Jan, 11 Dec 2026: "It doesn't help with anything"). A reel already made is gone from inventories and chests
+  as a world loads, as the game drops an item it no longer knows; a strip saved with a chevron keeps the key
+  (`chevron`) until it is next saved, read by nothing.
 
 ## 7. Children, discovery and feedback
 
@@ -833,7 +815,7 @@ hold, and the save fixtures that record it), and the British names the ComputerC
 | M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
 | M6 Mod interop | CC:Tweaked, Create Display Link, Sable play test | GameTests with each mod present |
 | M7 Forge after 1.20.1 | ForgeGradle 7 nodes, no integrations there | when players ask |
-| Later | Colored light on contraptions and ships (the light reel, animation aboard Create and power came early, sections 6 and 8, decision 16) | each its own milestone |
+| Later | Colored light on contraptions and ships (animation aboard Create and power came early, sections 6 and 8, decision 16) | each its own milestone |
 
 Every milestone: docs updated, version bumped, save fixture recorded, released on both sites from M2. M0 stands but
 for its nightly tier, not set up yet; its trial prerelease was made and, at Jan's word, deleted again.
@@ -971,8 +953,8 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
     moment Luminel's mixin there gives, so stained glass or water nearer than a quad hides it as any block does; with
     Fabulous graphics before 26.3, once the level is drawn, against the depth of its translucent blocks; and right after
     the first batch where the game gives no such moment (26.3 should that mixin not apply, or a shader pack's frame).
-    Glowline writes the laying ghost and the chevrons into this second batch, so held on stained glass or water they
-    show in front of it in their own color, as without Luminel, where in the first batch they showed behind it, tinted;
+    Glowline writes the laying ghost into this second batch, so held on stained glass or water it shows in front of it
+    in its own color, as without Luminel, where in the first batch it showed behind it, tinted;
     the halos, which lie on faces, stay in the first, so water in front of them shows them through (section 4.6, the
     play test `ghost-glass`). Both batches come out of the one 8,192 quads a frame (`LitQuads.size` counts them
     together), so what is added first still keeps its quads past the cap, and each is drawn back to front; the first
@@ -1165,8 +1147,8 @@ Jan's ask for corner strips (16 Nov 2026), "build it fully", and what was chosen
     in the style of the store's mod icons (Identity's renders): a strip as LED tape at 45°, dark tape with four big
     chips of its color turned with it and a one-pixel edge in its color (gray's and amber's lightened to show on the
     slot), which Jan picked over the tape running up a stone step, rising from the floor, bending flat or lying on a
-    tile; the panels and the light reel as Identity drew them first. A strip shows its icon everywhere, in hand, dropped
-    and in a frame too, which Jan liked better than the plain strip once seen held; the panels and the reel show theirs
+    tile; the panels as Identity drew them first. A strip shows its icon everywhere, in hand, dropped
+    and in a frame too, which Jan liked better than the plain strip once seen held; the panels show theirs
     in the inventory, the hotbar and the creative tab only, and their plain pictures elsewhere (Jan, 9 Dec 2026).
 
 ## 14. Risks

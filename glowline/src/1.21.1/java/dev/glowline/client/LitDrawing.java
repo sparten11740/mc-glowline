@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Draws light into the level ({@link LitQuads}), as the laying ghost, the chevrons and the halos round runs are, those
+ * Draws light into the level ({@link LitQuads}), as the laying ghost and the halos round runs are, those
  * where no light renderer draws them over its light, in Minecraft 1.21.1's terms: as flat quads on a white texture at
  * full brightness through a translucent layer, drawn at once wherever the client platform has them drawn.
  */

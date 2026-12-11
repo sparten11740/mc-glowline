@@ -30,7 +30,7 @@ import org.joml.Matrix4f;
  * ({@link Renderer#stopDrawingOverLight}), which would write nothing more. What was handed over first is written
  * first, whichever batch it goes into, as the batches share the most quads a renderer draws over its light in a frame,
  * so past that it is what was handed over last that loses its quads first: the panels' faces, after the halos, after
- * the laying ghost and the chevrons, in the order {@link GlowlineClient} starts the features; all but the last quad or
+ * the laying ghost, in the order {@link GlowlineClient} starts the features; all but the last quad or
  * two, which a box left out whole, as the sink has no room for all its faces turned to the camera ({@link Boxes}),
  * leaves to what is handed over after it.
  */
@@ -39,8 +39,8 @@ public final class OverLight {
      * The batches of quads a light renderer draws over its light in a frame, each taking corners as {@link
      * Renderer#drawingOverLight} says, with room for no more quads than the frame takes in both together: what lies on
      * the faces of blocks, as the halos do, drawn before translucent blocks, so water and stained glass in front of it
-     * show it through, as they show the face beneath; and what stands over the world, as the laying ghost and the
-     * chevrons do, drawn once translucent blocks are, so it shows in its own color in front of the water and stained
+     * show it through, as they show the face beneath; and what stands over the world, as the laying ghost does,
+     * drawn once translucent blocks are, so it shows in its own color in front of the water and stained
      * glass behind it, and stays hidden behind those in front of it, as behind any block. Where Luminel lays its light
      * last (26.3 without its mixin, a shader pack's picture), both go on after translucent blocks, by its word: the
      * overlay still shows in front of glass, and the halos stop showing through water.
@@ -159,7 +159,7 @@ public final class OverLight {
     }
 
     /**
-     * Hands over what stands over the world, as the laying ghost and the chevrons do, for a supplier to give each
+     * Hands over what stands over the world, as the laying ghost does, for a supplier to give each
      * frame: written into {@link Batches#overlay} while a light renderer draws over its light, else drawn after the
      * level's translucent blocks ({@link ClientPlatform#worldDrawing}), by each version's {@link LitDrawing}.
      */

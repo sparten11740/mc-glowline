@@ -20,7 +20,6 @@ public final class LedStripBlockEntity extends StripBlockEntity {
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         loadIndicator(input.getBooleanOr(INDICATOR, false));
-        loadChevron(input.getStringOr(CHEVRON, ""));
         loadColors(input.getStringOr(COLOR, ""), input.getStringOr(SHOWN, ""), input.getStringOr(LIT_BY, ""));
     }
 
@@ -29,9 +28,6 @@ public final class LedStripBlockEntity extends StripBlockEntity {
         super.saveAdditional(output);
         output.putString(COLOR, color().name());
         output.putBoolean(INDICATOR, indicator());
-        if (!chevronName().isEmpty()) {
-            output.putString(CHEVRON, chevronName());
-        }
     }
 
     @Override

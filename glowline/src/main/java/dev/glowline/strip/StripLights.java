@@ -3,7 +3,6 @@ package dev.glowline.strip;
 import dev.glowline.strip.rules.Glow;
 import dev.glowline.strip.rules.Laid;
 import dev.glowline.strip.rules.Strip;
-import dev.glowline.strip.rules.StripLaying;
 import dev.glowline.strip.rules.StripRuns;
 import dev.glowline.strip.rules.StripWorld;
 import java.util.List;
@@ -14,10 +13,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -132,26 +128,6 @@ public final class StripLights {
     }
 
     /**
-     * What laying a strip in a block against one of its faces would change, by the rule laying keeps (see {@link
-     * StripLaying#lay}), as a light reel asks before it lays one; nothing where nothing holds one there.
-     */
-    @Nullable
-    public static Map<BlockPos, Laid> laying(Level level, BlockPos pos, Direction face, Direction facing, float pitch,
-        boolean alone) {
-        return StripLaying.lay(new LevelStrips(level), pos, face, facing, pitch, alone);
-    }
-
-    /**
-     * A strip's item laying a strip on the floor of a block for a player, as a light reel lays one behind each of their
-     * steps: handed to the item's own use ({@link ItemStack#useOn}), so whatever refuses that player's strips refuses
-     * it, it lays a strip as their hand would on that floor, joining and turning the strips it meets, but never a
-     * corner strip, and running the way given where it has nothing to join, not the way they look.
-     */
-    public static UseOnContext onFloor(Level level, Player player, ItemStack strips, BlockPos at, Direction running) {
-        return new FloorLaying(level, player, strips, at, running);
-    }
-
-    /**
      * What a click with a strip's item would change, placed as the item places it, as the laying ghost shows it before
      * the click: the strip of whichever kind the click lays, where it lays it, first, then each strip it joins, each as
      * the state it would have; nothing where the click places nothing, the space where it lays taken, or is refused.
@@ -160,20 +136,6 @@ public final class StripLights {
     public static Map<BlockPos, BlockState> laying(BlockPlaceContext clicked) {
         BlockPlaceContext placing = StripBehavior.placing(clicked);
         return placing.canPlace() ? StripBehavior.laying(placing) : null;
-    }
-
-    /**
-     * Gives the strip in a block a chevron pointing back to a block its run goes on into, as a light reel marks its
-     * trail (see {@link StripChevrons}); none where no strip lies there or no end of it goes on into that block.
-     */
-    public static void markBack(Level level, BlockPos pos, BlockPos back) {
-        Strip laid = new LevelStrips(level).stripAt(pos);
-        if (laid == null || !(level.getBlockEntity(pos) instanceof StripBlockEntity strip)) {
-            return;
-        }
-        laid.path().ends().stream()
-            .filter(end -> end.joints(pos).stream().anyMatch(joint -> joint.at().equals(back))).findFirst()
-            .ifPresent(strip::setChevron);
     }
 
     /** The color the strip in a block was laid in; warm white where none lies. */

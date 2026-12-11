@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.glowline.controller.client.HaloDrawing;
-import dev.glowline.strip.client.ChevronDrawing;
 import dev.glowline.strip.client.StripGhost;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
@@ -24,8 +23,8 @@ import org.junit.jupiter.api.Test;
 /**
  * What glows of itself is written over a light renderer's light while it draws over it, into the batch each feature
  * names, and otherwise drawn within the frame (docs/plan.md 4.6, decision 15), by the drawing that batch belongs to
- * there: the halos lie on faces, drawn within the frame's pass otherwise, and the laying ghost and the chevrons stand
- * over the world, drawn after translucent blocks otherwise. A drawing over the light that fails leaves everything to
+ * there: the halos lie on faces, drawn within the frame's pass otherwise, and the laying ghost stands over
+ * the world, drawn after translucent blocks otherwise. A drawing over the light that fails leaves everything to
  * the frame's pass for good, whatever the renderer goes on saying, and has the renderer stop calling it.
  */
 class OverLightTest {
@@ -203,8 +202,8 @@ class OverLightTest {
 
     /**
      * The halos lie on the faces of blocks, so water and stained glass in front of them show them through; the laying
-     * ghost and the chevrons stand over the world, so they show in front of the water and stained glass behind them,
-     * but what of the ghost lies in water lies on faces too, so the water over it shows it through.
+     * ghost stands over the world, so it shows in front of the water and stained glass behind it, but what of it lies
+     * in water lies on faces too, so the water over it shows it through.
      */
     @Test
     void theHalosAndTheGhostInWaterLieOnFacesAndTheRestStandsOverTheWorld() {
@@ -212,8 +211,6 @@ class OverLightTest {
             "the halos handed over as lying on faces");
         assertEquals(List.of("worldDrawingInPass", "worldDrawing"), Hooks.calledBy(StripGhost::register),
             "the laying ghost handed over as lying on faces where it lies in water, else standing over the world");
-        assertEquals(List.of("worldDrawing"), Hooks.calledBy(ChevronDrawing::register),
-            "the chevrons handed over as standing over the world");
     }
 
     /** The corner standing over the level, unless breaking, when it fails as a renderer missing what Glowline calls. */

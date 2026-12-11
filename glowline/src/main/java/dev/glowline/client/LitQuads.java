@@ -5,7 +5,7 @@ import org.joml.Matrix4f;
 
 /**
  * Light drawn into the level in a frame, as flat quads at full brightness, each corner in a color of its own: the
- * laying ghost's and the chevrons' boxes ({@link Boxes}), and the halos round runs. What each version's
+ * laying ghost's boxes ({@link Boxes}), and the halos round runs. What each version's
  * {@code LitDrawing} draws, laid out the same on every version and written into that version's way of writing vertices,
  * or what is written over a light renderer's light ({@link OverLight}).
  */

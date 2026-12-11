@@ -33,7 +33,7 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
 - **Craft strips**: twelve from three glass panes over a copper ingot, redstone dust and something that glows (glow
   lichen, a glow ink sac or glowstone dust); eight strips round a dye make eight of its color, other mods' dyes of
   that color too. An **LED Panel** is redstone, a comparator, a glass pane and a copper ingot; two LED Panels make
-  a **Wide LED Panel**. A **Light Reel** is four sticks round a copper ingot.
+  a **Wide LED Panel**.
 
 - **Lay strips** on any face. A new strip joins the strips beside it, straight on, round a turn, round a block's
   corner or up a wall, with a snap and a spark. Lay one against the side of a run and the strip there becomes a T; a
@@ -45,10 +45,6 @@ Put the jar for your Minecraft version and loader into the game's `mods` folder.
   **corner strip** tucks into that edge instead. Then click anywhere on the next block, or on the last corner strip's
   end, and the next one follows on; in a room's corner it turns round by itself, and it goes down into a corner
   between walls when you aim there. Sneak to lay an ordinary strip beside one. A panel lights them as any run.
-- **Lay a trail** with a Light Reel: use it (it glints) and walk, and a strip from your inventory goes down behind
-  each step, joined to the last, up and down steps too; every eighth carries a glowing arrow pointing back the way
-  you came. Walk back along the trail to pick the strips up again. Use it again, sneak or put it away to stop. In
-  creative it never runs out.
 - **Pick a color**: each color is a strip of its own, in Glowline's own creative tab: warm white, cool white, amber,
   UV and every other dye color. A dye used on a strip colors its whole run, or, sneaking, just that strip; on a run an
   LED Panel lights, it sets the panel's color.
