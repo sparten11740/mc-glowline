@@ -6,10 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.glowline.Glowline;
 import dev.glowline.client.Boxes;
 import dev.glowline.client.OverLight;
 import dev.glowline.client.TestHandOver;
 import dev.glowline.client.VertexSink;
+import dev.glowline.controller.client.GlowLights;
 import dev.glowline.controller.client.Halos;
 import dev.glowline.controller.client.RunLights;
 import dev.glowline.controller.rules.Mode;
@@ -89,10 +91,14 @@ class LuminelSinkTest {
         luminel = TestLuminel.start().status(Status.ownRenderer());
     }
 
-    /** What glows of itself put back as a client starts it, for the tests after it in the same JVM. */
+    /**
+     * What glows of itself, and where every panel's light is cast through, put back as a client starts them, for the
+     * tests after it in the same JVM.
+     */
     @AfterEach
     void putBack() {
         OverLight.reset();
+        GlowLights.reset();
     }
 
     /**
@@ -237,6 +243,17 @@ class LuminelSinkTest {
         assertEquals(0, quadsIn(TestLuminel.cornersBeforeTranslucents(frame)), "none in its quads");
         assertTrue(room[0], "with room for that one in the quads");
         assertFalse(room[1], "and none for two");
+    }
+
+    /**
+     * As the client starts it, the sink says Glowline marks what it draws at full brightness. Without that, Luminel
+     * would light the marked face as any surface, while the face's copy over its light stays off wherever Luminel keeps
+     * the mark: the face relit at every distance.
+     */
+    @Test
+    void theSinkSaysGlowlineMarksFullBrightAsTheClientStarts() {
+        new LuminelSink().accept(null);
+        assertTrue(luminel.marksFullBright(LuminelApi.owner(Glowline.MOD_ID)), "Glowline marks, by Luminel's word");
     }
 
     /**

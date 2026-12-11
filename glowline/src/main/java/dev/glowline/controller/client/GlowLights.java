@@ -80,6 +80,11 @@ public final class GlowLights {
         sink = lights;
     }
 
+    /** Puts it back as a client starts it, casting through no sink: for each unit test, which share one JVM. */
+    public static void reset() {
+        sink = NONE;
+    }
+
     /**
      * Each client tick of a panel, whether or not it is in view: the light its runs give now, as they are drawn at this
      * moment, handed to the sink, where one casts any, the runs nothing lights walked again first where they changed,

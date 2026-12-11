@@ -2433,15 +2433,18 @@ const SWATCH_KEPT = 12;
 const SWATCHES_SEEN = 150;
 // How far from the panel's middle the camera stands for the second reading, in blocks: within the 15 at which
 // FaceDrawing writes a face over Luminel's light where Luminel keeps no full-bright mark, where Luminel's pull leaves
-// the least depth between its layers; and for the third, past those 15, where only Luminel's full-bright mark keeps
-// the face's colors (from Luminel 1.0.0-alpha.7), the face still some 24 pixels tall at 1280×720.
+// the least depth between its layers, so the check reads it there with Luminel's marks switched off as well; and for
+// the third, past those 15, where only Luminel's full-bright mark keeps the face's colors (from Luminel
+// 1.0.0-alpha.7), the face still some 24 pixels tall at 1280×720.
 const PANEL_FAR = 14;
 const PANEL_BEYOND = 20;
 
 // With Luminel installed, a panel's face keeps its colors beside the run it lights (docs/plan.md 4.6, decision 15):
 // at midnight, on black concrete, the light gray, cream and green swatches of a panel lighting a red run, seen from
 // above, from 14 blocks and from 20 blocks up the same line with the HUD hidden and the player looking away, are drawn
-// about as they are once the run is broken, with no light round the panel.
+// about as they are once the run is broken, with no light round the panel, by Luminel's full-bright mark; and so they
+// are from above and from 14 blocks with Luminel's marks switched off (`luminel fullbright off`), by FaceDrawing's
+// copy written over its light in their place.
 function checkPanelColors(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - LUMINEL_WEST, z + PANEL_COLORS_SOUTH];
@@ -2461,6 +2464,11 @@ function checkPanelColors(node) {
     lit.far = swatchColors(node, panel);
     must(node, `${beyond}; wait 20t`);
     lit.beyond = swatchColors(node, panel);
+    must(node, `cmd luminel fullbright off; wait 5t; ${far}; wait 20t`);
+    const copied = { far: swatchColors(node, panel) };
+    must(node, `${near}; wait 20t`);
+    copied.near = swatchColors(node, panel);
+    must(node, "cmd luminel fullbright on; wait 5t");
     must(node, `server fill ${column} ${y} ${row} ${column} ${y} ${row + 3} minecraft:air; wait 40t`);
     const dark = { beyond: swatchColors(node, panel) };
     must(node, `${far}; wait 20t`);
@@ -2470,18 +2478,23 @@ function checkPanelColors(node) {
     const off = (one, other) => Math.max(...["r", "g", "b"].map((channel) => Math.abs(one[channel] - other[channel])));
     const views = [["near", "from above"], ["far", `from ${PANEL_FAR} blocks`],
       ["beyond", `from ${PANEL_BEYOND} blocks`]];
-    const told = views.map(([view, from]) => `${from}: ` + PANEL_SWATCHES.map(([key, name]) =>
-      `${name} ${rgb(lit[view][key])} then ${rgb(dark[view][key])}`).join(", ")).join("; ");
+    const copiedViews = views.slice(0, 2);
+    const toldOf = (readings, among) => among.map(([view, from]) => `${from}: ` + PANEL_SWATCHES.map(([key, name]) =>
+      `${name} ${rgb(readings[view][key])} then ${rgb(dark[view][key])}`).join(", ")).join("; ");
     const seen = views.map(([view, from]) => `${from}: ` + PANEL_SWATCHES.map(([key, name]) =>
       `${name} ${rgb(dark[view][key])}`).join(", ")).join("; ");
-    const every = (test) => views.every(([view]) => PANEL_SWATCHES.every(([key]) => test(view, key)));
+    const every = (test, among = views) => among.every(([view]) => PANEL_SWATCHES.every(([key]) => test(view, key)));
     expect(every((view, key) => dark[view][key].g >= SWATCHES_SEEN), "with Luminel, a panel's swatches are read",
       `with the run broken, ${seen}`);
     expect(every((view, key) => off(lit[view][key], dark[view][key]) <= SWATCH_KEPT),
       "with Luminel, a panel's light gray, cream and green swatches beside the red run it lights keep their colors, "
-        + "not relit by the run's light", `beside the run lit red, then with it broken, ${told}`);
+        + "not relit by the run's light", `beside the run lit red, then with it broken, ${toldOf(lit, views)}`);
+    expect(every((view, key) => off(copied[view][key], dark[view][key]) <= SWATCH_KEPT, copiedViews),
+      "with Luminel's full-bright marks switched off, a panel's face written over its light keeps those colors near "
+        + `and from ${PANEL_FAR} blocks`,
+      `beside the run lit red with the marks off, then with it broken, ${toldOf(copied, copiedViews)}`);
   } finally {
-    send(node, "?camera reset; ?server time set 1000");
+    send(node, "?cmd luminel fullbright on; ?camera reset; ?server time set 1000");
   }
 }
 
@@ -2936,8 +2949,8 @@ const CHECKS = {
   },
   "panel-colors": {
     run: checkPanelColors, smoke: false, readsLuminel: true, needs: "luminel",
-    about: "with Luminel, a panel's swatches beside the red run it lights keep their colors, near and from 14 "
-      + "blocks, not relit by its light",
+    about: "with Luminel, a panel's swatches beside the red run it lights keep their colors, near, from 14 and from "
+      + "20 blocks, not relit by its light, and near and from 14 with Luminel's full-bright marks off",
   },
 };
 
