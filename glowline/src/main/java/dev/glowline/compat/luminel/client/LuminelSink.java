@@ -13,6 +13,7 @@ import dev.glowline.strip.rules.Glow;
 import dev.luminel.api.Light;
 import dev.luminel.api.KeyedLightGroup;
 import dev.luminel.api.LightKey;
+import dev.luminel.api.LightStatus;
 import dev.luminel.api.LitFrame;
 import dev.luminel.api.LitQuads;
 import dev.luminel.api.LuminelApi;
@@ -62,7 +63,11 @@ import net.minecraft.world.phys.Vec3;
  * ({@link LitFrame#beforeTranslucents}) and what stands over the world once they are drawn
  * ({@link LitFrame#afterTranslucents}), while
  * Luminel's handle on that drawing says it calls it in the frame drawn, else drawn within the frame's pass, as without
- * Luminel.
+ * Luminel. What the panel draws at full brightness within the frame's pass, its face and the lit bars it shows on its
+ * runs, it draws marked full-bright while Luminel keeps that mark ({@link LightStatus#keepsFullBright}), Glowline
+ * having said it marks as the client starts ({@link dev.luminel.api.LightOwner#marksFullBright}), so Luminel leaves
+ * them as drawn instead of relighting them with the light of the runs round them; where it keeps none, the face is
+ * written over its light as well ({@link OverLight#copyOnFaces}).
  * Where Luminel draws nothing (under a shader pack it leaves alone, say), where the run is dark or has no strips, and
  * on a Create contraption, whose world is not the player's, the panel keeps all its halo. A run nothing lights casts
  * its light the same way, its group owned by the run while it is near and given up once it is broken or far, its
@@ -85,11 +90,15 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
      */
     private volatile dev.luminel.api.LitDrawing overLightHandle;
 
-    /** Casts every panel's light through Luminel from now on, and draws over Luminel's light what glows of itself. */
+    /**
+     * Casts every panel's light through Luminel from now on, draws over Luminel's light what glows of itself, and says
+     * Glowline marks what it draws at full brightness.
+     */
     @Override
     public void accept(ClientPlatform platform) {
         GlowLights.castThrough(this);
         OverLight.drawThrough(this);
+        LuminelApi.owner(Glowline.MOD_ID).marksFullBright(true);
     }
 
     @Override
@@ -205,6 +214,15 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
     public void drawingOverLight(BiConsumer<OverLight.Batches, Vec3> drawing) {
         overLightHandle = LuminelApi.drawAfterLights(frame -> drawing.accept(batches(frame),
             new Vec3(frame.cameraX(), frame.cameraY(), frame.cameraZ())));
+    }
+
+    /**
+     * Luminel's full-bright alpha while it keeps that mark in the frame being drawn, as it says each frame: with its
+     * own renderer outside a shader pack, unless the player turned it off; else 0.
+     */
+    @Override
+    public int fullBrightAlpha() {
+        return LuminelApi.status().keepsFullBright() ? LuminelApi.FULL_BRIGHT_ALPHA : 0;
     }
 
     /** Stops Luminel calling what is drawn over its light, by its handle, from the next frame. */

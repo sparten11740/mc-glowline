@@ -2432,21 +2432,25 @@ const SWATCH_KEPT = 12;
 // swatches at all: about 190 and more on each, the black casing round the tiles about 20.
 const SWATCHES_SEEN = 150;
 // How far from the panel's middle the camera stands for the second reading, in blocks: within the 15 at which
-// FaceDrawing writes a face over Luminel's light, where Luminel's pull leaves the least depth between its layers.
+// FaceDrawing writes a face over Luminel's light where Luminel keeps no full-bright mark, where Luminel's pull leaves
+// the least depth between its layers; and for the third, past those 15, where only Luminel's full-bright mark keeps
+// the face's colors (from Luminel 1.0.0-alpha.7), the face still some 24 pixels tall at 1280×720.
 const PANEL_FAR = 14;
+const PANEL_BEYOND = 20;
 
 // With Luminel installed, a panel's face keeps its colors beside the run it lights (docs/plan.md 4.6, decision 15):
 // at midnight, on black concrete, the light gray, cream and green swatches of a panel lighting a red run, seen from
-// above and from 14 blocks up the same line with the HUD hidden and the player looking away, are drawn about as they
-// are once the run is broken, with no light round the panel.
+// above, from 14 blocks and from 20 blocks up the same line with the HUD hidden and the player looking away, are drawn
+// about as they are once the run is broken, with no light round the panel.
 function checkPanelColors(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, row] = [x - LUMINEL_WEST, z + PANEL_COLORS_SOUTH];
   const panel = [column + 1, y, row];
   const look = `look ${column + 1.5},${y},${row + 0.5}`;
   const near = `camera at ${column + 1.5},${y + 1.2},${row + 1.1} ${look}`;
-  const [up, back] = [PANEL_FAR * 2 / Math.sqrt(5), PANEL_FAR / Math.sqrt(5)];
-  const far = `camera at ${column + 1.5},${y + up},${row + 0.5 + back} ${look}`;
+  const seenFrom = (blocks) => `camera at ${column + 1.5},${y + blocks * 2 / Math.sqrt(5)},`
+    + `${row + 0.5 + blocks / Math.sqrt(5)} ${look}`;
+  const [far, beyond] = [seenFrom(PANEL_FAR), seenFrom(PANEL_BEYOND)];
   try {
     must(node, `server fill ${column - 2} ${y - 1} ${row - 2} ${column + 4} ${y - 1} ${row + 8} `
       + `minecraft:black_concrete; server fill ${column} ${y} ${row} ${column} ${y} ${row + 3} ${STRIP}[path=0]; `
@@ -2455,12 +2459,17 @@ function checkPanelColors(node) {
     const lit = { near: swatchColors(node, panel) };
     must(node, `${far}; wait 20t`);
     lit.far = swatchColors(node, panel);
+    must(node, `${beyond}; wait 20t`);
+    lit.beyond = swatchColors(node, panel);
     must(node, `server fill ${column} ${y} ${row} ${column} ${y} ${row + 3} minecraft:air; wait 40t`);
-    const dark = { far: swatchColors(node, panel) };
+    const dark = { beyond: swatchColors(node, panel) };
+    must(node, `${far}; wait 20t`);
+    dark.far = swatchColors(node, panel);
     must(node, `${near}; wait 20t`);
     dark.near = swatchColors(node, panel);
     const off = (one, other) => Math.max(...["r", "g", "b"].map((channel) => Math.abs(one[channel] - other[channel])));
-    const views = [["near", "from above"], ["far", `from ${PANEL_FAR} blocks`]];
+    const views = [["near", "from above"], ["far", `from ${PANEL_FAR} blocks`],
+      ["beyond", `from ${PANEL_BEYOND} blocks`]];
     const told = views.map(([view, from]) => `${from}: ` + PANEL_SWATCHES.map(([key, name]) =>
       `${name} ${rgb(lit[view][key])} then ${rgb(dark[view][key])}`).join(", ")).join("; ");
     const seen = views.map(([view, from]) => `${from}: ` + PANEL_SWATCHES.map(([key, name]) =>

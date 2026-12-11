@@ -17,6 +17,7 @@ import dev.glowline.strip.rules.Glow;
 import dev.luminel.api.LightKey;
 import dev.luminel.api.LitFrame;
 import dev.luminel.api.LitQuads;
+import dev.luminel.api.LuminelApi;
 import dev.luminel.api.SegmentLight;
 import dev.luminel.testkit.TestLuminel;
 import dev.luminel.testkit.TestLuminel.Corner;
@@ -236,6 +237,20 @@ class LuminelSinkTest {
         assertEquals(0, quadsIn(TestLuminel.cornersBeforeTranslucents(frame)), "none in its quads");
         assertTrue(room[0], "with room for that one in the quads");
         assertFalse(room[1], "and none for two");
+    }
+
+    /**
+     * The sink gives Luminel's full-bright alpha while Luminel keeps that mark, as its own renderer does, so what the
+     * panel draws at full brightness is left as drawn; and none where Luminel keeps no mark, as under a shader pack.
+     */
+    @Test
+    void theSinkGivesLuminelsFullBrightAlphaWhileLuminelKeepsTheMark() {
+        LuminelSink sink = new LuminelSink();
+        assertEquals(LuminelApi.FULL_BRIGHT_ALPHA, sink.fullBrightAlpha(), "Luminel's under its own renderer");
+        luminel.status(Status.ownRenderer().keepsFullBright(false));
+        assertEquals(0, sink.fullBrightAlpha(), "none where it keeps no mark");
+        luminel.status(Status.none());
+        assertEquals(0, sink.fullBrightAlpha(), "nor where it draws nothing");
     }
 
     @Test

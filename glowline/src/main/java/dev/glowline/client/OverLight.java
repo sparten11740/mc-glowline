@@ -17,8 +17,11 @@ import org.joml.Matrix4f;
  * #overlay}), which is written into that batch of the quads the light renderer draws over its light once it has laid
  * it ({@link Batches}), while the renderer says it calls Glowline's drawing there; otherwise, and where no light
  * renderer takes the place of none, it is drawn within the frame as it always was, where that batch's drawing belongs.
- * What a renderer draws within the frame's pass in any case, as the panel's face, it hands over as a copy ({@link
- * #copyOnFaces}), written over the light as well and nowhere else.
+ * What a renderer draws within the frame's pass in any case at full brightness, as the panel's face and the lit bars
+ * it shows on its runs, it draws marked full-bright where the light renderer keeps that mark
+ * ({@link #markedFullBright}), so the renderer leaves it as drawn; and the face it hands over as a copy as well
+ * ({@link #copyOnFaces}), written over the light where the renderer draws over its light but keeps no such mark, and
+ * nowhere else.
  * A light renderer takes that place as the client starts, where its mod is loaded ({@link
  * dev.glowline.compat.Compat}). Luminel says so by its handle on the drawing, which says no once Luminel has stopped
  * calling it, so what waited for that call goes back to the frame's pass. Should what a feature handed over fail as it
@@ -83,6 +86,15 @@ public final class OverLight {
          */
         default void stopDrawingOverLight() {
         }
+
+        /**
+         * The alpha, out of 255, that marks a pixel full-bright in the frame being drawn: drawn opaque, unblended and
+         * at full brightness at that alpha, the renderer leaves it as drawn rather than lighting it. 0 where it keeps
+         * no such mark, under a shader pack, say, or none at all.
+         */
+        default int fullBrightAlpha() {
+            return 0;
+        }
     }
 
     /** The light renderer that lays no light, so everything handed over is drawn within the frame. */
@@ -109,6 +121,8 @@ public final class OverLight {
         }
     };
 
+    /** A corner's alpha when it is opaque, out of 255. */
+    private static final int OPAQUE = 0xFF;
     /** The light renderer in use: set as the client starts, on whichever thread its loader starts mods on. */
     private static volatile Renderer renderer = NONE;
     /** Whether writing over the renderer's light has failed this session, so everything is drawn within the frame. */
@@ -156,8 +170,9 @@ public final class OverLight {
     /**
      * Hands over a copy of what a feature's renderer draws on the faces of blocks within the frame's pass anyway, as
      * the panel's face is, for a supplier to give each frame: written into {@link Batches#onFaces} as well while a
-     * light renderer draws over its light, so it shows there in its own colors over the light laid on the drawing
-     * beneath, and nowhere else, as the renderer's own drawing shows where none does, as it always did.
+     * light renderer draws over its light but keeps no full-bright mark ({@link #copying}), so it shows there in its
+     * own colors over the light laid on the drawing beneath, and nowhere else, as the renderer's own drawing shows
+     * where none draws, as it always did, and where the mark keeps it as drawn.
      */
     public static void copyOnFaces(Supplier<? extends LitQuads> copy) {
         HANDED_OVER.add(new HandedOver(Batches::onFaces, copy));
@@ -177,10 +192,27 @@ public final class OverLight {
 
     /**
      * Whether a copy handed over ({@link #copyOnFaces}) is written over the renderer's light in the frame being drawn,
-     * so a renderer hands over nothing that would be dropped unread: an answer for the whole frame.
+     * so a renderer hands over nothing that would be dropped unread: while the renderer draws over its light, an
+     * answer for the whole frame, and keeps no full-bright mark, which would leave the face beneath as drawn already.
      */
     public static boolean copying() {
-        return drawsOverLight();
+        return drawsOverLight() && renderer.fullBrightAlpha() == 0;
+    }
+
+    /**
+     * A sink for what a renderer draws within the frame's pass, opaque and unblended at full brightness, that glows of
+     * itself, as the panel's face and the lit bars it shows on its runs: where the light renderer keeps a full-bright
+     * mark this frame, every opaque corner is written at its alpha, so the renderer leaves those pixels as drawn
+     * instead of lighting them with the runs' light round them; else the sink as it is.
+     */
+    public static VertexSink markedFullBright(VertexSink sink) {
+        int mark = renderer.fullBrightAlpha();
+        return mark == 0 ? sink : (x, y, z, argb) -> sink.vertex(x, y, z, marked(argb, mark));
+    }
+
+    /** A corner's color marked full-bright, if opaque: its alpha the mark's, its color as it was. */
+    private static int marked(int argb, int mark) {
+        return argb >>> 24 == OPAQUE ? mark << 24 | argb & 0xFFFFFF : argb;
     }
 
     /** Whether what is handed over is written over the renderer's light this frame: never once that has failed. */

@@ -34,6 +34,8 @@ class OverLightTest {
     /** Where the corner handed over to lie on faces lies in the level, and the one handed over to stand over it. */
     private static final Vec3 ON_FACES = new Vec3(101, 65, -198);
     private static final Vec3 OVERLAY = new Vec3(103, 64, -199);
+    /** The alpha a renderer keeping a full-bright mark takes for it, Luminel's. */
+    private static final int MARK = 253;
 
     /** The corners written over a renderer's light in a frame, into each batch, each as x, y and z from the camera. */
     private record Written(List<Float> onFaces, List<Float> overlay) {
@@ -49,6 +51,8 @@ class OverLightTest {
         private BiConsumer<OverLight.Batches, Vec3> drawing;
         /** Whether it has been told to stop calling what it was given. */
         private boolean stopped;
+        /** The full-bright alpha it keeps, 0 for none. */
+        private int mark;
 
         @Override
         public boolean drawsOverLight() {
@@ -63,6 +67,11 @@ class OverLightTest {
         @Override
         public void stopDrawingOverLight() {
             stopped = true;
+        }
+
+        @Override
+        public int fullBrightAlpha() {
+            return mark;
         }
 
         /** The corners written over its light in a frame, into each batch. */
@@ -127,6 +136,31 @@ class OverLightTest {
     @AfterEach
     void putBack() {
         OverLight.reset();
+    }
+
+    /**
+     * What a renderer draws at full brightness within the frame's pass is drawn as it is while the light renderer keeps
+     * no full-bright mark, and the face is copied over its light; once it keeps one, every opaque corner is written at
+     * its alpha, a see-through one as it was, and the face is no longer copied, as the mark leaves it as drawn beneath.
+     */
+    @Test
+    void opaqueCornersAreMarkedFullBrightWhereTheRendererKeepsTheMarkInPlaceOfTheCopy() {
+        List<Integer> drawn = new ArrayList<>();
+        VertexSink inFrame = (x, y, z, argb) -> drawn.add(argb);
+        Renderer renderer = new Renderer();
+        OverLight.drawThrough(renderer);
+        OverLight.markedFullBright(inFrame).vertex(0, 0, 0, 0xFF336699);
+        assertEquals(List.of(0xFF336699), drawn, "drawn as it is where the renderer keeps no mark");
+        assertTrue(OverLight.copying(), "and the face copied over its light");
+
+        renderer.mark = MARK;
+        drawn.clear();
+        VertexSink marked = OverLight.markedFullBright(inFrame);
+        marked.vertex(0, 0, 0, 0xFF336699);
+        marked.vertex(0, 0, 0, 0x80336699);
+        assertEquals(List.of(MARK << 24 | 0x336699, 0x80336699), drawn,
+            "an opaque corner at the mark's alpha, a see-through one as it was");
+        assertFalse(OverLight.copying(), "and the face no longer copied, left as drawn beneath");
     }
 
     @Test

@@ -19,7 +19,8 @@ import org.joml.Vector3f;
  * the light of the runs round them: beside a red run the green, cream, gray and brown swatches showed dark green, pink,
  * purple and dark red, and only those with a full green or blue kept their colors (1 Dec 2026). Each panel's renderer
  * still draws its face within the frame's pass, as it always has, and hands it over as well, with the frame it draws
- * it in, which places it from the camera. While a light renderer draws over its light, the faces nearer than {@link
+ * it in, which places it from the camera. While a light renderer draws over its light but keeps no full-bright mark,
+ * which would leave the faces beneath as drawn ({@link OverLight#markedFullBright}), the faces nearer than {@link
  * #FARTHEST} are written into the quads it draws there ({@link OverLight#copyOnFaces}), exactly on the faces beneath,
  * so they show in their own colors. Luminel draws those quads back to front by their middles, which puts a face's
  * layers in any order, a tile under the glass it lies on as often as over it; lying exactly on the face beneath, whose
@@ -144,8 +145,9 @@ public final class FaceDrawing {
 
     /**
      * Hands over a panel's face as its renderer drew it in this frame, by the frame it drew it in, to be written over
-     * the light later in the frame as well, while a light renderer draws over its light in this frame, else nothing; in
-     * place of however it was handed over before in the frame.
+     * the light later in the frame as well, while a light renderer draws over its light in this frame and keeps no
+     * full-bright mark ({@link OverLight#copying}), else nothing; in place of however it was handed over before in the
+     * frame.
      */
     static void handOver(PanelBlockEntity panel, Matrix4f frame, PanelArt.View view, @Nullable PanelArt.View second) {
         if (OverLight.copying()) {

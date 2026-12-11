@@ -437,7 +437,8 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   17 Nov 2026).
 - The panel's face is written over a light renderer's light as well, near the camera (`FaceDrawing`). Luminel reads
   each surface's color off the picture and takes a face no brighter than the game's light could make it for a lit
-  one: it has no mark of what the game drew at full brightness. Drawn within the frame's pass alone, the face's tiles
+  one: it had no mark of what the game drew at full brightness until 1.0.0-alpha.7 (below). Drawn within the frame's
+  pass alone, the face's tiles
   were relit by the light of the runs round them, so beside a red run at midnight the green swatch read
   62,109,82 against 63,205,94 without Luminel, cream 251,132,150 against 251,222,173, light gray 201,115,188
   against 202,207,217, gray and brown purple and dark red, and orange, yellow, cyan, red, magenta and pink lost 11 to
@@ -457,8 +458,14 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   at 1280×720; the nearest first, each whole or not at all, and no more once the faces have taken 4,096 quads, half of
   Luminel's 8,192 a frame, nine faces on the redstone page (424 quads each), or the frame has no room. Handed over after
   the halos, they give up the room first, and a face left out is the face beneath, tinted, never gone nor drawn in part.
-  The moving light the renderer adds over a run's strips is still drawn within the frame's pass alone: a run lies in its
-  own light, which relights it in its own color.
+  From Luminel 1.0.0-alpha.7 (Jan, 10 Dec 2026) the face is drawn marked full-bright instead wherever Luminel keeps
+  that mark (`LightStatus.keepsFullBright`: its own renderer outside a shader pack, unless the player turned it off):
+  each opaque corner the renderer draws at full brightness within the frame's pass takes Luminel's alpha
+  (`OverLight.markedFullBright`, `LuminelApi.FULL_BRIGHT_ALPHA`, 253), Glowline having said it marks as the client
+  starts, and Luminel leaves those pixels as drawn, at any distance and with no quads of its own; the copy above is
+  written only where Luminel draws over its light but keeps no mark. The moving light the renderer adds over a run's
+  strips is marked the same way (Jan, 10 Dec 2026); before, it was drawn within the frame's pass alone and lay in its
+  run's own light, which relit it in its own color.
 - A run no panel lights glows all the same (Jan, 19 Nov 2026, overturning decision 12's "a strip no panel lights casts
   none"): laid, a strip glows full in its own color, and its run casts the halo and, with Luminel, the colored light a
   panel's still run in its strips' own colors would (`RunLights.still`), so nothing in it moves and the flashing limits
@@ -927,8 +934,8 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
     the very alpha Glowline compiles against, exactly (`luminel_api_version`, which the metadata templates take), as Jan
-    ruled on 8 Dec 2026 that any of Luminel's alphas may break its API: NeoForge's `[1.0.0-alpha.6]`; Fabric `suggests`
-    `1.0.0-alpha.6` and `breaks` it below and above it (either breaks), as Fabric enforces no `suggests`: breaking only
+    ruled on 8 Dec 2026 that any of Luminel's alphas may break its API: NeoForge's `[1.0.0-alpha.7]`; Fabric `suggests`
+    `1.0.0-alpha.7` and `breaks` it below and above it (either breaks), as Fabric enforces no `suggests`: breaking only
     from `0.2.0-` until 17 Nov 2026, it loaded beside 0.1.0-alpha.2 to alpha.5, whose frames take no quads, and every
     halo vanished for the session. Each new alpha moves the pin and replays Glowline's Luminel play checks. From Luminel
     1.0.0 the range is the major again, from the version Glowline compiles against, as within a major Luminel's API only
@@ -1014,7 +1021,10 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
     9 Dec 2026), Luminel's API reworked after a review Glowline joined: its groups made by kind (`newKeyedGroup`), the
     keyed one typed and set by place through `LightKey.byPlace`; `visibility` for `shown`, `standsInFor` for
     `standingInFor`, which sets the reach too, so Glowline gives its own reach after it, and `calledThisFrame` for
-    `called`; Glowline's light and halos are as they were. The first range, Jan's
+    `called`; Glowline's light and halos are as they were. And to 1.0.0-alpha.7 (Jan, 10 Dec 2026), which adds the
+    full-bright mark (`LuminelApi.FULL_BRIGHT_ALPHA`, `LightOwner.marksFullBright`, `LightStatus.keepsFullBright`),
+    which Glowline asked for: the panel's face and the lit bars it shows on its runs are drawn marked (see 4.6). The
+    first range, Jan's
     `[0.1,1)` started at an alpha, took every 0.x; it
     was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
     the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its
