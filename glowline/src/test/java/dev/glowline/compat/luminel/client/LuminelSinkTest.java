@@ -365,7 +365,7 @@ class LuminelSinkTest {
 
     /** A frame of Luminel's from the camera, the drawings over its light handed to the kit called once. */
     private static LitFrame frame() {
-        LitFrame frame = new LitFrame(new Matrix4f(), CAMERA[0], CAMERA[1], CAMERA[2], 0);
+        LitFrame frame = TestLuminel.newFrame(CAMERA[0], CAMERA[1], CAMERA[2]);
         luminel.callAfterLights(frame);
         return frame;
     }
