@@ -3,7 +3,6 @@ package dev.glowline.strip;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -16,16 +15,6 @@ import net.minecraft.world.level.block.Block;
 public abstract class StripItem extends BlockItem {
     protected StripItem(Block block, Properties properties) {
         super(block, properties);
-    }
-
-    /**
-     * Used on a block, it places a strip as its block's item does, but a placing it is handed whole, such as a strip
-     * laid on a floor for a player ({@link StripLights#onFloor}), reaches {@link #place} as it was handed, not as a
-     * fresh one the game makes from it, which would forget the way that strip is to run.
-     */
-    @Override
-    public InteractionResult useOn(UseOnContext context) {
-        return context instanceof BlockPlaceContext placing ? place(placing) : super.useOn(context);
     }
 
     /**
