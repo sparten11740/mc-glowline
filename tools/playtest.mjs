@@ -2374,6 +2374,8 @@ const SWATCHES_SEEN = 150;
 // 1.0.0-alpha.7), the face still some 24 pixels tall at 1280×720.
 const PANEL_FAR = 14;
 const PANEL_BEYOND = 20;
+// What Luminel says in chat once its marks are switched off, without which the check would read them still on.
+const MARKS_OFF = "*marks*off*";
 
 // With Luminel installed, a panel's face keeps its colors beside the run it lights (docs/plan.md 4.6, decision 15):
 // at midnight, on black concrete, the light gray, cream and green swatches of a panel lighting a red run, seen from
@@ -2400,7 +2402,9 @@ function checkPanelColors(node) {
     lit.far = swatchColors(node, panel);
     must(node, `${beyond}; wait 20t`);
     lit.beyond = swatchColors(node, panel);
+    const since = now(node);
     must(node, `cmd luminel fullbright off; wait 5t; ${far}; wait 20t`);
+    const off = must(node, `messages since=${since} match=${MARKS_OFF}`).rows ?? [];
     const copied = { far: swatchColors(node, panel) };
     must(node, `${near}; wait 20t`);
     copied.near = swatchColors(node, panel);
@@ -2411,7 +2415,8 @@ function checkPanelColors(node) {
     dark.far = swatchColors(node, panel);
     must(node, `${near}; wait 20t`);
     dark.near = swatchColors(node, panel);
-    const off = (one, other) => Math.max(...["r", "g", "b"].map((channel) => Math.abs(one[channel] - other[channel])));
+    const apart = (one, other) => Math.max(...["r", "g", "b"]
+      .map((channel) => Math.abs(one[channel] - other[channel])));
     const views = [["near", "from above"], ["far", `from ${PANEL_FAR} blocks`],
       ["beyond", `from ${PANEL_BEYOND} blocks`]];
     const copiedViews = views.slice(0, 2);
@@ -2422,13 +2427,15 @@ function checkPanelColors(node) {
     const every = (test, among = views) => among.every(([view]) => PANEL_SWATCHES.every(([key]) => test(view, key)));
     expect(every((view, key) => dark[view][key].g >= SWATCHES_SEEN), "with Luminel, a panel's swatches are read",
       `with the run broken, ${seen}`);
-    expect(every((view, key) => off(lit[view][key], dark[view][key]) <= SWATCH_KEPT),
+    expect(every((view, key) => apart(lit[view][key], dark[view][key]) <= SWATCH_KEPT),
       "with Luminel, a panel's light gray, cream and green swatches beside the red run it lights keep their colors, "
         + "not relit by the run's light", `beside the run lit red, then with it broken, ${toldOf(lit, views)}`);
-    expect(every((view, key) => off(copied[view][key], dark[view][key]) <= SWATCH_KEPT, copiedViews),
+    expect(off.length > 0
+      && every((view, key) => apart(copied[view][key], dark[view][key]) <= SWATCH_KEPT, copiedViews),
       "with Luminel's full-bright marks switched off, a panel's face written over its light keeps those colors near "
         + `and from ${PANEL_FAR} blocks`,
-      `beside the run lit red with the marks off, then with it broken, ${toldOf(copied, copiedViews)}`);
+      (off.length > 0 ? "" : "Luminel never said its marks went off; ")
+        + `beside the run lit red with the marks off, then with it broken, ${toldOf(copied, copiedViews)}`);
   } finally {
     send(node, "?cmd luminel fullbright on; ?camera reset; ?server time set 1000");
   }
