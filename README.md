@@ -1,104 +1,63 @@
 # Glowline
 
-LED strips for Minecraft that join up any way you lay them, in any dye color or warm white. Lay them round a house,
-up a wall or along a cave path.
+Glowline adds LED strips to Minecraft. Wrap them around a staircase, tuck them into ceiling corners, or line a path.
+The strips connect automatically and light up as soon as you place them.
 
-For Minecraft 1.20.1 (Fabric, Forge and NeoForge), and 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 (Fabric and NeoForge).
-
-<table>
-  <tr>
-    <td width="33%"><img src="docs/images/01-room-at-night.jpg" alt="A living room lit from its edges, with Luminel"><br>A living room lit from its edges, with Luminel</td>
-    <td width="33%"><img src="docs/images/02-joins-like-track.jpg" alt="Strips join up by themselves, over every step and up the wall"><br>Strips join up by themselves, over every step and up the wall</td>
-    <td width="33%"><img src="docs/images/03-every-color.jpg" alt="Every color, each in its own glow"><br>Every color, each in its own glow</td>
-  </tr>
-  <tr>
-    <td width="33%"><img src="docs/images/04-led-panel.jpg" alt="Pick a color on an LED Panel"><br>Pick a color on an LED Panel</td>
-    <td width="33%"><img src="docs/images/05-wide-led-panel.jpg" alt="A Wide LED Panel, every control a touch away"><br>A Wide LED Panel, every control a touch away</td>
-    <td width="33%"><img src="docs/images/06-rainbow-pier.jpg" alt="A rainbow running down the pier"><br>A rainbow running down the pier</td>
-  </tr>
-  <tr>
-    <td width="33%"><img src="docs/images/07-garden-path.jpg" alt="Amber light along a garden path"><br>Amber light along a garden path</td>
-    <td width="33%"><img src="docs/images/08-create-turntable.jpg" alt="Strips ride along on Create contraptions"><br>Strips ride along on Create contraptions</td>
-    <td width="33%"><img src="docs/images/09-computer-paints-the-run.jpg" alt="A CC:Tweaked computer paints the run"><br>A CC:Tweaked computer paints the run</td>
-  </tr>
-</table>
+![Warm white strips lighting a living room with Luminel](docs/images/01-room-at-night.jpg)
 
 ## Install
 
-Put the jar for your Minecraft version and loader into the game's `mods` folder. Fabric also needs Fabric API. On
-1.20.1 and 1.21.1, FerriteCore keeps the memory the strip's many shapes take down.
+Put the matching jar in your `mods` folder. Fabric also needs Fabric API.
 
-## Use
+| Minecraft | Loaders |
+| --- | --- |
+| 1.20.1 | Fabric, Forge, NeoForge 47.1 (use the Forge jar) |
+| 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 | Fabric, NeoForge |
 
-- **Craft strips**: twelve from three glass panes over a copper ingot, redstone dust and something that glows (glow
-  lichen, a glow ink sac or glowstone dust); eight strips round a dye make eight of its color, other mods' dyes of
-  that color too. An **LED Panel** is redstone, a comparator, a glass pane and a copper ingot; two LED Panels make
-  a **Wide LED Panel**.
+On Minecraft 1.21.1 and later, [Luminel](https://github.com/sparten11740/mc-luminel) provides **real colored light**
+that spills onto nearby walls and floors. For manual installs, use Luminel 1.0.0 or any later 1.x, or leave it out
+for the standard glow.
 
-- **Lay strips** on any face. A new strip joins the strips beside it, straight on, round a turn, round a block's
-  corner or up a wall, with a snap and a spark. Lay one against the side of a run and the strip there becomes a T; a
-  fourth makes a cross, and a panel's patterns run out along every branch. Sneak to lay one without turning or joining
-  the strips beside it. Holding a strip, a faint ghost shows how it would lie and which strips beside it would turn.
-  Laid, a strip glows in its own color and casts a soft glow round it; a panel beside its run adds patterns,
-  brightness and color picking.
-- **Lay a cove**: aim right at the line where a ceiling meets a wall (or a floor meets a wall, or two walls meet) and a
-  **corner strip** tucks into that edge instead. Then click anywhere on the next block, or on the last corner strip's
-  end, and the next one follows on; in a room's corner it turns round by itself, and it goes down into a corner
-  between walls when you aim there. Sneak to lay an ordinary strip beside one. A panel lights them as any run.
-- **Pick a color**: each color is a strip of its own, in Glowline's own creative tab: warm white, cool white, amber,
-  UV and every other dye color. A dye used on a strip colors its whole run, or, sneaking, just that strip; on a run an
-  LED Panel lights, it sets the panel's color.
-- **Cut a joint** with shears, so two runs meet end to end; shears on a cut end join it again.
-- **Light a run** with an LED Panel: hang it beside a strip and touch its face. A color colors the whole run, which
-  casts a soft halo of it on the floor or wall round it; the striped swatch keeps each strip's own color. The sun tab's
-  suns dim the run, or switch it off, so its light goes too, and its little moving strips set the run breathing,
-  chasing, sparkling, flickering, filling, pulsing to a beat, in a rainbow, or alternating with a second color. Rest
-  your crosshair on a tile to see it on the run before you touch it, and to read over the hotbar what the tile is and
-  what it does. The little lamp in the corner says why a run stays dark: a strip with a gap means the panel touches no
-  strip, a gray blink that another panel already lights it, a slow red blink that it has run out of energy.
-- **Hide a panel, copy a panel**: sneak-use a panel with a panel's item to take its settings (the item glints). Then
-  sneak-use a strip of another run with it to link that run to the panel, so one panel lights up to 8 runs within 32
-  blocks (again to hand it back), or place it for a panel with the same settings.
-- **Wide panel**: a Wide LED Panel is two blocks across, with every control a touch away: its left half always shows
-  the colors, its right half the sun's and the redstone pages. Break either half and the whole panel comes off.
-- **Redstone**: the panel's third tab (a pinch of redstone dust) sets what a signal beside the panel does: switch the
-  run on (or off), toggle it at each pulse, dim it by the signal's strength, pick one of four saved scenes (touch a
-  numbered tile to save the panel's look as that scene), light a share of the run like a gauge, or send a pulse along
-  it. A comparator reads the gauge, or else how brightly the run glows. Redstone dust used on a single strip makes it
-  an indicator that lights only while the block it lies on is powered (dust it again to undo).
-- **Alarm**: the zombie-and-bell tile on the redstone page arms the panel's alarm. While a monster comes within six
-  blocks of the run, a bell rings and the run pulses orange-red; the panel's lamp shows a monster's face.
-- **Power**: a server can have LED Panels need energy for the strips they light, by setting `power` to `true` in
-  `config/glowline.json` (it is off by default). It takes effect only where a mod that makes energy is installed
-  (Mekanism Generators, Thermal, Powah, Immersive Engineering and others on NeoForge and Forge, which `powerMods` lists;
-  Team Reborn Energy on Fabric), so panels never need energy nothing can make. Then connect a cable or a generator to a
-  panel. Each lit strip costs 4 energy a second (`powerPerStrip`); a dark run costs nothing. Out of energy, its runs go
-  dark and its lamp blinks slowly red, even while they are switched off, until it has enough again. Redstone is never
-  energy.
-- **Calm lights**: if moving light is hard for you, set `calmLights` to `on` in `config/glowline-client.json` (it
-  follows the game's "Hide Lightning Flashes" by default): every run moves slowly and softly, never flashing. A server
-  can set `calmWorld` in `config/glowline.json` to make it so for everyone.
-- **Light reach** (with Luminel): how far the strips' colored light spreads, 1 to 12 blocks from a strip glowing
-  full, 6 by default and 12 as far as their own light. Move the slider in Glowline's settings (the mod list's Config
-  button; Mod Menu's on Fabric) or type `/glowline reach 8`. Shorter keeps runs of different colors apart and saves
-  your graphics card work. It changes only what you see, on any server, and is kept in `config/glowline-client.json`.
-- Strips lie under water as rails do, and panels as signs do; both come off, giving themselves back, when what holds
-  them goes, and the water stays.
+## Light your first room
 
-## Works with
+1. **Craft 12 strips.** Place three glass panes in a row. Directly below them, place a copper ingot, redstone dust,
+   and a glow source (glow lichen, a glow ink sac, or glowstone dust).
+2. **Place strips** on the floor, walls, or ceiling. Aim at the seam between two surfaces for a corner strip.
+   Sneak to keep nearby strips from turning. Use shears on a joint to split a run or reconnect it.
+3. **Use dye** on a strip to recolor the connected run. Sneak to dye one strip. If a panel controls the run,
+   the dye changes the panel color instead.
+4. **Add an LED Panel** beside a strip. Aim at a tile to preview a color or pattern, then right-click to apply it.
+   The striped tile restores each strip’s own color.
 
-Each of these is optional: Glowline works without them and picks them up when they are installed.
+Craft a panel with redstone dust, a comparator, a glass pane, and a copper ingot. Combine two panels to make
+a Wide LED Panel with the palette and controls side by side.
 
-| Mod | What it adds |
-|---|---|
-| Luminel | Strips cast real colored light on the floor, walls and anything near them, in place of their halo (1.21.1 and newer). |
-| Create | Strips ride along on contraptions with the blocks they lie on, a panel carried with its run keeps it moving in its mode, schematics keep their colors, and the wrench picks up strips and panels, sneaking. A Display Link's progress bar or percentage sets how much of a run a panel set to gauge lights. |
-| Create Aeronautics (Sable) | A run aboard a ship keeps its colors and modes wherever the ship flies. |
-| Mod Menu (Fabric) | Its Config button for Glowline opens Glowline's settings, as the mod list's does on NeoForge and Forge. |
-| Jade | Looking at a strip or a panel shows how many strips its run has and, where a panel lights it, the panel's color, mode, redstone setting and alarm. |
-| Energy mods (Forge Energy; Team Reborn Energy on Fabric) | LED Panels take energy from cables and generators for the strips they light (see Power above). |
-| CC:Tweaked | A computer beside a panel, or on a wired modem, works it: `peripheral.find("led_panel")` gives `setColor`, `setBrightness`, `setMode`, `setRedstone`, `setAlarm` and `saveScene`, each with its getter, `setPixels` to color the run strip by strip from the panel out (`{"red", "lime", ...}`), and `getRunLength`, `getRedstoneInput` and `isAlarmRinging`. A program's changes show at most once a second, so none can make a run flash. |
+## Controls
 
-## License
+- **Link runs.** Hold a spare panel and sneak-right-click a placed panel to copy its settings. Sneak-right-click
+  a strip to link or unlink its run. One panel can link up to eight runs within 32 blocks.
+- **Redstone.** Switch or dim the lights, select one of four saved scenes, or use the run as a signal strength gauge.
+  The alarm rings when a monster comes within six blocks of the run.
+- **Indicator strips.** Use redstone dust on a single strip to light it only while the block it lies on is powered.
+  Use dust on it again to undo this.
+- **Calm lights.** Glowline follows Minecraft’s *Hide Lightning Flashes* setting. To always soften animations,
+  set `"calmLights": "on"` in `config/glowline-client.json`. Servers can do this for everyone with
+  `"calmWorld": true` in `config/glowline.json`.
+- **Light reach.** With Luminel, `/glowline reach 8` sets how far the colored light spreads, from 1 to 12 blocks.
+  The default is 6.
 
-Apache-2.0 or MIT, at your option.
+## Mod support
+
+| Mod | What you can do |
+| --- | --- |
+| [Luminel](https://github.com/sparten11740/mc-luminel) | Cast colored light onto nearby blocks on Minecraft 1.21.1 and later. |
+| Create (1.20.1 Fabric and Forge, 1.21.1 NeoForge) | Mount strips on moving contraptions, or point a Display Link at a panel set to gauge to show progress along its run. |
+| Create Aeronautics (Sable) | Keep patterns running aboard moving ships on NeoForge 1.21.1. |
+| CC:Tweaked | Find a panel with `peripheral.find("led_panel")` and set individual strip colors with `setPixels`. |
+| Jade | Look at a strip or panel to see the run length and panel settings. |
+| Mod Menu (Fabric) | Open Glowline’s settings from the mod list. |
+| Forge Energy / Team Reborn Energy | Power panels with cables or generators. Enable `"power": true` in `config/glowline.json` on the server; each lit strip then uses 4 energy per second. |
+
+[Browse the screenshots](docs/images) · [Release guide](docs/release.md) · [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT)
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
