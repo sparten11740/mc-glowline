@@ -1,0 +1,19 @@
+# Changelog
+
+## 1.0.0 (unreleased)
+
+Glowline's first release, for Minecraft 1.20.1 (Fabric, Forge and NeoForge), and 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3
+(Fabric and NeoForge).
+
+- **LED strips that join by themselves:** lay them on floors, walls and ceilings, round corners, into T's and crosses,
+  or tucked into the edge where two surfaces meet. They glow in every dye color, warm white, cool white, amber and UV.
+- **LED Panels:** hang one beside a run to pick its color, brightness and moving pattern, with a preview on the run
+  before you choose. A Wide LED Panel shows every control at once, and one panel can light up to eight runs.
+- **Redstone:** a signal can switch, toggle or dim a run, pick one of four saved scenes, or fill it like a gauge. An
+  alarm rings when a monster comes near.
+- **Real colored light with Luminel:** from Minecraft 1.21.1, strips light the floor, walls and anything near them.
+  Glowline takes Luminel 1.0.0 and every later 1.x.
+- **Calm lights:** moving patterns slow down and soften when Minecraft's "Hide Lightning Flashes" is on, or always, by a
+  setting.
+- **Other mods:** strips ride on Create contraptions and Create Aeronautics ships, Jade shows what a run is doing,
+  CC:Tweaked computers can work a panel, and a server can have panels need energy.

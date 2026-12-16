@@ -758,25 +758,22 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 
 ## 10. CI and releases
 
-- Run by hand, when Jan asks (`gh workflow run build.yml`), and by the release workflow for each release tag; not on
-  every push or pull request, as GitHub's Actions minutes for a private repository cost money (they ran out on 15 Nov
-  2026, Glowline having used about 1,390 of them that month). On GitHub's Ubuntu runners: a generator check; one build
-  job with JDK 17, 21 and 25 (`-Porg.gradle.java.installations.fromEnv=...`) building every node with unit tests, the
-  jar audit (only its own loader's classes, metadata pins its game version), and every node's GameTest server; the
-  production-boot matrix, with the lint and the tools' own tests beside the generator check. A run on `main` writes
-  the Gradle cache. Every push is gated locally instead, by the pre-push hook (`tools/gate.mjs`, which a run by hand
-  before pushing spares): the generator check, the lint and the tools' tests, `./gradlew build` and the jar audit, and
-  the production boots where a change touches what they start.
+- Run by hand (`gh workflow run build.yml`), not on every push or pull request. On GitHub's Ubuntu runners: a generator
+  check; one build job with JDK 17, 21 and 25 (`-Porg.gradle.java.installations.fromEnv=...`) building every node with
+  unit tests, the jar audit (only its own loader's classes, metadata pins its game version), and every node's GameTest
+  server; the production-boot matrix, with the lint and the tools' own tests beside the generator check. A run on
+  `main` writes the Gradle cache. The pre-push hook gates every push (`tools/gate.mjs`): the generator check, the lint
+  and the tools' tests, `./gradlew build` and the jar audit, and the production boots where a change touches what they
+  start.
 - Nightly, not blocking at first, and not set up yet: headless clients and the Blockpilot smoke on its twelve nodes
   under xvfb (26.x under xvfb is an M0 spike).
-- Before each alpha, locally: `playtest.mjs --nodes all --status`, which posts a `playtest/<node>` commit status per
-  node.
-- Release on a tag: checks the tag equals `mod_version`; builds every node with all tests; refuses unless all twelve
-  jars exist and every Blockpilot node's status is green; uploads one row per jar (`fail-fast: false`) to CurseForge
-  (environment both; the 1.20.1 Forge row tagged `forge,neoforge`; Fabric rows require Fabric API; integrations as
-  optional dependencies on their rows, but Luminel as a required one on every row it has a build for, not 1.20.1's,
-  decision 15); creates the GitHub release last. Notes come from `feat` and `fix` subjects since the last tag. Every
-  `uses:` is pinned to a full commit SHA.
+- Release on a tag, by the flow Blockpilot and Luminel release by (Jan, 16 Dec 2026): checks the tag equals
+  `mod_version`, that `CHANGELOG.md` has that version's section, which is the notes, and that a release's save fixtures
+  are frozen; builds every node with all tests and audits the twelve jars; uploads one row per jar (`fail-fast: false`)
+  to CurseForge (environment both; the 1.20.1 Forge row tagged `forge,neoforge`; Fabric rows require Fabric API;
+  integrations as optional dependencies on their rows, but Luminel as a required one on every row it has a build for,
+  not 1.20.1's, decision 15), but none of an alpha; creates the GitHub release last. The CurseForge token and project
+  id are in GitHub's `release` environment. Every `uses:` is pinned to a full commit SHA.
 - Modrinth comes later: mod-publish-actions uploads only to CurseForge on its `main` branch, and Jan chose CurseForge
   only for now (13 Nov 2026). When Modrinth is added, its version numbers are the jars' names.
 - Versions: one `mod_version` for every node; 0.N.0 per milestone, 1.0.0 at M4, `-alpha.N` per build handed out; jars
@@ -794,8 +791,8 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 
 `README.md` is short and for players. `docs/` holds building notes, the release checklist and this plan. The
 conventions a machine can check are checked: by the build, by `tools/lint.mjs`, and by the git hooks in `.githooks/`
-(each commit linted as it is staged and its message held to atomic Conventional Commits, each push gated by the local
-checks, `tools/gate.mjs`), which any build turns on. Each commit is reviewed with the review-changes skill too.
+(each commit linted as it is staged and its message held to atomic Conventional Commits, each push gated by
+`tools/gate.mjs`), which any build turns on. Each commit is reviewed with the review-changes skill too.
 
 Glowline is written in American English, in what players read and in its code, comments and docs alike (Jan, 8 Dec 2026;
 British until then), and the lint holds it to that (`spelling`). British spellings stay only in names that are not

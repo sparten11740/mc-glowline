@@ -1,12 +1,10 @@
 name: build
 
-# Run by hand only, when Jan asks (Actions minutes cost money; local checks gate every push, docs/plan.md 10), and for
-# every release tag through release.yml: the generated resources are what the generator writes, every node builds and
-# passes its GameTests, every jar holds only its own loader's and game version's, and every jar boots a real dedicated
-# server of its loader.
+# Run by hand (docs/plan.md 10): the generated resources are what the generator writes, every node builds and passes its
+# GameTests, every jar holds only its own loader's and game version's, and every jar boots a real dedicated server of
+# its loader.
 on:
   workflow_dispatch:
-  workflow_call:
 
 permissions:
   contents: read

@@ -2,7 +2,7 @@
 // Plays Glowline in its dev client through Blockpilot (github.com/sparten11740/mc-blockpilot), a client mod that lets a
 // script drive the game with real keys and clicks and read back what happened, and says what held.
 //
-//   node tools/playtest.mjs [--node <node> | --nodes all] [--smoke] [--keep] [--blockpilot-jar <jar>] [--status]
+//   node tools/playtest.mjs [--node <node> | --nodes all] [--smoke] [--keep] [--blockpilot-jar <jar>]
 //     [--mods <Modrinth project>:<version> or <jar>,...] [--list] [check...]
 //
 // --node names the node to play (default the checked-in 1.21.1-neoforge); --nodes all plays every node Blockpilot has a
@@ -13,10 +13,7 @@
 // or as jars built locally (Luminel's for the node, say), and closed again at the end, unless --keep. A check needing a
 // mod plays where the node's client runs with it, or where --mods brings it. The checks play in a fresh flat world,
 // made for them and deleted again once every check held; a failed run leaves it to be looked at. The exit code is 0
-// when every check held, 1 when one failed, and 2 when a game could not be started or reached. --status posts each
-// node's outcome as the commit status playtest/<node> on HEAD (through gh), which the release workflow needs green on
-// every Blockpilot node: only a run of every check, of a working tree that is HEAD as pushed, on clients the run starts
-// itself, posts.
+// when every check held, 1 when one failed, and 2 when a game could not be started or reached.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -2892,42 +2889,6 @@ const CHECKS = {
 };
 
 /**
- * Why the play tests cannot post their outcome as commit statuses now, or nothing: a status names a commit, so only a
- * full run of a working tree that is that commit as pushed, on clients started from it, says anything about it.
- */
-function statusRefusal(args, nodes) {
-  if (args.includes("--smoke") || args.some((arg) => CHECKS[arg])) {
-    return "only a run of every check posts statuses";
-  }
-  if (args.includes("--mods")) {
-    return "a run with other mods beside Glowline says nothing of Glowline as players get it";
-  }
-  const running = nodes.filter(answers);
-  if (running.length) {
-    return `a dev client of ${running.join(", ")} is running, from code that may not be HEAD's: close it first`;
-  }
-  if (spawnSync("git", ["status", "--porcelain"], { cwd: ROOT, encoding: "utf8" }).stdout.trim()) {
-    return "the working tree has changes not committed";
-  }
-  if (!spawnSync("git", ["branch", "-r", "--contains", "HEAD"], { cwd: ROOT, encoding: "utf8" }).stdout.trim()) {
-    return "HEAD is not pushed";
-  }
-  return undefined;
-}
-
-/** Posts a node's outcome as the commit status playtest/<node> on HEAD, which a release needs green on every node. */
-function postStatus(node, held) {
-  const sha = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).stdout.trim();
-  const fields = [`state=${held ? "success" : "failure"}`, `context=playtest/${node}`,
-    `description=${held ? "every check held" : "a check failed"}`];
-  const posted = spawnSync("gh", ["api", "-X", "POST", `repos/{owner}/{repo}/statuses/${sha}`,
-    ...fields.flatMap((field) => ["-f", field])], { cwd: ROOT, encoding: "utf8" });
-  console.log(posted.status === 0
-    ? `  posted playtest/${node}`
-    : `  could not post playtest/${node}: ${posted.stderr.trim()}`);
-}
-
-/**
  * Whether a check plays on a node: when the node's client runs with the mod it needs, or one of the mods, where it
  * needs one, or the mods brought beside Glowline, by their ids, hold it.
  */
@@ -3016,7 +2977,8 @@ function reachGameWith(node, clientProperties, settings) {
 
 /**
  * Plays the checks chosen on one node, starting its client with so many Gradle properties if need be and closing it
- * again unless kept; those needing a mod only where the node runs it or it is brought, by its id.
+ * again unless kept; those needing a mod only where the node runs it or it is brought, by its id. Says whether the game
+ * was reached.
  */
 function playNode(node, chosen, clientProperties, keep, brought) {
   console.log(`\n${node}`);
@@ -3027,7 +2989,7 @@ function playNode(node, chosen, clientProperties, keep, brought) {
   chosen.filter((name) => !playing.includes(name))
     .forEach((name) => console.log(`  skip ${name}: ${whyNot(name, node, brought)}`));
   if (playing.length === 0) {
-    return { reached: true, held: true };
+    return true;
   }
   try {
     started = reachGameWith(node, clientProperties, serverSettings(playing));
@@ -3047,7 +3009,7 @@ function playNode(node, chosen, clientProperties, keep, brought) {
   if (started && !keep) {
     closeGame(node);
   }
-  return { reached, held: reached && failures.length === failedBefore };
+  return reached;
 }
 
 function main() {
@@ -3073,11 +3035,6 @@ function main() {
       + blockpilotJar);
     return 2;
   }
-  const refusal = args.includes("--status") && statusRefusal(args, nodes);
-  if (refusal) {
-    console.error(`--status cannot post: ${refusal}`);
-    return 2;
-  }
   const takesValue = ["--node", "--nodes", "--blockpilot-jar", "--mods"];
   const named = args.filter((arg, i) => !arg.startsWith("--") && !takesValue.includes(args[i - 1]));
   const unknown = named.filter((name) => !CHECKS[name]);
@@ -3097,12 +3054,8 @@ function main() {
   }
   const unreached = [];
   for (const node of nodes) {
-    const { reached, held } = playNode(node, chosen, clientProperties, args.includes("--keep"), broughtIds(mods));
-    if (!reached) {
+    if (!playNode(node, chosen, clientProperties, args.includes("--keep"), broughtIds(mods))) {
       unreached.push(node);
-    }
-    if (args.includes("--status")) {
-      postStatus(node, held);
     }
   }
   if (failures.length) {
