@@ -328,15 +328,16 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   `emissiveRendering`, which makes the wall under a dim strip fullbright at night. The bars are unshaded too, as bright
   whichever way they face: `shade: false`, and from 26.3, which ignores that and shades every face, the face whose
   shade they take, `shade_direction_override: up`, shaded least (both written from 1.21.4; the play check `corner`).
-- Animated modes mesh the run dimmed (single-color modes at their color's 30%, multi-color ones a neutral dim white)
-  and the controller's block entity renderer adds the moving light on top, in vanilla's eyes render type (which Iris and
-  Oculus draw glowing). Its quads are built from `StripPath.arms()` and the corner pieces, clipped so arms meeting at a
-  block's middle or a corner never overlap (additive overlap shows as a bright dot), built once per walk, with only
-  colors set each frame. The client walks the run itself on the renderer's own level, which on a contraption is
-  Create's virtual world, again whenever the controller's run stamp changes. On the client's own level it keeps the
-  strips whose server named this controller as lighting them; in such a copy of the world, whose blocks keep their
-  places in the contraption while each strip names its controller by its place in the world, every strip its runs
-  reach.
+- Animated modes mesh the run dimmed (single-color modes at their color's 30%, multi-color ones a neutral dim white) and
+  the controller's block entity renderer adds the moving light on top, in vanilla's eyes render type (which Iris and
+  Oculus draw glowing). Its quads are built from `StripPath.arms()` and the corner pieces (left out until 16 Dec 2026,
+  so at an outward edge the corner kept the panel's set color in a Rainbow or a preview; the play check `outward-edge`),
+  clipped so arms meeting at a block's middle or a corner never overlap (additive overlap shows as a bright dot), built
+  once per walk, with only colors set each frame. The client walks the run itself on the renderer's own level, which on
+  a contraption is Create's virtual world, again whenever the controller's run stamp changes. On the client's own level
+  it keeps the strips whose server named this controller as lighting them; in such a copy of the world, whose blocks
+  keep their places in the contraption while each strip names its controller by its place in the world, every strip its
+  runs reach.
 - The renderer draws over the whole run: its render bounds are the run's box, `shouldRenderOffScreen` is true, its
   distance is measured to the run's box, its view distance is the client's render distance (`PanelSight`); Forge 1.20.1
   takes the box from the block entity, NeoForge from the renderer, and Fabric culls global block entities by distance

@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -66,6 +67,11 @@ public abstract class StripBlock extends Block implements SimpleWaterloggedBlock
     /** The bars of a strip of this block, from its state, as its outline has them. */
     List<StripLights.Bar> bars(BlockState state) {
         return kind().bars(state);
+    }
+
+    /** The bits past its block that a strip of this block fills corners with, from its state. */
+    List<AABB> corners(BlockState state) {
+        return kind().corners(state);
     }
 
     /**

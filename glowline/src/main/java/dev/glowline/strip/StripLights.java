@@ -122,6 +122,15 @@ public final class StripLights {
         return state.getBlock() instanceof StripBlock block ? block.bars(state) : List.of();
     }
 
+    /**
+     * The bits past its block that the strip in a block fills corners with, where it goes on round the outside of a
+     * block, which its outline leaves out, for drawing light over them as over its bars; none where no strip lies.
+     */
+    public static List<AABB> corners(BlockGetter level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof StripBlock block ? block.corners(state) : List.of();
+    }
+
     /** The bars of a strip on a face as it would lie, as its outline would have them, from its block's corner. */
     public static List<Bar> bars(Strip strip) {
         return StripShapes.bars(strip);

@@ -5,8 +5,10 @@ import dev.glowline.strip.rules.JunctionStrip;
 import dev.glowline.strip.rules.Strip;
 import dev.glowline.strip.rules.StripPath;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -14,7 +16,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * A strip's outline, as it is drawn: a bar out from the middle of each face it lies on to each of its ends, as
  * tools/resources/strip.mjs draws it, for aiming at the strip and breaking it; a junction's likewise, to each arm.
  * Nothing bumps into it, as nothing bumps into rails (its block has no collision). The bit past its block that fills a
- * corner round the outside of a block is left out, a pixel outside its block.
+ * corner round the outside of a block is left out, a pixel outside its block; what draws light over a strip covers it
+ * as well ({@link #corners}).
  */
 final class StripShapes {
     /** How thick a bar is, out from the face it lies on, in pixels. */
@@ -53,6 +56,14 @@ final class StripShapes {
         return barsOf(junction.shape().arms());
     }
 
+    /**
+     * The bits past a strip's block that fill the corner at each end where it goes on round the outside of a block, as
+     * it is drawn there, from its block's corner.
+     */
+    static List<AABB> corners(Strip strip) {
+        return strip.wraps().stream().map(end -> box(axis -> cornerSpan(axis, end.face(), end.edge()))).toList();
+    }
+
     private static List<StripLights.Bar> barsOf(List<StripPath.Arm> arms) {
         return arms.stream()
             .map(arm -> new StripLights.Bar(arm(arm.face(), arm.edge()).bounds(), List.of(arm.face()), arm.edge()))
@@ -69,14 +80,19 @@ final class StripShapes {
 
     /** A bar lying on a face, from its middle out to the edge toward a side, in the block's sixteenths. */
     static VoxelShape arm(Direction face, Direction edge) {
+        return Shapes.create(box(axis -> span(axis, face, edge)));
+    }
+
+    /** A box from where it spans along each axis, in pixels, in the block's sixteenths. */
+    private static AABB box(Function<Direction.Axis, double[]> spanOf) {
         double[] low = new double[3];
         double[] high = new double[3];
         for (Direction.Axis axis : Direction.Axis.values()) {
-            double[] span = span(axis, face, edge);
+            double[] span = spanOf.apply(axis);
             low[axis.ordinal()] = span[0];
             high[axis.ordinal()] = span[1];
         }
-        return Shapes.box(low[0] / PIXELS, low[1] / PIXELS, low[2] / PIXELS, high[0] / PIXELS, high[1] / PIXELS,
+        return new AABB(low[0] / PIXELS, low[1] / PIXELS, low[2] / PIXELS, high[0] / PIXELS, high[1] / PIXELS,
             high[2] / PIXELS);
     }
 
@@ -94,5 +110,17 @@ final class StripShapes {
             return far ? new double[] {MIDDLE - WIDTH / 2.0, PIXELS} : new double[] {0, MIDDLE + WIDTH / 2.0};
         }
         return new double[] {MIDDLE - WIDTH / 2.0, MIDDLE + WIDTH / 2.0};
+    }
+
+    /**
+     * Where the bit filling a corner past a bar's edge spans along an axis: outside its block, as far beyond the edge
+     * as a bar is thick, else as the bar does.
+     */
+    private static double[] cornerSpan(Direction.Axis axis, Direction face, Direction edge) {
+        if (axis == edge.getAxis()) {
+            boolean far = edge.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+            return far ? new double[] {PIXELS, PIXELS + THICKNESS} : new double[] {-THICKNESS, 0};
+        }
+        return span(axis, face, edge);
     }
 }

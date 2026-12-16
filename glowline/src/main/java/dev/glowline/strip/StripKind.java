@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -40,6 +41,14 @@ interface StripKind {
 
     /** The bars of a strip of it, from its state, as its outline has them. */
     List<StripLights.Bar> bars(BlockState state);
+
+    /**
+     * The bits past its block that a strip of it fills corners with, from its state; none unless a kind goes on round
+     * the outside of a block.
+     */
+    default List<AABB> corners(BlockState state) {
+        return List.of();
+    }
 
     /** Whether a strip, as the rules have it, is of this kind. */
     boolean lays(Laid strip);

@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -56,6 +57,11 @@ final class FaceKind implements StripKind {
     @Override
     public List<StripLights.Bar> bars(BlockState state) {
         return StripShapes.bars(StripStates.strip(state));
+    }
+
+    @Override
+    public List<AABB> corners(BlockState state) {
+        return StripShapes.corners(StripStates.strip(state));
     }
 
     @Override

@@ -506,6 +506,47 @@ function checkController(node) {
       + `${dark.props?.glow}, block light ${dark.block_light}`);
 }
 
+// Where the outward edge check's step lies, in blocks east and north of the player: on a site of its own; the path the
+// strip at its foot lies along, by number (strip_paths.json), off the floor and up its side; and how far past the
+// step's side and above its top the middle of the bit filling the corner there is drawn, in blocks: half a pixel, and
+// a whole one.
+const OUTWARD_EDGE_EAST = 270;
+const OUTWARD_EDGE_NORTH = 200;
+const UP_THE_SIDE = stripPaths().indexOf("down:east west:up");
+const CORNER_BIT = [0.5 / 16, 1 / 16];
+
+// Where a run goes on round the outside of a block, the bit that fills the corner shows what the run shows, as its bars
+// do: a red run along the top of a step and down its side, previewed blue from its panel, is drawn blue at the corner
+// too, where it stayed red (found in play, 16 Dec 2026: cyan in a Rainbow).
+function checkOutwardEdge(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [west, row] = [x + OUTWARD_EDGE_EAST, z - OUTWARD_EDGE_NORTH];
+  const [edge, top] = [west + 3, y + 1];
+  const panel = `${west - 1},${top},${row}`;
+  must(node, `server tp @p ${west - 0.5} ${top} ${row + 2.5} 180 50; wait 60t; `
+    + `server fill ${west - 2} ${y} ${row - 1} ${edge - 1} ${y} ${row + 4} minecraft:white_concrete; `
+    + `server tp @p ${west - 0.5} ${top} ${row + 2.5} 180 50; `
+    + `server fill ${west} ${top} ${row} ${edge - 2} ${top} ${row} ${STRIP}[path=${WEST_TO_EAST}]; `
+    + `server setblock ${edge - 1} ${top} ${row} ${STRIP}[path=${WEST_TO_EAST},second_end=round]; `
+    + `server setblock ${edge} ${y} ${row} ${STRIP}[path=${UP_THE_SIDE},second_end=round]; `
+    + `server setblock ${panel.replaceAll(",", " ")} ${MOD_ID}:led_panel[face=floor,facing=north]{colour:"red"}; `
+    + "wait 40t");
+  try {
+    const [past, above] = CORNER_BIT;
+    const spots = `corner=@${edge + past},${top + above},${row + 0.5} r=0.02 `
+      + `bar=@${edge - 0.25},${top + above},${row + 0.5} r=0.02`;
+    const still = must(node, `camera at ${edge + 0.5},${top + 1},${row + 0.5} look ${edge},${top},${row + 0.5}; `
+      + `wait 20t; pixels ${spots}`);
+    const previewed = must(node, `face ${panel} at ${BLUE_SWATCH}; wait 20t; pixels ${spots}`);
+    expect(shows(still.corner, "r") && shows(previewed.bar, "b") && shows(previewed.corner, "b"),
+      "where a run goes on round the outside of a block, the corner shows what the run shows",
+      `the corner drawn ${rgb(still.corner)} in a red run; previewing blue, ${rgb(previewed.corner)}, the bar beside `
+        + `it ${rgb(previewed.bar)}`);
+  } finally {
+    send(node, "?camera reset");
+  }
+}
+
 // How long a run's light is left alone before a lever is pulled, so the lever comes after a quiet spell: more than the
 // two seconds between two changes redstone makes; and how soon the light must follow it then, in ticks.
 const QUIET = 50;
@@ -2695,6 +2736,10 @@ const CHECKS = {
   crafting: { run: checkCrafting, smoke: false, about: "strips, dyed strips and a panel are crafted from recipes" },
   controller: {
     run: checkController, smoke: false, about: "a controller lights its run in the color and glow touched",
+  },
+  "outward-edge": {
+    run: checkOutwardEdge, smoke: false,
+    about: "a run round the outside of a block shows at the corner what it shows along its bars, previewed too",
   },
   clock: { run: checkClock, smoke: false, about: "a fast clock on a panel's long run costs next to nothing" },
   fades: {

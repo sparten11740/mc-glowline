@@ -23,6 +23,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.ToIntFunction;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -33,20 +34,21 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The light a controller draws over its runs each frame (docs/plan.md 4.3 to 4.6), over every bar of every strip a box
- * a hair larger, in the color the run shows that strip now, as bright as the controller's glow looks, covering the
- * strip's own mesh, which therefore never changes: while its mode moves; while a wave of light runs out along its runs
- * from the panel, as it is placed and after every change, so a player sees what it drives; and while the player's
- * crosshair has rested a moment on a swatch, a sun or a mode, previewing it on the run for that player alone, until a
- * touch sets it; and after any change to what the run shows, whatever made it (a touch, redstone, a computer, power or
- * the alarm), which fades in over a few ticks ({@link LookFade}) rather than switching in a frame (plan 4.5), until the
- * strips' own meshes have surely followed it from the server. The client walks the runs itself, from the strips beside
- * the controller, on its own level, again every second, so a strip laid or broken joins in, and at once when strips
- * tell it what lights them changed, so a panel placed beside strips nothing lit takes their halo and light over in the
- * frame they are told it lights them, with no gap; each strip is known by how far along its run from the controller it
- * lies, as modes and waves count. Each frame also carries the light the runs cast, from straight pieces of them worked
- * out once a walk ({@link RunStretches}), for a sink of real colored light ({@link GlowLights}), fading as the bars
- * do. What it watches of each controller is kept while the controller is.
+ * The light a controller draws over its runs each frame (docs/plan.md 4.3 to 4.6), over every bar of every strip, and
+ * every bit filling a corner where one goes on round the outside of a block, a box a hair larger, in the color the run
+ * shows that strip now, as bright as the controller's glow looks, covering the strip's own mesh, which therefore never
+ * changes: while its mode moves; while a wave of light runs out along its runs from the panel, as it is placed and
+ * after every change, so a player sees what it drives; and while the player's crosshair has rested a moment on a
+ * swatch, a sun or a mode, previewing it on the run for that player alone, until a touch sets it; and after any change
+ * to what the run shows, whatever made it (a touch, redstone, a computer, power or the alarm), which fades in over a
+ * few ticks ({@link LookFade}) rather than switching in a frame (plan 4.5), until the strips' own meshes have surely
+ * followed it from the server. The client walks the runs itself, from the strips beside the controller, on its own
+ * level, again every second, so a strip laid or broken joins in, and at once when strips tell it what lights them
+ * changed, so a panel placed beside strips nothing lit takes their halo and light over in the frame they are told it
+ * lights them, with no gap; each strip is known by how far along its run from the controller it lies, as modes and
+ * waves count. Each frame also carries the light the runs cast, from straight pieces of them worked out once a walk
+ * ({@link RunStretches}), for a sink of real colored light ({@link GlowLights}), fading as the bars do. What it watches
+ * of each controller is kept while the controller is.
  */
 public final class RunLights {
     /** A bar lit, as a box in blocks from the controller's corner, and its color now, opaque. */
@@ -54,10 +56,11 @@ public final class RunLights {
     }
 
     /**
-     * A bar of a run: the box it is lit by from the controller's corner, how far along the run its strip lies, its own
-     * color, the quads of its halo ({@link Halos}), and the bar as it lies, for the pieces its light comes from.
+     * A bar of a run: the boxes it is lit by from the controller's corner, its own and, with a strip's first bar, those
+     * of the bits the strip fills corners with; how far along the run its strip lies, its own color, the quads of its
+     * halo ({@link Halos}), and the bar as it lies, for the pieces its light comes from.
      */
-    private record Bar(AABB box, int step, int own, List<Halos.Quad> halo, RunStretches.Bar laid) {
+    private record Bar(List<AABB> boxes, int step, int own, List<Halos.Quad> halo, RunStretches.Bar laid) {
     }
 
     /**
@@ -265,8 +268,9 @@ public final class RunLights {
     }
 
     /**
-     * A frame of bars in their light now: each bar's light and its halo in it, and its box over its strip in the color
-     * it is painted where it is drawn over, with how brightly the runs glow and the pieces their light comes from.
+     * A frame of bars in their light now: each bar's light and its halo in it, and its boxes over its strip in the
+     * color it is painted where it is drawn over, with how brightly the runs glow and the pieces their light comes
+     * from.
      */
     private static Frame framed(List<Bar> bars, ToIntFunction<Bar> light, ToIntFunction<Bar> paint, boolean drawnOver,
         Glow glow, List<RunStretches.Piece> pieces) {
@@ -278,7 +282,8 @@ public final class RunLights {
             int rgb = light.applyAsInt(bar);
             lights[at] = rgb;
             if (drawnOver) {
-                lit.add(new Lit(bar.box(), 0xFF000000 | paint.applyAsInt(bar)));
+                int painted = 0xFF000000 | paint.applyAsInt(bar);
+                bar.boxes().forEach(box -> lit.add(new Lit(box, painted)));
             }
             for (Halos.Quad quad : bar.halo()) {
                 halos.add(new Halo(quad.corners(), haloColor(rgb), at, quad.shares()));
@@ -417,8 +422,9 @@ public final class RunLights {
     /**
      * Adds a strip's bars, by its fewest joints from the controller however many of its sides the run is reached from,
      * laid out from a corner, in its own color: the one a computer set for its place along the run, else the one it
-     * was laid in. A strip's halo on each face it lies on goes with its first bar on that face, laid out once round the
-     * strip's middle ({@link Halos#around}); a corner strip's beside each of its bars ({@link Halos#spread}).
+     * was laid in. The bits it fills corners with go with its first bar. A strip's halo on each face it lies on goes
+     * with its first bar on that face, laid out once round the strip's middle ({@link Halos#around}); a corner strip's
+     * beside each of its bars ({@link Halos#spread}).
      */
     private static void addBars(Level level, BlockPos corner, RunPixels pixels, BlockPos strip, int step,
         Set<BlockPos> run, List<Bar> bars) {
@@ -429,14 +435,21 @@ public final class RunLights {
         Map<Direction, Set<Direction>> arms = new EnumMap<>(Direction.class);
         laid.stream().filter(bar -> bar.faces().size() == 1)
             .forEach(bar -> arms.computeIfAbsent(bar.face(), face -> EnumSet.noneOf(Direction.class)).add(bar.edge()));
+        List<AABB> corners = StripLights.corners(level, strip).stream()
+            .map(bit -> bit.move(offset.getX(), offset.getY(), offset.getZ())).toList();
         for (StripLights.Bar bar : laid) {
             AABB box = bar.box().move(offset.getX(), offset.getY(), offset.getZ());
             Set<Direction> onFace = bar.faces().size() == 1 ? arms.remove(bar.face()) : null;
             List<Halos.Quad> halo = bar.faces().size() > 1 ? cornerHalo(level, strip, box, bar)
                 : onFace == null ? List.of() : around(level, run, strip, offset, bar.face(), onFace);
-            bars.add(new Bar(box.inflate(COVER), step, own, halo,
+            bars.add(new Bar(covers(box, bar == laid.get(0) ? corners : List.of()), step, own, halo,
                 new RunStretches.Bar(box, bar.faces(), bar.edge(), strip)));
         }
+    }
+
+    /** The boxes lit over a bar and the bits filling corners that go with it, each a hair larger than it covers. */
+    private static List<AABB> covers(AABB bar, List<AABB> corners) {
+        return Stream.concat(Stream.of(bar), corners.stream()).map(box -> box.inflate(COVER)).toList();
     }
 
     /** A strip of a run's halo on a face it lies on, its bars running out from the face's middle the ways given. */
