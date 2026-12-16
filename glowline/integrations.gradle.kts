@@ -53,43 +53,17 @@ for (mod in integrations) {
 }
 
 // Luminel, whose colored light a panel's runs cast (docs/plan.md 4.6, decision 15), has one API jar for every node it
-// serves, dev.luminel:luminel-api, in no public repository yet: a node whose gradle.properties says `luminel=true`
-// compiles compat/luminel against it from the local Maven repository, where
-// `./gradlew :luminel-api:publishToMavenLocal` in Luminel's repository puts it. Without it there, as on CI, the
-// integration is left out, and that node's panels keep their halo beside Luminel too. Its unit tests run against
-// Luminel's test kit, dev.luminel:luminel-api-testkit, where `./gradlew :luminel-api-testkit:publishToMavenLocal` has
-// put it beside the API, and are left out without it. -Pglowline.requireLuminel refuses a build missing either
-// instead, for one meant to have the integration and its tests.
+// serves, dev.luminel:luminel-api on Maven Central: a node whose gradle.properties says `luminel=true` compiles
+// compat/luminel against it and runs its unit tests against Luminel's test kit of the same version. The other nodes,
+// which Luminel has no build for, leave both out.
 val luminelVersion = parent!!.property("luminel_api_version").toString()
-val luminelApi = "dev.luminel:luminel-api:$luminelVersion"
-val luminelTestKit = "dev.luminel:luminel-api-testkit:$luminelVersion"
-val mavenLocalRepository = System.getProperty("maven.repo.local") ?: "${System.getProperty("user.home")}/.m2/repository"
-val luminelApiHere = file("$mavenLocalRepository/dev/luminel/luminel-api/$luminelVersion").isDirectory
-val luminelTestKitHere = file("$mavenLocalRepository/dev/luminel/luminel-api-testkit/$luminelVersion").isDirectory
-val luminelNode = findProperty("luminel")?.toString() == "true"
-val luminelRequired = luminelNode && providers.gradleProperty("glowline.requireLuminel").isPresent
-if (luminelRequired && !luminelApiHere) {
-    throw GradleException("$luminelApi is not in the local Maven repository, $mavenLocalRepository: run ./gradlew " +
-        ":luminel-api:publishToMavenLocal in Luminel's repository, or build without -Pglowline.requireLuminel")
-}
-if (luminelRequired && !luminelTestKitHere) {
-    throw GradleException("$luminelTestKit is not in the local Maven repository, $mavenLocalRepository: run " +
-        "./gradlew :luminel-api-testkit:publishToMavenLocal in Luminel's repository, or build without " +
-        "-Pglowline.requireLuminel")
-}
-if (luminelNode && luminelApiHere) {
-    repositories {
-        mavenLocal {
-            content { includeGroup("dev.luminel") }
-        }
+if (findProperty("luminel")?.toString() == "true") {
+    dependencies {
+        add("compileOnly", "dev.luminel:luminel-api:$luminelVersion")
+        add("testImplementation", "dev.luminel:luminel-api-testkit:$luminelVersion")
     }
-    dependencies { add("compileOnly", luminelApi) }
 } else {
     sourceSets.named("main") { java.exclude("dev/glowline/compat/luminel/**") }
-}
-if (luminelNode && luminelApiHere && luminelTestKitHere) {
-    dependencies { add("testImplementation", luminelTestKit) }
-} else {
     sourceSets.named("test") { java.exclude("dev/glowline/compat/luminel/**") }
 }
 

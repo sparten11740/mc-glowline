@@ -696,7 +696,7 @@ obfuscated Fabric nodes, `compileOnly` elsewhere), excluded from a node whose `d
 `Compat` table that names classes as strings and enters one only when `Platform.isModLoaded` and its version is in
 range, each init wrapped in `catch (LinkageError e)`. Client-only parts are never reachable from server code. Declared
 optional in the metadata (`type="optional"`, `mandatory=false`, `suggests`), never with a hard version range, but for
-Luminel's, whose API is 0.x (decision 15).
+Luminel's, whose API may break from one major to the next (decision 15).
 
 | Integration | What | Where it exists | Milestone |
 |---|---|---|---|
@@ -707,7 +707,7 @@ Luminel's, whose API is 0.x (decision 15).
 | Create | Display Link target: Create's progress-bar sources send a bar of `█` and `▒` as long as the run, which lights that share; most gauges need no code at all (Threshold Switch, the analog Redstone Link, the Smart Observer feed Dimmer and Gauge) | 1.20.1 Forge and Fabric, 1.21.1 NeoForge; nothing official on 26.x | M6, done |
 | Create contraptions | Strips carried keep their color, and a panel carried with its runs keeps them moving in its mode (15 Nov 2026, the play test `aboard`): Create draws a carried block entity's renderer in a copy of the world where blocks keep their places in the contraption, while each strip names its controller by its place in the world, so there the panel's renderer lights every strip its runs reach | as Create | done |
 | Energy | A server switch, `power` in config/glowline.json, off by default (Jan's call, 15 Nov 2026): turned on (`true`), panels take energy where an energy mod is installed to give it, found once as the game starts and logged with why, and stay free where none is: on NeoForge and Forge one of `powerMods` (Mekanism Generators, not Mekanism alone, which makes none, Thermal Expansion, Powah, Immersive Engineering, Create Crafts & Additions, Industrial Foregoing, Ender IO, Extreme Reactors, RFTools Power, Solar Flux, Actually Additions, by the ids their jars declare, checked 15 Nov 2026), as Forge Energy itself is always there; on Fabric Team Reborn Energy, its energy API. A panel taking energy keeps a store of a minute of a full 256-strip run (saved as `energy`; none saved means empty) and pays once a second `powerPerStrip` (default 4, so a full run costs 1,024 a second, about 51 a tick, under one early generator's output) for each strip it lights while its run's glow is not dark. Unable to pay, it is unpowered: its runs go dark as the dark sun makes them, their light following as redstone's does (at most every two seconds), its lamp blinks slow red and a touch gets the low note; it lights again only with two seconds' cost in store, and while its run is dark, its lever off or its sun dark, it counts as powered only while it holds that much, paying nothing, so neither a trickle nor a lever ever has its run light for a moment only to go dark. The store is filled through Forge Energy (`ForgeCapabilities.ENERGY` attached on Forge 1.20.1, `Capabilities.EnergyStorage.BLOCK` on NeoForge 1.21.1, the transfer API's `Capabilities.Energy.BLOCK` from NeoForge 1.21.11) or Team Reborn Energy's `EnergyStorage.SIDED` on Fabric, offered through `Platform` and answering nothing where power is off. Redstone is never power; with power off nothing about a panel changes. The play test `power` sees it in game with an energy mod brought (`--mods`): Create Crafts & Additions' creative energy block on 1.21.1 NeoForge and Tech Reborn's creative solar panel on 1.21.1 Fabric light a panel that stood dark, its lamp blinking red | all, by loader | done (asked for, 15 Nov 2026; decision 16) |
-| Luminel | Real colored light cast by a panel's runs and by runs no panel lights, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from the local Maven repository, so CI's jars leave it out | 1.21.1, 1.21.11 and 26.x, Fabric and NeoForge (Luminel draws on each) | done |
+| Luminel | Real colored light cast by a panel's runs and by runs no panel lights, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from Maven Central | 1.21.1, 1.21.11 and 26.x, Fabric and NeoForge (Luminel draws on each) | done |
 | Mod Menu | Its Config button for Glowline opens the player's own settings (`GlowlineSettingsScreen`, the light reach's slider), as NeoForge's and Forge's mod list do with no other mod (Jan, 23 Nov 2026); found by Mod Menu through Glowline's `modmenu` entry point (`compat/modmenu/client/ModMenuPlugin`), compiled against it, never run in development | every Fabric node | M6 |
 | Sable | One play test: a run aboard a ship, moved off, its chase drawn in place | 1.21.1 NeoForge | M6, done |
 
@@ -915,16 +915,17 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
 
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
     optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
-    the very alpha Glowline compiles against, exactly (`luminel_api_version`, which the metadata templates take), as Jan
-    ruled on 8 Dec 2026 that any of Luminel's alphas may break its API: NeoForge's `[1.0.0-alpha.12]`; Fabric `suggests`
-    `1.0.0-alpha.12` and `breaks` it below and above it (either breaks), as Fabric enforces no `suggests`: breaking only
-    from `0.2.0-` until 17 Nov 2026, it loaded beside 0.1.0-alpha.2 to alpha.5, whose frames take no quads, and every
-    halo vanished for the session. Each new alpha moves the pin and replays Glowline's Luminel play checks. From Luminel
-    1.0.0 the range is the major again, from the version Glowline compiles against, as within a major Luminel's API only
-    grows: NeoForge's below 2.0's first alpha (`2-alpha`), as Maven counts a version's alphas before it. During 0.x,
-    whose minors might change the API, the range was the minor, `[0.2.0-alpha.1,0.3-alpha)` last, and for 1.0.0-alpha.1
-    at first the major from it, `[1.0.0-alpha.1,2-alpha)`, while Luminel said its alphas only added to the API.
-    Luminel raises its
+    Luminel's 1.x from the version Glowline compiles against (`luminel_api_version`, which the metadata templates take),
+    as Luminel's guide asks and Jan ruled on 16 Dec 2026 ("no more pinning"), since within a major Luminel's API only
+    grows: NeoForge's `[1.0.0,2-alpha)`, as Maven counts a version's alphas before it; Fabric `suggests`
+    `>=1.0.0 <2.0.0-` and `breaks` it below and from `2.0.0-` (either breaks), as Fabric enforces no `suggests`. So a
+    player may update Luminel within 1.x without a new Glowline, and Glowline raises the version only to call something
+    newer. Before 1.0.0 the range was narrower. On Fabric, breaking only from `0.2.0-` until 17 Nov 2026, Glowline
+    loaded beside 0.1.0-alpha.2 to alpha.5, whose frames take no quads, and every halo vanished for the session. During
+    0.x, whose minors might change the API, the range was the minor, `[0.2.0-alpha.1,0.3-alpha)` last, and for
+    1.0.0-alpha.1 at first the major from it, `[1.0.0-alpha.1,2-alpha)`, while Luminel said its alphas only added to the
+    API; from 8 Dec 2026, when Jan ruled that any alpha may break it, the very alpha Glowline compiled against, exactly,
+    up to 1.0.0-alpha.12. Luminel raises its
     version with every change to its API (from 0.1.0-alpha.1, 16 Nov 2026), and Glowline raises both with it: to
     0.1.0-alpha.4 the same day, the API Luminel settled on, whose groups take their lights as a list (`set(List)`, the
     `set(Collection)` before it to be removed); to 0.1.0-alpha.5 the same day, whose API adds only what mods never call
@@ -1011,8 +1012,8 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
     of its quads goes whole into one batch, blended; alpha.9 and alpha.10 change nothing Glowline calls. And to
     1.0.0-alpha.12 (Jan, 14 Dec 2026), the API Luminel's release panel settled: `LitFrame`'s constructor left the
     API, so Glowline's test makes its frame with the test kit's `TestLuminel.newFrame`; what may be absent now comes
-    as an `Optional`, and `LightKey.byPlace` keeps its list's order, none of which Glowline reads or relies on. The
-    first range, Jan's
+    as an `Optional`, and `LightKey.byPlace` keeps its list's order, none of which Glowline reads or relies on. And to
+    1.0.0 (Jan, 16 Dec 2026), its first release, whose API is alpha.12's. The first range, Jan's
     `[0.1,1)` started at an alpha, took every 0.x; it
     was narrowed to the minor on 16 Nov 2026, as Luminel's guide now asks, and to the alpha Glowline is built against
     the same day, once Luminel's versions said its API. Each panel keeps one Luminel group, leased, its
@@ -1071,10 +1072,9 @@ Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what wa
     lagged a frame behind a light coming back past the cap, which at a low frame rate is most of its fade; either way
     the floor at a strip's edge flashed brighter than either as they crossed (the play test `crossfade`; section 4.6). A
     dark run casts none and keeps its faint halo, as do runs on a Create contraption, whose world is not the player's.
-    Glowline compiles the integration against `dev.luminel:luminel-api` from the local Maven repository, and runs its
-    unit tests against Luminel's test kit from there (`-Pglowline.requireLuminel` refuses a build without either, so a
-    build meant to have them never leaves the tests out unsaid); CI has no Luminel there, so CI's jars leave it out
-    until the API is published where CI can reach it.
+    Glowline compiles the integration against `dev.luminel:luminel-api` from Maven Central, and runs its unit tests
+    against Luminel's test kit from there, on CI as on any machine. Until Luminel 1.0.0 both came from the local Maven
+    repository alone, and CI's jars left the integration out.
 
 Jan's ask on power (15 Nov 2026): "Can we enable power automatically when the energy mod is detected? Should be off
 switchable via config". What was chosen within it, for him to confirm or overturn:

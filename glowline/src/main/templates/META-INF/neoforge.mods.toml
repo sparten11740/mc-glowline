@@ -41,11 +41,12 @@ ordering="NONE"
 side="CLIENT"
 
 # Luminel, whose colored light a panel's runs cast when it is there (docs/plan.md 4.6, decision 15): never required,
-# but only the very alpha Glowline is built against (luminel_api_version), as any of Luminel's alphas may break its API.
+# but from the version Glowline is built against (luminel_api_version) to before 2.0's first alpha, as Luminel's API only
+# grows within a major.
 [[dependencies.${mod_id}]]
 modId="luminel"
 type="optional"
-versionRange="[${luminel_api_version}]"
+versionRange="[${luminel_api_version},2-alpha)"
 ordering="NONE"
 side="CLIENT"
 
