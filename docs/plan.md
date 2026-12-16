@@ -807,15 +807,15 @@ hold, and the save fixtures that record it), and the British names the ComputerC
 |---|---|---|
 | M0 Scaffold | Twelve nodes building an empty mod; platform layer; generator by data format; CI tiers; GameTest skeleton (`glowline:loads`) per node; production boots incl. NeoForge 47.1.106; release workflow tried as a GitHub prerelease only | all of that green; Blockpilot smoke on ten nodes |
 | M1 Strip | Strip, joining, snap and glints, sneak and shears, waterlogging, 17 colors, drops, frozen path table, scenarios | scenarios green as JUnit and GameTests on twelve nodes and play tests on ten (all twelve since Blockpilot 1.3.0); first save fixture |
-| M2 Color and controller | Runs and ownership, tint, the LED panel ported from Skyliners with its tiles and sounds, light levels, modes, flash limits and calm lights, renderer, the laying ghost, the halo (worked out by the panel's renderer where no real light is cast and drawn over any that is, decision 12), emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist; **first public alpha** |
+| M2 Color and controller | Runs and ownership, tint, the LED panel ported from Skyliners with its tiles and sounds, light levels, modes, flash limits and calm lights, renderer, the laying ghost, the halo (worked out by the panel's renderer where no real light is cast and drawn over any that is, decision 12), emissive faces | flash budget test; pixel, perf and no-rebuild checks; Sodium and Iris checked; 1.20.1 checklist |
 | M3 Redstone | The settings of section 5, comparator output, per-strip indicators, cost rules | GameTests per setting on twelve nodes; clock-on-a-long-run perf test |
-| M4 Survival | Recipes, alarm; **1.0.0** | GameTests; play tests of the panel's tiles and sounds |
+| M4 Survival | Recipes, alarm; **1.0.0**, the first public release | GameTests; play tests of the panel's tiles and sounds |
 | M5 Light interop | Tags, Jade, shader-pack checks | Jade and Iris checklists with screenshots |
 | M6 Mod interop | CC:Tweaked, Create Display Link, Sable play test | GameTests with each mod present |
 | M7 Forge after 1.20.1 | ForgeGradle 7 nodes, no integrations there | when players ask |
 | Later | Colored light on contraptions and ships (animation aboard Create and power came early, sections 6 and 8, decision 16) | each its own milestone |
 
-Every milestone: docs updated, version bumped, save fixture recorded, released on both sites from M2. M0 stands but
+Every milestone: docs updated, version bumped, save fixture recorded, released on CurseForge from 1.0.0. M0 stands but
 for its nightly tier, not set up yet; its trial prerelease was made and, at Jan's word, deleted again.
 
 ## 13. Decisions
@@ -1160,4 +1160,4 @@ Jan's ask for corner strips (16 Nov 2026), "build it fully", and what was chosen
   nodes.
 - Other mods' APIs change within a Minecraft version (Create 6.0.x patches, Jade per minor version); with about forty
   integration-by-node cells to rebuild on every update, integrations stay few and small.
-- Others move fast (Ledz updates almost daily); the first public alpha comes at M2, not at the end.
+- Others move fast (Ledz updates almost daily); Glowline goes public with 1.0.0 (Jan, 16 Dec 2026), not after M7.
