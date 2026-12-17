@@ -4,6 +4,8 @@
 
 - **Real colored light on Minecraft 1.20.1:** with Luminel 1.2.0 or later, strips now light the floor, walls and
   anything near them on Forge, Fabric and NeoForge 47.1 too.
+- **Steady brightness on Minecraft 1.20.1:** LED Panels, halos and the laying ghost no longer darken as you look up or
+  down.
 
 ## 1.0.0 (2026-12-16)
 

@@ -403,12 +403,17 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   off again. From 1.21.1 the level's pose holds no turn of the view; on 1.20.1, which Luminel draws on since 1.1.0 (17
   Dec 2026), it is the whole view (`Mc.levelPose`), with the game's bobbing in it under a shader pack, so it is the
   frame's own view, as Luminel gives it (`LitFrame.view`), that is taken off, not the camera's turn alone, and only
-  there: within the frame's pass the halos are drawn by the pose as it is. Until Luminel 0.1.0-alpha.6 took quads (17
-  Nov 2026), Glowline drew the halos at that moment itself, once for each of the game's ways: through the game's buffers
-  up to 26.1, staged and drawn by the layer's own pipeline on 26.2, and in a pass of their own on 26.3. On 26.3 Luminel
-  lays its light only once the whole level is drawn, so there the halos are drawn after translucent terrain, against the
-  level's depth, where water and stained glass in front of them hide them. Glowline first found that moment itself, on
-  each loader and
+  there: within the frame's pass the halos are drawn by the pose as it is. The directions the game's light falls from
+  turn with the camera on 1.20.1 as well, so what glows is drawn there with the level's up turned alike
+  (`LitDrawing.up`, by the normal matrix of the pose each renderer is handed): with a fixed one, a panel's light gray
+  swatch read 187,191,200 from above against 205,210,220 as it is colored (the play test `panel-colors`, 1.20.1-forge,
+  17 Dec 2026), and a halo beside a red run read 73.4 of red from straight above against 86.6 aslant, where with it
+  turned it reads 86.7 and 86 (the play test `halo-steady`, 1.20.1-forge, 17 Dec 2026); the laying ghost is drawn by the
+  same code. Until Luminel 0.1.0-alpha.6 took quads (17 Nov 2026), Glowline drew the halos at that moment itself, once
+  for each of the game's ways: through the game's buffers up to 26.1, staged and drawn by the layer's own pipeline on
+  26.2, and in a pass of their own on 26.3. On 26.3 Luminel lays its light only once the whole level is drawn, so there
+  the halos are drawn after translucent terrain, against the level's depth, where water and stained glass in front of
+  them hide them. Glowline first found that moment itself, on each loader and
   version, in the game's drawing events just after Luminel's own listener (by a lower priority or a later phase), as
   Luminel's guide listed them; since Luminel 0.1.0-alpha.2 names the moment itself (16 Nov 2026), that table is gone
   from Glowline. Glowline hands Luminel its drawing once, as the client starts, and the moment is taken only while

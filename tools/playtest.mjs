@@ -1360,6 +1360,40 @@ function checkHalo(node) {
     `floor west of a strip drawn ${rgb(pixels.west)}, east ${rgb(pixels.east)}, past the halo ${rgb(pixels.far)}`);
 }
 
+/** Lays four red strips with no panel beside them on gray concrete, south from a block, at midnight; their rows. */
+function layLooseRun(node, column, y, start) {
+  const run = [start, start + 1, start + 2, start + 3];
+  must(node, `server fill ${column - 1} ${y - 1} ${start - 2} ${column + 2} ${y - 1} ${start + 4} `
+    + `minecraft:gray_concrete; `
+    + run.map((at) => `server setblock ${column} ${y} ${at} ${STRIP}[path=0]{colour:"red"}`).join("; ")
+    + "; wait 10t; server time set 18000; wait 20t");
+  return run;
+}
+
+// How far apart, 0-255 of red, the floor in a halo may be drawn from straight above and aslant; and where that floor is
+// read, in blocks from the strip's block's west side: five pixels out from its bar, so the strip's own bright side is
+// no part of what either view reads.
+const HALO_STEADY = 5;
+const CLEAR_OF_STRIP = 14 / 16;
+
+// A halo shows as bright wherever the camera looks from (docs/plan.md 4.6): the floor beside a red run no panel lights,
+// at midnight on gray concrete, is drawn as red seen from straight above as seen aslant, along the run. On 1.20.1,
+// whose light turns with the camera, what glows dimmed as the camera looked down (17 Dec 2026).
+function checkHaloSteady(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, start] = [x + 26, z + 20];
+  const run = layLooseRun(node, column, y, start);
+  const [across, along] = [column + CLEAR_OF_STRIP, run[1] + 0.5];
+  const spot = `${across},${y + ON_FLOOR},${along}`;
+  const from = (south, up) => must(node, `camera at ${across},${y + up},${along + south} look ${spot}; wait 20t; `
+    + `pixels floor=@${spot} r=0.02`).floor;
+  const [above, aslant] = [from(0.01, HALO_CAMERA_HEIGHT), from(HALO_CAMERA_HEIGHT, HALO_CAMERA_HEIGHT / 2)];
+  must(node, "camera reset; server time set 1000");
+  expect(above.r - above.g >= HALO_REDDER && Math.abs(above.r - aslant.r) <= HALO_STEADY,
+    "a red run's halo shows as bright from straight above as aslant",
+    `floor beside a strip drawn ${rgb(above)} from above, ${rgb(aslant)} aslant`);
+}
+
 // A run no panel lights glows in its own color all the same, still and full (docs/plan.md 4.6): four red strips laid
 // with no panel beside them, at midnight on gray concrete, looked straight down on, and the floor a pixel either side
 // of a strip, west and east alike, is drawn redder than the floor past the halo's reach, as round a run a panel
@@ -1368,12 +1402,8 @@ function checkHalo(node) {
 function checkLooseHalo(node) {
   const [x, y, z] = must(node, "status").pos.map(Math.floor);
   const [column, start] = [x + 14, z + 20];
-  const run = [start, start + 1, start + 2, start + 3];
+  const run = layLooseRun(node, column, y, start);
   const panel = `${column + 1} ${y} ${start}`;
-  must(node, `server fill ${column - 1} ${y - 1} ${start - 2} ${column + 2} ${y - 1} ${start + 4} `
-    + `minecraft:gray_concrete; `
-    + run.map((at) => `server setblock ${column} ${y} ${at} ${STRIP}[path=0]{colour:"red"}`).join("; ")
-    + "; wait 10t; server time set 18000; wait 20t");
   const floor = (across, along) => `@${column + across},${y + ON_FLOOR},${along} r=0.02`;
   const [west, east] = BESIDE_STRIP.map((across) => floor(across, run[2] + 0.5));
   const between = start + 0.5;
@@ -2757,6 +2787,10 @@ const CHECKS = {
     run: checkPerf, smoke: false, about: "a moving mode on a long run costs the server nothing and remeshes nothing",
   },
   halo: { run: checkHalo, smoke: false, about: "a run a panel lights casts a soft halo of its color" },
+  "halo-steady": {
+    run: checkHaloSteady, smoke: false, without: "luminel",
+    about: "a run's halo shows as bright from straight above as aslant",
+  },
   "loose-halo": {
     run: checkLooseHalo, smoke: false, about: "a run no panel lights casts a soft halo of its own color all the same",
   },
