@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-18)
 
 - **Real colored light on Minecraft 1.20.1:** with Luminel 1.2.0 or later, strips now light the floor, walls and
   anything near them on Forge, Fabric and NeoForge 47.1 too.
