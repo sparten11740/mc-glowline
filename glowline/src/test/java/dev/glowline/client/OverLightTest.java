@@ -76,7 +76,8 @@ class OverLightTest {
         /** The corners written over its light in a frame, into each batch. */
         Written frame() {
             Written written = new Written(new ArrayList<>(), new ArrayList<>());
-            drawing.accept(new OverLight.Batches(into(written.onFaces()), into(written.overlay())), CAMERA);
+            drawing.accept(new OverLight.Batches(into(written.onFaces()), into(written.overlay()), new Matrix4f()),
+                CAMERA);
             return written;
         }
 

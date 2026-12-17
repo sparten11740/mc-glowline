@@ -14,9 +14,9 @@ Put the matching jar in your `mods` folder. Fabric also needs Fabric API.
 | 1.20.1 | Fabric, Forge, NeoForge 47.1 (use the Forge jar) |
 | 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 | Fabric, NeoForge |
 
-On Minecraft 1.21.1 and later, [Luminel](https://github.com/sparten11740/mc-luminel) provides **real colored light**
-that spills onto nearby walls and floors. For manual installs, use Luminel 1.0.0 or any later 1.x, or leave it out
-for the standard glow.
+[Luminel](https://github.com/sparten11740/mc-luminel) provides **real colored light** that spills onto nearby walls
+and floors. For manual installs, use Luminel 1.0.0 or any later 1.x, or leave it out for the standard glow.
+On Minecraft 1.20.1, use Luminel 1.2.0 or later.
 
 ## Light your first room
 
@@ -50,7 +50,7 @@ a Wide LED Panel with the palette and controls side by side.
 
 | Mod | What you can do |
 | --- | --- |
-| [Luminel](https://github.com/sparten11740/mc-luminel) | Cast colored light onto nearby blocks on Minecraft 1.21.1 and later. |
+| [Luminel](https://github.com/sparten11740/mc-luminel) | Cast colored light onto nearby blocks. |
 | Create (1.20.1 Fabric and Forge, 1.21.1 NeoForge) | Mount strips on moving contraptions, or point a Display Link at a panel set to gauge to show progress along its run. |
 | Create Aeronautics (Sable) | Keep patterns running aboard moving ships on NeoForge 1.21.1. |
 | CC:Tweaked | Find a panel with `peripheral.find("led_panel")` and set individual strip colors with `setPixels`. |

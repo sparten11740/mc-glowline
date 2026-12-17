@@ -85,14 +85,16 @@ repositories {
     mavenCentral()
 }
 
-// The mod's own properties, which every loader's metadata template takes beside its loader's own, and the Luminel
-// version Glowline is built against, the oldest the templates accept (docs/plan.md decision 15).
+// The oldest Luminel the metadata accepts (docs/plan.md decision 15): the node's own where it names one, as
+// Luminel came to its Minecraft later, else the version Glowline is built against.
+val luminelMinVersion = (findProperty("luminel_min_version") ?: parent!!.property("luminel_api_version")).toString()
+// The mod's own properties, which every loader's metadata template takes beside its loader's own.
 extra["modMetadata"] = mapOf(
     "mod_id" to modId,
     "mod_name" to parent!!.property("mod_name").toString(),
     "mod_version" to modVersion,
     "mod_license" to rootProject.property("mod_license").toString(),
-    "luminel_api_version" to parent!!.property("luminel_api_version").toString(),
+    "luminel_min_version" to luminelMinVersion,
 )
 
 tasks.named<Test>("test") {
@@ -104,6 +106,8 @@ tasks.named<Test>("test") {
     systemProperty("glowline.junctionShapes",
         parent!!.projectDir.resolve("src/test/resources/junction_shapes.json").path)
     systemProperty("glowline.scenarios", scenarios)
+    // The Minecraft version the tests run on, which McTest holds that version's answers to.
+    systemProperty("glowline.minecraft", minecraft)
     // What tools/generate_resources.mjs writes, which StripShapesTest holds the strip's outline to.
     systemProperty("glowline.generated", parent!!.projectDir.resolve("src/generated").path)
     // The sources as checked in, which the tests about the code itself read (RenameRulesTest, BoundariesTest): inputs

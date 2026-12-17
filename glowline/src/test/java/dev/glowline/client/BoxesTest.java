@@ -92,21 +92,21 @@ class BoxesTest {
         LitQuads boxes = Boxes.inLevel(List.of(new Boxes.Lit(new AABB(110, 60, -200, 111, 61, -199), FAR),
             new Boxes.Lit(new AABB(102, 60, -200, 103, 61, -199), NEAR)));
         Capped whole = new Capped(Integer.MAX_VALUE);
-        boxes.drawOverLight(whole, camera);
+        boxes.drawOverLight(whole, new Matrix4f(), camera);
         assertEquals(List.of(NEAR, NEAR, FAR, FAR), whole.colors, "each its top and its west side, nearest first");
         assertTrue(whole.allFaceTheCamera(), "each face turned to the camera");
         Capped roomForOneAndAHalf = new Capped(3);
-        boxes.drawOverLight(roomForOneAndAHalf, camera);
+        boxes.drawOverLight(roomForOneAndAHalf, new Matrix4f(), camera);
         assertEquals(List.of(NEAR, NEAR), roomForOneAndAHalf.colors, "the far box left out, with room for one face");
         Capped roomForHalf = new Capped(1);
-        boxes.drawOverLight(roomForHalf, camera);
+        boxes.drawOverLight(roomForHalf, new Matrix4f(), camera);
         assertEquals(List.of(), roomForHalf.colors, "not even the near box, with room for one of its two faces");
     }
 
     /** That a box from the camera shows so many faces over the light, each facing the camera. */
     private static void assertFacing(AABB box, int faces) {
         Capped sink = new Capped(Integer.MAX_VALUE);
-        Boxes.drawFacingCamera(sink, box, NEAR);
+        Boxes.drawFacingCamera(sink, new Matrix4f(), box, NEAR);
         assertEquals(faces * CORNERS, sink.corners.size(), box + " shows " + faces + " faces");
         assertTrue(sink.allFaceTheCamera(), box + " shows only faces turned to the camera");
     }

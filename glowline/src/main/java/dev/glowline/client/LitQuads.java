@@ -20,11 +20,11 @@ public interface LitQuads {
     void draw(VertexSink sink, Matrix4f pose, Vec3 camera);
 
     /**
-     * Writes the quads' corners into the quads a light renderer draws over its light, each in blocks from the camera,
-     * with where the camera is in the level: as they are drawn within the frame, by a pose holding no turn of the view,
-     * unless what they make looks otherwise where both sides of a quad are drawn alike, as there.
+     * Writes the quads' corners into the quads a light renderer draws over its light, by the pose the level is drawn
+     * in, with where the camera is in the level: as they are drawn within the frame, unless what they make looks
+     * otherwise where both sides of a quad are drawn alike, as there.
      */
-    default void drawOverLight(VertexSink sink, Vec3 camera) {
-        draw(sink, new Matrix4f(), camera);
+    default void drawOverLight(VertexSink sink, Matrix4f pose, Vec3 camera) {
+        draw(sink, pose, camera);
     }
 }

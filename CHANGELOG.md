@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 (unreleased)
+
+- **Real colored light on Minecraft 1.20.1:** with Luminel 1.2.0 or later, strips now light the floor, walls and
+  anything near them on Forge, Fabric and NeoForge 47.1 too.
+
 ## 1.0.0 (2026-12-16)
 
 Glowline's first release, for Minecraft 1.20.1 (Fabric, Forge and NeoForge), and 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3

@@ -15,6 +15,7 @@ import dev.glowline.controller.client.GlowLights;
 import dev.glowline.controller.client.Halos;
 import dev.glowline.controller.client.RunLights;
 import dev.glowline.controller.rules.Mode;
+import dev.glowline.mc.Mc;
 import dev.glowline.strip.rules.Glow;
 import dev.luminel.api.LightKey;
 import dev.luminel.api.LitFrame;
@@ -205,6 +206,38 @@ class LuminelSinkTest {
         }
         assertEquals(List.of(Corner.blended(HALO), Corner.blended(HALO), 0, 0), colors(corners),
             "red and faint at the bar, clear at its soft edge");
+    }
+
+    /**
+     * Whatever the frame's view, what is handed over lands in its place in the world: a halo placed by its panel's
+     * renderer, whose pose is the level's and the panel's, and a box of light placed as the level lies. The view here
+     * is turned and moved, as a shader pack has the game's bobbing in it on 1.20.1, where the level's pose is the view.
+     */
+    @Test
+    void whatIsHandedOverLandsInItsPlaceInTheWorldWhateverTheView() {
+        Matrix4f view = new Matrix4f().translation(0.05F, -0.1F, 0).rotateZ(0.2F).rotateX(0.6F).rotateY(2.1F);
+        BiConsumer<OverLight.Batches, Vec3> both = (batches, camera) -> {
+            Halos.draw(batches.onFaces(), Mc.levelPose(view).mul(panelPose()), haloQuad(), HALO, FADING);
+            ghost().drawOverLight(batches.overlay(), batches.pose(), camera);
+        };
+        writing(both);
+        LitFrame frame = TestLuminel.newFrame(view, CAMERA[0], CAMERA[1], CAMERA[2], 0);
+        luminel.callAfterLights(frame);
+        List<Corner> halo = TestLuminel.cornersBeforeTranslucents(frame);
+        assertEquals(CORNERS, halo.size(), "the halo's whole quad");
+        for (int corner = 0; corner < CORNERS; corner++) {
+            assertEquals(0, inWorld(haloQuad(), corner).distanceTo(placeOf(halo.get(corner))), NEAR,
+                "the halo's corner " + corner + " in its place in the world");
+        }
+        List<Corner> box = TestLuminel.cornersAfterTranslucents(frame);
+        assertFalse(box.isEmpty(), "the box of light written");
+        assertTrue(box.stream().allMatch(corner -> GHOST_BOX.inflate(NEAR).contains(placeOf(corner))),
+            "every corner of it on the box");
+    }
+
+    /** Where a corner read back lies in the world. */
+    private static Vec3 placeOf(Corner corner) {
+        return new Vec3(corner.x(), corner.y(), corner.z());
     }
 
     /**

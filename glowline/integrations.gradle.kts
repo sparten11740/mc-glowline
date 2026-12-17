@@ -54,8 +54,8 @@ for (mod in integrations) {
 
 // Luminel, whose colored light a panel's runs cast (docs/plan.md 4.6, decision 15), has one API jar for every node it
 // serves, dev.luminel:luminel-api on Maven Central: a node whose gradle.properties says `luminel=true` compiles
-// compat/luminel against it and runs its unit tests against Luminel's test kit of the same version. The other nodes,
-// which Luminel has no build for, leave both out.
+// compat/luminel against it and runs its unit tests against Luminel's test kit of the same version. A node that does
+// not say so, for a Minecraft Luminel has no build for, leaves both out.
 val luminelVersion = parent!!.property("luminel_api_version").toString()
 if (findProperty("luminel")?.toString() == "true") {
     dependencies {

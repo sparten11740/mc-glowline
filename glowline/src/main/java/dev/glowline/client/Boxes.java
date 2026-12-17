@@ -47,13 +47,13 @@ public final class Boxes {
          * with a face missing.
          */
         @Override
-        public void drawOverLight(VertexSink sink, Vec3 camera) {
+        public void drawOverLight(VertexSink sink, Matrix4f pose, Vec3 camera) {
             for (Lit lit : nearestFirst(camera)) {
                 AABB box = lit.fromCamera(camera);
                 if (!sink.room(facesTurnedToCamera(box))) {
                     return;
                 }
-                drawFacingCamera(sink, box, lit.argb());
+                drawFacingCamera(sink, pose, box, lit.argb());
             }
         }
 
@@ -76,26 +76,24 @@ public final class Boxes {
     public static void draw(VertexSink sink, Matrix4f pose, AABB box, int argb) {
         Vector3f at = new Vector3f();
         for (float[] face : faces(box)) {
-            for (int corner = 0; corner < FACE_NUMBERS; corner += 3) {
-                pose.transformPosition(face[corner], face[corner + 1], face[corner + 2], at);
-                sink.vertex(at.x, at.y, at.z, argb);
-            }
+            writeFace(sink, pose, face, argb, at);
         }
     }
 
     /**
-     * Draws the faces of a box turned to the camera, the box in blocks from the camera, in a color: a face is turned
-     * to the camera where the camera, at the origin, lies on its outer side. Where both sides of a quad are drawn
-     * alike, as over a light renderer's light, a translucent box drawn whole shows its far faces through its near ones
-     * as strongly as them, denser than the game draws it from 1.21.11, which dims a face turned away to the ambient
-     * share of an entity's light (before 1.21.11 it draws it whole).
+     * Draws the faces of a box turned to the camera, the box in blocks from the camera as the level lies, by the pose
+     * the level is drawn in, in a color: a face is turned to the camera where the camera, at the origin, lies on its
+     * outer side. Where both sides of a quad are drawn alike, as over a light renderer's light, a translucent box drawn
+     * whole shows its far faces through its near ones as strongly as them, denser than the game draws it from 1.21.11,
+     * which dims a face turned away to the ambient share of an entity's light (before 1.21.11 it draws it whole).
      */
-    public static void drawFacingCamera(VertexSink sink, AABB box, int argb) {
+    public static void drawFacingCamera(VertexSink sink, Matrix4f pose, AABB box, int argb) {
         float[][] faces = faces(box);
         boolean[] turned = turnedToCamera(box);
+        Vector3f at = new Vector3f();
         for (int face = 0; face < faces.length; face++) {
             if (turned[face]) {
-                writeFace(sink, faces[face], argb);
+                writeFace(sink, pose, faces[face], argb, at);
             }
         }
     }
@@ -135,10 +133,11 @@ public final class Boxes {
         };
     }
 
-    /** Writes a face's four corners, where they are, in a color. */
-    private static void writeFace(VertexSink sink, float[] face, int argb) {
+    /** Writes a face's four corners, where a pose puts them, in a color, each worked out in a vector kept for that. */
+    private static void writeFace(VertexSink sink, Matrix4f pose, float[] face, int argb, Vector3f at) {
         for (int corner = 0; corner < FACE_NUMBERS; corner += 3) {
-            sink.vertex(face[corner], face[corner + 1], face[corner + 2], argb);
+            pose.transformPosition(face[corner], face[corner + 1], face[corner + 2], at);
+            sink.vertex(at.x, at.y, at.z, argb);
         }
     }
 }

@@ -43,16 +43,17 @@ public final class OverLight {
      * drawn once translucent blocks are, so it shows in its own color in front of the water and stained
      * glass behind it, and stays hidden behind those in front of it, as behind any block. Where Luminel lays its light
      * last (26.3 without its mixin, a shader pack's picture), both go on after translucent blocks, by its word: the
-     * overlay still shows in front of glass, and the halos stop showing through water.
+     * overlay still shows in front of glass, and the halos stop showing through water. With them comes the pose the
+     * level is drawn in, which both take corners by.
      */
-    public record Batches(VertexSink onFaces, VertexSink overlay) {
+    public record Batches(VertexSink onFaces, VertexSink overlay, Matrix4f pose) {
     }
 
     /** What a feature's client half handed over: what it draws each frame, and the batch that goes into. */
     private record HandedOver(Function<Batches, VertexSink> batch, Supplier<? extends LitQuads> light) {
         /** Writes what it draws now into its batch, from where the frame's camera is. */
         void write(Batches batches, Vec3 camera) {
-            light.get().drawOverLight(batch.apply(batches), camera);
+            light.get().drawOverLight(batch.apply(batches), batches.pose(), camera);
         }
     }
 
@@ -73,9 +74,9 @@ public final class OverLight {
         /**
          * Has the corners of quads written each frame it lays light on the picture, once it has, while {@link
          * #drawsOverLight} holds, into the batches of quads it then draws over that light, blended by their opacity:
-         * each corner in blocks from the camera, as the level's renderers place what they draw from 1.21.1, the oldest
-         * Minecraft a light renderer draws on, where the view's turn is left to the game; told where the frame's camera
-         * is in the level, in blocks.
+         * each corner as the level's renderers place what they draw, by the pose the level is drawn in ({@link
+         * Batches#pose}), which the renderer takes off again; told where the frame's camera is in the level, in
+         * blocks.
          */
         void drawingOverLight(BiConsumer<Batches, Vec3> drawing);
 

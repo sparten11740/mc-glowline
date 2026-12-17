@@ -398,13 +398,17 @@ own redstone indicator (section 5), which follows its signal as a redstone lamp 
   quad or two: a box of the ghost's is left out whole where the
   frame has no room for all its faces turned to the camera, at most three, and what comes after it may take the room it
   leaves.
-  Each halo's corners are placed from the camera by the pose its panel's renderer drew the panel in, which from 1.21.1,
-  the oldest Minecraft Luminel draws on, holds no turn of the view, and moved back to their places in the world by where
-  the frame's camera is, which Luminel takes off again. Until Luminel 0.1.0-alpha.6 took quads (17 Nov 2026), Glowline
-  drew the halos at that moment itself, once for each of the game's ways: through the game's buffers up to 26.1, staged
-  and drawn by the layer's own pipeline on 26.2, and in a pass of their own on 26.3. On 26.3 Luminel lays its light only
-  once the whole level is drawn, so there the halos are drawn after translucent terrain, against the level's depth,
-  where water and stained glass in front of them hide them. Glowline first found that moment itself, on each loader and
+  Each halo's corners are placed from the camera by the pose its panel's renderer drew the panel in, and moved back to
+  their places in the world by what takes the level's pose off and by where the frame's camera is, which Luminel takes
+  off again. From 1.21.1 the level's pose holds no turn of the view; on 1.20.1, which Luminel draws on since 1.1.0 (17
+  Dec 2026), it is the whole view (`Mc.levelPose`), with the game's bobbing in it under a shader pack, so it is the
+  frame's own view, as Luminel gives it (`LitFrame.view`), that is taken off, not the camera's turn alone, and only
+  there: within the frame's pass the halos are drawn by the pose as it is. Until Luminel 0.1.0-alpha.6 took quads (17
+  Nov 2026), Glowline drew the halos at that moment itself, once for each of the game's ways: through the game's buffers
+  up to 26.1, staged and drawn by the layer's own pipeline on 26.2, and in a pass of their own on 26.3. On 26.3 Luminel
+  lays its light only once the whole level is drawn, so there the halos are drawn after translucent terrain, against the
+  level's depth, where water and stained glass in front of them hide them. Glowline first found that moment itself, on
+  each loader and
   version, in the game's drawing events just after Luminel's own listener (by a lower priority or a later phase), as
   Luminel's guide listed them; since Luminel 0.1.0-alpha.2 names the moment itself (16 Nov 2026), that table is gone
   from Glowline. Glowline hands Luminel its drawing once, as the client starts, and the moment is taken only while
@@ -708,7 +712,7 @@ Luminel's, whose API may break from one major to the next (decision 15).
 | Create | Display Link target: Create's progress-bar sources send a bar of `█` and `▒` as long as the run, which lights that share; most gauges need no code at all (Threshold Switch, the analog Redstone Link, the Smart Observer feed Dimmer and Gauge) | 1.20.1 Forge and Fabric, 1.21.1 NeoForge; nothing official on 26.x | M6, done |
 | Create contraptions | Strips carried keep their color, and a panel carried with its runs keeps them moving in its mode (15 Nov 2026, the play test `aboard`): Create draws a carried block entity's renderer in a copy of the world where blocks keep their places in the contraption, while each strip names its controller by its place in the world, so there the panel's renderer lights every strip its runs reach | as Create | done |
 | Energy | A server switch, `power` in config/glowline.json, off by default (Jan's call, 15 Nov 2026): turned on (`true`), panels take energy where an energy mod is installed to give it, found once as the game starts and logged with why, and stay free where none is: on NeoForge and Forge one of `powerMods` (Mekanism Generators, not Mekanism alone, which makes none, Thermal Expansion, Powah, Immersive Engineering, Create Crafts & Additions, Industrial Foregoing, Ender IO, Extreme Reactors, RFTools Power, Solar Flux, Actually Additions, by the ids their jars declare, checked 15 Nov 2026), as Forge Energy itself is always there; on Fabric Team Reborn Energy, its energy API. A panel taking energy keeps a store of a minute of a full 256-strip run (saved as `energy`; none saved means empty) and pays once a second `powerPerStrip` (default 4, so a full run costs 1,024 a second, about 51 a tick, under one early generator's output) for each strip it lights while its run's glow is not dark. Unable to pay, it is unpowered: its runs go dark as the dark sun makes them, their light following as redstone's does (at most every two seconds), its lamp blinks slow red and a touch gets the low note; it lights again only with two seconds' cost in store, and while its run is dark, its lever off or its sun dark, it counts as powered only while it holds that much, paying nothing, so neither a trickle nor a lever ever has its run light for a moment only to go dark. The store is filled through Forge Energy (`ForgeCapabilities.ENERGY` attached on Forge 1.20.1, `Capabilities.EnergyStorage.BLOCK` on NeoForge 1.21.1, the transfer API's `Capabilities.Energy.BLOCK` from NeoForge 1.21.11) or Team Reborn Energy's `EnergyStorage.SIDED` on Fabric, offered through `Platform` and answering nothing where power is off. Redstone is never power; with power off nothing about a panel changes. The play test `power` sees it in game with an energy mod brought (`--mods`): Create Crafts & Additions' creative energy block on 1.21.1 NeoForge and Tech Reborn's creative solar panel on 1.21.1 Fabric light a panel that stood dark, its lamp blinking red | all, by loader | done (asked for, 15 Nov 2026; decision 16) |
-| Luminel | Real colored light cast by a panel's runs and by runs no panel lights, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from Maven Central | 1.21.1, 1.21.11 and 26.x, Fabric and NeoForge (Luminel draws on each) | done |
+| Luminel | Real colored light cast by a panel's runs and by runs no panel lights, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from Maven Central | all twelve nodes (Luminel draws on each; on 1.20.1 from its 1.2.0, on NeoForge 47.1 too) | done |
 | Mod Menu | Its Config button for Glowline opens the player's own settings (`GlowlineSettingsScreen`, the light reach's slider), as NeoForge's and Forge's mod list do with no other mod (Jan, 23 Nov 2026); found by Mod Menu through Glowline's `modmenu` entry point (`compat/modmenu/client/ModMenuPlugin`), compiled against it, never run in development | every Fabric node | M6 |
 | Sable | One play test: a run aboard a ship, moved off, its chase drawn in place | 1.21.1 NeoForge | M6, done |
 
@@ -772,7 +776,7 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   are frozen; builds every node with all tests and audits the twelve jars; uploads one row per jar (`fail-fast: false`)
   to CurseForge (environment both; the 1.20.1 Forge row tagged `forge,neoforge`; Fabric rows require Fabric API;
   integrations as optional dependencies on their rows, but Luminel as a required one on every row it has a build for,
-  not 1.20.1's, decision 15), but none of an alpha; creates the GitHub release last. The CurseForge token and project
+  decision 15), but none of an alpha; creates the GitHub release last. The CurseForge token and project
   id are in GitHub's `release` environment. Every `uses:` is pinned to a full commit SHA.
 - Modrinth comes later: mod-publish-actions uploads only to CurseForge on its `main` branch, and Jan chose CurseForge
   only for now (13 Nov 2026). When Modrinth is added, its version numbers are the jars' names.
@@ -912,15 +916,18 @@ Decided alone, unattended, 14 Nov 2026, for Jan to confirm or overturn:
 Jan's decisions on Luminel, his colored-light library (14 Nov 2026), and what was chosen within them:
 
 15. Glowline uses Luminel when it is installed and keeps its halo otherwise: Luminel is decision 12's sink. It is
-    optional in the metadata and required on CurseForge, on every row Luminel has a build for (not 1.20.1). Its range is
-    Luminel's 1.x from the version Glowline compiles against (`luminel_api_version`, which the metadata templates take),
-    as Luminel's guide asks and Jan ruled on 16 Dec 2026 ("no more pinning"), since within a major Luminel's API only
-    grows: NeoForge's `[1.0.0,2-alpha)`, as Maven counts a version's alphas before it; Fabric `suggests`
-    `>=1.0.0 <2.0.0-` and `breaks` it below and from `2.0.0-` (either breaks), as Fabric enforces no `suggests`. So a
-    player may update Luminel within 1.x without a new Glowline, and Glowline raises the version only to call something
-    newer. Before 1.0.0 the range was narrower. On Fabric, breaking only from `0.2.0-` until 17 Nov 2026, Glowline
-    loaded beside 0.1.0-alpha.2 to alpha.5, whose frames take no quads, and every halo vanished for the session. During
-    0.x, whose minors might change the API, the range was the minor, `[0.2.0-alpha.1,0.3-alpha)` last, and for
+    optional in the metadata and required on CurseForge, on every row Luminel has a build for (1.20.1's two since its
+    1.1.0, 17 Dec 2026, so every row). Its range is Luminel's 1.x from the version Glowline compiles against
+    (`luminel_api_version`), as Luminel's guide asks and Jan ruled on 16 Dec 2026 ("no more pinning"), since within a
+    major Luminel's API only grows: NeoForge's `[1.0.0,2-alpha)`, as Maven counts a version's alphas before it; Fabric
+    `suggests` `>=1.0.0 <2.0.0-` and `breaks` it below and from `2.0.0-` (either breaks), as Fabric enforces no
+    `suggests`. On 1.20.1 the range starts at 1.2.0 (Jan, 17 Dec 2026), the first whose Forge jar loads on Forge 47.1
+    and NeoForge 47.1, where 1.1.0 wanted Forge 47.4.28: the node's `luminel_min_version`, which the metadata templates
+    take where a node has one. So a player may update Luminel within 1.x without a new Glowline, and Glowline raises the
+    version only to call something newer. Before 1.0.0 the range was narrower. On Fabric, breaking only from `0.2.0-`
+    until 17 Nov 2026, Glowline loaded beside 0.1.0-alpha.2 to alpha.5, whose frames take no quads, and every halo
+    vanished for the session. During 0.x, whose minors might change the API, the range was the minor,
+    `[0.2.0-alpha.1,0.3-alpha)` last, and for
     1.0.0-alpha.1 at first the major from it, `[1.0.0-alpha.1,2-alpha)`, while Luminel said its alphas only added to the
     API; from 8 Dec 2026, when Jan ruled that any alpha may break it, the very alpha Glowline compiled against, exactly,
     up to 1.0.0-alpha.12. Luminel raises its

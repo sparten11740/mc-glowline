@@ -41,6 +41,16 @@ versionRange="[0,)"
 ordering="NONE"
 side="CLIENT"
 
+# Luminel, whose colored light a panel's runs cast when it is there (docs/plan.md 4.6, decision 15): never required,
+# but from the oldest Glowline takes here (luminel_min_version) to before 2.0's first alpha, as Luminel's API only grows
+# within a major.
+[[dependencies.${mod_id}]]
+modId="luminel"
+mandatory=false
+versionRange="[${luminel_min_version},2-alpha)"
+ordering="NONE"
+side="CLIENT"
+
 # CC:Tweaked, whose computers can work an LED Panel when it is there (docs/plan.md 8): never required, and no version
 # of it refused.
 [[dependencies.${mod_id}]]

@@ -11,6 +11,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 /**
  * How Minecraft 1.20.1 names things and sets them up, where versions differ: the one place shared code asks, so it
@@ -76,5 +78,13 @@ public final class Mc {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         notes.forEach(tag::putString);
         stack.getOrCreateTag().put(Glowline.MOD_ID, tag);
+    }
+
+    /**
+     * The pose the level is drawn in, for a frame's view, which turns what lies from the camera as the camera looks:
+     * the view itself, as the game draws the level in it before 1.20.5.
+     */
+    public static Matrix4f levelPose(Matrix4fc view) {
+        return new Matrix4f(view);
     }
 }

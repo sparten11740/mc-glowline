@@ -35,7 +35,7 @@ Once only, under **Settings → Environments → release** in GitHub: `CURSEFORG
 
    The mods Glowline works with are optional dependencies on the rows of the nodes that have them. Luminel is the
    exception (docs/plan.md decision 15): a required one on every row whose node says `luminel=true` in its
-   `gradle.properties`, so every row but 1.20.1's. Modrinth comes later.
+   `gradle.properties`, as every node's does. Modrinth comes later.
 6. If an upload fails, fix the cause and choose **Re-run failed jobs** on that run, never all jobs: uploads that went
    through stay, and running one again would upload its jar twice.
 

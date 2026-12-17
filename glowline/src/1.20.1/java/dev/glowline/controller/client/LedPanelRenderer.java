@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.glowline.client.Boxes;
 import dev.glowline.client.DrawingClock;
+import dev.glowline.client.OverLight;
 import dev.glowline.client.VertexSink;
 import dev.glowline.controller.LedPanelBlockEntity;
 import dev.glowline.controller.PanelFace;
@@ -21,9 +22,11 @@ import org.joml.Matrix4f;
 /**
  * Draws a controller's face (see {@link PanelArt}) and its moving mode over its runs (see {@link RunLights}), in
  * Minecraft 1.20.1's terms: each frame, over the panel's casing, as flat quads on a white texture at full brightness,
- * their normal up, which the entity shader lights fully, so tiles keep their colors on every face; and hands over the
- * halos round its runs' bars, each as strong as its real light does not show ({@link GlowLights}), to be drawn over
- * that light ({@link HaloDrawing}).
+ * their normal up, which the entity shader lights fully, so tiles keep their colors on every face, marked full-bright
+ * where a light renderer keeps that mark ({@link OverLight#markedFullBright}); and hands over the halos round its runs'
+ * bars, each as strong as its real light does not show ({@link GlowLights}), to be drawn over that light ({@link
+ * HaloDrawing}), and its face, to be drawn over a light renderer's light as well where it keeps no such mark ({@link
+ * FaceDrawing}).
  */
 public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlockEntity> {
     private static final ResourceLocation WHITE = Mc.id("textures/misc/white.png");
@@ -35,12 +38,13 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
     public void render(LedPanelBlockEntity panel, float partialTick, PoseStack pose, MultiBufferSource buffers,
         int light, int overlay) {
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutout(WHITE));
-        VertexSink sink = (x, y, z, argb) -> vertex(consumer, x, y, z, argb);
+        VertexSink sink = OverLight.markedFullBright((x, y, z, argb) -> vertex(consumer, x, y, z, argb));
         Matrix4f at = pose.last().pose();
         Matrix4f frame = new Matrix4f(at).mul(PanelFace.of(panel.getBlockState()).frame());
         PanelLook.Look look = PanelLook.of(panel);
         double ticks = DrawingClock.ticks();
-        PanelArt.draw(new Shapes(sink, frame), PanelLook.first(panel, look, ticks));
+        PanelArt.View first = PanelLook.first(panel, look, ticks);
+        PanelArt.draw(new Shapes(sink, frame), first);
         PanelArt.View second = PanelLook.second(panel, look, ticks);
         if (second != null) {
             PanelArt.draw(new Shapes(sink, new Matrix4f(frame).translate(1, 0, 0)), second);
@@ -48,6 +52,7 @@ public final class LedPanelRenderer implements BlockEntityRenderer<LedPanelBlock
         RunLights.Frame lights = RunLights.of(panel, look.control(), ticks);
         lights.lit().forEach(lit -> Boxes.draw(sink, at, lit.box(), lit.argb()));
         HaloDrawing.handOver(panel, at, lights, GlowLights.shown(panel, lights));
+        FaceDrawing.handOver(panel, frame, first, second);
     }
 
     /** Drawn wherever its runs may be seen, though the panel itself is not. */

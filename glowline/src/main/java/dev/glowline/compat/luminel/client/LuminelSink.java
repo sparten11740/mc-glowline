@@ -9,6 +9,7 @@ import dev.glowline.controller.client.GlowLights;
 import dev.glowline.controller.client.RunLights;
 import dev.glowline.controller.client.RunStretches;
 import dev.glowline.controller.rules.Mode;
+import dev.glowline.mc.Mc;
 import dev.glowline.strip.rules.Glow;
 import dev.luminel.api.Light;
 import dev.luminel.api.KeyedLightGroup;
@@ -28,6 +29,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * Glowline with Luminel (docs/plan.md 4.6, decision 15): while Luminel draws, a panel's runs cast real colored light
@@ -237,24 +240,30 @@ public final class LuminelSink implements GlowLights.Sink, OverLight.Renderer, C
     /**
      * A frame of Luminel's batches of quads drawn over its light, as Glowline's: what lies on faces into its quads,
      * which it draws ahead of translucent blocks, so water and stained glass in front show it through; what stands over
-     * the world into its overlay quads, which it draws once they are, so it shows in front of those behind it.
+     * the world into its overlay quads, which it draws once they are, so it shows in front of those behind it. Both
+     * take corners by the pose the level is drawn in, which on 1.20.1 is Luminel's whole view of the frame.
      */
     private static OverLight.Batches batches(LitFrame frame) {
-        return new OverLight.Batches(overLight(frame, frame.beforeTranslucents()),
-            overLight(frame, frame.afterTranslucents()));
+        Matrix4f pose = Mc.levelPose(frame.view());
+        Matrix4f takenOff = new Matrix4f(pose).invert();
+        return new OverLight.Batches(overLight(frame, frame.beforeTranslucents(), takenOff),
+            overLight(frame, frame.afterTranslucents(), takenOff), pose);
     }
 
     /**
-     * A batch of the quads a frame of Luminel's draws over its light, taking corners from the camera: each moved back
-     * to its place in the world, where Luminel takes it, by where the frame's camera is, which Luminel takes off again;
+     * A batch of the quads a frame of Luminel's draws over its light, taking corners by the pose the level is drawn in:
+     * each moved back to its place in the world, where Luminel takes it, by what takes that pose off and by where the
+     * frame's camera is, which Luminel takes off again;
      * with room for as many more quads as Luminel says the frame takes, every mod's and every batch's together, a quad
      * begun among them ({@link LitQuads#room}), past which it drops each quad.
      */
-    private static VertexSink overLight(LitFrame frame, LitQuads quads) {
+    private static VertexSink overLight(LitFrame frame, LitQuads quads, Matrix4f takenOff) {
+        Vector3f at = new Vector3f();
         return new VertexSink() {
             @Override
             public void vertex(float x, float y, float z, int argb) {
-                quads.corner(frame.cameraX() + x, frame.cameraY() + y, frame.cameraZ() + z, argb);
+                takenOff.transformPosition(x, y, z, at);
+                quads.corner(frame.cameraX() + at.x, frame.cameraY() + at.y, frame.cameraZ() + at.z, argb);
             }
 
             @Override

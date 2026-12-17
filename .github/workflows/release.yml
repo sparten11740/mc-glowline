@@ -117,7 +117,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag "${prerelease[@]}" \
             --title "Glowline $VERSION" --notes-file dist/release-notes.md dist/*.jar
 
-  # An alpha goes to GitHub only. Luminel is required on every node it has a build for, so not on 1.20.1's
+  # An alpha goes to GitHub only. Luminel is required on every node it has a build for, which is every one
   # (docs/plan.md decision 15); the other mods a node works with are optional (section 8).
   curseforge:
     needs: build
@@ -128,8 +128,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { minecraft: 1.20.1, loader: forge, loader-name: Forge, java: 17, dependencies: 'create:optional' }
-          - { minecraft: 1.20.1, loader: fabric, loader-name: Fabric, java: 17, dependencies: 'create-fabric:optional' }
+          - minecraft: 1.20.1
+            loader: forge
+            loader-name: Forge
+            java: 17
+            dependencies: 'luminel:required,create:optional'
+          - minecraft: 1.20.1
+            loader: fabric
+            loader-name: Fabric
+            java: 17
+            dependencies: 'luminel:required,create-fabric:optional'
           - minecraft: 1.21.1
             loader: neoforge
             loader-name: NeoForge
