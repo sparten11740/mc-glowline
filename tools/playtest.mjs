@@ -1394,6 +1394,32 @@ function checkHaloSteady(node) {
     `floor beside a strip drawn ${rgb(above)} from above, ${rgb(aslant)} aslant`);
 }
 
+// How much of its brightness the whole picture keeps, at the least, in each tick after a strip is placed, as a share of
+// its luma before; and for how many ticks it is read, well past the three or so a strip's light takes to fade in.
+const PLACED_DIMMEST = 0.6;
+const PLACED_TICKS = 30;
+// The whole picture, as a part of it pixels and sample read.
+const WHOLE_PICTURE = "all=0,0,1,1";
+
+// Placing a strip never darkens the picture (docs/plan.md 4.6): by day, the HUD and the hand shown as a player plays,
+// the whole picture is read each tick after a strip is placed in view, and it never goes much darker than before. On
+// 1.20.1 with Luminel up to 1.2.1, it went black for about a tenth of a second as the strip's light faded in: Luminel's
+// drawing of the halo left a blend that had the game's vignette drawn opaque, which no check saw while the HUD was
+// hidden (18 Dec 2026).
+function checkPlacedSteady(node) {
+  const [x, y, z] = must(node, "status").pos.map(Math.floor);
+  const [column, row] = [x - 40, z - 40];
+  send(node, "?server time set 1000");
+  const before = must(node, `server tp @p ${column + 0.5} ${y} ${row + 3.5} 180 35; option hud on; wait 20t; `
+    + `pixels ${WHOLE_PICTURE}`).all.luma;
+  const after = must(node, `server setblock ${column} ${y} ${row} ${STRIP}[path=0]; `
+    + `sample pixels ${WHOLE_PICTURE} every 1t x${PLACED_TICKS} clock=client`).rows.map((read) => read.all.luma);
+  must(node, "option hud off");
+  expect(after.every((luma) => luma >= before * PLACED_DIMMEST),
+    "placing a strip by day, the HUD shown, never darkens the whole picture",
+    `the picture's luma ${before} before, then ${after.join(", ")} a tick`);
+}
+
 // A run no panel lights glows in its own color all the same, still and full (docs/plan.md 4.6): four red strips laid
 // with no panel beside them, at midnight on gray concrete, looked straight down on, and the floor a pixel either side
 // of a strip, west and east alike, is drawn redder than the floor past the halo's reach, as round a run a panel
@@ -2790,6 +2816,10 @@ const CHECKS = {
   "halo-steady": {
     run: checkHaloSteady, smoke: false, without: "luminel",
     about: "a run's halo shows as bright from straight above as aslant",
+  },
+  "placed-steady": {
+    run: checkPlacedSteady, smoke: false,
+    about: "placing a strip by day, the HUD shown, never darkens the whole picture",
   },
   "loose-halo": {
     run: checkLooseHalo, smoke: false, about: "a run no panel lights casts a soft halo of its own color all the same",
