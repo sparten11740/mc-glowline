@@ -752,8 +752,9 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 - **Production jars**: every built jar boots a dedicated server (a client, through `mc-runtime-test` under xvfb, is
   still to come) bare and with every integration its node has; the 1.20.1 Forge jar also on NeoForge 47.1.106.
   Remapping, refmap and access-transformer faults only show here.
-- **Blockpilot**, Jan's choice for testing in game, on every node up to 26.3 (1.20.1 since Blockpilot 1.2.0, 13 Nov
-  2026, where `tick freeze` runs on Blockpilot's own port of 1.20.3's tick manager; 1.21.11 since 1.3.0, 14 Nov 2026):
+- **Blockpilot**, Jan's choice for testing in game, on every node (1.20.1 since Blockpilot 1.2.0, 13 Nov 2026,
+  where `tick freeze` runs on Blockpilot's own port of 1.20.3's tick manager; 1.21.11 since 1.3.0, 14 Nov 2026; 26.4
+  and 26.4.1 since 1.10.0, 18 Dec 2026):
   `tools/playtest.mjs --node <n> | --nodes all [--smoke] [checks...]` starts each dev client, runs the smoke checks (the
   game starts with Glowline loaded, a world is joined, strips are laid and read back) and the
   play tests of what only a client shows: laying by where the player looks, the ghost, the panel's tiles and sounds, the
