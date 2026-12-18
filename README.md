@@ -16,7 +16,7 @@ Put the matching jar in your `mods` folder. Fabric also needs Fabric API.
 
 [Luminel](https://github.com/sparten11740/mc-luminel) provides **real colored light** that spills onto nearby walls
 and floors. For manual installs, use Luminel 1.0.0 or any later 1.x, or leave it out for the standard glow.
-On Minecraft 1.20.1, use Luminel 1.2.0 or later.
+On Minecraft 1.20.1, use Luminel 1.2.1 or later.
 
 ## Light your first room
 
