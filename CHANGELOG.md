@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **No more black flash on Minecraft 1.20.1:** Glowline now needs Luminel 1.2.2 or later there. With an older
+  Luminel, the screen went black for a moment each time you placed a strip, while its light faded in.
+
 ## 1.1.1 (2026-12-18)
 
 - **Shader packs on Minecraft 1.20.1 Forge:** Glowline now needs Luminel 1.2.1 or later there, which sees Oculus's
