@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.1 (unreleased)
+## 1.1.1 (2026-12-18)
 
 - **Shader packs on Minecraft 1.20.1 Forge:** Glowline now needs Luminel 1.2.1 or later there, which sees Oculus's
   shader packs. With an older Luminel and a shader pack on, the halos round your strips and the laying ghost could go
