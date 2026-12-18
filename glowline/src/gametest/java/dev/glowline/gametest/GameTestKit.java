@@ -39,6 +39,8 @@ import net.minecraft.world.phys.BlockHitResult;
 final class GameTestKit {
     /** The data version the game takes a structure saved with none to be at, as its own loader does. */
     private static final int UNVERSIONED = 500;
+    /** The author a structure has when none is named, as the game's own template starts with; it is never saved. */
+    private static final String UNKNOWN_AUTHOR = "?";
 
     /**
      * The loader's make-believe server players, as its glue hands them to {@link GlowlineTests#all}: players the game
@@ -134,11 +136,16 @@ final class GameTestKit {
      * at).
      */
     static CompoundTag saveStructure(GameTestHelper helper, BlockPos from, BlockPos size) {
+        //? if >=26.4 {
+        /*StructureTemplate template = StructureTemplate.createFromWorld(helper.getLevel(), helper.absolutePos(from),
+            size, UNKNOWN_AUTHOR, false, List.of());
+        *///?} else if >=1.21.11 {
+        /*StructureTemplate template = new StructureTemplate();
+        template.fillFromWorld(helper.getLevel(), helper.absolutePos(from), size, false, List.of());
+        *///?} else {
         StructureTemplate template = new StructureTemplate();
-        //? if >=1.21.11 {
-        /*template.fillFromWorld(helper.getLevel(), helper.absolutePos(from), size, false, List.of());
-        *///?} else
         template.fillFromWorld(helper.getLevel(), helper.absolutePos(from), size, false, null);
+        //?}
         return template.save(new CompoundTag());
     }
 
@@ -157,9 +164,14 @@ final class GameTestKit {
     static void placeStructure(GameTestHelper helper, CompoundTag saved, BlockPos at, StructurePlaceSettings settings) {
         int savedAt = NbtUtils.getDataVersion(saved, UNVERSIONED);
         DataFixer upgrade = helper.getLevel().getServer().getFixerUpper();
+        //? if >=26.4 {
+        /*StructureTemplate template = StructureTemplate.load(helper.getLevel().holderLookup(Registries.BLOCK),
+            DataFixTypes.STRUCTURE.updateToCurrentVersion(upgrade, saved, savedAt));
+        *///?} else {
         StructureTemplate template = new StructureTemplate();
         template.load(helper.getLevel().holderLookup(Registries.BLOCK),
             DataFixTypes.STRUCTURE.updateToCurrentVersion(upgrade, saved, savedAt));
+        //?}
         BlockPos origin = helper.absolutePos(at);
         template.placeInWorld(helper.getLevel(), origin, origin, settings, helper.getLevel().getRandom(),
             Block.UPDATE_CLIENTS);

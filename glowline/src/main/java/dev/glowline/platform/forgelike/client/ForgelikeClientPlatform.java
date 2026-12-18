@@ -19,6 +19,11 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 /*import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;*/
 //? if >=26.1
 /*import dev.glowline.client.TintSource;*/
+//? if neoforge && >=26.4 {
+/*import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
+*///?}
 //? if neoforge {
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -50,6 +55,10 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
     /** Every tint asked for, with its block, to hand to the game as it registers color handlers. */
     private final List<Tinted> tints = new ArrayList<>();
     /** Every renderer asked for, each handing itself to the game as it registers renderers. */
+    //? if neoforge && >=26.4 {
+    /*private final List<Consumer<RegisterEvent.RegisterHelper<BlockEntityRendererProvider<?, ?>>>> renderers =
+        new ArrayList<>();
+    *///?} else
     private final List<Consumer<EntityRenderersEvent.RegisterRenderers>> renderers = new ArrayList<>();
 
     /** The bus the game posts its loading events on, as it registers models among them. */
@@ -66,7 +75,13 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
         return ModList.get().isLoaded(modId);
     }
 
-    //? if >=1.21.9 {
+    //? if neoforge && >=26.4 {
+    /*@Override
+    public <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(
+        Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> provider) {
+        renderers.add(helper -> helper.register(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type.get()), provider));
+    }
+    *///?} else if >=1.21.9 {
     /*@Override
     public <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(
         Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> provider) {
@@ -80,9 +95,17 @@ public final class ForgelikeClientPlatform implements ClientPlatform {
     }
     //?}
 
+    /** Hands the game every renderer asked for, from 26.4 into its registry of them, by their block entity type. */
+    //? if neoforge && >=26.4 {
+    /*private void registerRenderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+            helper -> renderers.forEach(renderer -> renderer.accept(helper)));
+    }
+    *///?} else {
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         renderers.forEach(renderer -> renderer.accept(event));
     }
+    //?}
 
     @Override
     public void tint(Supplier<? extends Block> block, BlockTint tint) {

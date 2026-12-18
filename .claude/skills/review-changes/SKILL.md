@@ -38,7 +38,7 @@ script wrote them.
 
 Run these and treat any failure as a finding:
 
-- **Build and tests:** `./gradlew build --console=plain` compiles all twelve nodes and runs their unit tests (the
+- **Build and tests:** `./gradlew build --console=plain` compiles all fifteen nodes and runs their unit tests (the
   scenarios among them) and GameTests. Report compiler errors, failing tests and new warnings in changed files. A
   quicker `./gradlew :glowline:<node>:build` helps while fixing, but the verdict needs the full build: a change in
   shared code reaches every node.
@@ -90,7 +90,7 @@ surrounding code does not share.
   frozen path numbering), `@Nullable` results used unchecked.
 - **Sides:** game logic runs on the server (`level instanceof ServerLevel`); the client only draws. Shared and server
   code never loads a client class; the dedicated-server boots and the GameTest servers prove it.
-- **Every node:** shared code means twelve nodes. Behavior a version tree implements agrees across its siblings
+- **Every node:** shared code means fifteen nodes. Behavior a version tree implements agrees across its siblings
   (`src/1.20.1`, `src/1.21.1`, `src/1.21.11`); a fix in one tree is checked in the others.
 - **Removal reaches every way a block goes:** players, commands, explosions, pistons (`onRemove` up to 1.21.4,
   `affectNeighborsAfterRemoval` from 1.21.5), and what the plan names besides.

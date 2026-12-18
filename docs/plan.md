@@ -18,7 +18,7 @@ Goals:
 - A controller worked by pictures, colors and sounds alone, for children who cannot read.
 - Useful in survival: crafted cheaply without the Nether, showing redstone, levels and danger, lighting the way home.
 - Works with the mods people build with: Create, CC:Tweaked, Jade, Sodium and Iris.
-- On the versions people play: Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3.
+- On the versions people play: Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3, 26.4 and 26.4.1.
 - Safe to look at: nothing flashes faster than photosensitive guidance allows, and a calm setting takes the motion out.
 - Cheap: no world scans every tick, nothing remeshed or relit while a pattern runs, no packets per tick.
 
@@ -44,10 +44,12 @@ The rule: each modding era's anchor version and the newest drops.
 | 26.1.2 | 25 | yes | yes | M7 (64.1.x) |
 | 26.2 | 25 | yes | yes | M7 (65.1.x) |
 | 26.3 | 25 | yes | yes | M7 (66.1.x) |
+| 26.4 | 25 | yes | yes (beta) | M7 |
+| 26.4.1 | 25 | yes | no build yet | M7 |
 
 Twelve nodes from the start: 1.20.1 on Fabric and Forge, and 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 on Fabric and
-NeoForge. 1.21.11 is there for its players: it has the most Modrinth modpacks on Fabric (about 2,950) after 1.20.1 and
-1.21.1.
+NeoForge. 26.4 on both and 26.4.1 on Fabric joined them in 1.2.0 (Jan, 18 Dec 2026): fifteen. 1.21.11 is there for
+its players: it has the most Modrinth modpacks on Fabric (about 2,950) after 1.20.1 and 1.21.1.
 Forge after 1.20.1 needs ForgeGradle 7 as a third build plugin beside ModDevGradle and Loom, for very few players (at
 most 24 Modrinth modpacks per version, against thousands on Fabric and NeoForge), and none of the mods in section 8 has
 a Forge build after 1.20.1; it is milestone M7, taken when players ask.
@@ -78,10 +80,10 @@ installs. It is published tagged `forge` and `neoforge`.
     touch only `BlockPos`, `Direction`, `BlockState` and a small world interface (`StripPath`, joining, run walking,
     modes and their timing, the flash limits, redstone mapping), and beside them its game-facing code that is the same
     on every version.
-  - `src/1.20.1`, `src/1.21.1` and `src/1.21.11` (serving 1.21.11 to 26.3, as M0 confirmed): what differs between
-    versions. A feature's classes that override Minecraft's (blocks, block entities, renderers) sit in its package in
-    every tree, keeping only their version's signatures; `dev/glowline/mc/Mc` names things (`Mc.id(path)`) and sets up
-    properties as each version wants.
+  - `src/1.20.1`, `src/1.21.1` and `src/1.21.11` (serving 1.21.11 to 26.4.1, as M0 confirmed to 26.3): what differs
+    between versions. A feature's classes that override Minecraft's (blocks, block entities, renderers) sit in its
+    package in every tree, keeping only their version's signatures; `dev/glowline/mc/Mc` names things (`Mc.id(path)`)
+    and sets up properties as each version wants.
   - `dev/glowline/platform/<loader>/`: entry points, registration, events and the GameTest glue; reached only through
     `Platform`, whose `block(name, factory, properties)` takes a factory, so 1.21.2's `Properties.setId` fits.
     NeoForge and Forge share `platform/forgelike`, switching only their imports.
@@ -715,13 +717,13 @@ Luminel's, whose API may break from one major to the next (decision 15).
 | Integration | What | Where it exists | Milestone |
 |---|---|---|---|
 | Tags (no code) | `#create:wrench_pickup`, for strips and panels (`#create:safe_nbt`, so the schematicannon keeps colors and settings, and `#create:brittle`, so contraptions set strips down after their blocks, came in M1); convention dye tags, so modded dyes work (`forge:dyes/*` and `c:*_dyes` beside vanilla's dye on 1.20.1, whose one recipe both loaders read; `c:dyes/*` beside it on 1.21.1; `c:dyes/*` alone from 1.21.2, whose lists name only items) | all nodes | M5, done |
-| Jade | Looking at a strip or a panel: how many strips its run has, beside a strip; the color as a swatch and the mode's name, beside the panel; the redstone setting, beside redstone dust; the alarm, beside a bell (decision 10) | all twelve nodes | M5, done |
+| Jade | Looking at a strip or a panel: how many strips its run has, beside a strip; the color as a swatch and the mode's name, beside the panel; the redstone setting, beside redstone dust; the alarm, beside a bell (decision 10) | every node | M5, done |
 | Sodium, Embeddium, Iris, Oculus | Tested, not compiled against: every Fabric node with Sodium and Iris, NeoForge with Sodium (Embeddium and Oculus on 1.20.1 Forge), with Complementary, BSL and one more pack | all | from M1; checked 14 Nov 2026 (docs/checks.md) |
-| CC:Tweaked | One `GenericPeripheral` from common code: color, mode, brightness, scenes, and a bulk `setPixels` for the run; a program's changes show at most once a second and keep the flash limits (decision 11) | all twelve nodes (alpha and beta builds on some) | M6, done |
+| CC:Tweaked | One `GenericPeripheral` from common code: color, mode, brightness, scenes, and a bulk `setPixels` for the run; a program's changes show at most once a second and keep the flash limits (decision 11) | every node but 26.4's, which CC:Tweaked has no build for yet (alpha and beta builds on some) | M6, done |
 | Create | Display Link target: Create's progress-bar sources send a bar of `█` and `▒` as long as the run, which lights that share; most gauges need no code at all (Threshold Switch, the analog Redstone Link, the Smart Observer feed Dimmer and Gauge) | 1.20.1 Forge and Fabric, 1.21.1 NeoForge; nothing official on 26.x | M6, done |
 | Create contraptions | Strips carried keep their color, and a panel carried with its runs keeps them moving in its mode (15 Nov 2026, the play test `aboard`): Create draws a carried block entity's renderer in a copy of the world where blocks keep their places in the contraption, while each strip names its controller by its place in the world, so there the panel's renderer lights every strip its runs reach | as Create | done |
 | Energy | A server switch, `power` in config/glowline.json, off by default (Jan's call, 15 Nov 2026): turned on (`true`), panels take energy where an energy mod is installed to give it, found once as the game starts and logged with why, and stay free where none is: on NeoForge and Forge one of `powerMods` (Mekanism Generators, not Mekanism alone, which makes none, Thermal Expansion, Powah, Immersive Engineering, Create Crafts & Additions, Industrial Foregoing, Ender IO, Extreme Reactors, RFTools Power, Solar Flux, Actually Additions, by the ids their jars declare, checked 15 Nov 2026), as Forge Energy itself is always there; on Fabric Team Reborn Energy, its energy API. A panel taking energy keeps a store of a minute of a full 256-strip run (saved as `energy`; none saved means empty) and pays once a second `powerPerStrip` (default 4, so a full run costs 1,024 a second, about 51 a tick, under one early generator's output) for each strip it lights while its run's glow is not dark. Unable to pay, it is unpowered: its runs go dark as the dark sun makes them, their light following as redstone's does (at most every two seconds), its lamp blinks slow red and a touch gets the low note; it lights again only with two seconds' cost in store, and while its run is dark, its lever off or its sun dark, it counts as powered only while it holds that much, paying nothing, so neither a trickle nor a lever ever has its run light for a moment only to go dark. The store is filled through Forge Energy (`ForgeCapabilities.ENERGY` attached on Forge 1.20.1, `Capabilities.EnergyStorage.BLOCK` on NeoForge 1.21.1, the transfer API's `Capabilities.Energy.BLOCK` from NeoForge 1.21.11) or Team Reborn Energy's `EnergyStorage.SIDED` on Fabric, offered through `Platform` and answering nothing where power is off. Redstone is never power; with power off nothing about a panel changes. The play test `power` sees it in game with an energy mod brought (`--mods`): Create Crafts & Additions' creative energy block on 1.21.1 NeoForge and Tech Reborn's creative solar panel on 1.21.1 Fabric light a panel that stood dark, its lamp blinking red | all, by loader | done (asked for, 15 Nov 2026; decision 16) |
-| Luminel | Real colored light cast by a panel's runs and by runs no panel lights, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from Maven Central | all twelve nodes (Luminel draws on each; on 1.20.1 from its 1.2.2, on NeoForge 47.1 too) | done |
+| Luminel | Real colored light cast by a panel's runs and by runs no panel lights, in place of their halo, while Luminel draws (section 4.6, decision 15); compiled against `dev.luminel:luminel-api` from Maven Central | every node (Luminel draws on each; on 1.20.1 from its 1.2.2, on NeoForge 47.1 too; on 26.4 from its 1.2.0) | done |
 | Mod Menu | Its Config button for Glowline opens the player's own settings (`GlowlineSettingsScreen`, the light reach's slider), as NeoForge's and Forge's mod list do with no other mod (Jan, 23 Nov 2026); found by Mod Menu through Glowline's `modmenu` entry point (`compat/modmenu/client/ModMenuPlugin`), compiled against it, never run in development | every Fabric node | M6 |
 | Sable | One play test: a run aboard a ship, moved off, its chase drawn in place | 1.21.1 NeoForge | M6, done |
 
@@ -741,7 +743,7 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   position and a path by its ends (`down:north down:south`). JUnit, the GameTest adapter and the play tests'
   `scenarios` check read the same files. The play test puts the player where their eye looks as the step says onto the
   point clicked and clicks for real, so a step's look must be one a player standing clear within reach can have.
-- **GameTests on all twelve nodes**, headless, before every push: joining, drops, losing support, run walking and
+- **GameTests on every node**, headless, before every push: joining, drops, losing support, run walking and
   ownership, every redstone setting, the comparator, the alarm, power (each test requiring it or not itself, the
   development runs taking none) and the energy capability on NeoForge and Forge, recipes, and each integration on the
   node whose development runs carry its mod (1.21.1 NeoForge; elsewhere the production boots load it, below). They also
@@ -750,8 +752,8 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
 - **Production jars**: every built jar boots a dedicated server (a client, through `mc-runtime-test` under xvfb, is
   still to come) bare and with every integration its node has; the 1.20.1 Forge jar also on NeoForge 47.1.106.
   Remapping, refmap and access-transformer faults only show here.
-- **Blockpilot**, Jan's choice for testing in game, on all twelve nodes (1.20.1 since Blockpilot 1.2.0, 13 Nov 2026,
-  where `tick freeze` runs on Blockpilot's own port of 1.20.3's tick manager; 1.21.11 since 1.3.0, 14 Nov 2026):
+- **Blockpilot**, Jan's choice for testing in game, on every node up to 26.3 (1.20.1 since Blockpilot 1.2.0, 13 Nov
+  2026, where `tick freeze` runs on Blockpilot's own port of 1.20.3's tick manager; 1.21.11 since 1.3.0, 14 Nov 2026):
   `tools/playtest.mjs --node <n> | --nodes all [--smoke] [checks...]` starts each dev client, runs the smoke checks (the
   game starts with Glowline loaded, a world is joined, strips are laid and read back) and the
   play tests of what only a client shows: laying by where the player looks, the ghost, the panel's tiles and sounds, the
@@ -778,11 +780,11 @@ together. Create Fly (an unofficial 26.x Fabric fork) is not targeted until offi
   `main` writes the Gradle cache. The pre-push hook gates every push (`tools/gate.mjs`): the generator check, the lint
   and the tools' tests, `./gradlew build` and the jar audit, and the production boots where a change touches what they
   start.
-- Nightly, not blocking at first, and not set up yet: headless clients and the Blockpilot smoke on its twelve nodes
+- Nightly, not blocking at first, and not set up yet: headless clients and the Blockpilot smoke on its nodes
   under xvfb (26.x under xvfb is an M0 spike).
 - Release on a tag, by the flow Blockpilot and Luminel release by (Jan, 16 Dec 2026): checks the tag equals
   `mod_version`, that `CHANGELOG.md` has that version's section, which is the notes, and that a release's save fixtures
-  are frozen; builds every node with all tests and audits the twelve jars; uploads one row per jar (`fail-fast: false`)
+  are frozen; builds every node with all tests and audits the jars; uploads one row per jar (`fail-fast: false`)
   to CurseForge (environment both; the 1.20.1 Forge row tagged `forge,neoforge`; Fabric rows require Fabric API;
   integrations as optional dependencies on their rows, but Luminel as a required one on every row it has a build for,
   decision 15), but none of an alpha; creates the GitHub release last. The CurseForge token and project
@@ -1173,10 +1175,10 @@ Jan's ask for corner strips (16 Nov 2026), "build it fully", and what was chosen
 
 ## 14. Risks
 
-- Twelve nodes multiply every change: logic stays in `src/main`, version trees stay small, every node builds in CI.
+- Fifteen nodes multiply every change: logic stays in `src/main`, version trees stay small, every node builds in CI.
 - Remapping faults show only in production jars; they are booted in CI.
-- The renderer is the most version-sensitive code, rewritten per range; it is checked by pixels on all twelve
-  nodes.
+- The renderer is the most version-sensitive code, rewritten per range; it is checked by pixels on every
+  node.
 - Other mods' APIs change within a Minecraft version (Create 6.0.x patches, Jade per minor version); with about forty
   integration-by-node cells to rebuild on every update, integrations stay few and small.
 - Others move fast (Ledz updates almost daily); Glowline goes public with 1.0.0 (Jan, 16 Dec 2026), not after M7.

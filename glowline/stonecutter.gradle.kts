@@ -27,6 +27,18 @@ stonecutter parameters {
     rename("26.1", "fabric.api.itemgroup.v1.FabricItemGroup", "fabric.api.creativetab.v1.FabricCreativeModeTab")
     rename("26.1", "FabricItemGroup.builder()", "FabricCreativeModeTab.builder()")
     rename("26.3", "PushReaction.DESTROY", "PushReaction.POPPED")
+    // Blocks sound by sets of sounds from 26.4, and some sounds are reached only through their set.
+    rename("26.4", "net.minecraft.world.level.block.SoundType;",
+        "net.minecraft.world.level.block.sounds.BlockSoundSets;")
+    rename("26.4", ".sound(SoundType.", ".sound(BlockSoundSets.")
+    rename("26.4", "SoundEvents.WOOD_HIT", "SoundEvents.WOOD.hitSound().orElseThrow().value()")
+    rename("26.4", "SoundEvents.AMETHYST_CLUSTER_PLACE",
+        "SoundEvents.AMETHYST_CLUSTER.placeSound().orElseThrow().value()")
+    rename("26.4", "SoundEvents.BOOK_PAGE_TURN,", "SoundEvents.BOOK_PAGE_TURN.value(),")
+    // A source of water takes no falling flag from 26.4.
+    rename("26.4", "Fluids.WATER.getSource(false)", "Fluids.WATER.getSource()")
+    // A block entity's update tag is made for a holder getter's provider from 26.4.
+    rename("26.4", "getUpdateTag(HolderLookup.Provider", "getUpdateTag(net.minecraft.core.HolderGetter.Provider")
     // A block entity renderer's camera state moved among the level's render states in 26.1.
     rename("26.1", "renderer.state.CameraRenderState;", "renderer.state.level.CameraRenderState;")
     // Full brightness, as a light level a vertex carries, moved from the light texture to a util of its own in 26.1.

@@ -13,10 +13,13 @@ Put the matching jar in your `mods` folder. Fabric also needs Fabric API.
 | --- | --- |
 | 1.20.1 | Fabric, Forge, NeoForge 47.1 (use the Forge jar) |
 | 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 | Fabric, NeoForge |
+| 26.4 | Fabric, NeoForge (beta) |
+| 26.4.1 | Fabric |
 
 [Luminel](https://github.com/sparten11740/mc-luminel) provides **real colored light** that spills onto nearby walls
 and floors. For manual installs, use Luminel 1.0.0 or any later 1.x, or leave it out for the standard glow.
 On Minecraft 1.20.1, use Luminel 1.2.2 or later.
+On Minecraft 26.4 and 26.4.1, use Luminel 1.2.0 or later.
 
 ## Light your first room
 

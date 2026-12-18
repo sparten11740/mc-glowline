@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (unreleased)
+
+- **Minecraft 26.4 and 26.4.1:** Glowline now runs on 26.4 with Fabric and NeoForge, and on 26.4.1 with Fabric.
+  With Luminel 1.2.0 or later, strips light the room there too. CC:Tweaked has no build for 26.4 yet, so its
+  computers can't control the lights there.
+
 ## 1.1.2 (2026-12-18)
 
 - **No more black flash on Minecraft 1.20.1:** Glowline now needs Luminel 1.2.2 or later there. With an older

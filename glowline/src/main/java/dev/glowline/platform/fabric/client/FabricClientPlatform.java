@@ -7,7 +7,6 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -23,10 +22,17 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 *///?} else
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+//? if >=26.4 {
+/*import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+*///?} else
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 
 /**
  * Glowline's client platform on Fabric, which takes tints and renderers at once, as the client starts: tints as a block
- * color up to 1.21.11, as a tint source from 26.1; renderers through Fabric API's registry.
+ * color up to 1.21.11, as a tint source from 26.1; renderers through Fabric API's registry, and from 26.4, which keeps
+ * them in a registry of its own, into that, which Fabric API leaves open while mods start.
  */
 final class FabricClientPlatform implements ClientPlatform {
     @Override
@@ -42,7 +48,14 @@ final class FabricClientPlatform implements ClientPlatform {
         ColorProviderRegistry.BLOCK.register((state, level, pos, index) -> tint.at(level, pos), block.get());
     }
 
-    //? if >=1.21.9 {
+    //? if >=26.4 {
+    /*@Override
+    public <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(
+        Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> provider) {
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+            BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type.get()), provider);
+    }
+    *///?} else if >=1.21.9 {
     /*@Override
     public <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(
         Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> provider) {
