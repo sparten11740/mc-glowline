@@ -24,8 +24,8 @@ Once only, under **Settings → Environments → release** in GitHub: `CURSEFORG
 
 5. Tag the commit `v<mod_version>` and push the tag. `.github/workflows/release.yml`, the flow Blockpilot and Luminel
    release by, checks the tag matches the version, that `CHANGELOG.md` has its section and, for a release, that the
-   fixtures are frozen; builds and tests every node and audits the jars; uploads the twelve jars to CurseForge, one row
-   each; and, once every upload has gone through, makes the GitHub release with them.
+   fixtures are frozen; builds and tests every node and audits the jars; uploads every node's jar to CurseForge, one
+   row each; and, once every upload has gone through, makes the GitHub release with them.
 
    | Version contains | CurseForge | GitHub |
    |---|---|---|
