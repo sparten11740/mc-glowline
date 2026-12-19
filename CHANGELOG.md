@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.1 (unreleased)
+## 1.2.1 (2026-12-19)
 
 - Glowline now supports Minecraft **26.1 and 26.1.1** on Fabric and NeoForge (beta). Use the **26.1.2 jar** for
   your loader on all three versions. Install the matching Fabric API or NeoForge for your Minecraft version.
