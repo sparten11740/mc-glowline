@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (unreleased)
+
+- Glowline now supports Minecraft **26.1 and 26.1.1** on Fabric and NeoForge (beta). Use the **26.1.2 jar** for
+  your loader on all three versions. Install the matching Fabric API or NeoForge for your Minecraft version.
+  If you use Luminel, update it to **1.2.5 or later** on all three.
+
 ## 1.2.0 (2026-12-18)
 
 - **Minecraft 26.4 and 26.4.1:** Glowline now runs on 26.4 with Fabric and NeoForge, and on 26.4.1 with Fabric.
