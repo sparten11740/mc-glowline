@@ -22,7 +22,8 @@ import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, 
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
-import { jarOf, LOADED_ON, LOADER_NAMES, loaderOf, nodeProperties, nodes as allNodes, ROOT, treeProperties }
+import { jarOf, LOADED_ON, LOADER_NAMES, loaderOf, nodeProperties, nodes as allNodes, ROOT, supportedReleases,
+  treeProperties }
   from "./nodes.mjs";
 
 const BOOTS = join(ROOT, "build", "boot");
@@ -122,7 +123,10 @@ function bootsOf(name) {
   const loader = loaderOf(name);
   const base = { loader, java: node.java_version, jar: jarOf(name) };
   const server = SERVERS[loader](node);
-  const boots = [{ ...base, name, server }];
+  // Only the build target has pinned integration jars. Test the shared jar alone on earlier releases.
+  const boots = supportedReleases(node).map((release) => ({
+    ...base, name: `${release.minecraft_version}-${loader}`, server: SERVERS[loader](release),
+  }));
   if (node.boot_neoforge_version) {
     const alsoOn = `${name}-on-neoforge-${node.boot_neoforge_version}`;
     boots.push({ ...base, name: alsoOn, server: SERVERS["neoforge-1.20.1"](node) });

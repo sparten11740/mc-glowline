@@ -10,7 +10,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
-import { jarOf, loaderOf, nodeProperties, nodes, ROOT, treeProperties } from "./nodes.mjs";
+import { jarOf, loaderOf, nodeProperties, nodes, ROOT, supportedReleases, treeProperties } from "./nodes.mjs";
 
 const LIBS = join(ROOT, "build", "libs");
 
@@ -22,11 +22,11 @@ const METADATA = {
     foreign: ["neoforge", "forge", "forgelike"],
   },
   neoforge: {
-    file: "META-INF/neoforge.mods.toml", pins: (text, range) => minecraftRange(text) === range,
+    file: "META-INF/neoforge.mods.toml", pins: (text, range) => dependencyRange(text, "minecraft") === range,
     foreign: ["fabric", "forge"],
   },
   forge: {
-    file: "META-INF/mods.toml", pins: (text, range) => minecraftRange(text) === range,
+    file: "META-INF/mods.toml", pins: (text, range) => dependencyRange(text, "minecraft") === range,
     foreign: ["fabric", "neoforge"],
   },
 };
@@ -45,10 +45,36 @@ function fault(jar, what) {
   failures.push(`${jar}: ${what}`);
 }
 
-/** The versionRange of the minecraft dependency in a mods.toml or neoforge.mods.toml. */
-function minecraftRange(toml) {
-  const block = toml.split("[[dependencies.").find((part) => /modId\s*=\s*"minecraft"/.test(part)) ?? "";
-  return block.match(/versionRange\s*=\s*"([^"]*)"/)?.[1];
+/** Read a loader dependency without matching the jar's own mod declaration. */
+function dependencyRange(toml, id) {
+  const block = toml.split("[[dependencies.").slice(1).find((part) => part.match(/modId\s*=\s*"([^"]*)"/)?.[1] === id);
+  return block?.match(/versionRange\s*=\s*"([^"]*)"/)?.[1];
+}
+
+/** A shared jar must admit the oldest tested runtime as well as the version it was built against. */
+function auditShared(name, loader, properties, text) {
+  const releases = supportedReleases(properties);
+  if (releases.length < 2) return;
+  const first = releases[0];
+  const from = first.minecraft_version;
+  const to = releases.at(-1).minecraft_version;
+  const fabric = loader === "fabric";
+  const range = fabric ? `>=${from} <=${to}` : `[${from},${to}]`;
+  if (properties.minecraft_version_range !== range) {
+    fault(name, `expected Minecraft ${range} for the advertised versions`);
+  }
+  const metadata = fabric ? JSON.parse(text) : null;
+  const minimum = properties.luminel_min_version;
+  if (minimum && (fabric
+    ? metadata.suggests?.luminel !== `>=${minimum} <2.0.0-` || !metadata.breaks?.luminel?.includes(`<${minimum}`)
+    : dependencyRange(text, "luminel") !== `[${minimum},2-alpha)`)) {
+    fault(name, `expected Luminel 1.x from ${minimum} on Minecraft ${from}`);
+  }
+  const required = fabric ? metadata.depends?.["fabric-api"] : dependencyRange(text, "neoforge");
+  const expected = fabric ? `>=${first.fabric_api_version.split("+")[0]}` : `[${first.neo_version},)`;
+  if (required !== expected) {
+    fault(name, `expected ${fabric ? "Fabric API" : "NeoForge"} ${expected} for Minecraft ${from}, found ${required}`);
+  }
 }
 
 /** The paths of the entries in a jar. */
@@ -71,13 +97,16 @@ function audit(node) {
     return;
   }
   const loader = loaderOf(node);
-  const range = nodeProperties(node).minecraft_version_range;
+  const properties = nodeProperties(node);
+  const range = properties.minecraft_version_range;
   const paths = entries(jar);
   const own = METADATA[loader];
   if (!paths.includes(own.file)) {
     fault(name, `no ${own.file}`);
-  } else if (!own.pins(entryText(jar, own.file), range)) {
-    fault(name, `${own.file} does not pin Minecraft ${range}`);
+  } else {
+    const text = entryText(jar, own.file);
+    if (!own.pins(text, range)) fault(name, `${own.file} does not pin Minecraft ${range}`);
+    auditShared(name, loader, properties, text);
   }
   const othersMetadata = Object.entries(METADATA).filter(([other]) => other !== loader).map(([, meta]) => meta.file);
   const strays = paths.filter((path) => othersMetadata.includes(path)

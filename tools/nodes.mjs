@@ -41,6 +41,18 @@ export function nodeProperties(node) {
   return readProperties(join(nodeDir(node), "gradle.properties"));
 }
 
+/** Each game version this jar supports, with its matching server dependencies, oldest first. */
+export function supportedReleases(properties) {
+  const releases = [properties];
+  for (const [key, version] of Object.entries(properties)) {
+    const match = /^(fabric_api_version|neo_version)\.(\d+\.\d+(?:\.\d+)?)$/.exec(key);
+    if (match) {
+      releases.push({ ...properties, minecraft_version: match[2], [match[1]]: version });
+    }
+  }
+  return releases.sort((a, b) => a.minecraft_version.localeCompare(b.minecraft_version, "en", { numeric: true }));
+}
+
 /** The tree's gradle.properties, as a map: the mod's id, name and version. */
 export function treeProperties() {
   return readProperties(join(TREE, "gradle.properties"));

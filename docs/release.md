@@ -35,7 +35,10 @@ Once only, under **Settings → Environments → release** in GitHub: `CURSEFORG
 
    The mods Glowline works with are optional dependencies on the rows of the nodes that have them. Luminel is the
    exception (docs/plan.md decision 15): a required one on every row whose node says `luminel=true` in its
-   `gradle.properties`, as every node's does. Modrinth comes later.
+   `gradle.properties`, as every node's does. The 26.1.2 jars also cover 26.1 and 26.1.1. Their
+   versioned Fabric API and NeoForge properties drive both the extra server boots and the upload labels.
+   To publish these two shared jars on Modrinth as well, set the release environment variable
+   `MODRINTH_PROJECT_ID` and secret `MODRINTH_TOKEN`. Other jars stay on CurseForge and GitHub.
 6. If an upload fails, fix the cause and choose **Re-run failed jobs** on that run, never all jobs: uploads that went
    through stay, and running one again would upload its jar twice.
 

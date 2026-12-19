@@ -5,7 +5,8 @@
 set -eu
 staged=$(mktemp -d)
 trap 'rm -rf "$staged"' EXIT INT TERM
-git ls-files -z -- '*.java' '*.kts' '*.mjs' '.githooks/*' 'glowline/versions/*/gradle.properties' \
+git ls-files -z -- '*.java' '*.kts' '*.mjs' '.githooks/*' \
+    'glowline/gradle.properties' 'glowline/versions/*/gradle.properties' \
     | git checkout-index -z --stdin --prefix="$staged/"
 node "$staged/tools/lint.mjs" --root "$staged"
 if ! git diff --cached --quiet -- tools .githooks settings.gradle.kts; then

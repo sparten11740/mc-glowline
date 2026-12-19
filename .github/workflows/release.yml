@@ -83,7 +83,14 @@ jobs:
       - name: Collect the jars
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        run: cp build/libs/glowline-"$VERSION"+*.jar dist/
+        run: |
+          cp build/libs/glowline-"$VERSION"+*.jar dist/
+          node --input-type=module > dist/versions.json <<'JS'
+          import { nodes, nodeProperties, supportedReleases } from "./tools/nodes.mjs";
+          const versions = nodes().map(node => [node, supportedReleases(nodeProperties(node))
+            .map(release => release.minecraft_version).join(",")]);
+          console.log(JSON.stringify(Object.fromEntries(versions)));
+          JS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
@@ -160,6 +167,31 @@ jobs:
         with:
           name: release
           path: dist
+      - name: Read the tested game versions for this jar
+        id: versions
+        env:
+          NODE: ${{ matrix.minecraft }}-${{ matrix.loader }}
+        run: |
+          versions=$(jq -er --arg node "$NODE" '.[$node]' dist/versions.json)
+          echo "games=$versions" >> "$GITHUB_OUTPUT"
+      # Modrinth skips existing version numbers on retry. Upload to CurseForge last to avoid duplicate files.
+      - uses: sparten11740/mod-publish-actions/modrinth/upload@49f3d9c95e771ad087a5dea2a4b05dff39889447 # v1
+        if: matrix.minecraft == '26.1.2' && vars.MODRINTH_PROJECT_ID != ''
+        with:
+          token: ${{ secrets.MODRINTH_TOKEN }}
+          project-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          file: dist/glowline-*+${{ matrix.minecraft }}-${{ matrix.loader }}.jar
+          version-number: ${{ needs.build.outputs.version }}+${{ matrix.minecraft }}-${{ matrix.loader }}
+          game-versions: ${{ steps.versions.outputs.games }}
+          loaders: ${{ matrix.loader }}
+          environment: both
+          release-type: ${{ needs.build.outputs.release-type }}
+          changelog-file: dist/release-notes.md
+          dependencies: |
+            luminel:required
+            jade:optional
+            cc-tweaked:optional
+            ${{ matrix.loader == 'fabric' && 'fabric-api:required,modmenu:optional' || '' }}
       - uses: sparten11740/mod-publish-actions/curseforge/upload@49f3d9c95e771ad087a5dea2a4b05dff39889447 # v1
         with:
           token: ${{ secrets.CURSEFORGE_TOKEN }}
@@ -167,7 +199,7 @@ jobs:
           file: dist/glowline-*+${{ matrix.minecraft }}-${{ matrix.loader }}.jar
           display-name: >-
             Glowline ${{ needs.build.outputs.version }} for ${{ matrix.loader-name }} ${{ matrix.minecraft }}
-          game-versions: ${{ matrix.minecraft }}
+          game-versions: ${{ steps.versions.outputs.games }}
           # NeoForge 47.1, 1.20.1's, plays the Forge jar.
           loaders: ${{ matrix.loader == 'forge' && 'forge,neoforge' || matrix.loader }}
           java-versions: ${{ matrix.java }}
